@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Codex 模式",
+    "description": "提供 1:1 复刻 OpenAI Codex CLI 的智能体预设模式，支持 GPT-6 CodeMode 与通用 Direct 工具自动路由、V4A 四级模糊补丁、统一交互终端及带默认 Ultra 开关的 Multi-Agent V2 协作。"
+  }
+}

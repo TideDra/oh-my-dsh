@@ -1,0 +1,1199 @@
+{
+  "runs": {
+    "agy_r1": {
+      "job_name": "ref-agy-hydrogen-30",
+      "pass_30": 27,
+      "pass_rate_30_pct": 90.0,
+      "wilson_95_ci_30_pct": [
+        74.38,
+        96.54
+      ],
+      "pass_28_non_dna": 25,
+      "pass_rate_28_non_dna_pct": 89.29,
+      "wilson_95_ci_28_pct": [
+        72.8,
+        96.29
+      ],
+      "median_sec": 517.07,
+      "mean_sec": 613.07,
+      "p90_sec": 1019.32,
+      "total_input_tokens": 130511467,
+      "cache_hit_pct": 94.71,
+      "total_output_tokens": 2022262,
+      "zero_token_trials": []
+    },
+    "agy_r2": {
+      "job_name": "ref-agy-r2-hydrogen-30",
+      "pass_30": 26,
+      "pass_rate_30_pct": 86.67,
+      "wilson_95_ci_30_pct": [
+        70.32,
+        94.69
+      ],
+      "pass_28_non_dna": 24,
+      "pass_rate_28_non_dna_pct": 85.71,
+      "wilson_95_ci_28_pct": [
+        68.51,
+        94.3
+      ],
+      "median_sec": 517.54,
+      "mean_sec": 584.97,
+      "p90_sec": 1065.77,
+      "total_input_tokens": 148418556,
+      "cache_hit_pct": 95.75,
+      "total_output_tokens": 1996793,
+      "zero_token_trials": []
+    },
+    "dsh_r1": {
+      "job_name": "cand-dsh-agy-v2-hydrogen-30",
+      "pass_30": 24,
+      "pass_rate_30_pct": 80.0,
+      "wilson_95_ci_30_pct": [
+        62.69,
+        90.49
+      ],
+      "pass_28_non_dna": 24,
+      "pass_rate_28_non_dna_pct": 85.71,
+      "wilson_95_ci_28_pct": [
+        68.51,
+        94.3
+      ],
+      "median_sec": 564.62,
+      "mean_sec": 607.65,
+      "p90_sec": 1198.42,
+      "total_input_tokens": 121960101,
+      "cache_hit_pct": 94.5,
+      "total_output_tokens": 1839440,
+      "zero_token_trials": [
+        "dna-assembly"
+      ]
+    },
+    "dsh_r2": {
+      "job_name": "cand-dsh-agy-pure-r2-hydrogen-30",
+      "pass_30": 24,
+      "pass_rate_30_pct": 80.0,
+      "wilson_95_ci_30_pct": [
+        62.69,
+        90.49
+      ],
+      "pass_28_non_dna": 24,
+      "pass_rate_28_non_dna_pct": 85.71,
+      "wilson_95_ci_28_pct": [
+        68.51,
+        94.3
+      ],
+      "median_sec": 486.62,
+      "mean_sec": 533.95,
+      "p90_sec": 1022.92,
+      "total_input_tokens": 116147456,
+      "cache_hit_pct": 95.6,
+      "total_output_tokens": 1737317,
+      "zero_token_trials": [
+        "dna-assembly",
+        "dna-insert"
+      ]
+    }
+  },
+  "pooled_all_60": {
+    "agy_native": {
+      "pass": 53,
+      "total": 60,
+      "rate_pct": 88.33,
+      "wilson_95_ci_pct": [
+        77.82,
+        94.23
+      ]
+    },
+    "dsh_agy": {
+      "pass": 48,
+      "total": 60,
+      "rate_pct": 80.0,
+      "wilson_95_ci_pct": [
+        68.22,
+        88.17
+      ]
+    }
+  },
+  "pooled_non_dna_56": {
+    "agy_native": {
+      "pass": 49,
+      "total": 56,
+      "rate_pct": 87.5,
+      "wilson_95_ci_pct": [
+        76.37,
+        93.81
+      ]
+    },
+    "dsh_agy": {
+      "pass": 48,
+      "total": 56,
+      "rate_pct": 85.71,
+      "wilson_95_ci_pct": [
+        74.26,
+        92.58
+      ]
+    }
+  },
+  "paired_tests": {
+    "r2_all_30": {
+      "b": 2,
+      "c": 0,
+      "p_two_sided": 0.5
+    },
+    "r2_non_dna_28": {
+      "b": 0,
+      "c": 0,
+      "p_two_sided": 1.0
+    },
+    "pooled_all_60": {
+      "b": 6,
+      "c": 1,
+      "p_two_sided": 0.125
+    },
+    "pooled_non_dna_56": {
+      "b": 2,
+      "c": 1,
+      "p_two_sided": 1.0
+    }
+  },
+  "within_harness_flips": {
+    "agy_r1_to_r2": [
+      "caffe-cifar-10",
+      "model-extraction-relu-logits",
+      "wal-recovery-ordering"
+    ],
+    "dsh_r1_to_r2": [
+      "caffe-cifar-10",
+      "model-extraction-relu-logits",
+      "pytorch-model-recovery",
+      "video-processing"
+    ]
+  },
+  "per_task": {
+    "adaptive-rejection-sampler": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 4264525,
+        "cache_tok": 4065449,
+        "out_tok": 117084,
+        "sec": 845.06
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 2009768,
+        "cache_tok": 1863123,
+        "out_tok": 93519,
+        "sec": 616.97
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1859598,
+        "cache_tok": 1726691,
+        "out_tok": 88716,
+        "sec": 614.27
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 2566494,
+        "cache_tok": 2397794,
+        "out_tok": 103728,
+        "sec": 628.87
+      }
+    },
+    "batched-eval-parity": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 4650537,
+        "cache_tok": 4410145,
+        "out_tok": 153109,
+        "sec": 1025.95
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 8281487,
+        "cache_tok": 8003414,
+        "out_tok": 148492,
+        "sec": 1037.75
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 5094500,
+        "cache_tok": 4863553,
+        "out_tok": 153934,
+        "sec": 1057.49
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 5285784,
+        "cache_tok": 5035708,
+        "out_tok": 142481,
+        "sec": 958.73
+      }
+    },
+    "caffe-cifar-10": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 11072197,
+        "cache_tok": 10758731,
+        "out_tok": 40525,
+        "sec": 953.01
+      },
+      "agy_r2": {
+        "pass": 0,
+        "exc": null,
+        "in_tok": 15454263,
+        "cache_tok": 14997328,
+        "out_tok": 58208,
+        "sec": 1080.83
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": "NonZeroAgentExitCodeError",
+        "in_tok": 10869602,
+        "cache_tok": 10549227,
+        "out_tok": 41060,
+        "sec": 1231.92
+      },
+      "dsh_r2": {
+        "pass": 0,
+        "exc": "NonZeroAgentExitCodeError",
+        "in_tok": 14317205,
+        "cache_tok": 13952207,
+        "out_tok": 37017,
+        "sec": 601.26
+      }
+    },
+    "cancel-async-tasks": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1725522,
+        "cache_tok": 1564800,
+        "out_tok": 76873,
+        "sec": 532.65
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1785430,
+        "cache_tok": 1649032,
+        "out_tok": 82781,
+        "sec": 569.54
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1358195,
+        "cache_tok": 1233920,
+        "out_tok": 74821,
+        "sec": 521.21
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 2718241,
+        "cache_tok": 2564612,
+        "out_tok": 91142,
+        "sec": 630.55
+      }
+    },
+    "chess-best-move": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 339473,
+        "cache_tok": 296287,
+        "out_tok": 23436,
+        "sec": 193.34
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 450963,
+        "cache_tok": 393629,
+        "out_tok": 24547,
+        "sec": 214.86
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 595201,
+        "cache_tok": 525887,
+        "out_tok": 25148,
+        "sec": 221.49
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 309845,
+        "cache_tok": 258252,
+        "out_tok": 25782,
+        "sec": 201.85
+      }
+    },
+    "code-from-image": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 71751,
+        "cache_tok": 57050,
+        "out_tok": 3575,
+        "sec": 30.42
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 70156,
+        "cache_tok": 55789,
+        "out_tok": 2945,
+        "sec": 26.38
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 71221,
+        "cache_tok": 55839,
+        "out_tok": 3444,
+        "sec": 32.53
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 58790,
+        "cache_tok": 36723,
+        "out_tok": 3848,
+        "sec": 34.57
+      }
+    },
+    "dna-assembly": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 9070521,
+        "cache_tok": 8602995,
+        "out_tok": 110354,
+        "sec": 1019.32
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 7336951,
+        "cache_tok": 7085968,
+        "out_tok": 116984,
+        "sec": 967.38
+      },
+      "dsh_r1": {
+        "pass": 0,
+        "exc": "NonZeroAgentExitCodeError",
+        "in_tok": 0,
+        "cache_tok": 0,
+        "out_tok": 0,
+        "sec": 30.41
+      },
+      "dsh_r2": {
+        "pass": 0,
+        "exc": "NonZeroAgentExitCodeError",
+        "in_tok": 0,
+        "cache_tok": 0,
+        "out_tok": 0,
+        "sec": 28.18
+      }
+    },
+    "dna-insert": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1204705,
+        "cache_tok": 1101499,
+        "out_tok": 48185,
+        "sec": 352.69
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1277534,
+        "cache_tok": 1150061,
+        "out_tok": 92474,
+        "sec": 590.6
+      },
+      "dsh_r1": {
+        "pass": 0,
+        "exc": "NonZeroAgentExitCodeError",
+        "in_tok": 132772,
+        "cache_tok": 108240,
+        "out_tok": 1316,
+        "sec": 69.13
+      },
+      "dsh_r2": {
+        "pass": 0,
+        "exc": "NonZeroAgentExitCodeError",
+        "in_tok": 0,
+        "cache_tok": 0,
+        "out_tok": 0,
+        "sec": 30.36
+      }
+    },
+    "embedding-drift-monitor": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 5737533,
+        "cache_tok": 5528444,
+        "out_tok": 101349,
+        "sec": 893.66
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 7162281,
+        "cache_tok": 6895913,
+        "out_tok": 126512,
+        "sec": 1010.0
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 5134540,
+        "cache_tok": 4932693,
+        "out_tok": 122442,
+        "sec": 1129.52
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 5491716,
+        "cache_tok": 5277783,
+        "out_tok": 110263,
+        "sec": 916.53
+      }
+    },
+    "gcode-to-text": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1604858,
+        "cache_tok": 1305261,
+        "out_tok": 46774,
+        "sec": 399.45
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1895063,
+        "cache_tok": 1693391,
+        "out_tok": 50485,
+        "sec": 362.89
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1328361,
+        "cache_tok": 1140605,
+        "out_tok": 50836,
+        "sec": 374.1
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1796730,
+        "cache_tok": 1617674,
+        "out_tok": 53436,
+        "sec": 400.02
+      }
+    },
+    "hf-model-inference": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 508652,
+        "cache_tok": 406374,
+        "out_tok": 15780,
+        "sec": 194.98
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 390976,
+        "cache_tok": 332784,
+        "out_tok": 14410,
+        "sec": 166.12
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 419114,
+        "cache_tok": 364906,
+        "out_tok": 14922,
+        "sec": 223.54
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 541201,
+        "cache_tok": 483106,
+        "out_tok": 17044,
+        "sec": 402.32
+      }
+    },
+    "kv-store-grpc": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 491548,
+        "cache_tok": 435509,
+        "out_tok": 22583,
+        "sec": 177.43
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 397285,
+        "cache_tok": 339679,
+        "out_tok": 23364,
+        "sec": 176.27
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 395591,
+        "cache_tok": 346054,
+        "out_tok": 20507,
+        "sec": 157.21
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": "NonZeroAgentExitCodeError",
+        "in_tok": 382607,
+        "cache_tok": 323139,
+        "out_tok": 18111,
+        "sec": 143.32
+      }
+    },
+    "large-scale-text-editing": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1431595,
+        "cache_tok": 1291921,
+        "out_tok": 49349,
+        "sec": 990.57
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1958855,
+        "cache_tok": 1779922,
+        "out_tok": 44218,
+        "sec": 422.11
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 3859888,
+        "cache_tok": 3685305,
+        "out_tok": 78494,
+        "sec": 781.56
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 968624,
+        "cache_tok": 885262,
+        "out_tok": 45511,
+        "sec": 391.39
+      }
+    },
+    "mailman": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 6614300,
+        "cache_tok": 6320080,
+        "out_tok": 47803,
+        "sec": 491.57
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 7585974,
+        "cache_tok": 7328630,
+        "out_tok": 40580,
+        "sec": 404.16
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 8867196,
+        "cache_tok": 8588617,
+        "out_tok": 48923,
+        "sec": 550.83
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 9389566,
+        "cache_tok": 9100654,
+        "out_tok": 50643,
+        "sec": 487.38
+      }
+    },
+    "model-extraction-relu-logits": {
+      "agy_r1": {
+        "pass": 0,
+        "exc": "AgentTimeoutError",
+        "in_tok": 4482451,
+        "cache_tok": 4289763,
+        "out_tok": 123475,
+        "sec": 900.13
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": "AgentTimeoutError",
+        "in_tok": 5045637,
+        "cache_tok": 4697410,
+        "out_tok": 128514,
+        "sec": 900.3
+      },
+      "dsh_r1": {
+        "pass": 0,
+        "exc": "AgentTimeoutError",
+        "in_tok": 3537373,
+        "cache_tok": 3367468,
+        "out_tok": 109322,
+        "sec": 900.19
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 3843589,
+        "cache_tok": 3601141,
+        "out_tok": 109827,
+        "sec": 842.05
+      }
+    },
+    "mteb-leaderboard": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 12351956,
+        "cache_tok": 11738183,
+        "out_tok": 69437,
+        "sec": 864.85
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 11106324,
+        "cache_tok": 10587685,
+        "out_tok": 67365,
+        "sec": 790.07
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 17240218,
+        "cache_tok": 16847764,
+        "out_tok": 53534,
+        "sec": 702.76
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 8565157,
+        "cache_tok": 8286257,
+        "out_tok": 41318,
+        "sec": 493.67
+      }
+    },
+    "mvcc-lsm-compaction": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 592018,
+        "cache_tok": 429951,
+        "out_tok": 62419,
+        "sec": 371.17
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1022841,
+        "cache_tok": 911524,
+        "out_tok": 66484,
+        "sec": 456.94
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 753850,
+        "cache_tok": 665598,
+        "out_tok": 50452,
+        "sec": 364.09
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 622991,
+        "cache_tok": 529638,
+        "out_tok": 53893,
+        "sec": 374.85
+      }
+    },
+    "path-tracing-reverse": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1578918,
+        "cache_tok": 1444098,
+        "out_tok": 36149,
+        "sec": 255.87
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1565041,
+        "cache_tok": 1424474,
+        "out_tok": 33217,
+        "sec": 231.9
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1554014,
+        "cache_tok": 1415184,
+        "out_tok": 37732,
+        "sec": 265.29
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1848000,
+        "cache_tok": 1708544,
+        "out_tok": 41220,
+        "sec": 286.56
+      }
+    },
+    "pypi-server": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 850276,
+        "cache_tok": 765544,
+        "out_tok": 20127,
+        "sec": 198.28
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1409091,
+        "cache_tok": 1298045,
+        "out_tok": 23883,
+        "sec": 251.88
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1536278,
+        "cache_tok": 1428090,
+        "out_tok": 25271,
+        "sec": 244.6
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1062616,
+        "cache_tok": 946638,
+        "out_tok": 22555,
+        "sec": 203.35
+      }
+    },
+    "pytorch-model-cli": {
+      "agy_r1": {
+        "pass": 0,
+        "exc": null,
+        "in_tok": 2139811,
+        "cache_tok": 2009953,
+        "out_tok": 58495,
+        "sec": 447.08
+      },
+      "agy_r2": {
+        "pass": 0,
+        "exc": null,
+        "in_tok": 2574024,
+        "cache_tok": 2432147,
+        "out_tok": 59826,
+        "sec": 447.0
+      },
+      "dsh_r1": {
+        "pass": 0,
+        "exc": null,
+        "in_tok": 3736214,
+        "cache_tok": 3551233,
+        "out_tok": 103314,
+        "sec": 733.49
+      },
+      "dsh_r2": {
+        "pass": 0,
+        "exc": null,
+        "in_tok": 3783566,
+        "cache_tok": 3617159,
+        "out_tok": 57435,
+        "sec": 456.02
+      }
+    },
+    "pytorch-model-recovery": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 3707315,
+        "cache_tok": 3542722,
+        "out_tok": 73368,
+        "sec": 696.44
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1321329,
+        "cache_tok": 1224389,
+        "out_tok": 57556,
+        "sec": 450.89
+      },
+      "dsh_r1": {
+        "pass": 0,
+        "exc": "AgentTimeoutError",
+        "in_tok": 1182765,
+        "cache_tok": 1088595,
+        "out_tok": 51883,
+        "sec": 900.16
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 2406949,
+        "cache_tok": 2285413,
+        "out_tok": 54092,
+        "sec": 616.1
+      }
+    },
+    "regex-log": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 512364,
+        "cache_tok": 432228,
+        "out_tok": 52796,
+        "sec": 333.8
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 464149,
+        "cache_tok": 387712,
+        "out_tok": 49687,
+        "sec": 324.45
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 429584,
+        "cache_tok": 365262,
+        "out_tok": 47245,
+        "sec": 319.45
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 316512,
+        "cache_tok": 255950,
+        "out_tok": 45065,
+        "sec": 301.04
+      }
+    },
+    "roy-polymorph-cn": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1231925,
+        "cache_tok": 1134761,
+        "out_tok": 69862,
+        "sec": 478.13
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1782917,
+        "cache_tok": 1653150,
+        "out_tok": 85657,
+        "sec": 583.57
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1917798,
+        "cache_tok": 1796115,
+        "out_tok": 84242,
+        "sec": 590.53
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1216512,
+        "cache_tok": 1102867,
+        "out_tok": 70236,
+        "sec": 485.85
+      }
+    },
+    "rstan-to-pystan": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 6642189,
+        "cache_tok": 6282987,
+        "out_tok": 51602,
+        "sec": 613.98
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 4951514,
+        "cache_tok": 4740926,
+        "out_tok": 41745,
+        "sec": 1065.77
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 3804572,
+        "cache_tok": 3621100,
+        "out_tok": 40097,
+        "sec": 1359.71
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 7295716,
+        "cache_tok": 7039623,
+        "out_tok": 39945,
+        "sec": 1022.92
+      }
+    },
+    "sam-cell-seg": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 15756969,
+        "cache_tok": 15034764,
+        "out_tok": 154633,
+        "sec": 1714.3
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 19291951,
+        "cache_tok": 18787745,
+        "out_tok": 134442,
+        "sec": 1449.09
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 19523610,
+        "cache_tok": 18221994,
+        "out_tok": 116065,
+        "sec": 1295.77
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 16938519,
+        "cache_tok": 16555488,
+        "out_tok": 103779,
+        "sec": 1240.96
+      }
+    },
+    "schemelike-metacircular-eval": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 3626324,
+        "cache_tok": 3453036,
+        "out_tok": 79164,
+        "sec": 724.26
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 12431928,
+        "cache_tok": 11982313,
+        "out_tok": 146754,
+        "sec": 1284.44
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 5090816,
+        "cache_tok": 4888413,
+        "out_tok": 98944,
+        "sec": 788.7
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 5439948,
+        "cache_tok": 5108895,
+        "out_tok": 108365,
+        "sec": 1304.98
+      }
+    },
+    "sqlite-with-gcov": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 9643652,
+        "cache_tok": 9353489,
+        "out_tok": 33989,
+        "sec": 337.08
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 13927750,
+        "cache_tok": 13455195,
+        "out_tok": 44064,
+        "sec": 489.92
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 9331628,
+        "cache_tok": 9026073,
+        "out_tok": 30351,
+        "sec": 448.87
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 7870005,
+        "cache_tok": 7595588,
+        "out_tok": 28237,
+        "sec": 346.85
+      }
+    },
+    "tune-mjcf": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 7044933,
+        "cache_tok": 6772263,
+        "out_tok": 47405,
+        "sec": 501.49
+      },
+      "agy_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 14230054,
+        "cache_tok": 13884938,
+        "out_tok": 47440,
+        "sec": 545.16
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 4137113,
+        "cache_tok": 3953916,
+        "out_tok": 42692,
+        "sec": 543.76
+      },
+      "dsh_r2": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 3846938,
+        "cache_tok": 3668081,
+        "out_tok": 51737,
+        "sec": 497.49
+      }
+    },
+    "video-processing": {
+      "agy_r1": {
+        "pass": 0,
+        "exc": null,
+        "in_tok": 10259553,
+        "cache_tok": 9644477,
+        "out_tok": 143600,
+        "sec": 1273.72
+      },
+      "agy_r2": {
+        "pass": 0,
+        "exc": "NonZeroAgentExitCodeError",
+        "in_tok": 243727,
+        "cache_tok": 205081,
+        "out_tok": 6558,
+        "sec": 71.13
+      },
+      "dsh_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 7109754,
+        "cache_tok": 5925310,
+        "out_tok": 134025,
+        "sec": 1198.42
+      },
+      "dsh_r2": {
+        "pass": 0,
+        "exc": null,
+        "in_tok": 6183856,
+        "cache_tok": 5864612,
+        "out_tok": 120020,
+        "sec": 1183.87
+      }
+    },
+    "wal-recovery-ordering": {
+      "agy_r1": {
+        "pass": 1,
+        "exc": null,
+        "in_tok": 1303096,
+        "cache_tok": 1136539,
+        "out_tok": 88962,
+        "sec": 581.43
+      },
+      "agy_r2": {
+        "pass": 0,
+        "exc": null,
+        "in_tok": 993293,
+        "cache_tok": 876333,
+        "out_tok": 84082,
+        "sec": 560.79
+      },
+      "dsh_r1": {
+        "pass": 0,
+        "exc": null,
+        "in_tok": 1088735,
+        "cache_tok": 967097,
+        "out_tok": 89708,
+        "sec": 578.42
+      },
+      "dsh_r2": {
+        "pass": 0,
+        "exc": null,
+        "in_tok": 1079779,
+        "cache_tok": 940250,
+        "out_tok": 90587,
+        "sec": 506.58
+      }
+    }
+  },
+  "r2_copassed_timing": {
+    "count": 24,
+    "median_ratio_dsh_over_agy": 0.9316,
+    "geo_mean_ratio_dsh_over_agy": 0.9892
+  }
+}

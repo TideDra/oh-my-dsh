@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Codex Built-in Tools Compatibility",
+    "description": "Bridges DSH built-in tools (currently Schedule tools: schedule_create, schedule_list, schedule_view, schedule_edit) into the isolated Codex (codex) preset without modifying dsh-codex-mode."
+  }
+}

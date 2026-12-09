@@ -1,0 +1,411 @@
+// Smoke-test the built host half against the live OpenViking server, without
+// installing anything into a DSH profile.
+//
+// It boots `lib/index.js` under a minimal fake Cordis context, mounts the routes
+// on a throwaway HTTP server, and calls them the way the browser half does.
+// This is the only check that exercises the real route handlers, the real
+// OpenViking API and the real response shapes — including the retrieval that
+// feeds the right-Sidebar panel, which no unit test can prove against a live
+// server's own ranking.
+//
+//   node scripts/smoke-host.mjs [dshSessionId]
+//
+// Defaults to this machine's most recently committed DSH session when one is
+// given, else it lists candidates from the OpenViking session index.
+import http from 'node:http'
+import { Config, apply } from '../lib/index.js'
+
+const routes = []
+const context = {
+  webServer: {
+    port: 0,
+    register(route) {
+      routes.push(route)
+      return () => {}
+    },
+  },
+  effect(callback) {
+    callback()
+    return () => {}
+  },
+  get() {
+    // The OpenViking memory plugin is not mounted here: this exercises the
+    // documented fallback path (`dsh-<sessionId>`, no actor peer).
+    return undefined
+  },
+  logger: console,
+}
+
+// The config is RESOLVED FROM THE SCHEMA, exactly as the Loader hands it over.
+// Calling `apply(ctx)` with nothing is what let a released build ship broken:
+// `volatile()` fields resolve to references rather than values, so the plugin died
+// on activation in the app while every test here passed. Passing `{}` proves
+// nothing about the shape the app actually uses.
+const resolved = Config(process.env.SMOKE_ENDPOINT ? { endpoint: process.env.SMOKE_ENDPOINT } : {})
+if (process.env.SMOKE_ENDPOINT) {
+  const live = resolved.endpoint?.get?.()
+  if (live !== process.env.SMOKE_ENDPOINT) {
+    console.error('[smoke] FAIL the resolved endpoint did not carry the override')
+    process.exitCode = 1
+  }
+}
+apply(context, resolved)
+
+const server = http.createServer((req, res) => {
+  const { pathname } = new URL(req.url ?? '/', 'http://127.0.0.1')
+  const route = routes.find((candidate) => candidate.path === pathname)
+  if (!route) {
+    res.writeHead(404, { 'content-type': 'application/json' })
+    res.end(JSON.stringify({ ok: false, error: `no route for ${pathname}` }))
+    return
+  }
+  void route.handler(req, res)
+})
+
+await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+const base = `http://127.0.0.1:${server.address().port}`
+
+/**
+ * The live-data half needs a running OpenViking; the fence half does not.
+ *
+ * On a machine without the server (CI, a fresh clone) the data path reports SKIP
+ * and the exit code stays 0, while the fence assertions still run — those are the
+ * ones that catch a regression introduced by this repository. Asking for a
+ * specific session, or setting SMOKE_REQUIRE_SERVER=1, turns the skip back into a
+ * failure for anyone who wants the full check.
+ */
+const requireServer = process.env.SMOKE_REQUIRE_SERVER === '1'
+const requested = process.argv[2]
+const config = await get(`${base}/api/openviking-enhance/config`)
+const reachable = config?.ok === true && config?.healthy === true
+const sessionId = requested ?? (reachable ? await pickSession(config) : null)
+
+if (sessionId) {
+  await report(base, sessionId)
+} else {
+  const reason = config?.ok !== true
+    ? 'the plugin routes did not answer'
+    : `OpenViking is not healthy at ${config.endpoint}`
+  if (requireServer || requested) {
+    console.error(`[smoke] FAIL ${reason}`)
+    process.exitCode = 1
+  } else {
+    console.log(`[smoke] SKIP live data path: ${reason}`)
+    console.log('[smoke]      (start OpenViking, or set SMOKE_REQUIRE_SERVER=1 to fail instead)')
+    // A skipped data path used to verify nothing. Someone who installs this
+    // plugin before OpenViking is the first run that matters most, so the
+    // no-server branch now asserts the degraded answers every route gives.
+    await checkDegraded(base)
+  }
+  await checkFence(base)
+}
+
+server.close()
+
+/** One raw request, so the Host/Origin/method can be shaped exactly. */
+function rawStatus(base, path, { method = 'GET', headers = {} } = {}) {
+  const url = new URL(base)
+  return new Promise((resolve) => {
+    const request = http.request({ host: url.hostname, port: url.port, path, method, headers }, (response) => {
+      response.resume()
+      response.on('end', () => resolve(response.statusCode))
+    })
+    request.on('error', () => resolve(0))
+    request.end()
+  })
+}
+
+/**
+ * Every route, with no OpenViking to talk to.
+ *
+ * The plugin must be inert, not broken: each route answers JSON with an `ok`
+ * field, `/config` says it is unhealthy and names why, and `/probe` reports the
+ * address as unreachable rather than throwing.
+ */
+async function checkDegraded(base) {
+  const prefix = '/api/openviking-enhance'
+  const routes = [
+    ['config', `${prefix}/config`],
+    ['status', `${prefix}/status?sessionId=probe`],
+    ['commits', `${prefix}/commits?sessionId=probe`],
+    ['recall', `${prefix}/recall?sessionId=probe`],
+    ['explain', `${prefix}/recall/explain?sessionId=probe&query=probe`],
+    ['log', `${prefix}/session-log?sessionId=probe`],
+    ['doctor', `${prefix}/doctor?sessionId=probe`],
+    ['diff', `${prefix}/diff?sessionId=probe&archive=viking://x/history/archive_001`],
+    ['probe', `${prefix}/probe?endpoint=${encodeURIComponent('http://127.0.0.1:9')}`],
+    ['content', `${prefix}/recall/content?uri=${encodeURIComponent('viking://user/default/memories/x.md')}`],
+  ]
+  for (const [label, path] of routes) {
+    const body = await get(`${base}${path}`)
+    const answered = body !== null && body !== undefined && typeof body === 'object' && 'ok' in body
+    console.log(`[offline] ${answered ? 'ok  ' : 'FAIL'} ${label.padEnd(8)} answers JSON`)
+    if (!answered) process.exitCode = 1
+  }
+  const config = await get(`${base}${prefix}/config`)
+  const named = (config?.warnings ?? []).some((warning) => warning?.code === 'unreachable')
+  console.log(`[offline] ${named ? 'ok  ' : 'FAIL'} config names the unreachable endpoint as a code`)
+  if (!named) process.exitCode = 1
+  const probe = await get(`${base}${prefix}/probe?endpoint=${encodeURIComponent('http://127.0.0.1:9')}`)
+  const refused = probe?.ok === true && probe.reachable === false
+  console.log(`[offline] ${refused ? 'ok  ' : 'FAIL'} probe reports a dead address as unreachable`)
+  if (!refused) process.exitCode = 1
+}
+
+/**
+ * The fence, end to end: these routes are outside the DSH web auth gate, so the
+ * only thing standing between the memory store and a tunneled port is this.
+ */
+async function checkFence(base) {
+  const path = '/api/openviking-enhance/config'
+  const cases = [
+    ['plain loopback request', {}, 200],
+    ['public Host header', { headers: { host: 'dsh.example.com' } }, 403],
+    ['cross-origin Origin', { headers: { origin: 'http://evil.example.com' } }, 403],
+    ['same-origin Origin', { headers: { origin: new URL(base).origin } }, 200],
+    ['cross-site fetch marker', { headers: { 'sec-fetch-site': 'cross-site' } }, 403],
+    ['POST instead of GET', { method: 'POST' }, 405],
+  ]
+  for (const [label, options, expected] of cases) {
+    const actual = await rawStatus(base, path, options)
+    const ok = actual === expected
+    console.log(`[fence] ${ok ? 'ok  ' : 'FAIL'} ${label}: ${actual} (expected ${expected})`)
+    if (!ok) process.exitCode = 1
+  }
+}
+
+async function report(base, sessionId) {
+  const config = await get(`${base}/api/openviking-enhance/config`)
+  console.log('[smoke] config     ', summarise(config))
+
+  const status = await get(`${base}/api/openviking-enhance/status?sessionId=${encodeURIComponent(sessionId)}`)
+  console.log('[smoke] status     ', summarise(status))
+
+  const commits = await get(`${base}/api/openviking-enhance/commits?sessionId=${encodeURIComponent(sessionId)}`)
+  console.log('[smoke] commits    ', summarise({ status: commits?.status, tasks: `${commits?.tasks?.length ?? 0} tasks` }))
+  console.log(`[smoke] timeline    newest ${commits?.summaries?.length ?? 0} of ${commits?.status?.archives?.length ?? 0} archives`)
+  // The durable-marker contract the client renders from: `latest` is null only
+  // before the first commit, and every summary carries a terminal state.
+  const latest = commits?.status?.latest
+  const latestOk =
+    latest === null || (typeof latest?.state === 'string' && typeof latest?.markers === 'boolean')
+  const summariesOk = (commits?.summaries ?? []).every((entry) =>
+    ['done', 'failed', 'pending', 'unknown'].includes(entry.state),
+  )
+  console.log(
+    `[smoke] markers     ${latestOk && summariesOk ? 'ok  ' : 'FAIL'} latest=${latest?.state ?? 'none'} summaries=${summariesOk ? 'ok' : 'bad'}`,
+  )
+  if (!latestOk || !summariesOk) process.exitCode = 1
+  for (const entry of commits?.summaries ?? []) {
+    const name = entry.archiveUri.split('/').at(-1)
+    const s = entry.summary
+    const counts = s ? `${s.totalAdds} adds / ${s.totalUpdates} updates / ${s.totalDeletes} deletes` : '(no diff yet)'
+    const failed = entry.state === 'failed' ? ` [${entry.failure?.stage ?? 'failed'}]` : ''
+    console.log(`[smoke]   ${name.padEnd(12)} ${entry.state.padEnd(7)} ${counts}${failed}`)
+  }
+
+  // The configuration form's own guard: a loopback endpoint is probed, anything
+  // else is refused before a request leaves the host.
+  const probe = await get(`${base}/api/openviking-enhance/probe?endpoint=${encodeURIComponent(config.endpoint)}`)
+  console.log(
+    `[smoke] probe       ${probe?.ok === true ? `reachable=${probe.reachable} version=${probe.version ?? '?'}` : `FAIL ${probe?.error ?? 'no answer'}`}`,
+  )
+  if (probe?.ok !== true || probe.reachable !== true) process.exitCode = 1
+  const refused = await get(
+    `${base}/api/openviking-enhance/probe?endpoint=${encodeURIComponent('http://example.com:1933')}`,
+  )
+  const refusedOk = refused?.ok === false
+  console.log(`[smoke] probe guard ${refusedOk ? 'ok  ' : 'FAIL'} non-loopback endpoint refused (${refused?.error ?? 'not refused'})`)
+  if (!refusedOk) process.exitCode = 1
+
+  const recall = await get(
+    `${base}/api/openviking-enhance/recall?sessionId=${encodeURIComponent(sessionId)}&limit=3`,
+  )
+  if (recall?.ok !== true) {
+    console.log(`[smoke] FAIL recall      ${recall?.error ?? 'no answer'}`)
+    process.exitCode = 1
+  } else {
+    const payload = recall.recall
+    console.log(
+      `[smoke] recall      ${payload.query.source === 'session' ? 'session query' : 'explicit query'} ` +
+        `"${payload.query.text.slice(0, 40)}" · ${payload.targets.length} targets · ` +
+        `${payload.total} hits · ${payload.latencyMs} ms`,
+    )
+    for (const bucket of payload.buckets) {
+      const top = bucket.items[0]
+      console.log(
+        `[smoke]   ${bucket.bucket.padEnd(10)} ${String(bucket.items.length).padStart(2)}` +
+          (top ? `  ${top.score.toFixed(3)}  ${top.uri.replace('viking://user/default/', '~/')}` : ''),
+      )
+    }
+    if (payload.plan) console.log(`[smoke] plan        ${payload.plan.split('\n')[0].slice(0, 90)}`)
+    for (const warning of payload.warnings) console.log(`[smoke]   warning   ${warning.code}`)
+
+    // The detail view is a second route; exercise it on a real hit.
+    const first = payload.buckets.flatMap((bucket) => bucket.items)[0]
+    if (first) {
+      const content = await get(
+        `${base}/api/openviking-enhance/recall/content?uri=${encodeURIComponent(first.uri)}`,
+      )
+      if (content?.ok !== true) {
+        console.log(`[smoke] FAIL content     ${content?.error ?? 'no answer'}`)
+        process.exitCode = 1
+      } else {
+        console.log(
+          `[smoke] content     ${content.content.text.length} chars, truncated=${content.content.truncated}`,
+        )
+      }
+    }
+  }
+
+  // The v0.3 explanation: the same context request the memory plugin makes,
+  // with the server's own accounting.
+  const explain = await get(
+    `${base}/api/openviking-enhance/recall/explain?sessionId=${encodeURIComponent(sessionId)}` +
+      `&query=${encodeURIComponent('what is this project about')}&source=turn`,
+  )
+  if (explain?.ok !== true) {
+    console.log(`[smoke] FAIL explain     ${explain?.error ?? 'no answer'}`)
+    process.exitCode = 1
+  } else {
+    const explanation = explain.explanation
+    const stats = explanation.stats
+    console.log(
+      `[smoke] explain     ${explanation.mode} · ${explanation.entries.length} entries · ` +
+        `${stats ? `${stats.usedTokens ?? '?'}/${stats.maxTokens ?? '?'} tokens · deduped ${stats.deduped ?? '?'}` : 'no stats'} · ` +
+        `${explanation.latencyMs} ms`,
+    )
+    const explainOk =
+      explanation.replay === true &&
+      explanation.query.source === 'turn' &&
+      Array.isArray(explanation.entries) &&
+      (explanation.mode === 'context' ? stats !== null : stats === null)
+    console.log(`[smoke] explain     ${explainOk ? 'ok  ' : 'FAIL'} replay/query/mode/entries shape`)
+    if (!explainOk) process.exitCode = 1
+    if (explanation.mode === 'context') {
+      const budgetOk = stats.maxTokens !== null && stats.returned !== null
+      console.log(`[smoke] explain     ${budgetOk ? 'ok  ' : 'FAIL'} context accounting present`)
+      if (!budgetOk) process.exitCode = 1
+    }
+  }
+
+  // The session log: one state out of the documented set, plus the local queue
+  // view that the Dashboard cannot get from the server alone.
+  const logAnswer = await get(
+    `${base}/api/openviking-enhance/session-log?sessionId=${encodeURIComponent(sessionId)}`,
+  )
+  if (logAnswer?.ok !== true) {
+    console.log(`[smoke] FAIL log         ${logAnswer?.error ?? 'no answer'}`)
+    process.exitCode = 1
+  } else {
+    const log = logAnswer.log
+    const states = ['no-messages', 'not-committed', 'extracting', 'failed', 'queued', 'committed', 'unknown']
+    const logOk =
+      states.includes(log.state) &&
+      typeof log.pending?.available === 'boolean' &&
+      Array.isArray(log.events) &&
+      Array.isArray(log.tasks)
+    console.log(
+      `[smoke] log         ${logOk ? 'ok  ' : 'FAIL'} state=${log.state} tasks=${log.tasks.length} ` +
+        `events=${log.events.length} queue=${log.pending.total}`,
+    )
+    if (!logOk) process.exitCode = 1
+  }
+
+  // The Doctor: connection, plugin, capabilities and checks. The secret must
+  // never appear in the payload.
+  const doctorAnswer = await get(
+    `${base}/api/openviking-enhance/doctor?sessionId=${encodeURIComponent(sessionId)}&probe=1`,
+  )
+  if (doctorAnswer?.ok !== true) {
+    console.log(`[smoke] FAIL doctor      ${doctorAnswer?.error ?? 'no answer'}`)
+    process.exitCode = 1
+  } else {
+    const report = doctorAnswer.report
+    const doctorOk =
+      typeof report.endpoint === 'string' &&
+      typeof report.health?.healthy === 'boolean' &&
+      Array.isArray(report.checks) &&
+      report.checks.length >= 10 &&
+      ['available', 'unavailable', 'legacy', 'unknown', 'skipped'].includes(report.capabilities?.contextFace?.state)
+    console.log(
+      `[smoke] doctor      ${doctorOk ? 'ok  ' : 'FAIL'} ${report.checks.filter((c) => c.status === 'ok').length} ok / ` +
+        `${report.checks.filter((c) => c.status === 'warn').length} warn · ` +
+        `context=${report.capabilities?.contextFace?.state} rules=${report.capabilities?.ruleSearch?.state}`,
+    )
+    if (!doctorOk) process.exitCode = 1
+    const apiKeyOrigin = (report.connection?.origins ?? []).find((origin) => origin.field === 'apiKey')
+    const leaked =
+      JSON.stringify(report).includes('"apiKey":') ||
+      JSON.stringify(report).includes('"api_key"') ||
+      JSON.stringify(report).includes('Authorization:')
+    // Read the key from the same resolved config the host under test received,
+    // not from a second resolution path.
+    const configuredKey = resolved.apiKey?.get?.() ?? ''
+    // A one-character key (or the dev placeholder) occurs in unrelated strings;
+    // only a key long enough to be meaningful makes the exact-value assertion
+    // evidence rather than noise.
+    const exactCheckable = configuredKey.length >= 8
+    const actualLeak = exactCheckable && JSON.stringify(doctorAnswer).includes(configuredKey)
+    const originOk = apiKeyOrigin !== undefined && typeof apiKeyOrigin.configured === 'boolean' && !('value' in apiKeyOrigin)
+    console.log(
+      `[smoke] doctor      ${!leaked && !actualLeak && originOk ? 'ok  ' : 'FAIL'} API key stays out of the diagnostics ` +
+        `(origin only${exactCheckable ? ', exact value absent' : '; configured key too short to search'})`,
+    )
+    if (leaked || actualLeak || !originOk) process.exitCode = 1
+  }
+
+  const archive = commits?.status?.archives?.at(-1)
+  if (!archive) {
+    console.log('[smoke] diff        (no archive for this session yet)')
+    return
+  }
+  const diff = await get(
+    `${base}/api/openviking-enhance/diff?sessionId=${encodeURIComponent(sessionId)}&archive=${encodeURIComponent(archive.archiveUri)}`,
+  )
+  console.log('[smoke] diff        ', summarise(diff))
+  if (diff?.diff) {
+    console.log(
+      `[smoke] affected    adds=${diff.diff.summary.totalAdds} updates=${diff.diff.summary.totalUpdates} deletes=${diff.diff.summary.totalDeletes}`,
+    )
+    for (const entry of [...diff.diff.adds, ...diff.diff.updates].slice(0, 5)) {
+      console.log(`[smoke]   ${entry.memoryType.padEnd(12)} ${entry.uri}`)
+    }
+  }
+
+  await checkFence(base)
+}
+
+/** Find a DSH session that already has commits, by asking OpenViking directly. */
+async function pickSession(config) {
+  // A completed commit task names its session, so the diff path gets exercised.
+  const tasks = await get(`${config.endpoint}/api/v1/tasks?task_type=session_commit&limit=200`)
+  const taskItems = Array.isArray(tasks?.result) ? tasks.result : (tasks?.result?.items ?? [])
+  const committed = taskItems.find(
+    (task) => typeof task?.resource_id === 'string' && task.resource_id.startsWith('dsh-') && task.status === 'completed',
+  )
+  if (committed) return committed.resource_id.replace(/^dsh-/, '')
+
+  // Otherwise settle for any DSH session; the status path still gets tested.
+  const list = await get(`${config.endpoint}/api/v1/sessions?limit=200`)
+  const items = Array.isArray(list?.result) ? list.result : []
+  const anyDsh = items.find((item) => typeof item?.session_id === 'string' && item.session_id.startsWith('dsh-'))
+  return anyDsh ? anyDsh.session_id.replace(/^dsh-/, '') : null
+}
+
+async function get(url) {
+  try {
+    const response = await fetch(url)
+    return await response.json()
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : String(error) }
+  }
+}
+
+function summarise(payload) {
+  if (!payload || typeof payload !== 'object') return String(payload)
+  if (payload.ok === false) return `NOT OK: ${payload.error}`
+  const { ok, ...rest } = payload
+  const text = JSON.stringify(rest)
+  return text.length > 420 ? `${text.slice(0, 420)}…` : text
+}

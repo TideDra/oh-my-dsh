@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Temporary session workspaces",
+    "description": "Create an isolated temporary directory for each quick session, remove it when deleted, and automatically delete expired temporary sessions and workspaces (default: 30 days)."
+  }
+}

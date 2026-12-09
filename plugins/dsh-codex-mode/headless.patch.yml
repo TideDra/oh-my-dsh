@@ -1,0 +1,142 @@
+# Headless / CLI overlay patch for @local/dsh-codex-mode:
+# Mount directly via `dsh --profile headless --patch /path/to/headless.patch.yml ...`
+# 100% isomorphic replica of OpenAI Codex CLI 0.164.0 matching Web `preset-codex`:
+# - Auto-routes `gpt-6*` / `gpt-5.6*` to `CodeModeOnly` (`exec` + `wait` + `collaboration` tools)
+#   and verbatim `GPT_6_BASE_INSTRUCTIONS`;
+# - Auto-routes non-CodeMode models to `Direct` tools and verbatim `prompt.md`;
+# - Dynamically activates proactive multi-agent delegation when `DSH_REASONING_EFFORT=ultra`.
+
+# 1. Disable DSH's non-Codex built-in tools (while keeping Host `subagents`, `fork`, and `spawn` active!)
+- id: tool-bash
+  disabled: true
+
+- id: tool-pwsh
+  disabled: true
+
+- id: tool-jobs
+  disabled: true
+
+- id: tool-fs
+  disabled: true
+
+- id: tool-fs-search
+  disabled: true
+
+- id: tool-working-directory
+  disabled: true
+
+- id: skill-filesystem
+  disabled: true
+
+- id: tool-skill
+  disabled: true
+
+- id: plan-mode
+  disabled: true
+
+- id: tool-subagent-control
+  disabled: true
+
+- id: tool-subagent
+  disabled: true
+
+- id: tool-subagent-fork
+  disabled: true
+
+- id: workflow-ptc
+  disabled: true
+
+- id: tool-workflow
+  disabled: true
+
+- id: tool-todo
+  disabled: true
+
+- id: tool-goal
+  disabled: true
+
+- id: command-goal
+  disabled: true
+
+- id: tool-web
+  disabled: true
+
+- id: tool-plugin-manager
+  disabled: true
+
+# Disable DSH-specific background first-prompt title LLM call
+- id: session-title-llm
+  disabled: true
+
+# Keep fs-observation-policy disabled so `apply_patch` matches Codex CLI
+- id: fs-observation-policy
+  disabled: true
+
+# 2. Align `agent-instructions` with Codex CLI (32 KiB cap, AGENTS.override.md > AGENTS.md)
+- id: agent-instructions
+  name: '@deepseek-ai/dsh-agent-instructions'
+  config:
+    maxBytes: 32768
+    instructionFileCandidates:
+      - AGENTS.override.md
+      - AGENTS.md
+      - CLAUDE.md
+    localInstructionFileCandidates:
+      - AGENTS.local.md
+      - CLAUDE.local.md
+
+# 3. Align `compaction-basic` (95% effective context window + 20k retained tail) and `tool-result-pruner`
+#    (10,000-token / ~40,000-char symmetric head/tail budget) with Codex CLI
+- id: compaction-basic
+  name: '@deepseek-ai/dsh-compaction-basic'
+  config:
+    thresholdRatio: 0.95
+    headroomTokens: 13600
+    retainTokens: 20000
+
+- id: tool-result-pruner
+  name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+  config:
+    thresholdChars: 44000
+    headChars: 20000
+    tailChars: 20000
+
+# 4. Raise host spill-policy ceiling above Codex's 10,000-token symmetric truncation
+- id: spill-policy
+  name: '@deepseek-ai/dsh-spill-policy'
+  config:
+    maxInlineTokens: 16000
+
+# 5. Suppress default DSH boilerplate (omitting `toolOrder` uses DSH's canonical lexicographical
+#    tool sorting, keeping Headless 100% byte-identical with Web `preset-codex`!)
+- id: system-prompt
+  name: '@deepseek-ai/dsh-system-prompt'
+  config:
+    includeHarnessIdentity: false
+    includeRuntimeContext: false
+    personaPrefix: ''
+    personaSuffix: ''
+
+# 6. Insert the shared `@local/dsh-codex-mode` preset engine
+#    (In Headless CLI/eval, Ultra activates when `DSH_REASONING_EFFORT=ultra` or `/ultra on` is run;
+#     in Web `preset-codex`, `defaultUltra: false` keeps the composer Ultra switch OFF by default!)
+- insert:
+    - id: codex-mode
+      name: './src/index.js'
+      config:
+        toolMode: !!js process.env.DSH_CODEX_TOOL_MODE ?? 'auto'
+        enableCodeMode: true
+        enableRequestUserInput: true
+        enableClockSleep: true
+        enableUnifiedExec: true
+        enableApplyPatch: true
+        enableUpdatePlan: false
+        enableViewImage: true
+        enableCollaboration: true
+        enableEnvironmentContext: true
+        enableCodexCompactionPrompt: true
+        enableUltraToggle: true
+        defaultUltra: !!js "process.env.DSH_CODEX_DEFAULT_ULTRA === 'false' ? false : (process.env.DSH_CODEX_DEFAULT_ULTRA === 'true' ? true : false)"
+        hideWorkingDirectoryTool: false
+        installCompleteSystemPrompt: true
+        concurrencySlots: 4

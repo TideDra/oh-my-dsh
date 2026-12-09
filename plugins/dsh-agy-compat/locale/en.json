@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Antigravity Host Compatibility",
+    "description": "Bridges Host-mounted Exa MCP, AgentTeams, and DSH built-in Schedule tools into the isolated Antigravity (agy) preset without modifying dsh-agy-mode."
+  }
+}

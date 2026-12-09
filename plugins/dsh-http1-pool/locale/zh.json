@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "HTTP/1.1 连接池隔离",
+    "description": "将出站 fetch 请求强制切到独立的 HTTP/1.1 keep-alive 连接池（allowH2: false），防止单条 HTTP/2 长连接僵死拖垮全进程所有会话。"
+  }
+}

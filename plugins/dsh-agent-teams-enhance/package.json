@@ -1,0 +1,50 @@
+{
+  "name": "@local/dsh-agent-teams-enhance",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Enhances @nanmicoder/dsh-agent-teams with per-member agentPreset selection (inheriting the captain's preset by default) and automatic AgentTeams tool/prompt mounting for member subagents in isolated presets such as codex.",
+  "license": "MIT",
+  "author": "TideDra",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "agent-teams",
+    "agent-preset",
+    "codex",
+    "agy"
+  ],
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.0-rc.1 <0.3.0-0"
+  },
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "src/*.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/agent-teams-enhance.test.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*",
+    "@deepseek-ai/schemastery": "*"
+  }
+}

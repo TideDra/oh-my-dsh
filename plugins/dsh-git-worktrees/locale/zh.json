@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Git Worktrees 工作区隔离",
+    "description": "基于 Git worktree 对工作区进行分割与隔离，支持在 Web UI 新建 worktree，并按 worktree 组织该工作区下的会话。"
+  }
+}

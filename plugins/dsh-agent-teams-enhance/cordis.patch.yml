@@ -1,0 +1,9 @@
+# Bundle patch for @local/dsh-agent-teams-enhance:
+# Adds per-member `agentPreset` selection (inheriting the captain's preset by default)
+# and automatically mounts AgentTeams member tools/prompt when a member runs in an
+# isolated preset (e.g. `codex`) that does not mount AgentTeams by default.
+- insert:
+    - id: agent-teams-enhance
+      name: '@local/dsh-agent-teams-enhance'
+      config:
+        stateDir: '.agent-teams'

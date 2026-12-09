@@ -1,0 +1,66 @@
+{
+  "name": "@local/dsh-session-history-cache",
+  "version": "1.0.1",
+  "type": "module",
+  "description": "Keep recently visited session histories retained in an LRU cache for instant switching without reloading in DeepSeek Harness Web UI.",
+  "license": "MIT",
+  "author": "TideDra",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TideDra/dsh-session-history-cache.git"
+  },
+  "homepage": "https://github.com/TideDra/dsh-session-history-cache#readme",
+  "bugs": {
+    "url": "https://github.com/TideDra/dsh-session-history-cache/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "dsh-web",
+    "session-cache",
+    "lru-cache",
+    "instant-switch"
+  ],
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.0-rc.1 <0.3.0-0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-api-workspace-controller",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-settings-general"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "~4.1.0",
+    "@deepseek-ai/schemastery": "~3.19.0"
+  }
+}

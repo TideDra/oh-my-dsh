@@ -1,0 +1,4 @@
+- insert:
+    - id: http1-pool
+      name: '@local/dsh-http1-pool'
+      config: {}

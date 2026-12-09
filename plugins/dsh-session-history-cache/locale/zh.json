@@ -1,0 +1,11 @@
+{
+  "meta": {
+    "title": "会话历史缓存",
+    "description": "通过 LRU 缓存保留最近打开过的会话历史与连接，切换回已访问会话时秒开且不重新加载。"
+  },
+  "config": {
+    "enabled": "启用会话历史 LRU 缓存",
+    "maxCachedSessions": "后台保留的最大会话数量",
+    "cacheSubagents": "同时缓存访问过的子代理会话"
+  }
+}

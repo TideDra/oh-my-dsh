@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "AgentTeams Preset Enhancement",
+    "description": "Allows AgentTeams members to inherit the captain's preset by default or specify another preset (such as codex), and automatically mounts AgentTeams member tools and prompt in presets without default AgentTeams support."
+  }
+}

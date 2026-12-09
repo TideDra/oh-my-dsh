@@ -1,0 +1,9 @@
+- insert:
+    - id: temp-session-workspace
+      name: '@local/dsh-temp-session-workspace'
+      config:
+        baseDir: ''
+        autoRegisterWorkspace: false
+        autoDeleteExpired: true
+        expireDays: 30
+        expireCheckIntervalMinutes: 60

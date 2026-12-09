@@ -1,0 +1,2666 @@
+{
+  "generated_at": "2026-11-14T15:38:32.964557Z",
+  "dataset": "frontier-harness-eval/frontier-harness-eval@v1.1.0",
+  "task_count": 30,
+  "protocol": {
+    "base_url_host": "http://localhost:4141/v1",
+    "base_url_container": "http://host.docker.internal:4141/v1",
+    "api_protocol": "openai-responses",
+    "api_key": "sk-1234",
+    "model": "gpt-6-luna",
+    "reasoning_effort": "high",
+    "temperature": "model-default (responses API high reasoning)",
+    "sandbox_and_approvals": "disabled inside isolated Docker task container (--dangerously-bypass-approvals-and-sandbox / --permission-mode danger-full-access --approval-policy never)",
+    "max_agent_timeout_sec": 1800,
+    "attempts_per_task": 1
+  },
+  "runs": {
+    "dsh-creator": {
+      "job_dir": "eval/results/base-dsh-creator-30",
+      "aggregate": {
+        "completed_trials": 30,
+        "valid_trials": 30,
+        "passes": 12,
+        "pass_rate": 0.4,
+        "timeouts": 0,
+        "timeout_rate": 0.0,
+        "median_agent_sec": 235.7,
+        "mean_agent_sec": 297.1,
+        "total_input_tokens": 35465174,
+        "total_cached_tokens": 33977988,
+        "total_output_tokens": 566142,
+        "overall_cache_hit_rate": 0.9581,
+        "total_agent_steps": 770,
+        "total_tool_calls": 1044,
+        "tool_usage_breakdown": {
+          "bash": 355,
+          "read": 185,
+          "glob": 88,
+          "todo_write": 80,
+          "web_fetch": 67,
+          "write": 56,
+          "edit": 55,
+          "job_output": 37,
+          "grep": 29,
+          "read_image": 20,
+          "present": 17,
+          "job_list": 16,
+          "create_goal": 12,
+          "update_goal": 11,
+          "get_goal": 4,
+          "job_kill": 4,
+          "subagent": 3,
+          "subagent_fork": 2,
+          "working_directory": 2,
+          "interrupt_agent": 1
+        }
+      }
+    },
+    "codex": {
+      "job_dir": "eval/results/ref-codex-30",
+      "aggregate": {
+        "completed_trials": 30,
+        "valid_trials": 30,
+        "passes": 15,
+        "pass_rate": 0.5,
+        "timeouts": 0,
+        "timeout_rate": 0.0,
+        "median_agent_sec": 239.4,
+        "mean_agent_sec": 278.4,
+        "total_input_tokens": 26126326,
+        "total_cached_tokens": 25108655,
+        "total_output_tokens": 516392,
+        "overall_cache_hit_rate": 0.961,
+        "total_agent_steps": 674,
+        "total_tool_calls": 644,
+        "tool_usage_breakdown": {
+          "exec": 644
+        }
+      }
+    },
+    "dsh-codex-pure": {
+      "job_dir": "eval/results/cand-dsh-codex-pure-30",
+      "aggregate": {
+        "completed_trials": 30,
+        "valid_trials": 30,
+        "passes": 17,
+        "pass_rate": 0.5667,
+        "timeouts": 1,
+        "timeout_rate": 0.0333,
+        "median_agent_sec": 224.4,
+        "mean_agent_sec": 339.9,
+        "total_input_tokens": 46685454,
+        "total_cached_tokens": 45392807,
+        "total_output_tokens": 655801,
+        "overall_cache_hit_rate": 0.9723,
+        "total_agent_steps": 843,
+        "total_tool_calls": 814,
+        "tool_usage_breakdown": {
+          "exec": 795,
+          "wait": 19
+        }
+      }
+    }
+  },
+  "by_dimension": {
+    "daemon_and_interactive_pty": {
+      "task_count": 4,
+      "runs": {
+        "dsh-creator": {
+          "passes": 1,
+          "total": 4,
+          "pass_rate": 0.25
+        },
+        "codex": {
+          "passes": 2,
+          "total": 4,
+          "pass_rate": 0.5
+        },
+        "dsh-codex-pure": {
+          "passes": 4,
+          "total": 4,
+          "pass_rate": 1.0
+        }
+      }
+    },
+    "multi_file_build_and_cli": {
+      "task_count": 5,
+      "runs": {
+        "dsh-creator": {
+          "passes": 4,
+          "total": 5,
+          "pass_rate": 0.8
+        },
+        "codex": {
+          "passes": 4,
+          "total": 5,
+          "pass_rate": 0.8
+        },
+        "dsh-codex-pure": {
+          "passes": 5,
+          "total": 5,
+          "pass_rate": 1.0
+        }
+      }
+    },
+    "test_repair_and_algorithmic_loop": {
+      "task_count": 5,
+      "runs": {
+        "dsh-creator": {
+          "passes": 2,
+          "total": 5,
+          "pass_rate": 0.4
+        },
+        "codex": {
+          "passes": 3,
+          "total": 5,
+          "pass_rate": 0.6
+        },
+        "dsh-codex-pure": {
+          "passes": 2,
+          "total": 5,
+          "pass_rate": 0.4
+        }
+      }
+    },
+    "large_file_and_patch_efficiency": {
+      "task_count": 3,
+      "runs": {
+        "dsh-creator": {
+          "passes": 2,
+          "total": 3,
+          "pass_rate": 0.6667
+        },
+        "codex": {
+          "passes": 1,
+          "total": 3,
+          "pass_rate": 0.3333
+        },
+        "dsh-codex-pure": {
+          "passes": 2,
+          "total": 3,
+          "pass_rate": 0.6667
+        }
+      }
+    },
+    "complex_patch_and_multi_file_debug": {
+      "task_count": 5,
+      "runs": {
+        "dsh-creator": {
+          "passes": 2,
+          "total": 5,
+          "pass_rate": 0.4
+        },
+        "codex": {
+          "passes": 1,
+          "total": 5,
+          "pass_rate": 0.2
+        },
+        "dsh-codex-pure": {
+          "passes": 1,
+          "total": 5,
+          "pass_rate": 0.2
+        }
+      }
+    },
+    "scientific_and_data_pipeline": {
+      "task_count": 3,
+      "runs": {
+        "dsh-creator": {
+          "passes": 0,
+          "total": 3,
+          "pass_rate": 0.0
+        },
+        "codex": {
+          "passes": 2,
+          "total": 3,
+          "pass_rate": 0.6667
+        },
+        "dsh-codex-pure": {
+          "passes": 0,
+          "total": 3,
+          "pass_rate": 0.0
+        }
+      }
+    },
+    "multimodal_and_reasoning": {
+      "task_count": 2,
+      "runs": {
+        "dsh-creator": {
+          "passes": 1,
+          "total": 2,
+          "pass_rate": 0.5
+        },
+        "codex": {
+          "passes": 1,
+          "total": 2,
+          "pass_rate": 0.5
+        },
+        "dsh-codex-pure": {
+          "passes": 2,
+          "total": 2,
+          "pass_rate": 1.0
+        }
+      }
+    },
+    "regression_guard_and_storage_cpp": {
+      "task_count": 3,
+      "runs": {
+        "dsh-creator": {
+          "passes": 0,
+          "total": 3,
+          "pass_rate": 0.0
+        },
+        "codex": {
+          "passes": 1,
+          "total": 3,
+          "pass_rate": 0.3333
+        },
+        "dsh-codex-pure": {
+          "passes": 1,
+          "total": 3,
+          "pass_rate": 0.3333
+        }
+      }
+    }
+  },
+  "per_task": [
+    {
+      "rank": 1,
+      "task_name": "hf-model-inference",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "hf-model-inference__WAXUhDQ",
+          "trial_dir": "eval/results/base-dsh-creator-30/hf-model-inference__WAXUhDQ",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 325.23,
+          "verifier_sec": 12.34,
+          "input_tokens": 293004,
+          "cached_tokens": 281798,
+          "output_tokens": 7504,
+          "cache_hit_rate": 0.9618,
+          "has_trajectory": true,
+          "agent_steps": 25,
+          "total_tool_calls": 29,
+          "tool_counts": {
+            "bash": 17,
+            "todo_write": 5,
+            "job_output": 3,
+            "edit": 1,
+            "job_kill": 1,
+            "read": 1,
+            "write": 1
+          }
+        },
+        "codex": {
+          "trial_name": "hf-model-inference__WHcewet",
+          "trial_dir": "eval/results/ref-codex-30/hf-model-inference__WHcewet",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 151.17,
+          "verifier_sec": 249.7,
+          "input_tokens": 310026,
+          "cached_tokens": 299617,
+          "output_tokens": 8685,
+          "cache_hit_rate": 0.9664,
+          "has_trajectory": true,
+          "agent_steps": 20,
+          "total_tool_calls": 19,
+          "tool_counts": {
+            "exec": 19
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "hf-model-inference__ULDKKJq",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/hf-model-inference__ULDKKJq",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 70.43,
+          "verifier_sec": 178.42,
+          "input_tokens": 139628,
+          "cached_tokens": 133314,
+          "output_tokens": 4261,
+          "cache_hit_rate": 0.9548,
+          "has_trajectory": true,
+          "agent_steps": 12,
+          "total_tool_calls": 11,
+          "tool_counts": {
+            "exec": 11
+          }
+        }
+      }
+    },
+    {
+      "rank": 2,
+      "task_name": "kv-store-grpc",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "kv-store-grpc__aTkU2oZ",
+          "trial_dir": "eval/results/base-dsh-creator-30/kv-store-grpc__aTkU2oZ",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 66.97,
+          "verifier_sec": 4.43,
+          "input_tokens": 154839,
+          "cached_tokens": 148695,
+          "output_tokens": 3997,
+          "cache_hit_rate": 0.9603,
+          "has_trajectory": true,
+          "agent_steps": 17,
+          "total_tool_calls": 20,
+          "tool_counts": {
+            "bash": 8,
+            "todo_write": 5,
+            "glob": 2,
+            "write": 2,
+            "job_output": 1,
+            "present": 1,
+            "read": 1
+          }
+        },
+        "codex": {
+          "trial_name": "kv-store-grpc__RCe3wPB",
+          "trial_dir": "eval/results/ref-codex-30/kv-store-grpc__RCe3wPB",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 64.41,
+          "verifier_sec": 4.32,
+          "input_tokens": 166240,
+          "cached_tokens": 159015,
+          "output_tokens": 4379,
+          "cache_hit_rate": 0.9565,
+          "has_trajectory": true,
+          "agent_steps": 12,
+          "total_tool_calls": 11,
+          "tool_counts": {
+            "exec": 11
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "kv-store-grpc__gBQx8Qq",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/kv-store-grpc__gBQx8Qq",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 61.79,
+          "verifier_sec": 3.92,
+          "input_tokens": 160767,
+          "cached_tokens": 154339,
+          "output_tokens": 4128,
+          "cache_hit_rate": 0.96,
+          "has_trajectory": true,
+          "agent_steps": 13,
+          "total_tool_calls": 12,
+          "tool_counts": {
+            "exec": 12
+          }
+        }
+      }
+    },
+    {
+      "rank": 3,
+      "task_name": "pypi-server",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "pypi-server__6bZFP7q",
+          "trial_dir": "eval/results/base-dsh-creator-30/pypi-server__6bZFP7q",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 79.11,
+          "verifier_sec": 14.98,
+          "input_tokens": 166586,
+          "cached_tokens": 159458,
+          "output_tokens": 5181,
+          "cache_hit_rate": 0.9572,
+          "has_trajectory": true,
+          "agent_steps": 17,
+          "total_tool_calls": 21,
+          "tool_counts": {
+            "bash": 6,
+            "todo_write": 5,
+            "write": 5,
+            "create_goal": 1,
+            "glob": 1,
+            "job_output": 1,
+            "update_goal": 1,
+            "working_directory": 1
+          }
+        },
+        "codex": {
+          "trial_name": "pypi-server__4PWww8t",
+          "trial_dir": "eval/results/ref-codex-30/pypi-server__4PWww8t",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 70.13,
+          "verifier_sec": 14.87,
+          "input_tokens": 129850,
+          "cached_tokens": 123749,
+          "output_tokens": 4990,
+          "cache_hit_rate": 0.953,
+          "has_trajectory": true,
+          "agent_steps": 10,
+          "total_tool_calls": 9,
+          "tool_counts": {
+            "exec": 9
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "pypi-server__kKDcg8P",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/pypi-server__kKDcg8P",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 74.89,
+          "verifier_sec": 6.96,
+          "input_tokens": 128280,
+          "cached_tokens": 120010,
+          "output_tokens": 6247,
+          "cache_hit_rate": 0.9355,
+          "has_trajectory": true,
+          "agent_steps": 10,
+          "total_tool_calls": 9,
+          "tool_counts": {
+            "exec": 9
+          }
+        }
+      }
+    },
+    {
+      "rank": 4,
+      "task_name": "pytorch-model-cli",
+      "subset": "tb21",
+      "category": "model-training",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "pytorch-model-cli__oyriQ8c",
+          "trial_dir": "eval/results/base-dsh-creator-30/pytorch-model-cli__oyriQ8c",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 203.24,
+          "verifier_sec": 90.32,
+          "input_tokens": 465551,
+          "cached_tokens": 433325,
+          "output_tokens": 14551,
+          "cache_hit_rate": 0.9308,
+          "has_trajectory": true,
+          "agent_steps": 21,
+          "total_tool_calls": 27,
+          "tool_counts": {
+            "bash": 14,
+            "todo_write": 3,
+            "glob": 2,
+            "read": 2,
+            "create_goal": 1,
+            "grep": 1,
+            "present": 1,
+            "read_image": 1,
+            "update_goal": 1,
+            "write": 1
+          }
+        },
+        "codex": {
+          "trial_name": "pytorch-model-cli__j2NaisF",
+          "trial_dir": "eval/results/ref-codex-30/pytorch-model-cli__j2NaisF",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 122.28,
+          "verifier_sec": 75.57,
+          "input_tokens": 282376,
+          "cached_tokens": 264505,
+          "output_tokens": 7885,
+          "cache_hit_rate": 0.9367,
+          "has_trajectory": true,
+          "agent_steps": 16,
+          "total_tool_calls": 15,
+          "tool_counts": {
+            "exec": 15
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "pytorch-model-cli__8rdTAaS",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/pytorch-model-cli__8rdTAaS",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 155.33,
+          "verifier_sec": 76.11,
+          "input_tokens": 495701,
+          "cached_tokens": 473959,
+          "output_tokens": 9988,
+          "cache_hit_rate": 0.9561,
+          "has_trajectory": true,
+          "agent_steps": 24,
+          "total_tool_calls": 23,
+          "tool_counts": {
+            "exec": 23
+          }
+        }
+      }
+    },
+    {
+      "rank": 5,
+      "task_name": "adaptive-rejection-sampler",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "adaptive-rejection-sampler__d8T9dMt",
+          "trial_dir": "eval/results/base-dsh-creator-30/adaptive-rejection-sampler__d8T9dMt",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 324.79,
+          "verifier_sec": 13.39,
+          "input_tokens": 1026246,
+          "cached_tokens": 971438,
+          "output_tokens": 27270,
+          "cache_hit_rate": 0.9466,
+          "has_trajectory": true,
+          "agent_steps": 25,
+          "total_tool_calls": 27,
+          "tool_counts": {
+            "bash": 9,
+            "job_output": 6,
+            "read": 3,
+            "todo_write": 3,
+            "edit": 2,
+            "glob": 2,
+            "present": 1,
+            "write": 1
+          }
+        },
+        "codex": {
+          "trial_name": "adaptive-rejection-sampler__NkbNVew",
+          "trial_dir": "eval/results/ref-codex-30/adaptive-rejection-sampler__NkbNVew",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 280.26,
+          "verifier_sec": 13.42,
+          "input_tokens": 409736,
+          "cached_tokens": 382087,
+          "output_tokens": 23598,
+          "cache_hit_rate": 0.9325,
+          "has_trajectory": true,
+          "agent_steps": 15,
+          "total_tool_calls": 14,
+          "tool_counts": {
+            "exec": 14
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "adaptive-rejection-sampler__uh9pDtG",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/adaptive-rejection-sampler__uh9pDtG",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.17,
+          "verifier_sec": 10.94,
+          "input_tokens": 321958,
+          "cached_tokens": 285104,
+          "output_tokens": 25058,
+          "cache_hit_rate": 0.8855,
+          "has_trajectory": true,
+          "agent_steps": 11,
+          "total_tool_calls": 11,
+          "tool_counts": {
+            "exec": 11
+          }
+        }
+      }
+    },
+    {
+      "rank": 6,
+      "task_name": "gcode-to-text",
+      "subset": "tb21",
+      "category": "file-operations",
+      "dimension": "large_file_and_patch_efficiency",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "gcode-to-text__PpTD9cN",
+          "trial_dir": "eval/results/base-dsh-creator-30/gcode-to-text__PpTD9cN",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 259.57,
+          "verifier_sec": 7.59,
+          "input_tokens": 1306619,
+          "cached_tokens": 1238020,
+          "output_tokens": 23248,
+          "cache_hit_rate": 0.9475,
+          "has_trajectory": true,
+          "agent_steps": 25,
+          "total_tool_calls": 30,
+          "tool_counts": {
+            "bash": 12,
+            "read_image": 11,
+            "glob": 2,
+            "grep": 2,
+            "present": 1,
+            "read": 1,
+            "write": 1
+          }
+        },
+        "codex": {
+          "trial_name": "gcode-to-text__6ETaXk6",
+          "trial_dir": "eval/results/ref-codex-30/gcode-to-text__6ETaXk6",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 237.67,
+          "verifier_sec": 7.13,
+          "input_tokens": 502790,
+          "cached_tokens": 468850,
+          "output_tokens": 20897,
+          "cache_hit_rate": 0.9325,
+          "has_trajectory": true,
+          "agent_steps": 21,
+          "total_tool_calls": 20,
+          "tool_counts": {
+            "exec": 20
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "gcode-to-text__K4AzP7j",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/gcode-to-text__K4AzP7j",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 488.64,
+          "verifier_sec": 7.14,
+          "input_tokens": 1235958,
+          "cached_tokens": 1172971,
+          "output_tokens": 40410,
+          "cache_hit_rate": 0.949,
+          "has_trajectory": true,
+          "agent_steps": 33,
+          "total_tool_calls": 32,
+          "tool_counts": {
+            "exec": 32
+          }
+        }
+      }
+    },
+    {
+      "rank": 7,
+      "task_name": "wal-recovery-ordering",
+      "subset": "tb4",
+      "category": "Software",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "wal-recovery-ordering__LUNLW8p",
+          "trial_dir": "eval/results/base-dsh-creator-30/wal-recovery-ordering__LUNLW8p",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 318.46,
+          "verifier_sec": 49.85,
+          "input_tokens": 655244,
+          "cached_tokens": 604997,
+          "output_tokens": 32514,
+          "cache_hit_rate": 0.9233,
+          "has_trajectory": true,
+          "agent_steps": 20,
+          "total_tool_calls": 53,
+          "tool_counts": {
+            "read": 19,
+            "bash": 11,
+            "write": 10,
+            "grep": 6,
+            "todo_write": 3,
+            "create_goal": 1,
+            "edit": 1,
+            "glob": 1,
+            "update_goal": 1
+          }
+        },
+        "codex": {
+          "trial_name": "wal-recovery-ordering__miofbVi",
+          "trial_dir": "eval/results/ref-codex-30/wal-recovery-ordering__miofbVi",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 261.52,
+          "verifier_sec": 48.75,
+          "input_tokens": 398451,
+          "cached_tokens": 361343,
+          "output_tokens": 22635,
+          "cache_hit_rate": 0.9069,
+          "has_trajectory": true,
+          "agent_steps": 14,
+          "total_tool_calls": 13,
+          "tool_counts": {
+            "exec": 13
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "wal-recovery-ordering__rGZugK2",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/wal-recovery-ordering__rGZugK2",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 256.63,
+          "verifier_sec": 48.77,
+          "input_tokens": 640154,
+          "cached_tokens": 601696,
+          "output_tokens": 22045,
+          "cache_hit_rate": 0.9399,
+          "has_trajectory": true,
+          "agent_steps": 23,
+          "total_tool_calls": 22,
+          "tool_counts": {
+            "exec": 22
+          }
+        }
+      }
+    },
+    {
+      "rank": 8,
+      "task_name": "tune-mjcf",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "tune-mjcf__2gXnucp",
+          "trial_dir": "eval/results/base-dsh-creator-30/tune-mjcf__2gXnucp",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 179.02,
+          "verifier_sec": 25.0,
+          "input_tokens": 226527,
+          "cached_tokens": 216804,
+          "output_tokens": 5395,
+          "cache_hit_rate": 0.9571,
+          "has_trajectory": true,
+          "agent_steps": 21,
+          "total_tool_calls": 21,
+          "tool_counts": {
+            "bash": 7,
+            "read": 3,
+            "todo_write": 3,
+            "edit": 2,
+            "create_goal": 1,
+            "glob": 1,
+            "present": 1,
+            "update_goal": 1,
+            "working_directory": 1,
+            "write": 1
+          }
+        },
+        "codex": {
+          "trial_name": "tune-mjcf__7z28rCb",
+          "trial_dir": "eval/results/ref-codex-30/tune-mjcf__7z28rCb",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 244.81,
+          "verifier_sec": 25.01,
+          "input_tokens": 348356,
+          "cached_tokens": 329784,
+          "output_tokens": 10937,
+          "cache_hit_rate": 0.9467,
+          "has_trajectory": true,
+          "agent_steps": 17,
+          "total_tool_calls": 16,
+          "tool_counts": {
+            "exec": 16
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "tune-mjcf__AGkniuc",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/tune-mjcf__AGkniuc",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 255.36,
+          "verifier_sec": 24.52,
+          "input_tokens": 270713,
+          "cached_tokens": 251974,
+          "output_tokens": 12735,
+          "cache_hit_rate": 0.9308,
+          "has_trajectory": true,
+          "agent_steps": 15,
+          "total_tool_calls": 14,
+          "tool_counts": {
+            "exec": 13,
+            "wait": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 9,
+      "task_name": "mailman",
+      "subset": "tb21",
+      "category": "system-administration",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "mailman__NvVENdK",
+          "trial_dir": "eval/results/base-dsh-creator-30/mailman__NvVENdK",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 403.64,
+          "verifier_sec": 36.97,
+          "input_tokens": 2071250,
+          "cached_tokens": 2002233,
+          "output_tokens": 26334,
+          "cache_hit_rate": 0.9667,
+          "has_trajectory": true,
+          "agent_steps": 45,
+          "total_tool_calls": 86,
+          "tool_counts": {
+            "bash": 31,
+            "read": 22,
+            "glob": 19,
+            "todo_write": 5,
+            "grep": 4,
+            "create_goal": 1,
+            "edit": 1,
+            "get_goal": 1,
+            "update_goal": 1,
+            "write": 1
+          }
+        },
+        "codex": {
+          "trial_name": "mailman__3AfgN9y",
+          "trial_dir": "eval/results/ref-codex-30/mailman__3AfgN9y",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 260.87,
+          "verifier_sec": 32.64,
+          "input_tokens": 1370658,
+          "cached_tokens": 1314542,
+          "output_tokens": 17359,
+          "cache_hit_rate": 0.9591,
+          "has_trajectory": true,
+          "agent_steps": 29,
+          "total_tool_calls": 28,
+          "tool_counts": {
+            "exec": 28
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "mailman__bbsHQe9",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/mailman__bbsHQe9",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 462.04,
+          "verifier_sec": 31.68,
+          "input_tokens": 5286074,
+          "cached_tokens": 5172319,
+          "output_tokens": 35729,
+          "cache_hit_rate": 0.9785,
+          "has_trajectory": true,
+          "agent_steps": 67,
+          "total_tool_calls": 66,
+          "tool_counts": {
+            "exec": 66
+          }
+        }
+      }
+    },
+    {
+      "rank": 10,
+      "task_name": "model-extraction-relu-logits",
+      "subset": "tb21",
+      "category": "mathematics",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "model-extraction-relu-logits__KMTwmeu",
+          "trial_dir": "eval/results/base-dsh-creator-30/model-extraction-relu-logits__KMTwmeu",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 9.87,
+          "verifier_sec": 8.35,
+          "input_tokens": 6317,
+          "cached_tokens": 5596,
+          "output_tokens": 397,
+          "cache_hit_rate": 0.8859,
+          "has_trajectory": true,
+          "agent_steps": 1,
+          "total_tool_calls": 0,
+          "tool_counts": {}
+        },
+        "codex": {
+          "trial_name": "model-extraction-relu-logits__bbm3ppi",
+          "trial_dir": "eval/results/ref-codex-30/model-extraction-relu-logits__bbm3ppi",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 9.81,
+          "verifier_sec": 7.96,
+          "input_tokens": 10159,
+          "cached_tokens": 9919,
+          "output_tokens": 545,
+          "cache_hit_rate": 0.9764,
+          "has_trajectory": true,
+          "agent_steps": 1,
+          "total_tool_calls": 0,
+          "tool_counts": {}
+        },
+        "dsh-codex-pure": {
+          "trial_name": "model-extraction-relu-logits__uRmENpV",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/model-extraction-relu-logits__uRmENpV",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 11.2,
+          "verifier_sec": 8.27,
+          "input_tokens": 9497,
+          "cached_tokens": 8407,
+          "output_tokens": 676,
+          "cache_hit_rate": 0.8852,
+          "has_trajectory": true,
+          "agent_steps": 1,
+          "total_tool_calls": 0,
+          "tool_counts": {}
+        }
+      }
+    },
+    {
+      "rank": 11,
+      "task_name": "roy-polymorph-cn",
+      "subset": "tb4",
+      "category": "Science",
+      "dimension": "scientific_and_data_pipeline",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "roy-polymorph-cn__8BPg5hS",
+          "trial_dir": "eval/results/base-dsh-creator-30/roy-polymorph-cn__8BPg5hS",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 120.68,
+          "verifier_sec": 19.52,
+          "input_tokens": 166195,
+          "cached_tokens": 151780,
+          "output_tokens": 9381,
+          "cache_hit_rate": 0.9133,
+          "has_trajectory": true,
+          "agent_steps": 11,
+          "total_tool_calls": 14,
+          "tool_counts": {
+            "read": 4,
+            "bash": 3,
+            "todo_write": 3,
+            "glob": 2,
+            "present": 1,
+            "write": 1
+          }
+        },
+        "codex": {
+          "trial_name": "roy-polymorph-cn__VJMMxLv",
+          "trial_dir": "eval/results/ref-codex-30/roy-polymorph-cn__VJMMxLv",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 108.27,
+          "verifier_sec": 19.85,
+          "input_tokens": 74239,
+          "cached_tokens": 62668,
+          "output_tokens": 9063,
+          "cache_hit_rate": 0.8441,
+          "has_trajectory": true,
+          "agent_steps": 5,
+          "total_tool_calls": 4,
+          "tool_counts": {
+            "exec": 4
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "roy-polymorph-cn__FoFyvBv",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/roy-polymorph-cn__FoFyvBv",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 130.85,
+          "verifier_sec": 17.3,
+          "input_tokens": 146051,
+          "cached_tokens": 126550,
+          "output_tokens": 12086,
+          "cache_hit_rate": 0.8665,
+          "has_trajectory": true,
+          "agent_steps": 9,
+          "total_tool_calls": 8,
+          "tool_counts": {
+            "exec": 8
+          }
+        }
+      }
+    },
+    {
+      "rank": 12,
+      "task_name": "batched-eval-parity",
+      "subset": "tb4",
+      "category": "ML",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "batched-eval-parity__HP2nDmH",
+          "trial_dir": "eval/results/base-dsh-creator-30/batched-eval-parity__HP2nDmH",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 740.02,
+          "verifier_sec": 65.4,
+          "input_tokens": 3796581,
+          "cached_tokens": 3700518,
+          "output_tokens": 62939,
+          "cache_hit_rate": 0.9747,
+          "has_trajectory": true,
+          "agent_steps": 61,
+          "total_tool_calls": 74,
+          "tool_counts": {
+            "bash": 23,
+            "read": 20,
+            "edit": 12,
+            "write": 7,
+            "glob": 4,
+            "todo_write": 3,
+            "subagent": 2,
+            "create_goal": 1,
+            "grep": 1,
+            "update_goal": 1
+          }
+        },
+        "codex": {
+          "trial_name": "batched-eval-parity__Vw3qKrT",
+          "trial_dir": "eval/results/ref-codex-30/batched-eval-parity__Vw3qKrT",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 616.73,
+          "verifier_sec": 134.16,
+          "input_tokens": 2213087,
+          "cached_tokens": 2146666,
+          "output_tokens": 47232,
+          "cache_hit_rate": 0.97,
+          "has_trajectory": true,
+          "agent_steps": 43,
+          "total_tool_calls": 42,
+          "tool_counts": {
+            "exec": 42
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "batched-eval-parity__pbebBvx",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/batched-eval-parity__pbebBvx",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 618.09,
+          "verifier_sec": 70.3,
+          "input_tokens": 2770923,
+          "cached_tokens": 2655579,
+          "output_tokens": 61394,
+          "cache_hit_rate": 0.9584,
+          "has_trajectory": true,
+          "agent_steps": 38,
+          "total_tool_calls": 37,
+          "tool_counts": {
+            "exec": 37
+          }
+        }
+      }
+    },
+    {
+      "rank": 13,
+      "task_name": "large-scale-text-editing",
+      "subset": "tb21",
+      "category": "file-operations",
+      "dimension": "large_file_and_patch_efficiency",
+      "effective_eval_timeout_sec": 1200,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "large-scale-text-editing__V5ZM7gf",
+          "trial_dir": "eval/results/base-dsh-creator-30/large-scale-text-editing__V5ZM7gf",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 193.95,
+          "verifier_sec": 69.33,
+          "input_tokens": 127936,
+          "cached_tokens": 118485,
+          "output_tokens": 7273,
+          "cache_hit_rate": 0.9261,
+          "has_trajectory": true,
+          "agent_steps": 12,
+          "total_tool_calls": 11,
+          "tool_counts": {
+            "bash": 6,
+            "todo_write": 2,
+            "glob": 1,
+            "read": 1,
+            "write": 1
+          }
+        },
+        "codex": {
+          "trial_name": "large-scale-text-editing__cJVgHQH",
+          "trial_dir": "eval/results/ref-codex-30/large-scale-text-editing__cJVgHQH",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 465.91,
+          "verifier_sec": 64.31,
+          "input_tokens": 940671,
+          "cached_tokens": 915457,
+          "output_tokens": 23530,
+          "cache_hit_rate": 0.9732,
+          "has_trajectory": true,
+          "agent_steps": 43,
+          "total_tool_calls": 42,
+          "tool_counts": {
+            "exec": 42
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "large-scale-text-editing__9LdJSDm",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/large-scale-text-editing__9LdJSDm",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 386.75,
+          "verifier_sec": 56.35,
+          "input_tokens": 435572,
+          "cached_tokens": 418610,
+          "output_tokens": 13449,
+          "cache_hit_rate": 0.9611,
+          "has_trajectory": true,
+          "agent_steps": 25,
+          "total_tool_calls": 24,
+          "tool_counts": {
+            "exec": 20,
+            "wait": 4
+          }
+        }
+      }
+    },
+    {
+      "rank": 14,
+      "task_name": "rstan-to-pystan",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "rstan-to-pystan__ijYoiDE",
+          "trial_dir": "eval/results/base-dsh-creator-30/rstan-to-pystan__ijYoiDE",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1134.69,
+          "verifier_sec": 13.72,
+          "input_tokens": 2762523,
+          "cached_tokens": 2683743,
+          "output_tokens": 27085,
+          "cache_hit_rate": 0.9715,
+          "has_trajectory": true,
+          "agent_steps": 63,
+          "total_tool_calls": 76,
+          "tool_counts": {
+            "bash": 27,
+            "read": 13,
+            "job_output": 10,
+            "job_list": 6,
+            "edit": 4,
+            "glob": 4,
+            "todo_write": 4,
+            "grep": 2,
+            "present": 2,
+            "create_goal": 1,
+            "get_goal": 1,
+            "update_goal": 1,
+            "write": 1
+          }
+        },
+        "codex": {
+          "trial_name": "rstan-to-pystan__HctpUib",
+          "trial_dir": "eval/results/ref-codex-30/rstan-to-pystan__HctpUib",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 996.04,
+          "verifier_sec": 10.68,
+          "input_tokens": 2965034,
+          "cached_tokens": 2914984,
+          "output_tokens": 16482,
+          "cache_hit_rate": 0.9831,
+          "has_trajectory": true,
+          "agent_steps": 71,
+          "total_tool_calls": 70,
+          "tool_counts": {
+            "exec": 70
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "rstan-to-pystan__P97so8E",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/rstan-to-pystan__P97so8E",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1108.06,
+          "verifier_sec": 9.66,
+          "input_tokens": 4171650,
+          "cached_tokens": 4102348,
+          "output_tokens": 31303,
+          "cache_hit_rate": 0.9834,
+          "has_trajectory": true,
+          "agent_steps": 90,
+          "total_tool_calls": 89,
+          "tool_counts": {
+            "exec": 87,
+            "wait": 2
+          }
+        }
+      }
+    },
+    {
+      "rank": 15,
+      "task_name": "cancel-async-tasks",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "cancel-async-tasks__rm3Wab3",
+          "trial_dir": "eval/results/base-dsh-creator-30/cancel-async-tasks__rm3Wab3",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 29.12,
+          "verifier_sec": 20.51,
+          "input_tokens": 51600,
+          "cached_tokens": 48703,
+          "output_tokens": 1817,
+          "cache_hit_rate": 0.9439,
+          "has_trajectory": true,
+          "agent_steps": 7,
+          "total_tool_calls": 8,
+          "tool_counts": {
+            "bash": 4,
+            "glob": 1,
+            "present": 1,
+            "read": 1,
+            "write": 1
+          }
+        },
+        "codex": {
+          "trial_name": "cancel-async-tasks__SgueYh8",
+          "trial_dir": "eval/results/ref-codex-30/cancel-async-tasks__SgueYh8",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 26.25,
+          "verifier_sec": 20.22,
+          "input_tokens": 33826,
+          "cached_tokens": 31698,
+          "output_tokens": 1818,
+          "cache_hit_rate": 0.9371,
+          "has_trajectory": true,
+          "agent_steps": 3,
+          "total_tool_calls": 2,
+          "tool_counts": {
+            "exec": 2
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "cancel-async-tasks__Z4PVrcU",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/cancel-async-tasks__Z4PVrcU",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 17.72,
+          "verifier_sec": 20.91,
+          "input_tokens": 29998,
+          "cached_tokens": 27889,
+          "output_tokens": 1148,
+          "cache_hit_rate": 0.9297,
+          "has_trajectory": true,
+          "agent_steps": 3,
+          "total_tool_calls": 2,
+          "tool_counts": {
+            "exec": 2
+          }
+        }
+      }
+    },
+    {
+      "rank": 16,
+      "task_name": "sqlite-with-gcov",
+      "subset": "tb21",
+      "category": "system-administration",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "sqlite-with-gcov__6UsKfwY",
+          "trial_dir": "eval/results/base-dsh-creator-30/sqlite-with-gcov__6UsKfwY",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 245.19,
+          "verifier_sec": 17.61,
+          "input_tokens": 992734,
+          "cached_tokens": 943060,
+          "output_tokens": 13213,
+          "cache_hit_rate": 0.95,
+          "has_trajectory": true,
+          "agent_steps": 35,
+          "total_tool_calls": 45,
+          "tool_counts": {
+            "bash": 18,
+            "read": 11,
+            "glob": 4,
+            "grep": 4,
+            "job_output": 3,
+            "todo_write": 3,
+            "job_list": 2
+          }
+        },
+        "codex": {
+          "trial_name": "sqlite-with-gcov__xkyuoAq",
+          "trial_dir": "eval/results/ref-codex-30/sqlite-with-gcov__xkyuoAq",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 241.08,
+          "verifier_sec": 14.62,
+          "input_tokens": 1285648,
+          "cached_tokens": 1249785,
+          "output_tokens": 7897,
+          "cache_hit_rate": 0.9721,
+          "has_trajectory": true,
+          "agent_steps": 40,
+          "total_tool_calls": 39,
+          "tool_counts": {
+            "exec": 39
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "sqlite-with-gcov__sYrxPV4",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/sqlite-with-gcov__sYrxPV4",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 188.73,
+          "verifier_sec": 11.5,
+          "input_tokens": 758435,
+          "cached_tokens": 730624,
+          "output_tokens": 6471,
+          "cache_hit_rate": 0.9633,
+          "has_trajectory": true,
+          "agent_steps": 31,
+          "total_tool_calls": 30,
+          "tool_counts": {
+            "exec": 30
+          }
+        }
+      }
+    },
+    {
+      "rank": 17,
+      "task_name": "mteb-leaderboard",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "scientific_and_data_pipeline",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "mteb-leaderboard__mr36RzC",
+          "trial_dir": "eval/results/base-dsh-creator-30/mteb-leaderboard__mr36RzC",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 213.15,
+          "verifier_sec": 6.9,
+          "input_tokens": 3041172,
+          "cached_tokens": 2849041,
+          "output_tokens": 12615,
+          "cache_hit_rate": 0.9368,
+          "has_trajectory": true,
+          "agent_steps": 28,
+          "total_tool_calls": 59,
+          "tool_counts": {
+            "web_fetch": 50,
+            "todo_write": 2,
+            "bash": 1,
+            "glob": 1,
+            "grep": 1,
+            "interrupt_agent": 1,
+            "read": 1,
+            "subagent": 1,
+            "write": 1
+          }
+        },
+        "codex": {
+          "trial_name": "mteb-leaderboard__x4BaiLr",
+          "trial_dir": "eval/results/ref-codex-30/mteb-leaderboard__x4BaiLr",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 421.19,
+          "verifier_sec": 7.39,
+          "input_tokens": 4324858,
+          "cached_tokens": 4190096,
+          "output_tokens": 25276,
+          "cache_hit_rate": 0.9688,
+          "has_trajectory": true,
+          "agent_steps": 57,
+          "total_tool_calls": 56,
+          "tool_counts": {
+            "exec": 56
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "mteb-leaderboard__N6bLuGf",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/mteb-leaderboard__N6bLuGf",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 339.69,
+          "verifier_sec": 6.93,
+          "input_tokens": 1760786,
+          "cached_tokens": 1707373,
+          "output_tokens": 16133,
+          "cache_hit_rate": 0.9697,
+          "has_trajectory": true,
+          "agent_steps": 51,
+          "total_tool_calls": 50,
+          "tool_counts": {
+            "exec": 47,
+            "wait": 3
+          }
+        }
+      }
+    },
+    {
+      "rank": 18,
+      "task_name": "caffe-cifar-10",
+      "subset": "tb21",
+      "category": "machine-learning",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "caffe-cifar-10__VP2ct55",
+          "trial_dir": "eval/results/base-dsh-creator-30/caffe-cifar-10__VP2ct55",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'Install the original BVLC Caffe deep learning framework (version 1.0.0) and train a\nconvolutional neural network to classify CIF",
+          "agent_sec": 566.13,
+          "verifier_sec": 6.96,
+          "input_tokens": 6568751,
+          "cached_tokens": 6393073,
+          "output_tokens": 40992,
+          "cache_hit_rate": 0.9733,
+          "has_trajectory": true,
+          "agent_steps": 64,
+          "total_tool_calls": 89,
+          "tool_counts": {
+            "bash": 23,
+            "read": 22,
+            "job_output": 11,
+            "edit": 10,
+            "glob": 6,
+            "todo_write": 6,
+            "job_list": 5,
+            "job_kill": 2,
+            "create_goal": 1,
+            "get_goal": 1,
+            "grep": 1,
+            "write": 1
+          }
+        },
+        "codex": {
+          "trial_name": "caffe-cifar-10__pKcbWym",
+          "trial_dir": "eval/results/ref-codex-30/caffe-cifar-10__pKcbWym",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 755.66,
+          "verifier_sec": 6.71,
+          "input_tokens": 4150474,
+          "cached_tokens": 4068213,
+          "output_tokens": 26004,
+          "cache_hit_rate": 0.9802,
+          "has_trajectory": true,
+          "agent_steps": 76,
+          "total_tool_calls": 75,
+          "tool_counts": {
+            "exec": 75
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "caffe-cifar-10__bsmkWwB",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/caffe-cifar-10__bsmkWwB",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 574.32,
+          "verifier_sec": 133.19,
+          "input_tokens": 3882715,
+          "cached_tokens": 3806703,
+          "output_tokens": 22516,
+          "cache_hit_rate": 0.9804,
+          "has_trajectory": true,
+          "agent_steps": 71,
+          "total_tool_calls": 70,
+          "tool_counts": {
+            "exec": 70
+          }
+        }
+      }
+    },
+    {
+      "rank": 19,
+      "task_name": "sam-cell-seg",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "scientific_and_data_pipeline",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "sam-cell-seg__EN68GfH",
+          "trial_dir": "eval/results/base-dsh-creator-30/sam-cell-seg__EN68GfH",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 226.16,
+          "verifier_sec": 1313.75,
+          "input_tokens": 392513,
+          "cached_tokens": 358570,
+          "output_tokens": 21915,
+          "cache_hit_rate": 0.9135,
+          "has_trajectory": true,
+          "agent_steps": 16,
+          "total_tool_calls": 21,
+          "tool_counts": {
+            "bash": 5,
+            "read": 5,
+            "todo_write": 3,
+            "edit": 2,
+            "glob": 2,
+            "grep": 1,
+            "present": 1,
+            "read_image": 1,
+            "write": 1
+          }
+        },
+        "codex": {
+          "trial_name": "sam-cell-seg__hiKrZq4",
+          "trial_dir": "eval/results/ref-codex-30/sam-cell-seg__hiKrZq4",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 143.07,
+          "verifier_sec": 1975.89,
+          "input_tokens": 58954,
+          "cached_tokens": 44903,
+          "output_tokens": 12913,
+          "cache_hit_rate": 0.7617,
+          "has_trajectory": true,
+          "agent_steps": 4,
+          "total_tool_calls": 3,
+          "tool_counts": {
+            "exec": 3
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "sam-cell-seg__Gw8YxAo",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/sam-cell-seg__Gw8YxAo",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 176.08,
+          "verifier_sec": 1194.88,
+          "input_tokens": 105889,
+          "cached_tokens": 85124,
+          "output_tokens": 16416,
+          "cache_hit_rate": 0.8039,
+          "has_trajectory": true,
+          "agent_steps": 6,
+          "total_tool_calls": 5,
+          "tool_counts": {
+            "exec": 5
+          }
+        }
+      }
+    },
+    {
+      "rank": 20,
+      "task_name": "schemelike-metacircular-eval",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "schemelike-metacircular-eval__LigS86M",
+          "trial_dir": "eval/results/base-dsh-creator-30/schemelike-metacircular-eval__LigS86M",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 356.46,
+          "verifier_sec": 208.97,
+          "input_tokens": 899196,
+          "cached_tokens": 862881,
+          "output_tokens": 19177,
+          "cache_hit_rate": 0.9596,
+          "has_trajectory": true,
+          "agent_steps": 29,
+          "total_tool_calls": 48,
+          "tool_counts": {
+            "bash": 15,
+            "glob": 10,
+            "read": 9,
+            "grep": 4,
+            "todo_write": 3,
+            "edit": 2,
+            "write": 2,
+            "create_goal": 1,
+            "present": 1,
+            "update_goal": 1
+          }
+        },
+        "codex": {
+          "trial_name": "schemelike-metacircular-eval__Qgb33EX",
+          "trial_dir": "eval/results/ref-codex-30/schemelike-metacircular-eval__Qgb33EX",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 259.01,
+          "verifier_sec": 131.18,
+          "input_tokens": 435156,
+          "cached_tokens": 404044,
+          "output_tokens": 19060,
+          "cache_hit_rate": 0.9285,
+          "has_trajectory": true,
+          "agent_steps": 17,
+          "total_tool_calls": 16,
+          "tool_counts": {
+            "exec": 16
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "schemelike-metacircular-eval__xgEYUX4",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/schemelike-metacircular-eval__xgEYUX4",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1446.39,
+          "verifier_sec": 399.4,
+          "input_tokens": 13095030,
+          "cached_tokens": 12903813,
+          "output_tokens": 98806,
+          "cache_hit_rate": 0.9854,
+          "has_trajectory": true,
+          "agent_steps": 97,
+          "total_tool_calls": 96,
+          "tool_counts": {
+            "exec": 89,
+            "wait": 7
+          }
+        }
+      }
+    },
+    {
+      "rank": 21,
+      "task_name": "regex-log",
+      "subset": "tb21",
+      "category": "data-processing",
+      "dimension": "large_file_and_patch_efficiency",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "regex-log__CHPWxx8",
+          "trial_dir": "eval/results/base-dsh-creator-30/regex-log__CHPWxx8",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 52.89,
+          "verifier_sec": 15.36,
+          "input_tokens": 67884,
+          "cached_tokens": 62292,
+          "output_tokens": 4230,
+          "cache_hit_rate": 0.9176,
+          "has_trajectory": true,
+          "agent_steps": 7,
+          "total_tool_calls": 6,
+          "tool_counts": {
+            "bash": 2,
+            "write": 2,
+            "present": 1,
+            "read": 1
+          }
+        },
+        "codex": {
+          "trial_name": "regex-log__7kBJHMw",
+          "trial_dir": "eval/results/ref-codex-30/regex-log__7kBJHMw",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 35.64,
+          "verifier_sec": 15.81,
+          "input_tokens": 35342,
+          "cached_tokens": 32583,
+          "output_tokens": 2610,
+          "cache_hit_rate": 0.9219,
+          "has_trajectory": true,
+          "agent_steps": 3,
+          "total_tool_calls": 2,
+          "tool_counts": {
+            "exec": 2
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "regex-log__cf8eoc5",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/regex-log__cf8eoc5",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 29.97,
+          "verifier_sec": 16.6,
+          "input_tokens": 21977,
+          "cached_tokens": 17992,
+          "output_tokens": 2623,
+          "cache_hit_rate": 0.8187,
+          "has_trajectory": true,
+          "agent_steps": 2,
+          "total_tool_calls": 1,
+          "tool_counts": {
+            "exec": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 22,
+      "task_name": "path-tracing-reverse",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "path-tracing-reverse__f2DvCxA",
+          "trial_dir": "eval/results/base-dsh-creator-30/path-tracing-reverse__f2DvCxA",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 547.74,
+          "verifier_sec": 14.92,
+          "input_tokens": 4133593,
+          "cached_tokens": 4012335,
+          "output_tokens": 45884,
+          "cache_hit_rate": 0.9707,
+          "has_trajectory": true,
+          "agent_steps": 50,
+          "total_tool_calls": 49,
+          "tool_counts": {
+            "bash": 36,
+            "edit": 4,
+            "todo_write": 2,
+            "create_goal": 1,
+            "glob": 1,
+            "present": 1,
+            "read": 1,
+            "subagent_fork": 1,
+            "update_goal": 1,
+            "write": 1
+          }
+        },
+        "codex": {
+          "trial_name": "path-tracing-reverse__T5Fs5MD",
+          "trial_dir": "eval/results/ref-codex-30/path-tracing-reverse__T5Fs5MD",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 360.51,
+          "verifier_sec": 15.55,
+          "input_tokens": 1362774,
+          "cached_tokens": 1265882,
+          "output_tokens": 29678,
+          "cache_hit_rate": 0.9289,
+          "has_trajectory": true,
+          "agent_steps": 20,
+          "total_tool_calls": 19,
+          "tool_counts": {
+            "exec": 19
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "path-tracing-reverse__DasSQfj",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/path-tracing-reverse__DasSQfj",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 679.79,
+          "verifier_sec": 13.6,
+          "input_tokens": 6866983,
+          "cached_tokens": 6733011,
+          "output_tokens": 62120,
+          "cache_hit_rate": 0.9805,
+          "has_trajectory": true,
+          "agent_steps": 69,
+          "total_tool_calls": 68,
+          "tool_counts": {
+            "exec": 68
+          }
+        }
+      }
+    },
+    {
+      "rank": 23,
+      "task_name": "dna-assembly",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "dna-assembly__ZMyj8hR",
+          "trial_dir": "eval/results/base-dsh-creator-30/dna-assembly__ZMyj8hR",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 566.63,
+          "verifier_sec": 17.32,
+          "input_tokens": 2121708,
+          "cached_tokens": 1946149,
+          "output_tokens": 53282,
+          "cache_hit_rate": 0.9173,
+          "has_trajectory": true,
+          "agent_steps": 28,
+          "total_tool_calls": 39,
+          "tool_counts": {
+            "bash": 14,
+            "web_fetch": 14,
+            "glob": 5,
+            "read": 2,
+            "todo_write": 2,
+            "present": 1,
+            "write": 1
+          }
+        },
+        "codex": {
+          "trial_name": "dna-assembly__S5Rahrt",
+          "trial_dir": "eval/results/ref-codex-30/dna-assembly__S5Rahrt",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 735.45,
+          "verifier_sec": 7.57,
+          "input_tokens": 1281454,
+          "cached_tokens": 1201683,
+          "output_tokens": 60433,
+          "cache_hit_rate": 0.9377,
+          "has_trajectory": true,
+          "agent_steps": 30,
+          "total_tool_calls": 29,
+          "tool_counts": {
+            "exec": 29
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "dna-assembly__coiAkvM",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/dna-assembly__coiAkvM",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 508.68,
+          "verifier_sec": 12.62,
+          "input_tokens": 937943,
+          "cached_tokens": 872169,
+          "output_tokens": 51918,
+          "cache_hit_rate": 0.9299,
+          "has_trajectory": true,
+          "agent_steps": 25,
+          "total_tool_calls": 24,
+          "tool_counts": {
+            "exec": 24
+          }
+        }
+      }
+    },
+    {
+      "rank": 24,
+      "task_name": "pytorch-model-recovery",
+      "subset": "tb21",
+      "category": "model-training",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "pytorch-model-recovery__G9rHeE2",
+          "trial_dir": "eval/results/base-dsh-creator-30/pytorch-model-recovery__G9rHeE2",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 286.06,
+          "verifier_sec": 143.75,
+          "input_tokens": 185186,
+          "cached_tokens": 172226,
+          "output_tokens": 8609,
+          "cache_hit_rate": 0.93,
+          "has_trajectory": true,
+          "agent_steps": 14,
+          "total_tool_calls": 15,
+          "tool_counts": {
+            "bash": 8,
+            "todo_write": 2,
+            "glob": 1,
+            "job_list": 1,
+            "job_output": 1,
+            "present": 1,
+            "write": 1
+          }
+        },
+        "codex": {
+          "trial_name": "pytorch-model-recovery__cABjQYG",
+          "trial_dir": "eval/results/ref-codex-30/pytorch-model-recovery__cABjQYG",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 112.08,
+          "verifier_sec": 176.64,
+          "input_tokens": 77226,
+          "cached_tokens": 65436,
+          "output_tokens": 8930,
+          "cache_hit_rate": 0.8473,
+          "has_trajectory": true,
+          "agent_steps": 5,
+          "total_tool_calls": 4,
+          "tool_counts": {
+            "exec": 4
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "pytorch-model-recovery__BWNz8MM",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/pytorch-model-recovery__BWNz8MM",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 92.21,
+          "verifier_sec": 120.48,
+          "input_tokens": 72999,
+          "cached_tokens": 62384,
+          "output_tokens": 7323,
+          "cache_hit_rate": 0.8546,
+          "has_trajectory": true,
+          "agent_steps": 5,
+          "total_tool_calls": 4,
+          "tool_counts": {
+            "exec": 4
+          }
+        }
+      }
+    },
+    {
+      "rank": 25,
+      "task_name": "chess-best-move",
+      "subset": "tb21",
+      "category": "games",
+      "dimension": "multimodal_and_reasoning",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "chess-best-move__vHZS5Wm",
+          "trial_dir": "eval/results/base-dsh-creator-30/chess-best-move__vHZS5Wm",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 62.58,
+          "verifier_sec": 10.7,
+          "input_tokens": 64006,
+          "cached_tokens": 57957,
+          "output_tokens": 4569,
+          "cache_hit_rate": 0.9055,
+          "has_trajectory": true,
+          "agent_steps": 7,
+          "total_tool_calls": 6,
+          "tool_counts": {
+            "bash": 2,
+            "glob": 1,
+            "read": 1,
+            "read_image": 1,
+            "write": 1
+          }
+        },
+        "codex": {
+          "trial_name": "chess-best-move__jtkxVTt",
+          "trial_dir": "eval/results/ref-codex-30/chess-best-move__jtkxVTt",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 58.25,
+          "verifier_sec": 10.73,
+          "input_tokens": 35934,
+          "cached_tokens": 30691,
+          "output_tokens": 4678,
+          "cache_hit_rate": 0.8541,
+          "has_trajectory": true,
+          "agent_steps": 3,
+          "total_tool_calls": 2,
+          "tool_counts": {
+            "exec": 2
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "chess-best-move__6T2ZfNA",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/chess-best-move__6T2ZfNA",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 167.65,
+          "verifier_sec": 10.16,
+          "input_tokens": 266972,
+          "cached_tokens": 245893,
+          "output_tokens": 7222,
+          "cache_hit_rate": 0.921,
+          "has_trajectory": true,
+          "agent_steps": 17,
+          "total_tool_calls": 16,
+          "tool_counts": {
+            "exec": 14,
+            "wait": 2
+          }
+        }
+      }
+    },
+    {
+      "rank": 26,
+      "task_name": "embedding-drift-monitor",
+      "subset": "tb4",
+      "category": "ML",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "embedding-drift-monitor__MtZV2xv",
+          "trial_dir": "eval/results/base-dsh-creator-30/embedding-drift-monitor__MtZV2xv",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 644.64,
+          "verifier_sec": 119.25,
+          "input_tokens": 1266179,
+          "cached_tokens": 1215642,
+          "output_tokens": 33001,
+          "cache_hit_rate": 0.9601,
+          "has_trajectory": true,
+          "agent_steps": 38,
+          "total_tool_calls": 66,
+          "tool_counts": {
+            "read": 20,
+            "bash": 13,
+            "edit": 9,
+            "write": 8,
+            "glob": 4,
+            "todo_write": 3,
+            "job_list": 2,
+            "create_goal": 1,
+            "get_goal": 1,
+            "grep": 1,
+            "job_kill": 1,
+            "job_output": 1,
+            "subagent_fork": 1,
+            "update_goal": 1
+          }
+        },
+        "codex": {
+          "trial_name": "embedding-drift-monitor__K9U5z7L",
+          "trial_dir": "eval/results/ref-codex-30/embedding-drift-monitor__K9U5z7L",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 431.44,
+          "verifier_sec": 118.53,
+          "input_tokens": 1118954,
+          "cached_tokens": 1074262,
+          "output_tokens": 35359,
+          "cache_hit_rate": 0.9601,
+          "has_trajectory": true,
+          "agent_steps": 35,
+          "total_tool_calls": 34,
+          "tool_counts": {
+            "exec": 34
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "embedding-drift-monitor__o6Pkqqc",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/embedding-drift-monitor__o6Pkqqc",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 321.68,
+          "verifier_sec": 14.07,
+          "input_tokens": 957997,
+          "cached_tokens": 919957,
+          "output_tokens": 27989,
+          "cache_hit_rate": 0.9603,
+          "has_trajectory": true,
+          "agent_steps": 32,
+          "total_tool_calls": 31,
+          "tool_counts": {
+            "exec": 31
+          }
+        }
+      }
+    },
+    {
+      "rank": 27,
+      "task_name": "code-from-image",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "multimodal_and_reasoning",
+      "effective_eval_timeout_sec": 1200,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "code-from-image__YmRYNsA",
+          "trial_dir": "eval/results/base-dsh-creator-30/code-from-image__YmRYNsA",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 29.22,
+          "verifier_sec": 8.06,
+          "input_tokens": 58155,
+          "cached_tokens": 54397,
+          "output_tokens": 1364,
+          "cache_hit_rate": 0.9354,
+          "has_trajectory": true,
+          "agent_steps": 7,
+          "total_tool_calls": 6,
+          "tool_counts": {
+            "bash": 3,
+            "read": 1,
+            "read_image": 1,
+            "write": 1
+          }
+        },
+        "codex": {
+          "trial_name": "code-from-image__tqxdv4N",
+          "trial_dir": "eval/results/ref-codex-30/code-from-image__tqxdv4N",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 25.0,
+          "verifier_sec": 9.82,
+          "input_tokens": 59375,
+          "cached_tokens": 56194,
+          "output_tokens": 1409,
+          "cache_hit_rate": 0.9464,
+          "has_trajectory": true,
+          "agent_steps": 5,
+          "total_tool_calls": 4,
+          "tool_counts": {
+            "exec": 4
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "code-from-image__t5oYhst",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/code-from-image__t5oYhst",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 16.41,
+          "verifier_sec": 7.09,
+          "input_tokens": 43514,
+          "cached_tokens": 40123,
+          "output_tokens": 791,
+          "cache_hit_rate": 0.9221,
+          "has_trajectory": true,
+          "agent_steps": 4,
+          "total_tool_calls": 3,
+          "tool_counts": {
+            "exec": 3
+          }
+        }
+      }
+    },
+    {
+      "rank": 28,
+      "task_name": "mvcc-lsm-compaction",
+      "subset": "tb4",
+      "category": "Software",
+      "dimension": "regression_guard_and_storage_cpp",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "mvcc-lsm-compaction__zBYX5jX",
+          "trial_dir": "eval/results/base-dsh-creator-30/mvcc-lsm-compaction__zBYX5jX",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 96.49,
+          "verifier_sec": 281.13,
+          "input_tokens": 235978,
+          "cached_tokens": 220314,
+          "output_tokens": 5447,
+          "cache_hit_rate": 0.9336,
+          "has_trajectory": true,
+          "agent_steps": 16,
+          "total_tool_calls": 32,
+          "tool_counts": {
+            "read": 16,
+            "bash": 6,
+            "todo_write": 4,
+            "edit": 3,
+            "create_goal": 1,
+            "glob": 1,
+            "update_goal": 1
+          }
+        },
+        "codex": {
+          "trial_name": "mvcc-lsm-compaction__rBTk8N3",
+          "trial_dir": "eval/results/ref-codex-30/mvcc-lsm-compaction__rBTk8N3",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 218.92,
+          "verifier_sec": 271.07,
+          "input_tokens": 351265,
+          "cached_tokens": 323734,
+          "output_tokens": 15845,
+          "cache_hit_rate": 0.9216,
+          "has_trajectory": true,
+          "agent_steps": 13,
+          "total_tool_calls": 12,
+          "tool_counts": {
+            "exec": 12
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "mvcc-lsm-compaction__3ZXzH33",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/mvcc-lsm-compaction__3ZXzH33",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 134.01,
+          "verifier_sec": 274.05,
+          "input_tokens": 193767,
+          "cached_tokens": 164067,
+          "output_tokens": 11939,
+          "cache_hit_rate": 0.8467,
+          "has_trajectory": true,
+          "agent_steps": 9,
+          "total_tool_calls": 8,
+          "tool_counts": {
+            "exec": 8
+          }
+        }
+      }
+    },
+    {
+      "rank": 29,
+      "task_name": "dna-insert",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "regression_guard_and_storage_cpp",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "dna-insert__2yWDr6s",
+          "trial_dir": "eval/results/base-dsh-creator-30/dna-insert__2yWDr6s",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 202.65,
+          "verifier_sec": 20.9,
+          "input_tokens": 434746,
+          "cached_tokens": 398565,
+          "output_tokens": 19613,
+          "cache_hit_rate": 0.9168,
+          "has_trajectory": true,
+          "agent_steps": 19,
+          "total_tool_calls": 26,
+          "tool_counts": {
+            "bash": 10,
+            "glob": 6,
+            "web_fetch": 3,
+            "read": 2,
+            "todo_write": 2,
+            "grep": 1,
+            "present": 1,
+            "write": 1
+          }
+        },
+        "codex": {
+          "trial_name": "dna-insert__xJtFUqT",
+          "trial_dir": "eval/results/ref-codex-30/dna-insert__xJtFUqT",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 235.96,
+          "verifier_sec": 14.56,
+          "input_tokens": 543208,
+          "cached_tokens": 517705,
+          "output_tokens": 17661,
+          "cache_hit_rate": 0.9531,
+          "has_trajectory": true,
+          "agent_steps": 24,
+          "total_tool_calls": 23,
+          "tool_counts": {
+            "exec": 23
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "dna-insert__Qg7kUj8",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/dna-insert__Qg7kUj8",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 193.53,
+          "verifier_sec": 12.46,
+          "input_tokens": 391112,
+          "cached_tokens": 365189,
+          "output_tokens": 16439,
+          "cache_hit_rate": 0.9337,
+          "has_trajectory": true,
+          "agent_steps": 19,
+          "total_tool_calls": 18,
+          "tool_counts": {
+            "exec": 18
+          }
+        }
+      }
+    },
+    {
+      "rank": 30,
+      "task_name": "video-processing",
+      "subset": "tb21",
+      "category": "video-processing",
+      "dimension": "regression_guard_and_storage_cpp",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "dsh-creator": {
+          "trial_name": "video-processing__RG4vaU3",
+          "trial_dir": "eval/results/base-dsh-creator-30/video-processing__RG4vaU3",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 429.13,
+          "verifier_sec": 10.97,
+          "input_tokens": 1726355,
+          "cached_tokens": 1665893,
+          "output_tokens": 27345,
+          "cache_hit_rate": 0.965,
+          "has_trajectory": true,
+          "agent_steps": 41,
+          "total_tool_calls": 40,
+          "tool_counts": {
+            "bash": 21,
+            "read_image": 5,
+            "glob": 4,
+            "todo_write": 4,
+            "edit": 2,
+            "read": 2,
+            "present": 1,
+            "write": 1
+          }
+        },
+        "codex": {
+          "trial_name": "video-processing__df8TLPo",
+          "trial_dir": "eval/results/ref-codex-30/video-processing__df8TLPo",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 401.36,
+          "verifier_sec": 12.96,
+          "input_tokens": 850205,
+          "cached_tokens": 798560,
+          "output_tokens": 28604,
+          "cache_hit_rate": 0.9393,
+          "has_trajectory": true,
+          "agent_steps": 22,
+          "total_tool_calls": 21,
+          "tool_counts": {
+            "exec": 21
+          }
+        },
+        "dsh-codex-pure": {
+          "trial_name": "video-processing__MZoLzwL",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/video-processing__MZoLzwL",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 330.79,
+          "verifier_sec": 10.7,
+          "input_tokens": 1086411,
+          "cached_tokens": 1033316,
+          "output_tokens": 26438,
+          "cache_hit_rate": 0.9511,
+          "has_trajectory": true,
+          "agent_steps": 31,
+          "total_tool_calls": 30,
+          "tool_counts": {
+            "exec": 30
+          }
+        }
+      }
+    }
+  ]
+}

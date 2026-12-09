@@ -1,0 +1,20 @@
+# dsh-openviking-enhance bundle patch: inserts the dual-face plugin row into the
+# profile roster. Applied as a profile bundle layer (the `dsh.bundle.patch`
+# manifest field) over dsh-base.
+#
+# One row covers both halves: the node half (exports ".") runs in the host
+# process and owns the OpenViking HTTP reads; the `dsh.client` declaration in
+# package.json makes the browser half (exports "./client", served at
+# /plugins/<id>/client.js) load in the web GUI and register these seats:
+#   - sidebar.panellist + keyed `main`  → the OpenViking Studio panel
+#   - conversation.composer.dock        → the per-session commit status pill
+#   - sidebar.right.pane.tab            → the recall and Memory health tabs
+#   - conversation.chat.turnTail        → the per-turn memory-sources explanation
+#   - plugins.row.config                → this plugin's settings form
+#   - plugins.detail.section            → the compact health summary
+#
+# Reload the app (or the profile) after changing this row; the loader reads the
+# patch at boot.
+- insert:
+    - id: openviking-enhance
+      name: 'dsh-openviking-enhance'

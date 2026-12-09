@@ -1,0 +1,184 @@
+[
+  {
+    "description": "Read the contents of a text, image, pdf, video, or audio file. Each read returns at most 800 lines or 46080 bytes.",
+    "name": "read_file",
+    "parametersJsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "ByteOffset": {
+          "description": "Byte offset into the line range. Use to continue reading when content is truncated by the byte limit.",
+          "type": "integer"
+        },
+        "EndLine": {
+          "description": "End line to read (inclusive). Omit to read until the end of the file, within the per-read limits.",
+          "type": "integer"
+        },
+        "Path": {
+          "description": "The absolute path of the file to read.",
+          "type": "string"
+        },
+        "StartLine": {
+          "description": "Start line to read (inclusive). Omit to read from the beginning of the file.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "Path"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "description": "Performs a web search for a given query. Returns a summary of relevant information along with URL citations.",
+    "name": "search_web",
+    "parametersJsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "domain": {
+          "description": "Optional domain to recommend the search prioritize",
+          "type": "string"
+        },
+        "query": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "description": "Execute a command in the workspace. Operating System: linux. Shell: bash. Each command runs in a new session (working directory changes and environment variables do not persist across calls). Commands that do not finish within the specified wait time continue running in the background as tasks; the system will notify you when they finish, so do not poll their status or set timers to check on them.",
+    "name": "run_command",
+    "parametersJsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "CommandLine": {
+          "description": "The exact command line string to execute.",
+          "type": "string"
+        },
+        "IsDaemon": {
+          "description": "Set to true for long-running support processes that are meant to keep running in the background indefinitely and are not expected to finish on their own (e.g., dev servers, file watchers, tunnels). Leave false (the default) for normal commands that are expected to terminate.",
+          "type": "boolean"
+        },
+        "WaitMsBeforeAsync": {
+          "description": "Milliseconds to wait for the command to finish before backgrounding it (500 to 10000). Set to a larger value (e.g. 5000-10000) for commands expected to finish synchronously; set to 500 for commands intended to run in the background.",
+          "type": "integer"
+        },
+        "toolSummary": {
+          "description": "Brief 2-5 word noun phrase describing the command task. Capitalize like a sentence. Some examples: 'Git status check', 'Unit test execution', 'Package build', 'Dev server startup'.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "CommandLine",
+        "toolSummary",
+        "WaitMsBeforeAsync"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "description": "Send a message to another agent, such as a subagent or a peer. Not a channel to the user.",
+    "name": "send_message",
+    "parametersJsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "Message": {
+          "description": "Content of the message.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "Recipient": {
+          "description": "Conversation ID of the agent to message.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "Recipient",
+        "Message"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "description": "Schedule a one-shot timer (DurationSeconds) or a recurring cron job (CronExpression) that notifies you via Prompt. This tool call runs as a background task and returns immediately; end your turn (call no more tools) to wait for notifications. A timer with a TimerCondition is cancelled early by a matching message, which is itself your wakeup. Set IsDaemon only for a cron that should keep firing after the current task is done. Set ExactTiming only when a cron must fire at the exact wall-clock time without jitter. Use the manage_task tool to cancel active schedules, and never use a shell sleep command as a timer.",
+    "name": "schedule",
+    "parametersJsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "CronExpression": {
+          "description": "Standard 5-field cron expression for a recurring schedule (e.g. '*/5 * * * *' for every 5 minutes). Mutually exclusive with DurationSeconds.",
+          "type": "string"
+        },
+        "DurationSeconds": {
+          "description": "Seconds to wait for a one-shot timer. Mutually exclusive with CronExpression.",
+          "type": "integer"
+        },
+        "ExactTiming": {
+          "description": "Cron only. Set true only when the user explicitly requires the schedule to fire at the exact wall-clock time without jitter. Leave false (the default) for polling, monitoring, or periodic tasks so triggers are jittered to avoid load spikes.",
+          "type": "boolean"
+        },
+        "IsDaemon": {
+          "description": "Cron only. Set true only for an independent standing job that should keep firing after the current task is done.",
+          "type": "boolean"
+        },
+        "MaxIterations": {
+          "description": "Cron only. Maximum number of triggers before the schedule stops; defaults to unlimited.",
+          "type": "integer"
+        },
+        "Prompt": {
+          "description": "Message sent to you as a high-priority notification when the timer fires or the cron triggers.",
+          "type": "string"
+        },
+        "TimerCondition": {
+          "description": "Timer only. Cancels the timer early when a matching message arrives: 'never' (default), 'any' (any message), or a sender ID (a message from that subagent or background task).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "Prompt"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "description": "Manage the background tasks of this conversation: 'list' the running tasks, check a task's 'status' and recent log output, 'send_input' to a running task, or 'kill' one. Refer to tasks by the TaskId that 'list' reports; keep task references human-readable when talking to the user.",
+    "name": "manage_task",
+    "parametersJsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "Action": {
+          "description": "'list' reports the running tasks; the other actions operate on the task named in TaskId.",
+          "enum": [
+            "list",
+            "kill",
+            "status",
+            "send_input"
+          ],
+          "type": "string"
+        },
+        "Input": {
+          "description": "Input to deliver to the task. Required for 'send_input'.",
+          "type": "string"
+        },
+        "TaskId": {
+          "description": "Task to manage, as reported by 'list'. Required for 'kill', 'status' and 'send_input'.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "Action"
+      ],
+      "type": "object"
+    }
+  }
+]

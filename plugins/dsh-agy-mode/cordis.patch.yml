@@ -1,0 +1,52 @@
+# Web / Desktop bundle patch for @local/dsh-agy-mode:
+# 1. `agy-mode-ui` (`@local/dsh-agy-mode`): lightweight Host entry registering `./client.js`
+#    into the Web client bundle graph (rendering the Composer `Plan` mode switch ONLY when `agentPreset === "agy"`).
+# 2. `preset-agy` (`@deepseek-ai/dsh-agent-preset`): strictly isolated Antigravity (`agy 1.5.9`) agent preset
+#    alongside `standard` / `cordis` / `codex` — ZERO changes to global model dropdowns or other presets!
+
+- insert:
+    - id: agy-mode-ui
+      name: '@local/dsh-agy-mode'
+      disabled: !!js "!['web', 'desktop'].includes(ctx.get('profileContext')?.name ?? 'web')"
+
+    - id: preset-agy
+      name: '@deepseek-ai/dsh-agent-preset'
+      disabled: !!js "!['web', 'desktop'].includes(ctx.get('profileContext')?.name ?? 'web')"
+      config:
+        id: agy
+        name: Antigravity
+        description: 1:1 verbatim Google Antigravity CLI (agy 1.5.9) replica — 14 native Cortex tools, 800-line/45KiB multimodal read_file, IsDaemon tasks, and reactive wakeup.
+        order: 6
+        plugins:
+          - id: agy
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+                config:
+                  thresholdRatio: 0.85
+                  headroomTokens: 65536
+                  retainTokens: 16384
+                  maxTokens: 32768
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 64000
+                  headChars: 30000
+                  tailChars: 30000
+              - id: agy-mode
+                name: '@local/dsh-agy-mode/preset'
+                config:
+                  enablePlanToggle: true
+                  defaultAgentMode: !!js process.env.AGY_AGENT_MODE ?? 'auto'
+                  enableSkills: !!js "process.env.AGY_DISABLE_SKILLS === '1' ? false : true"
+                  enableCompactionHook: true
+                  restrictGlobalTools: !!js "process.env.AGY_RESTRICT_GLOBAL_TOOLS === '1'"
+                  maxPromptImages: !!js "Number(process.env.AGY_MAX_PROMPT_IMAGES ?? 15)"
+                  jsonSchema: !!js process.env.AGY_JSON_SCHEMA ?? null

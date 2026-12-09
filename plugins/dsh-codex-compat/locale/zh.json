@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Codex 宿主内置工具兼容桥接",
+    "description": "在不修改 dsh-codex-mode 的前提下，将 DSH 自带工具（当前包含定时任务工具 schedule_create/list/view/edit）兼容接入 Codex (codex) 预设。"
+  }
+}

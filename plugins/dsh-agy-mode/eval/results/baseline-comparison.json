@@ -1,0 +1,2729 @@
+{
+  "generated_at": "2026-11-16T12:20:50.044630Z",
+  "dataset": "frontier-harness-eval/frontier-harness-eval@v1.1.0",
+  "task_count": 30,
+  "protocol": {
+    "base_url_host": "http://localhost:4141/v1",
+    "base_url_container_openai": "http://host.docker.internal:4141/v1",
+    "base_url_container_gemini_bridge": "http://host.docker.internal:4142",
+    "api_protocol_dsh": "openai-completions (/v1/chat/completions)",
+    "api_protocol_agy_native": "gemini-v1beta (:streamGenerateContent / :generateContent) <-> openai-completions via eval/gemini-bridge-proxy.mjs",
+    "api_key": "sk-1234",
+    "model": "gemini-4-hydrogen",
+    "reasoning_effort": "xhigh",
+    "temperature": "model-default (gemini-4-hydrogen xhigh reasoning)",
+    "sandbox_and_approvals": "disabled inside isolated Docker task container (--dangerously-skip-permissions for agy; --permission-mode danger-full-access --approval-policy never for DSH)",
+    "max_agent_timeout_sec": 1800,
+    "max_concurrent_trials": 6,
+    "attempts_per_task": 1
+  },
+  "runs": {
+    "agy-native": {
+      "job_dir": "eval/results/ref-agy-hydrogen-30",
+      "aggregate": {
+        "completed_trials": 30,
+        "valid_trials": 30,
+        "non_zero_token_trials": 30,
+        "passes": 27,
+        "pass_rate": 0.9,
+        "timeouts": 1,
+        "timeout_rate": 0.0333,
+        "job_wall_sec": 6161.25,
+        "median_agent_sec": 517.1,
+        "mean_agent_sec": 613.1,
+        "p90_agent_sec": 1019.98,
+        "sum_agent_sec": 18392.11,
+        "mean_sec_per_step": 13.57,
+        "co_passed_vs_first_job": {
+          "count": 27,
+          "cand_median_sec": 501.49,
+          "ref_median_sec": 501.49,
+          "median_ratio_vs_ref": 1.0,
+          "geomean_ratio_vs_ref": 1.0
+        },
+        "total_input_tokens": 130511467,
+        "total_cached_tokens": 123609303,
+        "total_output_tokens": 2022262,
+        "overall_cache_hit_rate": 0.9471,
+        "total_agent_steps": 1355,
+        "total_tool_calls": 1612,
+        "tool_usage_breakdown": {
+          "run_command": 862,
+          "read_file": 408,
+          "manage_task": 196,
+          "edit_file": 61,
+          "write_file": 54,
+          "schedule": 24,
+          "search_web": 7
+        }
+      }
+    },
+    "dsh-creator": {
+      "job_dir": "eval/results/base-dsh-creator-hydrogen-30",
+      "aggregate": {
+        "completed_trials": 30,
+        "valid_trials": 30,
+        "non_zero_token_trials": 29,
+        "passes": 15,
+        "pass_rate": 0.5,
+        "timeouts": 2,
+        "timeout_rate": 0.0667,
+        "job_wall_sec": 5099.27,
+        "median_agent_sec": 815.1,
+        "mean_agent_sec": 745.2,
+        "p90_agent_sec": 1375.41,
+        "sum_agent_sec": 22356.06,
+        "mean_sec_per_step": 14.32,
+        "co_passed_vs_first_job": {
+          "count": 15,
+          "cand_median_sec": 873.15,
+          "ref_median_sec": 478.13,
+          "median_ratio_vs_ref": 1.1096,
+          "geomean_ratio_vs_ref": 1.1137
+        },
+        "total_input_tokens": 171463076,
+        "total_cached_tokens": 163175774,
+        "total_output_tokens": 1943123,
+        "overall_cache_hit_rate": 0.9517,
+        "total_agent_steps": 1561,
+        "total_tool_calls": 2228,
+        "tool_usage_breakdown": {
+          "bash": 1083,
+          "read": 591,
+          "edit": 266,
+          "web_fetch": 135,
+          "job_output": 39,
+          "glob": 30,
+          "write": 27,
+          "read_image": 25,
+          "todo_write": 10,
+          "grep": 9,
+          "job_kill": 9,
+          "job_list": 3,
+          "present": 1
+        }
+      }
+    },
+    "dsh-codex-ref": {
+      "job_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30",
+      "aggregate": {
+        "completed_trials": 30,
+        "valid_trials": 30,
+        "non_zero_token_trials": 29,
+        "passes": 19,
+        "pass_rate": 0.6333,
+        "timeouts": 1,
+        "timeout_rate": 0.0333,
+        "job_wall_sec": 3752.12,
+        "median_agent_sec": 618.2,
+        "mean_agent_sec": 596.0,
+        "p90_agent_sec": 1116.31,
+        "sum_agent_sec": 17880.87,
+        "mean_sec_per_step": 10.82,
+        "co_passed_vs_first_job": {
+          "count": 19,
+          "cand_median_sec": 659.33,
+          "ref_median_sec": 491.57,
+          "median_ratio_vs_ref": 1.3454,
+          "geomean_ratio_vs_ref": 1.1915
+        },
+        "total_input_tokens": 134007831,
+        "total_cached_tokens": 128806176,
+        "total_output_tokens": 1725882,
+        "overall_cache_hit_rate": 0.9612,
+        "total_agent_steps": 1653,
+        "total_tool_calls": 1639,
+        "tool_usage_breakdown": {
+          "exec_command": 1376,
+          "write_stdin": 140,
+          "apply_patch": 107,
+          "view_image": 16
+        }
+      }
+    }
+  },
+  "by_dimension": {
+    "daemon_and_interactive_pty": {
+      "task_count": 4,
+      "runs": {
+        "agy-native": {
+          "passes": 4,
+          "total": 4,
+          "pass_rate": 1.0
+        },
+        "dsh-creator": {
+          "passes": 3,
+          "total": 4,
+          "pass_rate": 0.75
+        },
+        "dsh-codex-ref": {
+          "passes": 3,
+          "total": 4,
+          "pass_rate": 0.75
+        }
+      }
+    },
+    "multi_file_build_and_cli": {
+      "task_count": 5,
+      "runs": {
+        "agy-native": {
+          "passes": 4,
+          "total": 5,
+          "pass_rate": 0.8
+        },
+        "dsh-creator": {
+          "passes": 3,
+          "total": 5,
+          "pass_rate": 0.6
+        },
+        "dsh-codex-ref": {
+          "passes": 4,
+          "total": 5,
+          "pass_rate": 0.8
+        }
+      }
+    },
+    "test_repair_and_algorithmic_loop": {
+      "task_count": 5,
+      "runs": {
+        "agy-native": {
+          "passes": 4,
+          "total": 5,
+          "pass_rate": 0.8
+        },
+        "dsh-creator": {
+          "passes": 2,
+          "total": 5,
+          "pass_rate": 0.4
+        },
+        "dsh-codex-ref": {
+          "passes": 2,
+          "total": 5,
+          "pass_rate": 0.4
+        }
+      }
+    },
+    "large_file_and_patch_efficiency": {
+      "task_count": 3,
+      "runs": {
+        "agy-native": {
+          "passes": 3,
+          "total": 3,
+          "pass_rate": 1.0
+        },
+        "dsh-creator": {
+          "passes": 2,
+          "total": 3,
+          "pass_rate": 0.6667
+        },
+        "dsh-codex-ref": {
+          "passes": 2,
+          "total": 3,
+          "pass_rate": 0.6667
+        }
+      }
+    },
+    "complex_patch_and_multi_file_debug": {
+      "task_count": 5,
+      "runs": {
+        "agy-native": {
+          "passes": 5,
+          "total": 5,
+          "pass_rate": 1.0
+        },
+        "dsh-creator": {
+          "passes": 1,
+          "total": 5,
+          "pass_rate": 0.2
+        },
+        "dsh-codex-ref": {
+          "passes": 4,
+          "total": 5,
+          "pass_rate": 0.8
+        }
+      }
+    },
+    "scientific_and_data_pipeline": {
+      "task_count": 3,
+      "runs": {
+        "agy-native": {
+          "passes": 3,
+          "total": 3,
+          "pass_rate": 1.0
+        },
+        "dsh-creator": {
+          "passes": 2,
+          "total": 3,
+          "pass_rate": 0.6667
+        },
+        "dsh-codex-ref": {
+          "passes": 1,
+          "total": 3,
+          "pass_rate": 0.3333
+        }
+      }
+    },
+    "multimodal_and_reasoning": {
+      "task_count": 2,
+      "runs": {
+        "agy-native": {
+          "passes": 2,
+          "total": 2,
+          "pass_rate": 1.0
+        },
+        "dsh-creator": {
+          "passes": 2,
+          "total": 2,
+          "pass_rate": 1.0
+        },
+        "dsh-codex-ref": {
+          "passes": 2,
+          "total": 2,
+          "pass_rate": 1.0
+        }
+      }
+    },
+    "regression_guard_and_storage_cpp": {
+      "task_count": 3,
+      "runs": {
+        "agy-native": {
+          "passes": 2,
+          "total": 3,
+          "pass_rate": 0.6667
+        },
+        "dsh-creator": {
+          "passes": 0,
+          "total": 3,
+          "pass_rate": 0.0
+        },
+        "dsh-codex-ref": {
+          "passes": 1,
+          "total": 3,
+          "pass_rate": 0.3333
+        }
+      }
+    }
+  },
+  "per_task": [
+    {
+      "rank": 1,
+      "task_name": "hf-model-inference",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": {
+          "trial_name": "hf-model-inference__LEx4863",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/hf-model-inference__LEx4863",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 194.98,
+          "verifier_sec": 8.86,
+          "input_tokens": 508652,
+          "cached_tokens": 406374,
+          "output_tokens": 15780,
+          "cache_hit_rate": 0.7989,
+          "has_trajectory": true,
+          "agent_steps": 21,
+          "total_tool_calls": 24,
+          "tool_counts": {
+            "run_command": 14,
+            "manage_task": 5,
+            "read_file": 3,
+            "edit_file": 1,
+            "write_file": 1
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "hf-model-inference__u8CBSJx",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/hf-model-inference__u8CBSJx",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 190.38,
+          "verifier_sec": 8.88,
+          "input_tokens": 325917,
+          "cached_tokens": 278746,
+          "output_tokens": 11103,
+          "cache_hit_rate": 0.8553,
+          "has_trajectory": true,
+          "agent_steps": 20,
+          "total_tool_calls": 21,
+          "tool_counts": {
+            "bash": 14,
+            "read": 3,
+            "edit": 2,
+            "glob": 1,
+            "write": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "hf-model-inference__bvHQxFT",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/hf-model-inference__bvHQxFT",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 147.86,
+          "verifier_sec": 9.35,
+          "input_tokens": 245551,
+          "cached_tokens": 201192,
+          "output_tokens": 8608,
+          "cache_hit_rate": 0.8193,
+          "has_trajectory": true,
+          "agent_steps": 18,
+          "total_tool_calls": 17,
+          "tool_counts": {
+            "exec_command": 13,
+            "apply_patch": 2,
+            "write_stdin": 2
+          }
+        }
+      }
+    },
+    {
+      "rank": 2,
+      "task_name": "kv-store-grpc",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": {
+          "trial_name": "kv-store-grpc__3mfyLLj",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/kv-store-grpc__3mfyLLj",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 177.43,
+          "verifier_sec": 4.15,
+          "input_tokens": 491548,
+          "cached_tokens": 435509,
+          "output_tokens": 22583,
+          "cache_hit_rate": 0.886,
+          "has_trajectory": true,
+          "agent_steps": 19,
+          "total_tool_calls": 19,
+          "tool_counts": {
+            "run_command": 13,
+            "read_file": 4,
+            "write_file": 2
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "kv-store-grpc__ebrNhgn",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/kv-store-grpc__ebrNhgn",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 100.1,
+          "verifier_sec": 4.08,
+          "input_tokens": 216437,
+          "cached_tokens": 175979,
+          "output_tokens": 10467,
+          "cache_hit_rate": 0.8131,
+          "has_trajectory": true,
+          "agent_steps": 16,
+          "total_tool_calls": 17,
+          "tool_counts": {
+            "bash": 12,
+            "read": 2,
+            "write": 2,
+            "glob": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "kv-store-grpc__xWcep3o",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/kv-store-grpc__xWcep3o",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 101.37,
+          "verifier_sec": 3.95,
+          "input_tokens": 177394,
+          "cached_tokens": 142205,
+          "output_tokens": 10864,
+          "cache_hit_rate": 0.8016,
+          "has_trajectory": true,
+          "agent_steps": 15,
+          "total_tool_calls": 14,
+          "tool_counts": {
+            "exec_command": 12,
+            "apply_patch": 2
+          }
+        }
+      }
+    },
+    {
+      "rank": 3,
+      "task_name": "pypi-server",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": {
+          "trial_name": "pypi-server__2dsRfWJ",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/pypi-server__2dsRfWJ",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 198.28,
+          "verifier_sec": 6.7,
+          "input_tokens": 850276,
+          "cached_tokens": 765544,
+          "output_tokens": 20127,
+          "cache_hit_rate": 0.9003,
+          "has_trajectory": true,
+          "agent_steps": 26,
+          "total_tool_calls": 26,
+          "tool_counts": {
+            "run_command": 23,
+            "write_file": 2,
+            "read_file": 1
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "pypi-server__Nr9CPXn",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/pypi-server__Nr9CPXn",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 160.23,
+          "verifier_sec": 6.51,
+          "input_tokens": 559308,
+          "cached_tokens": 475165,
+          "output_tokens": 11906,
+          "cache_hit_rate": 0.8496,
+          "has_trajectory": true,
+          "agent_steps": 38,
+          "total_tool_calls": 39,
+          "tool_counts": {
+            "bash": 27,
+            "todo_write": 5,
+            "write": 4,
+            "read": 3
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "pypi-server__nuRYd7b",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/pypi-server__nuRYd7b",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 112.56,
+          "verifier_sec": 6.78,
+          "input_tokens": 566487,
+          "cached_tokens": 487634,
+          "output_tokens": 3894,
+          "cache_hit_rate": 0.8608,
+          "has_trajectory": true,
+          "agent_steps": 34,
+          "total_tool_calls": 33,
+          "tool_counts": {
+            "exec_command": 31,
+            "apply_patch": 2
+          }
+        }
+      }
+    },
+    {
+      "rank": 4,
+      "task_name": "pytorch-model-cli",
+      "subset": "tb21",
+      "category": "model-training",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": {
+          "trial_name": "pytorch-model-cli__6cPEXpf",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/pytorch-model-cli__6cPEXpf",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 447.08,
+          "verifier_sec": 80.16,
+          "input_tokens": 2139811,
+          "cached_tokens": 2009953,
+          "output_tokens": 58495,
+          "cache_hit_rate": 0.9393,
+          "has_trajectory": true,
+          "agent_steps": 35,
+          "total_tool_calls": 37,
+          "tool_counts": {
+            "run_command": 28,
+            "read_file": 7,
+            "manage_task": 1,
+            "write_file": 1
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "pytorch-model-cli__gUTy3Wd",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/pytorch-model-cli__gUTy3Wd",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.19,
+          "verifier_sec": 71.45,
+          "input_tokens": 6697767,
+          "cached_tokens": 6345381,
+          "output_tokens": 115398,
+          "cache_hit_rate": 0.9474,
+          "has_trajectory": true,
+          "agent_steps": 72,
+          "total_tool_calls": 83,
+          "tool_counts": {
+            "bash": 69,
+            "read": 10,
+            "glob": 1,
+            "job_output": 1,
+            "read_image": 1,
+            "write": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "pytorch-model-cli__zuo2Fka",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/pytorch-model-cli__zuo2Fka",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 160.65,
+          "verifier_sec": 82.12,
+          "input_tokens": 791390,
+          "cached_tokens": 715744,
+          "output_tokens": 16779,
+          "cache_hit_rate": 0.9044,
+          "has_trajectory": true,
+          "agent_steps": 28,
+          "total_tool_calls": 27,
+          "tool_counts": {
+            "exec_command": 23,
+            "apply_patch": 3,
+            "write_stdin": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 5,
+      "task_name": "adaptive-rejection-sampler",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": {
+          "trial_name": "adaptive-rejection-sampler__TnyJqWV",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/adaptive-rejection-sampler__TnyJqWV",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 845.06,
+          "verifier_sec": 13.94,
+          "input_tokens": 4264525,
+          "cached_tokens": 4065449,
+          "output_tokens": 117084,
+          "cache_hit_rate": 0.9533,
+          "has_trajectory": true,
+          "agent_steps": 39,
+          "total_tool_calls": 38,
+          "tool_counts": {
+            "run_command": 16,
+            "edit_file": 11,
+            "read_file": 9,
+            "search_web": 1,
+            "write_file": 1
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "adaptive-rejection-sampler__2KvR7uq",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/adaptive-rejection-sampler__2KvR7uq",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.17,
+          "verifier_sec": 13.57,
+          "input_tokens": 1386626,
+          "cached_tokens": 1222927,
+          "output_tokens": 135078,
+          "cache_hit_rate": 0.8819,
+          "has_trajectory": true,
+          "agent_steps": 25,
+          "total_tool_calls": 25,
+          "tool_counts": {
+            "bash": 12,
+            "read": 6,
+            "edit": 5,
+            "todo_write": 1,
+            "write": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "adaptive-rejection-sampler__yYTjuhE",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/adaptive-rejection-sampler__yYTjuhE",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'Your task is to implement an adaptive-rejection sampler as described in Gilks et al. (1992). \n\n1. Your solution should allow the",
+          "agent_sec": 342.38,
+          "verifier_sec": 10.3,
+          "input_tokens": 90064,
+          "cached_tokens": 62441,
+          "output_tokens": 65960,
+          "cache_hit_rate": 0.6933,
+          "has_trajectory": true,
+          "agent_steps": 6,
+          "total_tool_calls": 5,
+          "tool_counts": {
+            "exec_command": 4,
+            "write_stdin": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 6,
+      "task_name": "gcode-to-text",
+      "subset": "tb21",
+      "category": "file-operations",
+      "dimension": "large_file_and_patch_efficiency",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": {
+          "trial_name": "gcode-to-text__pnXoeUb",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/gcode-to-text__pnXoeUb",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 399.45,
+          "verifier_sec": 6.85,
+          "input_tokens": 1604858,
+          "cached_tokens": 1305261,
+          "output_tokens": 46774,
+          "cache_hit_rate": 0.8133,
+          "has_trajectory": true,
+          "agent_steps": 31,
+          "total_tool_calls": 42,
+          "tool_counts": {
+            "run_command": 21,
+            "read_file": 20,
+            "write_file": 1
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "gcode-to-text__iSbWtoX",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/gcode-to-text__iSbWtoX",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'I have provided a file called text.gcode. This is a gcode file for a Prusa MK4s. I'\"'\"'m trying to print some text onto an exist",
+          "agent_sec": 378.91,
+          "verifier_sec": 7.2,
+          "input_tokens": 2699027,
+          "cached_tokens": 2446171,
+          "output_tokens": 37542,
+          "cache_hit_rate": 0.9063,
+          "has_trajectory": true,
+          "agent_steps": 34,
+          "total_tool_calls": 34,
+          "tool_counts": {
+            "bash": 23,
+            "read": 5,
+            "read_image": 4,
+            "glob": 1,
+            "grep": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "gcode-to-text__M3tT98J",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/gcode-to-text__M3tT98J",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 777.43,
+          "verifier_sec": 6.63,
+          "input_tokens": 6658885,
+          "cached_tokens": 6426844,
+          "output_tokens": 113480,
+          "cache_hit_rate": 0.9652,
+          "has_trajectory": true,
+          "agent_steps": 63,
+          "total_tool_calls": 62,
+          "tool_counts": {
+            "exec_command": 62
+          }
+        }
+      }
+    },
+    {
+      "rank": 7,
+      "task_name": "wal-recovery-ordering",
+      "subset": "tb4",
+      "category": "Software",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": {
+          "trial_name": "wal-recovery-ordering__GUDCMap",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/wal-recovery-ordering__GUDCMap",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 581.43,
+          "verifier_sec": 166.07,
+          "input_tokens": 1303096,
+          "cached_tokens": 1136539,
+          "output_tokens": 88962,
+          "cache_hit_rate": 0.8722,
+          "has_trajectory": true,
+          "agent_steps": 17,
+          "total_tool_calls": 44,
+          "tool_counts": {
+            "read_file": 25,
+            "edit_file": 11,
+            "run_command": 7,
+            "write_file": 1
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "wal-recovery-ordering__LrTrEna",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/wal-recovery-ordering__LrTrEna",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1467.13,
+          "verifier_sec": 43.92,
+          "input_tokens": 10817531,
+          "cached_tokens": 10399000,
+          "output_tokens": 204287,
+          "cache_hit_rate": 0.9613,
+          "has_trajectory": true,
+          "agent_steps": 129,
+          "total_tool_calls": 204,
+          "tool_counts": {
+            "edit": 129,
+            "read": 71,
+            "bash": 3,
+            "glob": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "wal-recovery-ordering__sdT4qVE",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/wal-recovery-ordering__sdT4qVE",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 738.27,
+          "verifier_sec": 43.43,
+          "input_tokens": 2370630,
+          "cached_tokens": 2232841,
+          "output_tokens": 117359,
+          "cache_hit_rate": 0.9419,
+          "has_trajectory": true,
+          "agent_steps": 43,
+          "total_tool_calls": 42,
+          "tool_counts": {
+            "apply_patch": 26,
+            "exec_command": 16
+          }
+        }
+      }
+    },
+    {
+      "rank": 8,
+      "task_name": "tune-mjcf",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": {
+          "trial_name": "tune-mjcf__VhfPueT",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/tune-mjcf__VhfPueT",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 501.49,
+          "verifier_sec": 23.39,
+          "input_tokens": 7044933,
+          "cached_tokens": 6772263,
+          "output_tokens": 47405,
+          "cache_hit_rate": 0.9613,
+          "has_trajectory": true,
+          "agent_steps": 76,
+          "total_tool_calls": 78,
+          "tool_counts": {
+            "run_command": 32,
+            "manage_task": 27,
+            "read_file": 18,
+            "write_file": 1
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "tune-mjcf__y4BAK5W",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/tune-mjcf__y4BAK5W",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'Can you tune this MuJoCo model file (mjcf) such that it takes 60% of the original time or less to simulate the same scene for a ",
+          "agent_sec": 756.99,
+          "verifier_sec": 8.27,
+          "input_tokens": 822538,
+          "cached_tokens": 706881,
+          "output_tokens": 31725,
+          "cache_hit_rate": 0.8594,
+          "has_trajectory": true,
+          "agent_steps": 25,
+          "total_tool_calls": 27,
+          "tool_counts": {
+            "bash": 21,
+            "read": 3,
+            "job_output": 2,
+            "glob": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "tune-mjcf__b6BjBcy",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/tune-mjcf__b6BjBcy",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 877.55,
+          "verifier_sec": 23.81,
+          "input_tokens": 2244275,
+          "cached_tokens": 2054147,
+          "output_tokens": 29952,
+          "cache_hit_rate": 0.9153,
+          "has_trajectory": true,
+          "agent_steps": 67,
+          "total_tool_calls": 66,
+          "tool_counts": {
+            "exec_command": 44,
+            "write_stdin": 22
+          }
+        }
+      }
+    },
+    {
+      "rank": 9,
+      "task_name": "mailman",
+      "subset": "tb21",
+      "category": "system-administration",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": {
+          "trial_name": "mailman__87KwBp7",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/mailman__87KwBp7",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 491.57,
+          "verifier_sec": 31.11,
+          "input_tokens": 6614300,
+          "cached_tokens": 6320080,
+          "output_tokens": 47803,
+          "cache_hit_rate": 0.9555,
+          "has_trajectory": true,
+          "agent_steps": 60,
+          "total_tool_calls": 65,
+          "tool_counts": {
+            "run_command": 45,
+            "read_file": 16,
+            "edit_file": 2,
+            "write_file": 2
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "mailman__zHxAjRr",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/mailman__zHxAjRr",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1159.45,
+          "verifier_sec": 32.35,
+          "input_tokens": 34395215,
+          "cached_tokens": 33504853,
+          "output_tokens": 100728,
+          "cache_hit_rate": 0.9741,
+          "has_trajectory": true,
+          "agent_steps": 124,
+          "total_tool_calls": 250,
+          "tool_counts": {
+            "read": 193,
+            "bash": 48,
+            "glob": 7,
+            "edit": 1,
+            "grep": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "mailman__4SyTRHC",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/mailman__4SyTRHC",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 659.33,
+          "verifier_sec": 32.37,
+          "input_tokens": 12340479,
+          "cached_tokens": 12026848,
+          "output_tokens": 60545,
+          "cache_hit_rate": 0.9746,
+          "has_trajectory": true,
+          "agent_steps": 85,
+          "total_tool_calls": 84,
+          "tool_counts": {
+            "exec_command": 82,
+            "write_stdin": 2
+          }
+        }
+      }
+    },
+    {
+      "rank": 10,
+      "task_name": "model-extraction-relu-logits",
+      "subset": "tb21",
+      "category": "mathematics",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": {
+          "trial_name": "model-extraction-relu-logits__sgSHKs9",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/model-extraction-relu-logits__sgSHKs9",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.13,
+          "verifier_sec": 7.79,
+          "input_tokens": 4482451,
+          "cached_tokens": 4289763,
+          "output_tokens": 123475,
+          "cache_hit_rate": 0.957,
+          "has_trajectory": true,
+          "agent_steps": 44,
+          "total_tool_calls": 44,
+          "tool_counts": {
+            "run_command": 26,
+            "manage_task": 7,
+            "write_file": 5,
+            "edit_file": 3,
+            "read_file": 3
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "model-extraction-relu-logits__vegbVBf",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/model-extraction-relu-logits__vegbVBf",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'I have a ReLU neural network that you can query by importing `forward.py` and calling forward(x) which returns a single floating",
+          "agent_sec": 676.78,
+          "verifier_sec": 7.49,
+          "input_tokens": 436988,
+          "cached_tokens": 366544,
+          "output_tokens": 51904,
+          "cache_hit_rate": 0.8388,
+          "has_trajectory": true,
+          "agent_steps": 24,
+          "total_tool_calls": 24,
+          "tool_counts": {
+            "bash": 11,
+            "edit": 4,
+            "write": 4,
+            "read": 3,
+            "glob": 2
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "model-extraction-relu-logits__AsJoHyW",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/model-extraction-relu-logits__AsJoHyW",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.18,
+          "verifier_sec": 7.47,
+          "input_tokens": 1450907,
+          "cached_tokens": 1343364,
+          "output_tokens": 119674,
+          "cache_hit_rate": 0.9259,
+          "has_trajectory": true,
+          "agent_steps": 35,
+          "total_tool_calls": 35,
+          "tool_counts": {
+            "exec_command": 30,
+            "write_stdin": 5
+          }
+        }
+      }
+    },
+    {
+      "rank": 11,
+      "task_name": "roy-polymorph-cn",
+      "subset": "tb4",
+      "category": "Science",
+      "dimension": "scientific_and_data_pipeline",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": {
+          "trial_name": "roy-polymorph-cn__CYmT9Ep",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/roy-polymorph-cn__CYmT9Ep",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 478.13,
+          "verifier_sec": 15.57,
+          "input_tokens": 1231925,
+          "cached_tokens": 1134761,
+          "output_tokens": 69862,
+          "cache_hit_rate": 0.9211,
+          "has_trajectory": true,
+          "agent_steps": 23,
+          "total_tool_calls": 26,
+          "tool_counts": {
+            "run_command": 21,
+            "read_file": 4,
+            "write_file": 1
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "roy-polymorph-cn__DxPXeAv",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/roy-polymorph-cn__DxPXeAv",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 897.54,
+          "verifier_sec": 15.61,
+          "input_tokens": 5790985,
+          "cached_tokens": 5472753,
+          "output_tokens": 128961,
+          "cache_hit_rate": 0.945,
+          "has_trajectory": true,
+          "agent_steps": 55,
+          "total_tool_calls": 67,
+          "tool_counts": {
+            "bash": 51,
+            "read": 14,
+            "glob": 1,
+            "present": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "roy-polymorph-cn__tQAkS8W",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/roy-polymorph-cn__tQAkS8W",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1220.71,
+          "verifier_sec": 16.04,
+          "input_tokens": 10061273,
+          "cached_tokens": 9793758,
+          "output_tokens": 174345,
+          "cache_hit_rate": 0.9734,
+          "has_trajectory": true,
+          "agent_steps": 77,
+          "total_tool_calls": 76,
+          "tool_counts": {
+            "exec_command": 76
+          }
+        }
+      }
+    },
+    {
+      "rank": 12,
+      "task_name": "batched-eval-parity",
+      "subset": "tb4",
+      "category": "ML",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": {
+          "trial_name": "batched-eval-parity__ZbYSvxj",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/batched-eval-parity__ZbYSvxj",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1025.95,
+          "verifier_sec": 65.34,
+          "input_tokens": 4650537,
+          "cached_tokens": 4410145,
+          "output_tokens": 153109,
+          "cache_hit_rate": 0.9483,
+          "has_trajectory": true,
+          "agent_steps": 39,
+          "total_tool_calls": 57,
+          "tool_counts": {
+            "read_file": 23,
+            "run_command": 23,
+            "edit_file": 11
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "batched-eval-parity__x3igdWg",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/batched-eval-parity__x3igdWg",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'Repair `/app/evalbench/evaluate.py` and its supporting modules so batched evaluation matches the single-example semantics of the",
+          "agent_sec": 1060.87,
+          "verifier_sec": 61.95,
+          "input_tokens": 7141692,
+          "cached_tokens": 6765122,
+          "output_tokens": 79499,
+          "cache_hit_rate": 0.9473,
+          "has_trajectory": true,
+          "agent_steps": 85,
+          "total_tool_calls": 104,
+          "tool_counts": {
+            "bash": 79,
+            "read": 24,
+            "glob": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "batched-eval-parity__KKJV5NK",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/batched-eval-parity__KKJV5NK",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1484.4,
+          "verifier_sec": 75.81,
+          "input_tokens": 18168722,
+          "cached_tokens": 17739364,
+          "output_tokens": 201636,
+          "cache_hit_rate": 0.9764,
+          "has_trajectory": true,
+          "agent_steps": 145,
+          "total_tool_calls": 144,
+          "tool_counts": {
+            "exec_command": 113,
+            "apply_patch": 29,
+            "write_stdin": 2
+          }
+        }
+      }
+    },
+    {
+      "rank": 13,
+      "task_name": "large-scale-text-editing",
+      "subset": "tb21",
+      "category": "file-operations",
+      "dimension": "large_file_and_patch_efficiency",
+      "effective_eval_timeout_sec": 1200,
+      "runs": {
+        "agy-native": {
+          "trial_name": "large-scale-text-editing__vakNLhS",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/large-scale-text-editing__vakNLhS",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 990.57,
+          "verifier_sec": 40.66,
+          "input_tokens": 1431595,
+          "cached_tokens": 1291921,
+          "output_tokens": 49349,
+          "cache_hit_rate": 0.9024,
+          "has_trajectory": true,
+          "agent_steps": 38,
+          "total_tool_calls": 28,
+          "tool_counts": {
+            "run_command": 22,
+            "manage_task": 2,
+            "schedule": 2,
+            "read_file": 1,
+            "write_file": 1
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "large-scale-text-editing__nG2ke7g",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/large-scale-text-editing__nG2ke7g",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 1200.0 seconds",
+          "agent_sec": 1200.22,
+          "verifier_sec": 51.89,
+          "input_tokens": 2227518,
+          "cached_tokens": 2034307,
+          "output_tokens": 47092,
+          "cache_hit_rate": 0.9133,
+          "has_trajectory": true,
+          "agent_steps": 70,
+          "total_tool_calls": 73,
+          "tool_counts": {
+            "bash": 67,
+            "read": 3,
+            "glob": 1,
+            "job_kill": 1,
+            "write": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "large-scale-text-editing__mXdrcMH",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/large-scale-text-editing__mXdrcMH",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 137): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'Transform /app/input.csv (1 million rows) to match /app/expected.csv exactly using **keystroke-efficient** Vim macros. Save yo",
+          "agent_sec": 201.13,
+          "verifier_sec": 9.3,
+          "input_tokens": 263773,
+          "cached_tokens": 209762,
+          "output_tokens": 4424,
+          "cache_hit_rate": 0.7952,
+          "has_trajectory": true,
+          "agent_steps": 22,
+          "total_tool_calls": 22,
+          "tool_counts": {
+            "exec_command": 12,
+            "write_stdin": 10
+          }
+        }
+      }
+    },
+    {
+      "rank": 14,
+      "task_name": "rstan-to-pystan",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": {
+          "trial_name": "rstan-to-pystan__RZZhovW",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/rstan-to-pystan__RZZhovW",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 613.98,
+          "verifier_sec": 8.24,
+          "input_tokens": 6642189,
+          "cached_tokens": 6282987,
+          "output_tokens": 51602,
+          "cache_hit_rate": 0.9459,
+          "has_trajectory": true,
+          "agent_steps": 58,
+          "total_tool_calls": 81,
+          "tool_counts": {
+            "run_command": 36,
+            "read_file": 32,
+            "manage_task": 12,
+            "write_file": 1
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "rstan-to-pystan__MFvY4tX",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/rstan-to-pystan__MFvY4tX",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1377.65,
+          "verifier_sec": 10.78,
+          "input_tokens": 3799760,
+          "cached_tokens": 3492666,
+          "output_tokens": 46326,
+          "cache_hit_rate": 0.9192,
+          "has_trajectory": true,
+          "agent_steps": 55,
+          "total_tool_calls": 69,
+          "tool_counts": {
+            "bash": 38,
+            "read": 23,
+            "job_output": 7,
+            "write": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "rstan-to-pystan__d5kjoSC",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/rstan-to-pystan__d5kjoSC",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1104.16,
+          "verifier_sec": 9.35,
+          "input_tokens": 6002759,
+          "cached_tokens": 5771505,
+          "output_tokens": 24029,
+          "cache_hit_rate": 0.9615,
+          "has_trajectory": true,
+          "agent_steps": 78,
+          "total_tool_calls": 77,
+          "tool_counts": {
+            "exec_command": 48,
+            "write_stdin": 18,
+            "apply_patch": 11
+          }
+        }
+      }
+    },
+    {
+      "rank": 15,
+      "task_name": "cancel-async-tasks",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": {
+          "trial_name": "cancel-async-tasks__6hLU5Lw",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/cancel-async-tasks__6hLU5Lw",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 532.65,
+          "verifier_sec": 20.98,
+          "input_tokens": 1725522,
+          "cached_tokens": 1564800,
+          "output_tokens": 76873,
+          "cache_hit_rate": 0.9069,
+          "has_trajectory": true,
+          "agent_steps": 31,
+          "total_tool_calls": 30,
+          "tool_counts": {
+            "run_command": 26,
+            "read_file": 2,
+            "write_file": 2
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "cancel-async-tasks__MBazAoa",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/cancel-async-tasks__MBazAoa",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'Create a Python function called `async run_tasks(tasks: list[Callable[[], Awaitable[None]]], max_concurrent: int) -> None` where",
+          "agent_sec": 687.26,
+          "verifier_sec": 8.12,
+          "input_tokens": 6828928,
+          "cached_tokens": 6407428,
+          "output_tokens": 68288,
+          "cache_hit_rate": 0.9383,
+          "has_trajectory": true,
+          "agent_steps": 147,
+          "total_tool_calls": 148,
+          "tool_counts": {
+            "bash": 147,
+            "glob": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "cancel-async-tasks__gFE3pbk",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/cancel-async-tasks__gFE3pbk",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 767.24,
+          "verifier_sec": 20.99,
+          "input_tokens": 4129516,
+          "cached_tokens": 3914568,
+          "output_tokens": 110795,
+          "cache_hit_rate": 0.9479,
+          "has_trajectory": true,
+          "agent_steps": 81,
+          "total_tool_calls": 80,
+          "tool_counts": {
+            "exec_command": 79,
+            "apply_patch": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 16,
+      "task_name": "sqlite-with-gcov",
+      "subset": "tb21",
+      "category": "system-administration",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": {
+          "trial_name": "sqlite-with-gcov__rr7JCb9",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/sqlite-with-gcov__rr7JCb9",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 337.08,
+          "verifier_sec": 12.44,
+          "input_tokens": 9643652,
+          "cached_tokens": 9353489,
+          "output_tokens": 33989,
+          "cache_hit_rate": 0.9699,
+          "has_trajectory": true,
+          "agent_steps": 62,
+          "total_tool_calls": 80,
+          "tool_counts": {
+            "read_file": 37,
+            "run_command": 30,
+            "manage_task": 13
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "sqlite-with-gcov__omP9niK",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/sqlite-with-gcov__omP9niK",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 195.79,
+          "verifier_sec": 11.1,
+          "input_tokens": 4971809,
+          "cached_tokens": 4758579,
+          "output_tokens": 9056,
+          "cache_hit_rate": 0.9571,
+          "has_trajectory": true,
+          "agent_steps": 45,
+          "total_tool_calls": 70,
+          "tool_counts": {
+            "read": 42,
+            "bash": 24,
+            "grep": 4
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "sqlite-with-gcov__tyFQYwL",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/sqlite-with-gcov__tyFQYwL",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 370.7,
+          "verifier_sec": 11.17,
+          "input_tokens": 2394429,
+          "cached_tokens": 2169747,
+          "output_tokens": 6103,
+          "cache_hit_rate": 0.9062,
+          "has_trajectory": true,
+          "agent_steps": 37,
+          "total_tool_calls": 36,
+          "tool_counts": {
+            "exec_command": 29,
+            "write_stdin": 7
+          }
+        }
+      }
+    },
+    {
+      "rank": 17,
+      "task_name": "mteb-leaderboard",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "scientific_and_data_pipeline",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": {
+          "trial_name": "mteb-leaderboard__SB7uWkf",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/mteb-leaderboard__SB7uWkf",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 864.85,
+          "verifier_sec": 6.8,
+          "input_tokens": 12351956,
+          "cached_tokens": 11738183,
+          "output_tokens": 69437,
+          "cache_hit_rate": 0.9503,
+          "has_trajectory": true,
+          "agent_steps": 112,
+          "total_tool_calls": 160,
+          "tool_counts": {
+            "run_command": 74,
+            "read_file": 55,
+            "manage_task": 24,
+            "write_file": 5,
+            "search_web": 2
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "mteb-leaderboard__icAYV4y",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/mteb-leaderboard__icAYV4y",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1319.67,
+          "verifier_sec": 6.97,
+          "input_tokens": 22418082,
+          "cached_tokens": 21110420,
+          "output_tokens": 48497,
+          "cache_hit_rate": 0.9417,
+          "has_trajectory": true,
+          "agent_steps": 52,
+          "total_tool_calls": 137,
+          "tool_counts": {
+            "bash": 71,
+            "web_fetch": 37,
+            "read": 13,
+            "job_output": 9,
+            "job_kill": 4,
+            "job_list": 2,
+            "glob": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "mteb-leaderboard__TB8osQP",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/mteb-leaderboard__TB8osQP",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 887.47,
+          "verifier_sec": 7.5,
+          "input_tokens": 8612216,
+          "cached_tokens": 8266376,
+          "output_tokens": 25353,
+          "cache_hit_rate": 0.9598,
+          "has_trajectory": true,
+          "agent_steps": 90,
+          "total_tool_calls": 89,
+          "tool_counts": {
+            "exec_command": 71,
+            "write_stdin": 18
+          }
+        }
+      }
+    },
+    {
+      "rank": 18,
+      "task_name": "caffe-cifar-10",
+      "subset": "tb21",
+      "category": "machine-learning",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": {
+          "trial_name": "caffe-cifar-10__MnsSWKm",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/caffe-cifar-10__MnsSWKm",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 953.01,
+          "verifier_sec": 28.45,
+          "input_tokens": 11072197,
+          "cached_tokens": 10758731,
+          "output_tokens": 40525,
+          "cache_hit_rate": 0.9717,
+          "has_trajectory": true,
+          "agent_steps": 82,
+          "total_tool_calls": 121,
+          "tool_counts": {
+            "run_command": 45,
+            "read_file": 38,
+            "manage_task": 29,
+            "edit_file": 5,
+            "schedule": 3,
+            "search_web": 1
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "caffe-cifar-10__H64bfW2",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/caffe-cifar-10__H64bfW2",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "ApiRateLimitError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'Install the original BVLC Caffe deep learning framework (version 1.0.0) and train a\nconvolutional neural network to classify CIF",
+          "agent_sec": 664.76,
+          "verifier_sec": 6.24,
+          "input_tokens": 6161052,
+          "cached_tokens": 5718839,
+          "output_tokens": 11953,
+          "cache_hit_rate": 0.9282,
+          "has_trajectory": true,
+          "agent_steps": 45,
+          "total_tool_calls": 90,
+          "tool_counts": {
+            "read": 32,
+            "bash": 28,
+            "edit": 10,
+            "job_output": 10,
+            "todo_write": 4,
+            "grep": 3,
+            "glob": 1,
+            "job_kill": 1,
+            "job_list": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "caffe-cifar-10__V7KoLZz",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/caffe-cifar-10__V7KoLZz",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1106.75,
+          "verifier_sec": 134.71,
+          "input_tokens": 13258974,
+          "cached_tokens": 12938989,
+          "output_tokens": 13192,
+          "cache_hit_rate": 0.9759,
+          "has_trajectory": true,
+          "agent_steps": 89,
+          "total_tool_calls": 88,
+          "tool_counts": {
+            "exec_command": 72,
+            "write_stdin": 13,
+            "apply_patch": 3
+          }
+        }
+      }
+    },
+    {
+      "rank": 19,
+      "task_name": "sam-cell-seg",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "scientific_and_data_pipeline",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": {
+          "trial_name": "sam-cell-seg__TeUDU64",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/sam-cell-seg__TeUDU64",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1714.3,
+          "verifier_sec": 38.8,
+          "input_tokens": 15756969,
+          "cached_tokens": 15034764,
+          "output_tokens": 154633,
+          "cache_hit_rate": 0.9542,
+          "has_trajectory": true,
+          "agent_steps": 125,
+          "total_tool_calls": 128,
+          "tool_counts": {
+            "run_command": 63,
+            "read_file": 31,
+            "schedule": 17,
+            "manage_task": 8,
+            "edit_file": 7,
+            "write_file": 2
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "sam-cell-seg__qkxpMW6",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/sam-cell-seg__qkxpMW6",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'I have annotated histopathology slides with cell masks. The problem is that some of the masks \nare rectangles, while the rest ar",
+          "agent_sec": 1375.16,
+          "verifier_sec": 26.0,
+          "input_tokens": 3382271,
+          "cached_tokens": 3124155,
+          "output_tokens": 62942,
+          "cache_hit_rate": 0.9237,
+          "has_trajectory": true,
+          "agent_steps": 44,
+          "total_tool_calls": 60,
+          "tool_counts": {
+            "bash": 32,
+            "read": 15,
+            "read_image": 8,
+            "job_output": 4,
+            "glob": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "sam-cell-seg__4imapJD",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/sam-cell-seg__4imapJD",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'I have annotated histopathology slides with cell masks. The problem is that some of the masks \nare rectangles, while the rest ar",
+          "agent_sec": 503.94,
+          "verifier_sec": 30.7,
+          "input_tokens": 1713111,
+          "cached_tokens": 1536988,
+          "output_tokens": 19713,
+          "cache_hit_rate": 0.8972,
+          "has_trajectory": true,
+          "agent_steps": 41,
+          "total_tool_calls": 43,
+          "tool_counts": {
+            "exec_command": 31,
+            "write_stdin": 9,
+            "view_image": 3
+          }
+        }
+      }
+    },
+    {
+      "rank": 20,
+      "task_name": "schemelike-metacircular-eval",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": {
+          "trial_name": "schemelike-metacircular-eval__yi8TpTV",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/schemelike-metacircular-eval__yi8TpTV",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 724.26,
+          "verifier_sec": 47.19,
+          "input_tokens": 3626324,
+          "cached_tokens": 3453036,
+          "output_tokens": 79164,
+          "cache_hit_rate": 0.9522,
+          "has_trajectory": true,
+          "agent_steps": 37,
+          "total_tool_calls": 42,
+          "tool_counts": {
+            "run_command": 24,
+            "read_file": 8,
+            "manage_task": 7,
+            "write_file": 2,
+            "schedule": 1
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "schemelike-metacircular-eval__RFiKipB",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/schemelike-metacircular-eval__RFiKipB",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'Write a file eval.scm that is a metacircular evaluator capable of interpreting the scheme-like language implemented by interp.py",
+          "agent_sec": 906.5,
+          "verifier_sec": 120.73,
+          "input_tokens": 4577736,
+          "cached_tokens": 4294844,
+          "output_tokens": 85440,
+          "cache_hit_rate": 0.9382,
+          "has_trajectory": true,
+          "agent_steps": 73,
+          "total_tool_calls": 102,
+          "tool_counts": {
+            "bash": 48,
+            "read": 41,
+            "edit": 5,
+            "write": 5,
+            "job_kill": 2,
+            "glob": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "schemelike-metacircular-eval__tQ3BD3H",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/schemelike-metacircular-eval__tQ3BD3H",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1035.24,
+          "verifier_sec": 45.05,
+          "input_tokens": 18620201,
+          "cached_tokens": 18057603,
+          "output_tokens": 94172,
+          "cache_hit_rate": 0.9698,
+          "has_trajectory": true,
+          "agent_steps": 230,
+          "total_tool_calls": 229,
+          "tool_counts": {
+            "exec_command": 213,
+            "apply_patch": 11,
+            "write_stdin": 5
+          }
+        }
+      }
+    },
+    {
+      "rank": 21,
+      "task_name": "regex-log",
+      "subset": "tb21",
+      "category": "data-processing",
+      "dimension": "large_file_and_patch_efficiency",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": {
+          "trial_name": "regex-log__NKMp4KV",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/regex-log__NKMp4KV",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 333.8,
+          "verifier_sec": 15.95,
+          "input_tokens": 512364,
+          "cached_tokens": 432228,
+          "output_tokens": 52796,
+          "cache_hit_rate": 0.8436,
+          "has_trajectory": true,
+          "agent_steps": 13,
+          "total_tool_calls": 12,
+          "tool_counts": {
+            "run_command": 10,
+            "read_file": 1,
+            "write_file": 1
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "regex-log__G6zzBQH",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/regex-log__G6zzBQH",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 370.39,
+          "verifier_sec": 16.09,
+          "input_tokens": 226216,
+          "cached_tokens": 184757,
+          "output_tokens": 56521,
+          "cache_hit_rate": 0.8167,
+          "has_trajectory": true,
+          "agent_steps": 18,
+          "total_tool_calls": 17,
+          "tool_counts": {
+            "bash": 11,
+            "write": 3,
+            "read": 2,
+            "glob": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "regex-log__DtMqzYL",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/regex-log__DtMqzYL",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 499.4,
+          "verifier_sec": 18.64,
+          "input_tokens": 183391,
+          "cached_tokens": 149470,
+          "output_tokens": 78948,
+          "cache_hit_rate": 0.815,
+          "has_trajectory": true,
+          "agent_steps": 14,
+          "total_tool_calls": 13,
+          "tool_counts": {
+            "exec_command": 11,
+            "apply_patch": 2
+          }
+        }
+      }
+    },
+    {
+      "rank": 22,
+      "task_name": "path-tracing-reverse",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": {
+          "trial_name": "path-tracing-reverse__y6kCnrP",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/path-tracing-reverse__y6kCnrP",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 255.87,
+          "verifier_sec": 13.87,
+          "input_tokens": 1578918,
+          "cached_tokens": 1444098,
+          "output_tokens": 36149,
+          "cache_hit_rate": 0.9146,
+          "has_trajectory": true,
+          "agent_steps": 21,
+          "total_tool_calls": 21,
+          "tool_counts": {
+            "run_command": 18,
+            "read_file": 2,
+            "write_file": 1
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "path-tracing-reverse__qQtzNgE",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/path-tracing-reverse__qQtzNgE",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 153.81,
+          "verifier_sec": 14.04,
+          "input_tokens": 3600650,
+          "cached_tokens": 3431453,
+          "output_tokens": 14954,
+          "cache_hit_rate": 0.953,
+          "has_trajectory": true,
+          "agent_steps": 37,
+          "total_tool_calls": 36,
+          "tool_counts": {
+            "bash": 32,
+            "read": 2,
+            "edit": 1,
+            "write": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "path-tracing-reverse__aoVynBC",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/path-tracing-reverse__aoVynBC",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 203.29,
+          "verifier_sec": 13.21,
+          "input_tokens": 4304525,
+          "cached_tokens": 4128787,
+          "output_tokens": 19073,
+          "cache_hit_rate": 0.9592,
+          "has_trajectory": true,
+          "agent_steps": 43,
+          "total_tool_calls": 42,
+          "tool_counts": {
+            "exec_command": 41,
+            "write_stdin": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 23,
+      "task_name": "dna-assembly",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": {
+          "trial_name": "dna-assembly__nbsq9vG",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/dna-assembly__nbsq9vG",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1019.32,
+          "verifier_sec": 6.64,
+          "input_tokens": 9070521,
+          "cached_tokens": 8602995,
+          "output_tokens": 110354,
+          "cache_hit_rate": 0.9485,
+          "has_trajectory": true,
+          "agent_steps": 89,
+          "total_tool_calls": 105,
+          "tool_counts": {
+            "run_command": 83,
+            "manage_task": 18,
+            "search_web": 2,
+            "read_file": 1,
+            "write_file": 1
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "dna-assembly__UEAajeA",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/dna-assembly__UEAajeA",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'The file titled sequences.fasta contains the following sequences:\n  * input: A circular input plasmid.\n  * egfp: A linear DNA se",
+          "agent_sec": 1267.04,
+          "verifier_sec": 16.29,
+          "input_tokens": 29417000,
+          "cached_tokens": 28812982,
+          "output_tokens": 128320,
+          "cache_hit_rate": 0.9795,
+          "has_trajectory": true,
+          "agent_steps": 81,
+          "total_tool_calls": 169,
+          "tool_counts": {
+            "web_fetch": 98,
+            "bash": 69,
+            "glob": 1,
+            "read": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "dna-assembly__TdGg6kU",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/dna-assembly__TdGg6kU",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'The file titled sequences.fasta contains the following sequences:\n  * input: A circular input plasmid.\n  * egfp: A linear DNA se",
+          "agent_sec": 34.25,
+          "verifier_sec": 16.17,
+          "input_tokens": 0,
+          "cached_tokens": 0,
+          "output_tokens": 0,
+          "cache_hit_rate": null,
+          "has_trajectory": true,
+          "agent_steps": 0,
+          "total_tool_calls": 0,
+          "tool_counts": {}
+        }
+      }
+    },
+    {
+      "rank": 24,
+      "task_name": "pytorch-model-recovery",
+      "subset": "tb21",
+      "category": "model-training",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": {
+          "trial_name": "pytorch-model-recovery__RfaXsxo",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/pytorch-model-recovery__RfaXsxo",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 696.44,
+          "verifier_sec": 164.09,
+          "input_tokens": 3707315,
+          "cached_tokens": 3542722,
+          "output_tokens": 73368,
+          "cache_hit_rate": 0.9556,
+          "has_trajectory": true,
+          "agent_steps": 51,
+          "total_tool_calls": 50,
+          "tool_counts": {
+            "run_command": 35,
+            "manage_task": 7,
+            "read_file": 7,
+            "write_file": 1
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "pytorch-model-recovery__ycF8yoG",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/pytorch-model-recovery__ycF8yoG",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 873.15,
+          "verifier_sec": 208.01,
+          "input_tokens": 2792326,
+          "cached_tokens": 2562305,
+          "output_tokens": 75167,
+          "cache_hit_rate": 0.9176,
+          "has_trajectory": true,
+          "agent_steps": 58,
+          "total_tool_calls": 58,
+          "tool_counts": {
+            "bash": 54,
+            "glob": 1,
+            "job_kill": 1,
+            "job_output": 1,
+            "write": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "pytorch-model-recovery__dbWjDHb",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/pytorch-model-recovery__dbWjDHb",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 653.57,
+          "verifier_sec": 187.15,
+          "input_tokens": 3091335,
+          "cached_tokens": 2918245,
+          "output_tokens": 49825,
+          "cache_hit_rate": 0.944,
+          "has_trajectory": true,
+          "agent_steps": 61,
+          "total_tool_calls": 60,
+          "tool_counts": {
+            "exec_command": 53,
+            "write_stdin": 7
+          }
+        }
+      }
+    },
+    {
+      "rank": 25,
+      "task_name": "chess-best-move",
+      "subset": "tb21",
+      "category": "games",
+      "dimension": "multimodal_and_reasoning",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": {
+          "trial_name": "chess-best-move__6e7FmdY",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/chess-best-move__6e7FmdY",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 193.34,
+          "verifier_sec": 11.29,
+          "input_tokens": 339473,
+          "cached_tokens": 296287,
+          "output_tokens": 23436,
+          "cache_hit_rate": 0.8728,
+          "has_trajectory": true,
+          "agent_steps": 13,
+          "total_tool_calls": 13,
+          "tool_counts": {
+            "run_command": 7,
+            "write_file": 3,
+            "manage_task": 2,
+            "read_file": 1
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "chess-best-move__Z3HMhji",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/chess-best-move__Z3HMhji",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 119.43,
+          "verifier_sec": 10.41,
+          "input_tokens": 94030,
+          "cached_tokens": 74427,
+          "output_tokens": 16776,
+          "cache_hit_rate": 0.7915,
+          "has_trajectory": true,
+          "agent_steps": 8,
+          "total_tool_calls": 8,
+          "tool_counts": {
+            "bash": 4,
+            "glob": 1,
+            "read": 1,
+            "read_image": 1,
+            "write": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "chess-best-move__23j8krQ",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/chess-best-move__23j8krQ",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 285.27,
+          "verifier_sec": 10.08,
+          "input_tokens": 420834,
+          "cached_tokens": 366783,
+          "output_tokens": 38213,
+          "cache_hit_rate": 0.8716,
+          "has_trajectory": true,
+          "agent_steps": 21,
+          "total_tool_calls": 21,
+          "tool_counts": {
+            "exec_command": 19,
+            "apply_patch": 1,
+            "view_image": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 26,
+      "task_name": "embedding-drift-monitor",
+      "subset": "tb4",
+      "category": "ML",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": {
+          "trial_name": "embedding-drift-monitor__37rc7sW",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/embedding-drift-monitor__37rc7sW",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 893.66,
+          "verifier_sec": 51.99,
+          "input_tokens": 5737533,
+          "cached_tokens": 5528444,
+          "output_tokens": 101349,
+          "cache_hit_rate": 0.9636,
+          "has_trajectory": true,
+          "agent_steps": 63,
+          "total_tool_calls": 86,
+          "tool_counts": {
+            "run_command": 42,
+            "read_file": 18,
+            "manage_task": 14,
+            "write_file": 8,
+            "edit_file": 3,
+            "schedule": 1
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "embedding-drift-monitor__RLM7Ks4",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/embedding-drift-monitor__RLM7Ks4",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'The embedding drift monitor at `/app/drift_monitor/` compares incoming embedding windows against a reference baseline using KS, ",
+          "agent_sec": 1286.03,
+          "verifier_sec": 171.57,
+          "input_tokens": 3630637,
+          "cached_tokens": 3381629,
+          "output_tokens": 84930,
+          "cache_hit_rate": 0.9314,
+          "has_trajectory": true,
+          "agent_steps": 81,
+          "total_tool_calls": 90,
+          "tool_counts": {
+            "bash": 73,
+            "read": 11,
+            "job_output": 5,
+            "glob": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "embedding-drift-monitor__jnisi6t",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/embedding-drift-monitor__jnisi6t",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1202.35,
+          "verifier_sec": 110.5,
+          "input_tokens": 8212179,
+          "cached_tokens": 7881998,
+          "output_tokens": 104755,
+          "cache_hit_rate": 0.9598,
+          "has_trajectory": true,
+          "agent_steps": 125,
+          "total_tool_calls": 124,
+          "tool_counts": {
+            "exec_command": 98,
+            "write_stdin": 16,
+            "apply_patch": 10
+          }
+        }
+      }
+    },
+    {
+      "rank": 27,
+      "task_name": "code-from-image",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "multimodal_and_reasoning",
+      "effective_eval_timeout_sec": 1200,
+      "runs": {
+        "agy-native": {
+          "trial_name": "code-from-image__q35Ssqx",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/code-from-image__q35Ssqx",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 30.42,
+          "verifier_sec": 7.4,
+          "input_tokens": 71751,
+          "cached_tokens": 57050,
+          "output_tokens": 3575,
+          "cache_hit_rate": 0.7951,
+          "has_trajectory": true,
+          "agent_steps": 6,
+          "total_tool_calls": 7,
+          "tool_counts": {
+            "run_command": 4,
+            "read_file": 2,
+            "write_file": 1
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "code-from-image__xHpf6no",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/code-from-image__xHpf6no",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 26.39,
+          "verifier_sec": 6.94,
+          "input_tokens": 61328,
+          "cached_tokens": 41903,
+          "output_tokens": 2841,
+          "cache_hit_rate": 0.6833,
+          "has_trajectory": true,
+          "agent_steps": 6,
+          "total_tool_calls": 5,
+          "tool_counts": {
+            "bash": 2,
+            "read": 1,
+            "read_image": 1,
+            "write": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "code-from-image__9VsSdQf",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/code-from-image__9VsSdQf",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 23.47,
+          "verifier_sec": 7.09,
+          "input_tokens": 45268,
+          "cached_tokens": 28595,
+          "output_tokens": 2369,
+          "cache_hit_rate": 0.6317,
+          "has_trajectory": true,
+          "agent_steps": 5,
+          "total_tool_calls": 5,
+          "tool_counts": {
+            "exec_command": 3,
+            "apply_patch": 1,
+            "view_image": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 28,
+      "task_name": "mvcc-lsm-compaction",
+      "subset": "tb4",
+      "category": "Software",
+      "dimension": "regression_guard_and_storage_cpp",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": {
+          "trial_name": "mvcc-lsm-compaction__StukUB3",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/mvcc-lsm-compaction__StukUB3",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 371.17,
+          "verifier_sec": 276.44,
+          "input_tokens": 592018,
+          "cached_tokens": 429951,
+          "output_tokens": 62419,
+          "cache_hit_rate": 0.7262,
+          "has_trajectory": true,
+          "agent_steps": 12,
+          "total_tool_calls": 29,
+          "tool_counts": {
+            "read_file": 19,
+            "edit_file": 5,
+            "run_command": 4,
+            "manage_task": 1
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "mvcc-lsm-compaction__73WFhKw",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/mvcc-lsm-compaction__73WFhKw",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 1800.0 seconds",
+          "agent_sec": 1800.18,
+          "verifier_sec": 265.98,
+          "input_tokens": 5836940,
+          "cached_tokens": 5483745,
+          "output_tokens": 261183,
+          "cache_hit_rate": 0.9395,
+          "has_trajectory": true,
+          "agent_steps": 84,
+          "total_tool_calls": 183,
+          "tool_counts": {
+            "edit": 109,
+            "read": 67,
+            "bash": 6,
+            "glob": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "mvcc-lsm-compaction__DV76mKR",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/mvcc-lsm-compaction__DV76mKR",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 582.8,
+          "verifier_sec": 276.45,
+          "input_tokens": 233248,
+          "cached_tokens": 194577,
+          "output_tokens": 92274,
+          "cache_hit_rate": 0.8342,
+          "has_trajectory": true,
+          "agent_steps": 13,
+          "total_tool_calls": 12,
+          "tool_counts": {
+            "exec_command": 8,
+            "apply_patch": 3,
+            "write_stdin": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 29,
+      "task_name": "dna-insert",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "regression_guard_and_storage_cpp",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": {
+          "trial_name": "dna-insert__NdMK8R6",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/dna-insert__NdMK8R6",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 352.69,
+          "verifier_sec": 9.47,
+          "input_tokens": 1204705,
+          "cached_tokens": 1101499,
+          "output_tokens": 48185,
+          "cache_hit_rate": 0.9143,
+          "has_trajectory": true,
+          "agent_steps": 25,
+          "total_tool_calls": 25,
+          "tool_counts": {
+            "run_command": 22,
+            "read_file": 1,
+            "search_web": 1,
+            "write_file": 1
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "dna-insert__68xEk72",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/dna-insert__68xEk72",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'The file titled sequences.fasta contains the sequence for a circular input plasmid, and a desired output plasmid. Design primers",
+          "agent_sec": 29.56,
+          "verifier_sec": 16.9,
+          "input_tokens": 0,
+          "cached_tokens": 0,
+          "output_tokens": 0,
+          "cache_hit_rate": null,
+          "has_trajectory": true,
+          "agent_steps": 0,
+          "total_tool_calls": 0,
+          "tool_counts": {}
+        },
+        "dsh-codex-ref": {
+          "trial_name": "dna-insert__pxrQRFG",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/dna-insert__pxrQRFG",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 765.03,
+          "verifier_sec": 12.95,
+          "input_tokens": 6994419,
+          "cached_tokens": 6745448,
+          "output_tokens": 106661,
+          "cache_hit_rate": 0.9644,
+          "has_trajectory": true,
+          "agent_steps": 71,
+          "total_tool_calls": 70,
+          "tool_counts": {
+            "exec_command": 70
+          }
+        }
+      }
+    },
+    {
+      "rank": 30,
+      "task_name": "video-processing",
+      "subset": "tb21",
+      "category": "video-processing",
+      "dimension": "regression_guard_and_storage_cpp",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": {
+          "trial_name": "video-processing__TDvhWFS",
+          "trial_dir": "eval/results/ref-agy-hydrogen-30/video-processing__TDvhWFS",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1273.72,
+          "verifier_sec": 55.65,
+          "input_tokens": 10259553,
+          "cached_tokens": 9644477,
+          "output_tokens": 143600,
+          "cache_hit_rate": 0.94,
+          "has_trajectory": true,
+          "agent_steps": 87,
+          "total_tool_calls": 94,
+          "tool_counts": {
+            "run_command": 48,
+            "manage_task": 19,
+            "read_file": 19,
+            "write_file": 6,
+            "edit_file": 2
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "video-processing__6vQNjTv",
+          "trial_dir": "eval/results/base-dsh-creator-hydrogen-30/video-processing__6vQNjTv",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'Write a script, named jump_analyzer.py, and place it in `/app/jump_analyzer.py` . The script analyzes MP4 videos of hurdle jumpe",
+          "agent_sec": 54.33,
+          "verifier_sec": 8.85,
+          "input_tokens": 146762,
+          "cached_tokens": 101813,
+          "output_tokens": 4239,
+          "cache_hit_rate": 0.6937,
+          "has_trajectory": true,
+          "agent_steps": 10,
+          "total_tool_calls": 18,
+          "tool_counts": {
+            "read_image": 10,
+            "bash": 7,
+            "glob": 1
+          }
+        },
+        "dsh-codex-ref": {
+          "trial_name": "video-processing__mwgGNEk",
+          "trial_dir": "../dsh-codex-mode/eval/results/cand-gemini-hydrogen-xhigh-direct-30/video-processing__mwgGNEk",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'Write a script, named jump_analyzer.py, and place it in `/app/jump_analyzer.py` . The script analyzes MP4 videos of hurdle jumpe",
+          "agent_sec": 132.12,
+          "verifier_sec": 8.12,
+          "input_tokens": 361596,
+          "cached_tokens": 300353,
+          "output_tokens": 12887,
+          "cache_hit_rate": 0.8306,
+          "has_trajectory": true,
+          "agent_steps": 16,
+          "total_tool_calls": 23,
+          "tool_counts": {
+            "exec_command": 12,
+            "view_image": 11
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.npm-cache/
+
+# DSH & AgentTeams runtime / local state
+.agent-teams/
+.dsh/
+.qa-tmp-*/
+
+# Logs & packages
+*.log
+.pnpm-debug.log*
+*.tgz
+
+# OS / Editor
+.DS_Store
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json

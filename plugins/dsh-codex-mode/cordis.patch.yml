@@ -1,0 +1,72 @@
+# Web / Desktop bundle patch for @local/dsh-codex-mode:
+# 1. `codex-mode-ui` (`@local/dsh-codex-mode`): no-op Host entry that registers `./client.js`
+#    into the Web client bundle graph (rendering the Composer `Ultra` switch ONLY when `agentPreset === "codex"`).
+# 2. `preset-codex` (`@deepseek-ai/dsh-agent-preset`): strictly isolated Codex agent preset alongside
+#    `standard` / `cordis` — ZERO changes to global model selectors or other presets!
+
+- insert:
+    - id: codex-mode-ui
+      name: '@local/dsh-codex-mode'
+      disabled: !!js "!['web', 'desktop'].includes(ctx.get('profileContext')?.name ?? 'web')"
+
+    - id: preset-codex
+      name: '@deepseek-ai/dsh-agent-preset'
+      disabled: !!js "!['web', 'desktop'].includes(ctx.get('profileContext')?.name ?? 'web')"
+      config:
+        id: codex
+        name: Codex
+        description: Exact OpenAI Codex CLI replica (CodeModeOnly for GPT-6, Direct tools for general models, Multi-Agent V2 with Ultra toggle).
+        order: 5
+        plugins:
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 32768
+              instructionFileCandidates:
+                - AGENTS.override.md
+                - AGENTS.md
+                - CLAUDE.md
+              localInstructionFileCandidates:
+                - AGENTS.local.md
+                - CLAUDE.local.md
+
+          - id: codex
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+                config:
+                  thresholdRatio: 0.95
+                  headroomTokens: 13600
+                  retainTokens: 20000
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 44000
+                  headChars: 20000
+                  tailChars: 20000
+              - id: codex-mode
+                name: '@local/dsh-codex-mode/preset'
+                config:
+                  toolMode: auto
+                  enableCodeMode: true
+                  enableRequestUserInput: true
+                  enableClockSleep: true
+                  enableUnifiedExec: true
+                  enableApplyPatch: true
+                  enableUpdatePlan: false
+                  enableViewImage: true
+                  enableCollaboration: true
+                  enableEnvironmentContext: true
+                  enableCodexCompactionPrompt: true
+                  enableUltraToggle: true
+                  defaultUltra: false
+                  hideWorkingDirectoryTool: true
+                  installCompleteSystemPrompt: true
+                  concurrencySlots: 4

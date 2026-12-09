@@ -1,0 +1,26 @@
+{
+  "name": "@local/dsh-http1-pool",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Force outbound Node/undici fetch requests onto isolated HTTP/1.1 keep-alive pools (allowH2: false) to prevent single-connection HTTP/2 stalls.",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

@@ -1,0 +1,620 @@
+{
+  "generated_at": "2026-11-16T08:26:46.980304Z",
+  "dataset": "frontier-harness-eval/frontier-harness-eval@v1.1.0",
+  "task_count": 30,
+  "protocol": {
+    "base_url_host": "http://localhost:4141/v1",
+    "base_url_container_openai": "http://host.docker.internal:4141/v1",
+    "base_url_container_gemini_bridge": "http://host.docker.internal:4142",
+    "api_protocol_dsh": "openai-completions (/v1/chat/completions)",
+    "api_protocol_agy_native": "gemini-v1beta (:streamGenerateContent / :generateContent) <-> openai-completions via eval/gemini-bridge-proxy.mjs",
+    "api_key": "sk-1234",
+    "model": "gemini-4-hydrogen",
+    "reasoning_effort": "xhigh",
+    "temperature": "model-default (gemini-4-hydrogen xhigh reasoning)",
+    "sandbox_and_approvals": "disabled inside isolated Docker task container (--dangerously-skip-permissions for agy; --permission-mode danger-full-access --approval-policy never for DSH)",
+    "max_agent_timeout_sec": 1800,
+    "max_concurrent_trials": 6,
+    "attempts_per_task": 1
+  },
+  "runs": {
+    "agy-native": {
+      "job_dir": "eval/results/smoke-agy-native",
+      "aggregate": {
+        "completed_trials": 1,
+        "valid_trials": 1,
+        "non_zero_token_trials": 1,
+        "passes": 1,
+        "pass_rate": 1.0,
+        "timeouts": 0,
+        "timeout_rate": 0.0,
+        "job_wall_sec": 45.64,
+        "median_agent_sec": 25.0,
+        "mean_agent_sec": 25.0,
+        "p90_agent_sec": 24.98,
+        "sum_agent_sec": 24.98,
+        "mean_sec_per_step": 4.16,
+        "co_passed_vs_first_job": {
+          "count": 1,
+          "cand_median_sec": 24.98,
+          "ref_median_sec": 24.98,
+          "median_ratio_vs_ref": 1.0,
+          "geomean_ratio_vs_ref": 1.0
+        },
+        "total_input_tokens": 69495,
+        "total_cached_tokens": 54622,
+        "total_output_tokens": 2880,
+        "overall_cache_hit_rate": 0.786,
+        "total_agent_steps": 6,
+        "total_tool_calls": 6,
+        "tool_usage_breakdown": {
+          "run_command": 3,
+          "read_file": 2,
+          "write_file": 1
+        }
+      }
+    },
+    "dsh-creator": {
+      "job_dir": "eval/results/smoke-dsh-creator",
+      "aggregate": {
+        "completed_trials": 1,
+        "valid_trials": 1,
+        "non_zero_token_trials": 1,
+        "passes": 1,
+        "pass_rate": 1.0,
+        "timeouts": 0,
+        "timeout_rate": 0.0,
+        "job_wall_sec": 39.28,
+        "median_agent_sec": 18.6,
+        "mean_agent_sec": 18.6,
+        "p90_agent_sec": 18.65,
+        "sum_agent_sec": 18.65,
+        "mean_sec_per_step": 4.66,
+        "co_passed_vs_first_job": {
+          "count": 1,
+          "cand_median_sec": 18.65,
+          "ref_median_sec": 24.98,
+          "median_ratio_vs_ref": 0.7466,
+          "geomean_ratio_vs_ref": 0.7466
+        },
+        "total_input_tokens": 39131,
+        "total_cached_tokens": 29977,
+        "total_output_tokens": 1701,
+        "overall_cache_hit_rate": 0.7661,
+        "total_agent_steps": 4,
+        "total_tool_calls": 3,
+        "tool_usage_breakdown": {
+          "bash": 2,
+          "read_image": 1
+        }
+      }
+    }
+  },
+  "by_dimension": {
+    "daemon_and_interactive_pty": {
+      "task_count": 4,
+      "runs": {
+        "agy-native": {
+          "passes": 0,
+          "total": 0,
+          "pass_rate": 0.0
+        },
+        "dsh-creator": {
+          "passes": 0,
+          "total": 0,
+          "pass_rate": 0.0
+        }
+      }
+    },
+    "multi_file_build_and_cli": {
+      "task_count": 5,
+      "runs": {
+        "agy-native": {
+          "passes": 0,
+          "total": 0,
+          "pass_rate": 0.0
+        },
+        "dsh-creator": {
+          "passes": 0,
+          "total": 0,
+          "pass_rate": 0.0
+        }
+      }
+    },
+    "test_repair_and_algorithmic_loop": {
+      "task_count": 5,
+      "runs": {
+        "agy-native": {
+          "passes": 0,
+          "total": 0,
+          "pass_rate": 0.0
+        },
+        "dsh-creator": {
+          "passes": 0,
+          "total": 0,
+          "pass_rate": 0.0
+        }
+      }
+    },
+    "large_file_and_patch_efficiency": {
+      "task_count": 3,
+      "runs": {
+        "agy-native": {
+          "passes": 0,
+          "total": 0,
+          "pass_rate": 0.0
+        },
+        "dsh-creator": {
+          "passes": 0,
+          "total": 0,
+          "pass_rate": 0.0
+        }
+      }
+    },
+    "complex_patch_and_multi_file_debug": {
+      "task_count": 5,
+      "runs": {
+        "agy-native": {
+          "passes": 0,
+          "total": 0,
+          "pass_rate": 0.0
+        },
+        "dsh-creator": {
+          "passes": 0,
+          "total": 0,
+          "pass_rate": 0.0
+        }
+      }
+    },
+    "scientific_and_data_pipeline": {
+      "task_count": 3,
+      "runs": {
+        "agy-native": {
+          "passes": 0,
+          "total": 0,
+          "pass_rate": 0.0
+        },
+        "dsh-creator": {
+          "passes": 0,
+          "total": 0,
+          "pass_rate": 0.0
+        }
+      }
+    },
+    "multimodal_and_reasoning": {
+      "task_count": 2,
+      "runs": {
+        "agy-native": {
+          "passes": 1,
+          "total": 1,
+          "pass_rate": 1.0
+        },
+        "dsh-creator": {
+          "passes": 1,
+          "total": 1,
+          "pass_rate": 1.0
+        }
+      }
+    },
+    "regression_guard_and_storage_cpp": {
+      "task_count": 3,
+      "runs": {
+        "agy-native": {
+          "passes": 0,
+          "total": 0,
+          "pass_rate": 0.0
+        },
+        "dsh-creator": {
+          "passes": 0,
+          "total": 0,
+          "pass_rate": 0.0
+        }
+      }
+    }
+  },
+  "per_task": [
+    {
+      "rank": 1,
+      "task_name": "hf-model-inference",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 2,
+      "task_name": "kv-store-grpc",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 3,
+      "task_name": "pypi-server",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 4,
+      "task_name": "pytorch-model-cli",
+      "subset": "tb21",
+      "category": "model-training",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 5,
+      "task_name": "adaptive-rejection-sampler",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 6,
+      "task_name": "gcode-to-text",
+      "subset": "tb21",
+      "category": "file-operations",
+      "dimension": "large_file_and_patch_efficiency",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 7,
+      "task_name": "wal-recovery-ordering",
+      "subset": "tb4",
+      "category": "Software",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 8,
+      "task_name": "tune-mjcf",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 9,
+      "task_name": "mailman",
+      "subset": "tb21",
+      "category": "system-administration",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 10,
+      "task_name": "model-extraction-relu-logits",
+      "subset": "tb21",
+      "category": "mathematics",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 11,
+      "task_name": "roy-polymorph-cn",
+      "subset": "tb4",
+      "category": "Science",
+      "dimension": "scientific_and_data_pipeline",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 12,
+      "task_name": "batched-eval-parity",
+      "subset": "tb4",
+      "category": "ML",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 13,
+      "task_name": "large-scale-text-editing",
+      "subset": "tb21",
+      "category": "file-operations",
+      "dimension": "large_file_and_patch_efficiency",
+      "effective_eval_timeout_sec": 1200,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 14,
+      "task_name": "rstan-to-pystan",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 15,
+      "task_name": "cancel-async-tasks",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 16,
+      "task_name": "sqlite-with-gcov",
+      "subset": "tb21",
+      "category": "system-administration",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 17,
+      "task_name": "mteb-leaderboard",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "scientific_and_data_pipeline",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 18,
+      "task_name": "caffe-cifar-10",
+      "subset": "tb21",
+      "category": "machine-learning",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 19,
+      "task_name": "sam-cell-seg",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "scientific_and_data_pipeline",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 20,
+      "task_name": "schemelike-metacircular-eval",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 21,
+      "task_name": "regex-log",
+      "subset": "tb21",
+      "category": "data-processing",
+      "dimension": "large_file_and_patch_efficiency",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 22,
+      "task_name": "path-tracing-reverse",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 23,
+      "task_name": "dna-assembly",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 24,
+      "task_name": "pytorch-model-recovery",
+      "subset": "tb21",
+      "category": "model-training",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 25,
+      "task_name": "chess-best-move",
+      "subset": "tb21",
+      "category": "games",
+      "dimension": "multimodal_and_reasoning",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 26,
+      "task_name": "embedding-drift-monitor",
+      "subset": "tb4",
+      "category": "ML",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 27,
+      "task_name": "code-from-image",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "multimodal_and_reasoning",
+      "effective_eval_timeout_sec": 1200,
+      "runs": {
+        "agy-native": {
+          "trial_name": "code-from-image__wqozfzx",
+          "trial_dir": "eval/results/smoke-agy-native/code-from-image__wqozfzx",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 24.98,
+          "verifier_sec": 6.88,
+          "input_tokens": 69495,
+          "cached_tokens": 54622,
+          "output_tokens": 2880,
+          "cache_hit_rate": 0.786,
+          "has_trajectory": true,
+          "agent_steps": 6,
+          "total_tool_calls": 6,
+          "tool_counts": {
+            "run_command": 3,
+            "read_file": 2,
+            "write_file": 1
+          }
+        },
+        "dsh-creator": {
+          "trial_name": "code-from-image__2WxuBPp",
+          "trial_dir": "eval/results/smoke-dsh-creator/code-from-image__2WxuBPp",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 18.65,
+          "verifier_sec": 7.2,
+          "input_tokens": 39131,
+          "cached_tokens": 29977,
+          "output_tokens": 1701,
+          "cache_hit_rate": 0.7661,
+          "has_trajectory": true,
+          "agent_steps": 4,
+          "total_tool_calls": 3,
+          "tool_counts": {
+            "bash": 2,
+            "read_image": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 28,
+      "task_name": "mvcc-lsm-compaction",
+      "subset": "tb4",
+      "category": "Software",
+      "dimension": "regression_guard_and_storage_cpp",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 29,
+      "task_name": "dna-insert",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "regression_guard_and_storage_cpp",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    },
+    {
+      "rank": 30,
+      "task_name": "video-processing",
+      "subset": "tb21",
+      "category": "video-processing",
+      "dimension": "regression_guard_and_storage_cpp",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "agy-native": null,
+        "dsh-creator": null
+      }
+    }
+  ]
+}

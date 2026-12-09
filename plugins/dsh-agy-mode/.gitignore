@@ -1,0 +1,22 @@
+# Node / pnpm
+node_modules/
+*.tgz
+.pnpm-debug.log*
+
+# Reverse-engineering binary & raw MITM capture staging (~650 MB)
+.re-artifacts/
+
+# AgentTeams & local session scratch
+.agent-teams/
+.qa-tmp-*/
+
+# Heavy local evaluation datasets, caches, and raw container trial logs
+# (Lightweight markdown & JSON benchmark summary reports under eval/results/*.md and *.json stay tracked)
+eval/.cache/
+eval/__pycache__/
+eval/datasets/
+eval/results/*/
+
+# OS / Editor
+.DS_Store
+*.swp

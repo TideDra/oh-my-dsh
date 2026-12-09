@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Git worktrees",
+    "description": "Isolate parallel experiments with Git worktrees, organize workspace sessions by worktree, and create worktrees from the web UI."
+  }
+}

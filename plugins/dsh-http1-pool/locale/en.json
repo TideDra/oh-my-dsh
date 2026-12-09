@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "HTTP/1.1 connection pool",
+    "description": "Routes outbound fetch traffic over isolated HTTP/1.1 keep-alive connections (allowH2: false) so one stalled HTTP/2 socket cannot freeze all sessions."
+  }
+}

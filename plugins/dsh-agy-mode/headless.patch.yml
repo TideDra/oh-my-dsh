@@ -1,0 +1,126 @@
+# Headless / CLI overlay patch for @local/dsh-agy-mode:
+# Mount directly via `dsh --profile headless --patch /path/to/headless.patch.yml ...`
+# 100% isomorphic replica of Google Antigravity CLI (`agy 1.5.9`) matching Web `preset-agy`:
+# - Exposes ONLY the exact 14 `agy 1.5.9` tools (plus optional `finish` when `AGY_JSON_SCHEMA` is set);
+# - Assembles the byte-exact 10/11-section XML `systemInstruction` (`<identity>` .. `<user_information>`);
+# - Wraps user prompts in `<USER_REQUEST>` + `<ADDITIONAL_METADATA>` + `<USER_SETTINGS_CHANGE>`;
+# - Delivers background command, timer, and subagent wakeups via `<SYSTEM_MESSAGE>` (no heuristic `<EPHEMERAL_MESSAGE>`);
+# - Detaches `IsDaemon: true` processes cleanly across CLI exit while cleaning up non-daemon process groups (`-pgid`).
+
+# 1. Disable all non-Antigravity built-in DSH tools, prompt decorators, and background title LLM calls
+- id: tool-bash
+  disabled: true
+
+- id: tool-pwsh
+  disabled: true
+
+- id: tool-jobs
+  disabled: true
+
+- id: tool-fs
+  disabled: true
+
+- id: tool-fs-search
+  disabled: true
+
+- id: tool-working-directory
+  disabled: true
+
+- id: agent-instructions
+  disabled: true
+
+- id: skill-filesystem
+  disabled: true
+
+- id: tool-skill
+  disabled: true
+
+- id: plan-mode
+  disabled: true
+
+- id: tool-subagent-control
+  disabled: true
+
+- id: tool-subagent
+  disabled: true
+
+- id: tool-subagent-fork
+  disabled: true
+
+- id: workflow-ptc
+  disabled: true
+
+- id: tool-workflow
+  disabled: true
+
+- id: tool-todo
+  disabled: true
+
+- id: tool-goal
+  disabled: true
+
+- id: command-goal
+  disabled: true
+
+- id: repeat-tool-reminder
+  disabled: true
+
+- id: tool-web
+  disabled: true
+
+- id: mcp-resources
+  disabled: true
+
+- id: tool-plugin-manager
+  disabled: true
+
+- id: session-title-llm
+  disabled: true
+
+- id: fs-observation-policy
+  disabled: true
+
+# 2. Align Checkpointer compaction (~85% of 1M window, up to 32k checkpoint summary tokens)
+#    and raise host pruner/spill ceilings above `read_file`'s 46,080-byte pagination limit
+- id: compaction-basic
+  name: '@deepseek-ai/dsh-compaction-basic'
+  config:
+    thresholdRatio: 0.85
+    headroomTokens: 65536
+    retainTokens: 16384
+    maxTokens: 32768
+
+- id: tool-result-pruner
+  name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+  config:
+    thresholdChars: 64000
+    headChars: 30000
+    tailChars: 30000
+
+- id: spill-policy
+  name: '@deepseek-ai/dsh-spill-policy'
+  config:
+    maxInlineTokens: 64000
+
+# 3. Suppress all default DSH identity / runtime-context boilerplate so `system` equals `agy`'s
+#    verbatim XML `systemInstruction` byte-for-byte
+- id: system-prompt
+  name: '@deepseek-ai/dsh-system-prompt'
+  config:
+    includeHarnessIdentity: false
+    includeRuntimeContext: false
+    personaPrefix: ''
+    personaSuffix: ''
+
+# 4. Insert the shared `@local/dsh-agy-mode` engine (100% shared with Web `preset-agy`)
+- insert:
+    - id: agy-mode
+      name: './src/index.js'
+      config:
+        enablePlanToggle: false
+        defaultAgentMode: !!js process.env.AGY_AGENT_MODE ?? 'auto'
+        enableSkills: !!js "process.env.AGY_DISABLE_SKILLS === '1' ? false : true"
+        enableCompactionHook: true
+        restrictGlobalTools: false
+        maxPromptImages: !!js "Number(process.env.AGY_MAX_PROMPT_IMAGES ?? 15)"
+        jsonSchema: !!js process.env.AGY_JSON_SCHEMA ?? null

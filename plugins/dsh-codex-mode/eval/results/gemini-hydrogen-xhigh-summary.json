@@ -1,0 +1,4074 @@
+{
+  "generated_at": "2026-11-15T14:16:18.780420Z",
+  "dataset": "frontier-harness-eval/frontier-harness-eval@v1.1.0",
+  "task_count": 30,
+  "protocol": {
+    "base_url_host": "http://localhost:4141/v1",
+    "base_url_container": "http://host.docker.internal:4141/v1",
+    "api_protocol": "openai-responses",
+    "api_key": "sk-1234",
+    "model": "gpt-6-luna",
+    "reasoning_effort": "high",
+    "temperature": "model-default (responses API high reasoning)",
+    "sandbox_and_approvals": "disabled inside isolated Docker task container (--dangerously-bypass-approvals-and-sandbox / --permission-mode danger-full-access --approval-policy never)",
+    "max_agent_timeout_sec": 1800,
+    "attempts_per_task": 1
+  },
+  "runs": {
+    "gemini-hydrogen-xhigh-direct": {
+      "job_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30",
+      "aggregate": {
+        "completed_trials": 30,
+        "valid_trials": 30,
+        "passes": 19,
+        "pass_rate": 0.6333,
+        "timeouts": 1,
+        "timeout_rate": 0.0333,
+        "median_agent_sec": 618.2,
+        "mean_agent_sec": 596.0,
+        "total_input_tokens": 134007831,
+        "total_cached_tokens": 128806176,
+        "total_output_tokens": 1725882,
+        "overall_cache_hit_rate": 0.9612,
+        "total_agent_steps": 1653,
+        "total_tool_calls": 1639,
+        "tool_usage_breakdown": {
+          "exec_command": 1376,
+          "write_stdin": 140,
+          "apply_patch": 107,
+          "view_image": 16
+        }
+      }
+    },
+    "gemini-carbon-high-direct": {
+      "job_dir": "eval/results/cand-gemini-carbon-high-direct-30",
+      "aggregate": {
+        "completed_trials": 30,
+        "valid_trials": 30,
+        "passes": 18,
+        "pass_rate": 0.6,
+        "timeouts": 4,
+        "timeout_rate": 0.1333,
+        "median_agent_sec": 659.5,
+        "mean_agent_sec": 793.3,
+        "total_input_tokens": 59878400,
+        "total_cached_tokens": 55782320,
+        "total_output_tokens": 571195,
+        "overall_cache_hit_rate": 0.9316,
+        "total_agent_steps": 1123,
+        "total_tool_calls": 1136,
+        "tool_usage_breakdown": {
+          "exec_command": 882,
+          "write_stdin": 129,
+          "apply_patch": 86,
+          "view_image": 39
+        }
+      }
+    },
+    "gemini-carbon-ultra-direct": {
+      "job_dir": "eval/results/cand-gemini-carbon-ultra-direct-30",
+      "aggregate": {
+        "completed_trials": 30,
+        "valid_trials": 30,
+        "passes": 20,
+        "pass_rate": 0.6667,
+        "timeouts": 7,
+        "timeout_rate": 0.2333,
+        "median_agent_sec": 900.2,
+        "mean_agent_sec": 884.4,
+        "total_input_tokens": 85816924,
+        "total_cached_tokens": 78536403,
+        "total_output_tokens": 972095,
+        "overall_cache_hit_rate": 0.9152,
+        "total_agent_steps": 1148,
+        "total_tool_calls": 1168,
+        "tool_usage_breakdown": {
+          "exec_command": 867,
+          "write_stdin": 130,
+          "apply_patch": 71,
+          "wait_agent": 39,
+          "view_image": 32,
+          "spawn_agent": 19,
+          "list_agents": 6,
+          "interrupt_agent": 2,
+          "followup_task": 1,
+          "send_message": 1
+        }
+      }
+    },
+    "gpt-6-luna-high": {
+      "job_dir": "eval/results/cand-dsh-codex-pure-30",
+      "aggregate": {
+        "completed_trials": 30,
+        "valid_trials": 30,
+        "passes": 17,
+        "pass_rate": 0.5667,
+        "timeouts": 1,
+        "timeout_rate": 0.0333,
+        "median_agent_sec": 224.4,
+        "mean_agent_sec": 339.9,
+        "total_input_tokens": 46685454,
+        "total_cached_tokens": 45392807,
+        "total_output_tokens": 655801,
+        "overall_cache_hit_rate": 0.9723,
+        "total_agent_steps": 843,
+        "total_tool_calls": 814,
+        "tool_usage_breakdown": {
+          "exec": 795,
+          "wait": 19
+        }
+      }
+    },
+    "gpt-6.1-sol-ultra": {
+      "job_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30",
+      "aggregate": {
+        "completed_trials": 30,
+        "valid_trials": 30,
+        "passes": 25,
+        "pass_rate": 0.8333,
+        "timeouts": 0,
+        "timeout_rate": 0.0,
+        "median_agent_sec": 186.0,
+        "mean_agent_sec": 246.7,
+        "total_input_tokens": 57685805,
+        "total_cached_tokens": 55041060,
+        "total_output_tokens": 805169,
+        "overall_cache_hit_rate": 0.9542,
+        "total_agent_steps": 718,
+        "total_tool_calls": 668,
+        "tool_usage_breakdown": {
+          "exec": 471,
+          "send_message": 116,
+          "spawn_agent": 51,
+          "followup_task": 18,
+          "wait_agent": 9,
+          "list_agents": 1,
+          "request_user_input_async": 1,
+          "sleep": 1
+        }
+      }
+    }
+  },
+  "by_dimension": {
+    "daemon_and_interactive_pty": {
+      "task_count": 4,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "passes": 3,
+          "total": 4,
+          "pass_rate": 0.75
+        },
+        "gemini-carbon-high-direct": {
+          "passes": 3,
+          "total": 4,
+          "pass_rate": 0.75
+        },
+        "gemini-carbon-ultra-direct": {
+          "passes": 3,
+          "total": 4,
+          "pass_rate": 0.75
+        },
+        "gpt-6-luna-high": {
+          "passes": 4,
+          "total": 4,
+          "pass_rate": 1.0
+        },
+        "gpt-6.1-sol-ultra": {
+          "passes": 4,
+          "total": 4,
+          "pass_rate": 1.0
+        }
+      }
+    },
+    "multi_file_build_and_cli": {
+      "task_count": 5,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "passes": 4,
+          "total": 5,
+          "pass_rate": 0.8
+        },
+        "gemini-carbon-high-direct": {
+          "passes": 4,
+          "total": 5,
+          "pass_rate": 0.8
+        },
+        "gemini-carbon-ultra-direct": {
+          "passes": 4,
+          "total": 5,
+          "pass_rate": 0.8
+        },
+        "gpt-6-luna-high": {
+          "passes": 5,
+          "total": 5,
+          "pass_rate": 1.0
+        },
+        "gpt-6.1-sol-ultra": {
+          "passes": 4,
+          "total": 5,
+          "pass_rate": 0.8
+        }
+      }
+    },
+    "test_repair_and_algorithmic_loop": {
+      "task_count": 5,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "passes": 2,
+          "total": 5,
+          "pass_rate": 0.4
+        },
+        "gemini-carbon-high-direct": {
+          "passes": 1,
+          "total": 5,
+          "pass_rate": 0.2
+        },
+        "gemini-carbon-ultra-direct": {
+          "passes": 1,
+          "total": 5,
+          "pass_rate": 0.2
+        },
+        "gpt-6-luna-high": {
+          "passes": 2,
+          "total": 5,
+          "pass_rate": 0.4
+        },
+        "gpt-6.1-sol-ultra": {
+          "passes": 5,
+          "total": 5,
+          "pass_rate": 1.0
+        }
+      }
+    },
+    "large_file_and_patch_efficiency": {
+      "task_count": 3,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "passes": 2,
+          "total": 3,
+          "pass_rate": 0.6667
+        },
+        "gemini-carbon-high-direct": {
+          "passes": 1,
+          "total": 3,
+          "pass_rate": 0.3333
+        },
+        "gemini-carbon-ultra-direct": {
+          "passes": 1,
+          "total": 3,
+          "pass_rate": 0.3333
+        },
+        "gpt-6-luna-high": {
+          "passes": 2,
+          "total": 3,
+          "pass_rate": 0.6667
+        },
+        "gpt-6.1-sol-ultra": {
+          "passes": 3,
+          "total": 3,
+          "pass_rate": 1.0
+        }
+      }
+    },
+    "complex_patch_and_multi_file_debug": {
+      "task_count": 5,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "passes": 4,
+          "total": 5,
+          "pass_rate": 0.8
+        },
+        "gemini-carbon-high-direct": {
+          "passes": 3,
+          "total": 5,
+          "pass_rate": 0.6
+        },
+        "gemini-carbon-ultra-direct": {
+          "passes": 3,
+          "total": 5,
+          "pass_rate": 0.6
+        },
+        "gpt-6-luna-high": {
+          "passes": 1,
+          "total": 5,
+          "pass_rate": 0.2
+        },
+        "gpt-6.1-sol-ultra": {
+          "passes": 3,
+          "total": 5,
+          "pass_rate": 0.6
+        }
+      }
+    },
+    "scientific_and_data_pipeline": {
+      "task_count": 3,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "passes": 1,
+          "total": 3,
+          "pass_rate": 0.3333
+        },
+        "gemini-carbon-high-direct": {
+          "passes": 2,
+          "total": 3,
+          "pass_rate": 0.6667
+        },
+        "gemini-carbon-ultra-direct": {
+          "passes": 3,
+          "total": 3,
+          "pass_rate": 1.0
+        },
+        "gpt-6-luna-high": {
+          "passes": 0,
+          "total": 3,
+          "pass_rate": 0.0
+        },
+        "gpt-6.1-sol-ultra": {
+          "passes": 2,
+          "total": 3,
+          "pass_rate": 0.6667
+        }
+      }
+    },
+    "multimodal_and_reasoning": {
+      "task_count": 2,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "passes": 2,
+          "total": 2,
+          "pass_rate": 1.0
+        },
+        "gemini-carbon-high-direct": {
+          "passes": 2,
+          "total": 2,
+          "pass_rate": 1.0
+        },
+        "gemini-carbon-ultra-direct": {
+          "passes": 2,
+          "total": 2,
+          "pass_rate": 1.0
+        },
+        "gpt-6-luna-high": {
+          "passes": 2,
+          "total": 2,
+          "pass_rate": 1.0
+        },
+        "gpt-6.1-sol-ultra": {
+          "passes": 2,
+          "total": 2,
+          "pass_rate": 1.0
+        }
+      }
+    },
+    "regression_guard_and_storage_cpp": {
+      "task_count": 3,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "passes": 1,
+          "total": 3,
+          "pass_rate": 0.3333
+        },
+        "gemini-carbon-high-direct": {
+          "passes": 2,
+          "total": 3,
+          "pass_rate": 0.6667
+        },
+        "gemini-carbon-ultra-direct": {
+          "passes": 3,
+          "total": 3,
+          "pass_rate": 1.0
+        },
+        "gpt-6-luna-high": {
+          "passes": 1,
+          "total": 3,
+          "pass_rate": 0.3333
+        },
+        "gpt-6.1-sol-ultra": {
+          "passes": 2,
+          "total": 3,
+          "pass_rate": 0.6667
+        }
+      }
+    }
+  },
+  "per_task": [
+    {
+      "rank": 1,
+      "task_name": "hf-model-inference",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "hf-model-inference__bvHQxFT",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/hf-model-inference__bvHQxFT",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 147.86,
+          "verifier_sec": 9.35,
+          "input_tokens": 245551,
+          "cached_tokens": 201192,
+          "output_tokens": 8608,
+          "cache_hit_rate": 0.8193,
+          "has_trajectory": true,
+          "agent_steps": 18,
+          "total_tool_calls": 17,
+          "tool_counts": {
+            "exec_command": 13,
+            "apply_patch": 2,
+            "write_stdin": 2
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "hf-model-inference__4tQSKmK",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/hf-model-inference__4tQSKmK",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 256.47,
+          "verifier_sec": 9.01,
+          "input_tokens": 295860,
+          "cached_tokens": 239220,
+          "output_tokens": 5418,
+          "cache_hit_rate": 0.8086,
+          "has_trajectory": true,
+          "agent_steps": 23,
+          "total_tool_calls": 22,
+          "tool_counts": {
+            "exec_command": 17,
+            "apply_patch": 4,
+            "write_stdin": 1
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "hf-model-inference__NUqPfXy",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/hf-model-inference__NUqPfXy",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 219.13,
+          "verifier_sec": 8.92,
+          "input_tokens": 195138,
+          "cached_tokens": 153796,
+          "output_tokens": 5228,
+          "cache_hit_rate": 0.7881,
+          "has_trajectory": true,
+          "agent_steps": 17,
+          "total_tool_calls": 16,
+          "tool_counts": {
+            "exec_command": 13,
+            "write_stdin": 2,
+            "apply_patch": 1
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "hf-model-inference__ULDKKJq",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/hf-model-inference__ULDKKJq",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 70.43,
+          "verifier_sec": 178.42,
+          "input_tokens": 139628,
+          "cached_tokens": 133314,
+          "output_tokens": 4261,
+          "cache_hit_rate": 0.9548,
+          "has_trajectory": true,
+          "agent_steps": 12,
+          "total_tool_calls": 11,
+          "tool_counts": {
+            "exec": 11
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "hf-model-inference__xnARJs3",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/hf-model-inference__xnARJs3",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 121.65,
+          "verifier_sec": 9.21,
+          "input_tokens": 429063,
+          "cached_tokens": 408661,
+          "output_tokens": 9580,
+          "cache_hit_rate": 0.9524,
+          "has_trajectory": true,
+          "agent_steps": 15,
+          "total_tool_calls": 14,
+          "tool_counts": {
+            "exec": 10,
+            "send_message": 2,
+            "spawn_agent": 2
+          }
+        }
+      }
+    },
+    {
+      "rank": 2,
+      "task_name": "kv-store-grpc",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "kv-store-grpc__xWcep3o",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/kv-store-grpc__xWcep3o",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 101.37,
+          "verifier_sec": 3.95,
+          "input_tokens": 177394,
+          "cached_tokens": 142205,
+          "output_tokens": 10864,
+          "cache_hit_rate": 0.8016,
+          "has_trajectory": true,
+          "agent_steps": 15,
+          "total_tool_calls": 14,
+          "tool_counts": {
+            "exec_command": 12,
+            "apply_patch": 2
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "kv-store-grpc__Az6YFjX",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/kv-store-grpc__Az6YFjX",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 336.21,
+          "verifier_sec": 3.95,
+          "input_tokens": 194743,
+          "cached_tokens": 148768,
+          "output_tokens": 2575,
+          "cache_hit_rate": 0.7639,
+          "has_trajectory": true,
+          "agent_steps": 16,
+          "total_tool_calls": 15,
+          "tool_counts": {
+            "exec_command": 13,
+            "apply_patch": 2
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "kv-store-grpc__sutMnYN",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/kv-store-grpc__sutMnYN",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 170.9,
+          "verifier_sec": 3.95,
+          "input_tokens": 175478,
+          "cached_tokens": 138639,
+          "output_tokens": 2193,
+          "cache_hit_rate": 0.7901,
+          "has_trajectory": true,
+          "agent_steps": 15,
+          "total_tool_calls": 14,
+          "tool_counts": {
+            "exec_command": 12,
+            "apply_patch": 2
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "kv-store-grpc__gBQx8Qq",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/kv-store-grpc__gBQx8Qq",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 61.79,
+          "verifier_sec": 3.92,
+          "input_tokens": 160767,
+          "cached_tokens": 154339,
+          "output_tokens": 4128,
+          "cache_hit_rate": 0.96,
+          "has_trajectory": true,
+          "agent_steps": 13,
+          "total_tool_calls": 12,
+          "tool_counts": {
+            "exec": 12
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "kv-store-grpc__aG3aQj7",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/kv-store-grpc__aG3aQj7",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 68.77,
+          "verifier_sec": 3.99,
+          "input_tokens": 181719,
+          "cached_tokens": 172408,
+          "output_tokens": 4755,
+          "cache_hit_rate": 0.9488,
+          "has_trajectory": true,
+          "agent_steps": 10,
+          "total_tool_calls": 9,
+          "tool_counts": {
+            "exec": 8,
+            "spawn_agent": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 3,
+      "task_name": "pypi-server",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "pypi-server__nuRYd7b",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/pypi-server__nuRYd7b",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 112.56,
+          "verifier_sec": 6.78,
+          "input_tokens": 566487,
+          "cached_tokens": 487634,
+          "output_tokens": 3894,
+          "cache_hit_rate": 0.8608,
+          "has_trajectory": true,
+          "agent_steps": 34,
+          "total_tool_calls": 33,
+          "tool_counts": {
+            "exec_command": 31,
+            "apply_patch": 2
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "pypi-server__YatJDRn",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/pypi-server__YatJDRn",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 276.25,
+          "verifier_sec": 6.49,
+          "input_tokens": 344790,
+          "cached_tokens": 285903,
+          "output_tokens": 3011,
+          "cache_hit_rate": 0.8292,
+          "has_trajectory": true,
+          "agent_steps": 24,
+          "total_tool_calls": 23,
+          "tool_counts": {
+            "exec_command": 22,
+            "apply_patch": 1
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "pypi-server__Fy8TvWz",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/pypi-server__Fy8TvWz",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 85.11,
+          "verifier_sec": 6.61,
+          "input_tokens": 125824,
+          "cached_tokens": 97508,
+          "output_tokens": 2021,
+          "cache_hit_rate": 0.775,
+          "has_trajectory": true,
+          "agent_steps": 12,
+          "total_tool_calls": 11,
+          "tool_counts": {
+            "exec_command": 10,
+            "apply_patch": 1
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "pypi-server__kKDcg8P",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/pypi-server__kKDcg8P",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 74.89,
+          "verifier_sec": 6.96,
+          "input_tokens": 128280,
+          "cached_tokens": 120010,
+          "output_tokens": 6247,
+          "cache_hit_rate": 0.9355,
+          "has_trajectory": true,
+          "agent_steps": 10,
+          "total_tool_calls": 9,
+          "tool_counts": {
+            "exec": 9
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "pypi-server__bKdkc6Q",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/pypi-server__bKdkc6Q",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 99.43,
+          "verifier_sec": 6.64,
+          "input_tokens": 404960,
+          "cached_tokens": 384379,
+          "output_tokens": 9038,
+          "cache_hit_rate": 0.9492,
+          "has_trajectory": true,
+          "agent_steps": 14,
+          "total_tool_calls": 13,
+          "tool_counts": {
+            "exec": 10,
+            "send_message": 2,
+            "spawn_agent": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 4,
+      "task_name": "pytorch-model-cli",
+      "subset": "tb21",
+      "category": "model-training",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "pytorch-model-cli__zuo2Fka",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/pytorch-model-cli__zuo2Fka",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 160.65,
+          "verifier_sec": 82.12,
+          "input_tokens": 791390,
+          "cached_tokens": 715744,
+          "output_tokens": 16779,
+          "cache_hit_rate": 0.9044,
+          "has_trajectory": true,
+          "agent_steps": 28,
+          "total_tool_calls": 27,
+          "tool_counts": {
+            "exec_command": 23,
+            "apply_patch": 3,
+            "write_stdin": 1
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "pytorch-model-cli__sEBHJKj",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/pytorch-model-cli__sEBHJKj",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 655.66,
+          "verifier_sec": 71.83,
+          "input_tokens": 1734586,
+          "cached_tokens": 1609512,
+          "output_tokens": 22350,
+          "cache_hit_rate": 0.9279,
+          "has_trajectory": true,
+          "agent_steps": 42,
+          "total_tool_calls": 42,
+          "tool_counts": {
+            "exec_command": 40,
+            "apply_patch": 1,
+            "write_stdin": 1
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "pytorch-model-cli__MnDgNDM",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/pytorch-model-cli__MnDgNDM",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 550.11,
+          "verifier_sec": 67.31,
+          "input_tokens": 1100132,
+          "cached_tokens": 970550,
+          "output_tokens": 21137,
+          "cache_hit_rate": 0.8822,
+          "has_trajectory": true,
+          "agent_steps": 35,
+          "total_tool_calls": 35,
+          "tool_counts": {
+            "exec_command": 32,
+            "apply_patch": 1,
+            "spawn_agent": 1,
+            "write_stdin": 1
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "pytorch-model-cli__8rdTAaS",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/pytorch-model-cli__8rdTAaS",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 155.33,
+          "verifier_sec": 76.11,
+          "input_tokens": 495701,
+          "cached_tokens": 473959,
+          "output_tokens": 9988,
+          "cache_hit_rate": 0.9561,
+          "has_trajectory": true,
+          "agent_steps": 24,
+          "total_tool_calls": 23,
+          "tool_counts": {
+            "exec": 23
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "pytorch-model-cli__CHa8YvC",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/pytorch-model-cli__CHa8YvC",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 199.97,
+          "verifier_sec": 69.51,
+          "input_tokens": 1401331,
+          "cached_tokens": 1333402,
+          "output_tokens": 20889,
+          "cache_hit_rate": 0.9515,
+          "has_trajectory": true,
+          "agent_steps": 25,
+          "total_tool_calls": 23,
+          "tool_counts": {
+            "exec": 13,
+            "send_message": 6,
+            "spawn_agent": 2,
+            "followup_task": 1,
+            "wait_agent": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 5,
+      "task_name": "adaptive-rejection-sampler",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "adaptive-rejection-sampler__yYTjuhE",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/adaptive-rejection-sampler__yYTjuhE",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'Your task is to implement an adaptive-rejection sampler as described in Gilks et al. (1992). \n\n1. Your solution should allow the",
+          "agent_sec": 342.38,
+          "verifier_sec": 10.3,
+          "input_tokens": 90064,
+          "cached_tokens": 62441,
+          "output_tokens": 65960,
+          "cache_hit_rate": 0.6933,
+          "has_trajectory": true,
+          "agent_steps": 6,
+          "total_tool_calls": 5,
+          "tool_counts": {
+            "exec_command": 4,
+            "write_stdin": 1
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "adaptive-rejection-sampler__hPt8chD",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/adaptive-rejection-sampler__hPt8chD",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 462.42,
+          "verifier_sec": 12.64,
+          "input_tokens": 1428654,
+          "cached_tokens": 1316541,
+          "output_tokens": 31242,
+          "cache_hit_rate": 0.9215,
+          "has_trajectory": true,
+          "agent_steps": 30,
+          "total_tool_calls": 29,
+          "tool_counts": {
+            "exec_command": 21,
+            "apply_patch": 7,
+            "write_stdin": 1
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "adaptive-rejection-sampler__uhVkxNd",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/adaptive-rejection-sampler__uhVkxNd",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 561.41,
+          "verifier_sec": 13.42,
+          "input_tokens": 1084737,
+          "cached_tokens": 977119,
+          "output_tokens": 29314,
+          "cache_hit_rate": 0.9008,
+          "has_trajectory": true,
+          "agent_steps": 23,
+          "total_tool_calls": 22,
+          "tool_counts": {
+            "exec_command": 16,
+            "apply_patch": 5,
+            "write_stdin": 1
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "adaptive-rejection-sampler__uh9pDtG",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/adaptive-rejection-sampler__uh9pDtG",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.17,
+          "verifier_sec": 10.94,
+          "input_tokens": 321958,
+          "cached_tokens": 285104,
+          "output_tokens": 25058,
+          "cache_hit_rate": 0.8855,
+          "has_trajectory": true,
+          "agent_steps": 11,
+          "total_tool_calls": 11,
+          "tool_counts": {
+            "exec": 11
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "adaptive-rejection-sampler__85HJxwU",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/adaptive-rejection-sampler__85HJxwU",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 604.75,
+          "verifier_sec": 14.81,
+          "input_tokens": 3212246,
+          "cached_tokens": 3066371,
+          "output_tokens": 80675,
+          "cache_hit_rate": 0.9546,
+          "has_trajectory": true,
+          "agent_steps": 28,
+          "total_tool_calls": 27,
+          "tool_counts": {
+            "exec": 18,
+            "send_message": 6,
+            "spawn_agent": 3
+          }
+        }
+      }
+    },
+    {
+      "rank": 6,
+      "task_name": "gcode-to-text",
+      "subset": "tb21",
+      "category": "file-operations",
+      "dimension": "large_file_and_patch_efficiency",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "gcode-to-text__M3tT98J",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/gcode-to-text__M3tT98J",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 777.43,
+          "verifier_sec": 6.63,
+          "input_tokens": 6658885,
+          "cached_tokens": 6426844,
+          "output_tokens": 113480,
+          "cache_hit_rate": 0.9652,
+          "has_trajectory": true,
+          "agent_steps": 63,
+          "total_tool_calls": 62,
+          "tool_counts": {
+            "exec_command": 62
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "gcode-to-text__EHrr3YW",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/gcode-to-text__EHrr3YW",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.18,
+          "verifier_sec": 6.89,
+          "input_tokens": 1748166,
+          "cached_tokens": 1505942,
+          "output_tokens": 26836,
+          "cache_hit_rate": 0.8614,
+          "has_trajectory": true,
+          "agent_steps": 46,
+          "total_tool_calls": 46,
+          "tool_counts": {
+            "exec_command": 41,
+            "view_image": 5
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "gcode-to-text__R3risCZ",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/gcode-to-text__R3risCZ",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.18,
+          "verifier_sec": 6.86,
+          "input_tokens": 1520598,
+          "cached_tokens": 1249251,
+          "output_tokens": 29723,
+          "cache_hit_rate": 0.8216,
+          "has_trajectory": true,
+          "agent_steps": 33,
+          "total_tool_calls": 35,
+          "tool_counts": {
+            "exec_command": 26,
+            "view_image": 8,
+            "write_stdin": 1
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "gcode-to-text__K4AzP7j",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/gcode-to-text__K4AzP7j",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 488.64,
+          "verifier_sec": 7.14,
+          "input_tokens": 1235958,
+          "cached_tokens": 1172971,
+          "output_tokens": 40410,
+          "cache_hit_rate": 0.949,
+          "has_trajectory": true,
+          "agent_steps": 33,
+          "total_tool_calls": 32,
+          "tool_counts": {
+            "exec": 32
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "gcode-to-text__nadi2ad",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/gcode-to-text__nadi2ad",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 76.75,
+          "verifier_sec": 6.69,
+          "input_tokens": 534437,
+          "cached_tokens": 495500,
+          "output_tokens": 5431,
+          "cache_hit_rate": 0.9271,
+          "has_trajectory": true,
+          "agent_steps": 15,
+          "total_tool_calls": 13,
+          "tool_counts": {
+            "exec": 10,
+            "send_message": 2,
+            "spawn_agent": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 7,
+      "task_name": "wal-recovery-ordering",
+      "subset": "tb4",
+      "category": "Software",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "wal-recovery-ordering__sdT4qVE",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/wal-recovery-ordering__sdT4qVE",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 738.27,
+          "verifier_sec": 43.43,
+          "input_tokens": 2370630,
+          "cached_tokens": 2232841,
+          "output_tokens": 117359,
+          "cache_hit_rate": 0.9419,
+          "has_trajectory": true,
+          "agent_steps": 43,
+          "total_tool_calls": 42,
+          "tool_counts": {
+            "apply_patch": 26,
+            "exec_command": 16
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "wal-recovery-ordering__HZ88Vdh",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/wal-recovery-ordering__HZ88Vdh",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 520.27,
+          "verifier_sec": 45.43,
+          "input_tokens": 699558,
+          "cached_tokens": 616968,
+          "output_tokens": 19038,
+          "cache_hit_rate": 0.8819,
+          "has_trajectory": true,
+          "agent_steps": 26,
+          "total_tool_calls": 25,
+          "tool_counts": {
+            "exec_command": 15,
+            "apply_patch": 10
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "wal-recovery-ordering__YGZqZgQ",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/wal-recovery-ordering__YGZqZgQ",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 1800.0 seconds",
+          "agent_sec": 1800.18,
+          "verifier_sec": 155.57,
+          "input_tokens": 1862289,
+          "cached_tokens": 1431108,
+          "output_tokens": 95882,
+          "cache_hit_rate": 0.7685,
+          "has_trajectory": true,
+          "agent_steps": 23,
+          "total_tool_calls": 24,
+          "tool_counts": {
+            "apply_patch": 7,
+            "exec_command": 7,
+            "wait_agent": 6,
+            "spawn_agent": 3,
+            "send_message": 1
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "wal-recovery-ordering__rGZugK2",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/wal-recovery-ordering__rGZugK2",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 256.63,
+          "verifier_sec": 48.77,
+          "input_tokens": 640154,
+          "cached_tokens": 601696,
+          "output_tokens": 22045,
+          "cache_hit_rate": 0.9399,
+          "has_trajectory": true,
+          "agent_steps": 23,
+          "total_tool_calls": 22,
+          "tool_counts": {
+            "exec": 22
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "wal-recovery-ordering__pQkKpZB",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/wal-recovery-ordering__pQkKpZB",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 315.33,
+          "verifier_sec": 211.95,
+          "input_tokens": 1821461,
+          "cached_tokens": 1719004,
+          "output_tokens": 42982,
+          "cache_hit_rate": 0.9438,
+          "has_trajectory": true,
+          "agent_steps": 23,
+          "total_tool_calls": 22,
+          "tool_counts": {
+            "exec": 12,
+            "send_message": 7,
+            "spawn_agent": 3
+          }
+        }
+      }
+    },
+    {
+      "rank": 8,
+      "task_name": "tune-mjcf",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "tune-mjcf__b6BjBcy",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/tune-mjcf__b6BjBcy",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 877.55,
+          "verifier_sec": 23.81,
+          "input_tokens": 2244275,
+          "cached_tokens": 2054147,
+          "output_tokens": 29952,
+          "cache_hit_rate": 0.9153,
+          "has_trajectory": true,
+          "agent_steps": 67,
+          "total_tool_calls": 66,
+          "tool_counts": {
+            "exec_command": 44,
+            "write_stdin": 22
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "tune-mjcf__uKcy5hN",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/tune-mjcf__uKcy5hN",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.18,
+          "verifier_sec": 8.28,
+          "input_tokens": 1132960,
+          "cached_tokens": 1026002,
+          "output_tokens": 12718,
+          "cache_hit_rate": 0.9056,
+          "has_trajectory": true,
+          "agent_steps": 40,
+          "total_tool_calls": 40,
+          "tool_counts": {
+            "exec_command": 28,
+            "write_stdin": 12
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "tune-mjcf__vBbgJN5",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/tune-mjcf__vBbgJN5",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.17,
+          "verifier_sec": 8.2,
+          "input_tokens": 1190681,
+          "cached_tokens": 1065917,
+          "output_tokens": 15560,
+          "cache_hit_rate": 0.8952,
+          "has_trajectory": true,
+          "agent_steps": 46,
+          "total_tool_calls": 46,
+          "tool_counts": {
+            "exec_command": 33,
+            "write_stdin": 13
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "tune-mjcf__AGkniuc",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/tune-mjcf__AGkniuc",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 255.36,
+          "verifier_sec": 24.52,
+          "input_tokens": 270713,
+          "cached_tokens": 251974,
+          "output_tokens": 12735,
+          "cache_hit_rate": 0.9308,
+          "has_trajectory": true,
+          "agent_steps": 15,
+          "total_tool_calls": 14,
+          "tool_counts": {
+            "exec": 13,
+            "wait": 1
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "tune-mjcf__A3E7dtk",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/tune-mjcf__A3E7dtk",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 162.52,
+          "verifier_sec": 23.15,
+          "input_tokens": 926024,
+          "cached_tokens": 890969,
+          "output_tokens": 13061,
+          "cache_hit_rate": 0.9621,
+          "has_trajectory": true,
+          "agent_steps": 27,
+          "total_tool_calls": 26,
+          "tool_counts": {
+            "exec": 19,
+            "send_message": 4,
+            "spawn_agent": 2,
+            "followup_task": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 9,
+      "task_name": "mailman",
+      "subset": "tb21",
+      "category": "system-administration",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "mailman__4SyTRHC",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/mailman__4SyTRHC",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 659.33,
+          "verifier_sec": 32.37,
+          "input_tokens": 12340479,
+          "cached_tokens": 12026848,
+          "output_tokens": 60545,
+          "cache_hit_rate": 0.9746,
+          "has_trajectory": true,
+          "agent_steps": 85,
+          "total_tool_calls": 84,
+          "tool_counts": {
+            "exec_command": 82,
+            "write_stdin": 2
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "mailman__4Em4R4w",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/mailman__4Em4R4w",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1031.9,
+          "verifier_sec": 36.52,
+          "input_tokens": 5694863,
+          "cached_tokens": 5484346,
+          "output_tokens": 9678,
+          "cache_hit_rate": 0.963,
+          "has_trajectory": true,
+          "agent_steps": 61,
+          "total_tool_calls": 60,
+          "tool_counts": {
+            "exec_command": 57,
+            "apply_patch": 2,
+            "write_stdin": 1
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "mailman__KCPtoF4",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/mailman__KCPtoF4",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1072.88,
+          "verifier_sec": 30.47,
+          "input_tokens": 6923855,
+          "cached_tokens": 6678141,
+          "output_tokens": 11468,
+          "cache_hit_rate": 0.9645,
+          "has_trajectory": true,
+          "agent_steps": 80,
+          "total_tool_calls": 81,
+          "tool_counts": {
+            "exec_command": 74,
+            "apply_patch": 4,
+            "write_stdin": 3
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "mailman__bbsHQe9",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/mailman__bbsHQe9",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 462.04,
+          "verifier_sec": 31.68,
+          "input_tokens": 5286074,
+          "cached_tokens": 5172319,
+          "output_tokens": 35729,
+          "cache_hit_rate": 0.9785,
+          "has_trajectory": true,
+          "agent_steps": 67,
+          "total_tool_calls": 66,
+          "tool_counts": {
+            "exec": 66
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "mailman__bSWkTWq",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/mailman__bSWkTWq",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 290.17,
+          "verifier_sec": 31.9,
+          "input_tokens": 2703832,
+          "cached_tokens": 2564726,
+          "output_tokens": 25443,
+          "cache_hit_rate": 0.9486,
+          "has_trajectory": true,
+          "agent_steps": 30,
+          "total_tool_calls": 29,
+          "tool_counts": {
+            "exec": 24,
+            "send_message": 2,
+            "followup_task": 1,
+            "request_user_input_async": 1,
+            "spawn_agent": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 10,
+      "task_name": "model-extraction-relu-logits",
+      "subset": "tb21",
+      "category": "mathematics",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "model-extraction-relu-logits__AsJoHyW",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/model-extraction-relu-logits__AsJoHyW",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.18,
+          "verifier_sec": 7.47,
+          "input_tokens": 1450907,
+          "cached_tokens": 1343364,
+          "output_tokens": 119674,
+          "cache_hit_rate": 0.9259,
+          "has_trajectory": true,
+          "agent_steps": 35,
+          "total_tool_calls": 35,
+          "tool_counts": {
+            "exec_command": 30,
+            "write_stdin": 5
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "model-extraction-relu-logits__qjbw2jV",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/model-extraction-relu-logits__qjbw2jV",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'I have a ReLU neural network that you can query by importing `forward.py` and calling forward(x) which returns a single floating",
+          "agent_sec": 663.39,
+          "verifier_sec": 8.17,
+          "input_tokens": 95287,
+          "cached_tokens": 74604,
+          "output_tokens": 11776,
+          "cache_hit_rate": 0.7829,
+          "has_trajectory": true,
+          "agent_steps": 9,
+          "total_tool_calls": 9,
+          "tool_counts": {
+            "exec_command": 9
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "model-extraction-relu-logits__bhZ6amq",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/model-extraction-relu-logits__bhZ6amq",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.19,
+          "verifier_sec": 7.54,
+          "input_tokens": 578374,
+          "cached_tokens": 454564,
+          "output_tokens": 44414,
+          "cache_hit_rate": 0.7859,
+          "has_trajectory": true,
+          "agent_steps": 18,
+          "total_tool_calls": 19,
+          "tool_counts": {
+            "exec_command": 10,
+            "wait_agent": 6,
+            "spawn_agent": 3
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "model-extraction-relu-logits__uRmENpV",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/model-extraction-relu-logits__uRmENpV",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 11.2,
+          "verifier_sec": 8.27,
+          "input_tokens": 9497,
+          "cached_tokens": 8407,
+          "output_tokens": 676,
+          "cache_hit_rate": 0.8852,
+          "has_trajectory": true,
+          "agent_steps": 1,
+          "total_tool_calls": 0,
+          "tool_counts": {}
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "model-extraction-relu-logits__DcQWUdf",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/model-extraction-relu-logits__DcQWUdf",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 291.74,
+          "verifier_sec": 9.63,
+          "input_tokens": 836402,
+          "cached_tokens": 788152,
+          "output_tokens": 29421,
+          "cache_hit_rate": 0.9423,
+          "has_trajectory": true,
+          "agent_steps": 16,
+          "total_tool_calls": 14,
+          "tool_counts": {
+            "exec": 8,
+            "send_message": 4,
+            "spawn_agent": 2
+          }
+        }
+      }
+    },
+    {
+      "rank": 11,
+      "task_name": "roy-polymorph-cn",
+      "subset": "tb4",
+      "category": "Science",
+      "dimension": "scientific_and_data_pipeline",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "roy-polymorph-cn__tQAkS8W",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/roy-polymorph-cn__tQAkS8W",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1220.71,
+          "verifier_sec": 16.04,
+          "input_tokens": 10061273,
+          "cached_tokens": 9793758,
+          "output_tokens": 174345,
+          "cache_hit_rate": 0.9734,
+          "has_trajectory": true,
+          "agent_steps": 77,
+          "total_tool_calls": 76,
+          "tool_counts": {
+            "exec_command": 76
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "roy-polymorph-cn__rfAzw8H",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/roy-polymorph-cn__rfAzw8H",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 309.84,
+          "verifier_sec": 15.79,
+          "input_tokens": 628333,
+          "cached_tokens": 566699,
+          "output_tokens": 19958,
+          "cache_hit_rate": 0.9019,
+          "has_trajectory": true,
+          "agent_steps": 21,
+          "total_tool_calls": 20,
+          "tool_counts": {
+            "exec_command": 20
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "roy-polymorph-cn__LwKKz7y",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/roy-polymorph-cn__LwKKz7y",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1260.59,
+          "verifier_sec": 15.73,
+          "input_tokens": 3533856,
+          "cached_tokens": 2938318,
+          "output_tokens": 134153,
+          "cache_hit_rate": 0.8315,
+          "has_trajectory": true,
+          "agent_steps": 25,
+          "total_tool_calls": 25,
+          "tool_counts": {
+            "exec_command": 18,
+            "wait_agent": 4,
+            "spawn_agent": 3
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "roy-polymorph-cn__FoFyvBv",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/roy-polymorph-cn__FoFyvBv",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 130.85,
+          "verifier_sec": 17.3,
+          "input_tokens": 146051,
+          "cached_tokens": 126550,
+          "output_tokens": 12086,
+          "cache_hit_rate": 0.8665,
+          "has_trajectory": true,
+          "agent_steps": 9,
+          "total_tool_calls": 8,
+          "tool_counts": {
+            "exec": 8
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "roy-polymorph-cn__KCbA4NB",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/roy-polymorph-cn__KCbA4NB",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 102.3,
+          "verifier_sec": 15.78,
+          "input_tokens": 426083,
+          "cached_tokens": 395824,
+          "output_tokens": 13265,
+          "cache_hit_rate": 0.929,
+          "has_trajectory": true,
+          "agent_steps": 11,
+          "total_tool_calls": 9,
+          "tool_counts": {
+            "exec": 6,
+            "spawn_agent": 2,
+            "send_message": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 12,
+      "task_name": "batched-eval-parity",
+      "subset": "tb4",
+      "category": "ML",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "batched-eval-parity__KKJV5NK",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/batched-eval-parity__KKJV5NK",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1484.4,
+          "verifier_sec": 75.81,
+          "input_tokens": 18168722,
+          "cached_tokens": 17739364,
+          "output_tokens": 201636,
+          "cache_hit_rate": 0.9764,
+          "has_trajectory": true,
+          "agent_steps": 145,
+          "total_tool_calls": 144,
+          "tool_counts": {
+            "exec_command": 113,
+            "apply_patch": 29,
+            "write_stdin": 2
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "batched-eval-parity__88kAbw3",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/batched-eval-parity__88kAbw3",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1121.58,
+          "verifier_sec": 63.41,
+          "input_tokens": 4527101,
+          "cached_tokens": 4321386,
+          "output_tokens": 59949,
+          "cache_hit_rate": 0.9546,
+          "has_trajectory": true,
+          "agent_steps": 70,
+          "total_tool_calls": 73,
+          "tool_counts": {
+            "exec_command": 51,
+            "apply_patch": 16,
+            "write_stdin": 6
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "batched-eval-parity__w8kQB7K",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/batched-eval-parity__w8kQB7K",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 1800.0 seconds",
+          "agent_sec": 1800.19,
+          "verifier_sec": 62.09,
+          "input_tokens": 8575515,
+          "cached_tokens": 7846980,
+          "output_tokens": 79675,
+          "cache_hit_rate": 0.915,
+          "has_trajectory": true,
+          "agent_steps": 79,
+          "total_tool_calls": 87,
+          "tool_counts": {
+            "exec_command": 61,
+            "apply_patch": 18,
+            "wait_agent": 3,
+            "list_agents": 2,
+            "write_stdin": 2,
+            "spawn_agent": 1
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "batched-eval-parity__pbebBvx",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/batched-eval-parity__pbebBvx",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 618.09,
+          "verifier_sec": 70.3,
+          "input_tokens": 2770923,
+          "cached_tokens": 2655579,
+          "output_tokens": 61394,
+          "cache_hit_rate": 0.9584,
+          "has_trajectory": true,
+          "agent_steps": 38,
+          "total_tool_calls": 37,
+          "tool_counts": {
+            "exec": 37
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "batched-eval-parity__2bte8nu",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/batched-eval-parity__2bte8nu",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 381.42,
+          "verifier_sec": 61.31,
+          "input_tokens": 5412783,
+          "cached_tokens": 5191390,
+          "output_tokens": 77369,
+          "cache_hit_rate": 0.9591,
+          "has_trajectory": true,
+          "agent_steps": 39,
+          "total_tool_calls": 38,
+          "tool_counts": {
+            "exec": 20,
+            "send_message": 12,
+            "followup_task": 3,
+            "spawn_agent": 3
+          }
+        }
+      }
+    },
+    {
+      "rank": 13,
+      "task_name": "large-scale-text-editing",
+      "subset": "tb21",
+      "category": "file-operations",
+      "dimension": "large_file_and_patch_efficiency",
+      "effective_eval_timeout_sec": 1200,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "large-scale-text-editing__mXdrcMH",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/large-scale-text-editing__mXdrcMH",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 137): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'Transform /app/input.csv (1 million rows) to match /app/expected.csv exactly using **keystroke-efficient** Vim macros. Save yo",
+          "agent_sec": 201.13,
+          "verifier_sec": 9.3,
+          "input_tokens": 263773,
+          "cached_tokens": 209762,
+          "output_tokens": 4424,
+          "cache_hit_rate": 0.7952,
+          "has_trajectory": true,
+          "agent_steps": 22,
+          "total_tool_calls": 22,
+          "tool_counts": {
+            "exec_command": 12,
+            "write_stdin": 10
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "large-scale-text-editing__PAUU7Cw",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/large-scale-text-editing__PAUU7Cw",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'Transform /app/input.csv (1 million rows) to match /app/expected.csv exactly using **keystroke-efficient** Vim macros. Save your",
+          "agent_sec": 364.91,
+          "verifier_sec": 8.87,
+          "input_tokens": 171281,
+          "cached_tokens": 134677,
+          "output_tokens": 3822,
+          "cache_hit_rate": 0.7863,
+          "has_trajectory": true,
+          "agent_steps": 16,
+          "total_tool_calls": 16,
+          "tool_counts": {
+            "exec_command": 11,
+            "write_stdin": 5
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "large-scale-text-editing__WHTuCax",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/large-scale-text-editing__WHTuCax",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 1200.0 seconds",
+          "agent_sec": 1200.22,
+          "verifier_sec": 13.61,
+          "input_tokens": 1517066,
+          "cached_tokens": 1374148,
+          "output_tokens": 34358,
+          "cache_hit_rate": 0.9058,
+          "has_trajectory": true,
+          "agent_steps": 57,
+          "total_tool_calls": 57,
+          "tool_counts": {
+            "exec_command": 30,
+            "write_stdin": 27
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "large-scale-text-editing__9LdJSDm",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/large-scale-text-editing__9LdJSDm",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 386.75,
+          "verifier_sec": 56.35,
+          "input_tokens": 435572,
+          "cached_tokens": 418610,
+          "output_tokens": 13449,
+          "cache_hit_rate": 0.9611,
+          "has_trajectory": true,
+          "agent_steps": 25,
+          "total_tool_calls": 24,
+          "tool_counts": {
+            "exec": 20,
+            "wait": 4
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "large-scale-text-editing__jv5YyGp",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/large-scale-text-editing__jv5YyGp",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 113.43,
+          "verifier_sec": 43.42,
+          "input_tokens": 295370,
+          "cached_tokens": 282314,
+          "output_tokens": 7928,
+          "cache_hit_rate": 0.9558,
+          "has_trajectory": true,
+          "agent_steps": 16,
+          "total_tool_calls": 15,
+          "tool_counts": {
+            "exec": 12,
+            "send_message": 2,
+            "spawn_agent": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 14,
+      "task_name": "rstan-to-pystan",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "rstan-to-pystan__d5kjoSC",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/rstan-to-pystan__d5kjoSC",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1104.16,
+          "verifier_sec": 9.35,
+          "input_tokens": 6002759,
+          "cached_tokens": 5771505,
+          "output_tokens": 24029,
+          "cache_hit_rate": 0.9615,
+          "has_trajectory": true,
+          "agent_steps": 78,
+          "total_tool_calls": 77,
+          "tool_counts": {
+            "exec_command": 48,
+            "write_stdin": 18,
+            "apply_patch": 11
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "rstan-to-pystan__dYBKWeW",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/rstan-to-pystan__dYBKWeW",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 1800.0 seconds",
+          "agent_sec": 1800.2,
+          "verifier_sec": 10.16,
+          "input_tokens": 3875553,
+          "cached_tokens": 3625743,
+          "output_tokens": 10174,
+          "cache_hit_rate": 0.9355,
+          "has_trajectory": true,
+          "agent_steps": 55,
+          "total_tool_calls": 57,
+          "tool_counts": {
+            "exec_command": 38,
+            "write_stdin": 17,
+            "apply_patch": 2
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "rstan-to-pystan__WfRPJsp",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/rstan-to-pystan__WfRPJsp",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1164.68,
+          "verifier_sec": 10.73,
+          "input_tokens": 4068657,
+          "cached_tokens": 3634017,
+          "output_tokens": 11650,
+          "cache_hit_rate": 0.8932,
+          "has_trajectory": true,
+          "agent_steps": 43,
+          "total_tool_calls": 42,
+          "tool_counts": {
+            "exec_command": 28,
+            "write_stdin": 13,
+            "apply_patch": 1
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "rstan-to-pystan__P97so8E",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/rstan-to-pystan__P97so8E",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1108.06,
+          "verifier_sec": 9.66,
+          "input_tokens": 4171650,
+          "cached_tokens": 4102348,
+          "output_tokens": 31303,
+          "cache_hit_rate": 0.9834,
+          "has_trajectory": true,
+          "agent_steps": 90,
+          "total_tool_calls": 89,
+          "tool_counts": {
+            "exec": 87,
+            "wait": 2
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "rstan-to-pystan__bZgsyWe",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/rstan-to-pystan__bZgsyWe",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 320.53,
+          "verifier_sec": 10.38,
+          "input_tokens": 2446381,
+          "cached_tokens": 2332975,
+          "output_tokens": 27706,
+          "cache_hit_rate": 0.9536,
+          "has_trajectory": true,
+          "agent_steps": 33,
+          "total_tool_calls": 31,
+          "tool_counts": {
+            "exec": 21,
+            "followup_task": 3,
+            "send_message": 3,
+            "spawn_agent": 2,
+            "sleep": 1,
+            "wait_agent": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 15,
+      "task_name": "cancel-async-tasks",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "cancel-async-tasks__gFE3pbk",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/cancel-async-tasks__gFE3pbk",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 767.24,
+          "verifier_sec": 20.99,
+          "input_tokens": 4129516,
+          "cached_tokens": 3914568,
+          "output_tokens": 110795,
+          "cache_hit_rate": 0.9479,
+          "has_trajectory": true,
+          "agent_steps": 81,
+          "total_tool_calls": 80,
+          "tool_counts": {
+            "exec_command": 79,
+            "apply_patch": 1
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "cancel-async-tasks__6chj4Dc",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/cancel-async-tasks__6chj4Dc",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.18,
+          "verifier_sec": 20.18,
+          "input_tokens": 1417818,
+          "cached_tokens": 1278023,
+          "output_tokens": 24000,
+          "cache_hit_rate": 0.9014,
+          "has_trajectory": true,
+          "agent_steps": 55,
+          "total_tool_calls": 55,
+          "tool_counts": {
+            "exec_command": 47,
+            "apply_patch": 8
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "cancel-async-tasks__F8pfdpa",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/cancel-async-tasks__F8pfdpa",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.17,
+          "verifier_sec": 8.22,
+          "input_tokens": 1656874,
+          "cached_tokens": 1475998,
+          "output_tokens": 33713,
+          "cache_hit_rate": 0.8908,
+          "has_trajectory": true,
+          "agent_steps": 16,
+          "total_tool_calls": 17,
+          "tool_counts": {
+            "exec_command": 16,
+            "spawn_agent": 1
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "cancel-async-tasks__Z4PVrcU",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/cancel-async-tasks__Z4PVrcU",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 17.72,
+          "verifier_sec": 20.91,
+          "input_tokens": 29998,
+          "cached_tokens": 27889,
+          "output_tokens": 1148,
+          "cache_hit_rate": 0.9297,
+          "has_trajectory": true,
+          "agent_steps": 3,
+          "total_tool_calls": 2,
+          "tool_counts": {
+            "exec": 2
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "cancel-async-tasks__utqeEyL",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/cancel-async-tasks__utqeEyL",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 102.32,
+          "verifier_sec": 20.71,
+          "input_tokens": 319743,
+          "cached_tokens": 302834,
+          "output_tokens": 9212,
+          "cache_hit_rate": 0.9471,
+          "has_trajectory": true,
+          "agent_steps": 14,
+          "total_tool_calls": 13,
+          "tool_counts": {
+            "exec": 6,
+            "send_message": 4,
+            "list_agents": 1,
+            "spawn_agent": 1,
+            "wait_agent": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 16,
+      "task_name": "sqlite-with-gcov",
+      "subset": "tb21",
+      "category": "system-administration",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "sqlite-with-gcov__tyFQYwL",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/sqlite-with-gcov__tyFQYwL",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 370.7,
+          "verifier_sec": 11.17,
+          "input_tokens": 2394429,
+          "cached_tokens": 2169747,
+          "output_tokens": 6103,
+          "cache_hit_rate": 0.9062,
+          "has_trajectory": true,
+          "agent_steps": 37,
+          "total_tool_calls": 36,
+          "tool_counts": {
+            "exec_command": 29,
+            "write_stdin": 7
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "sqlite-with-gcov__TwjV6P3",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/sqlite-with-gcov__TwjV6P3",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.18,
+          "verifier_sec": 13.44,
+          "input_tokens": 3531555,
+          "cached_tokens": 3345607,
+          "output_tokens": 3653,
+          "cache_hit_rate": 0.9473,
+          "has_trajectory": true,
+          "agent_steps": 46,
+          "total_tool_calls": 46,
+          "tool_counts": {
+            "exec_command": 41,
+            "write_stdin": 3,
+            "apply_patch": 2
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "sqlite-with-gcov__Bam2PqQ",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/sqlite-with-gcov__Bam2PqQ",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 748.65,
+          "verifier_sec": 11.16,
+          "input_tokens": 4570349,
+          "cached_tokens": 4347092,
+          "output_tokens": 5897,
+          "cache_hit_rate": 0.9512,
+          "has_trajectory": true,
+          "agent_steps": 53,
+          "total_tool_calls": 52,
+          "tool_counts": {
+            "exec_command": 50,
+            "write_stdin": 2
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "sqlite-with-gcov__sYrxPV4",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/sqlite-with-gcov__sYrxPV4",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 188.73,
+          "verifier_sec": 11.5,
+          "input_tokens": 758435,
+          "cached_tokens": 730624,
+          "output_tokens": 6471,
+          "cache_hit_rate": 0.9633,
+          "has_trajectory": true,
+          "agent_steps": 31,
+          "total_tool_calls": 30,
+          "tool_counts": {
+            "exec": 30
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "sqlite-with-gcov__GMYgsHX",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/sqlite-with-gcov__GMYgsHX",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 119.91,
+          "verifier_sec": 13.19,
+          "input_tokens": 839804,
+          "cached_tokens": 763789,
+          "output_tokens": 7007,
+          "cache_hit_rate": 0.9095,
+          "has_trajectory": true,
+          "agent_steps": 17,
+          "total_tool_calls": 16,
+          "tool_counts": {
+            "exec": 14,
+            "send_message": 1,
+            "spawn_agent": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 17,
+      "task_name": "mteb-leaderboard",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "scientific_and_data_pipeline",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "mteb-leaderboard__TB8osQP",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/mteb-leaderboard__TB8osQP",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 887.47,
+          "verifier_sec": 7.5,
+          "input_tokens": 8612216,
+          "cached_tokens": 8266376,
+          "output_tokens": 25353,
+          "cache_hit_rate": 0.9598,
+          "has_trajectory": true,
+          "agent_steps": 90,
+          "total_tool_calls": 89,
+          "tool_counts": {
+            "exec_command": 71,
+            "write_stdin": 18
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "mteb-leaderboard__sYQMwt2",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/mteb-leaderboard__sYQMwt2",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1104.41,
+          "verifier_sec": 6.91,
+          "input_tokens": 3365948,
+          "cached_tokens": 3150855,
+          "output_tokens": 11777,
+          "cache_hit_rate": 0.9361,
+          "has_trajectory": true,
+          "agent_steps": 53,
+          "total_tool_calls": 52,
+          "tool_counts": {
+            "exec_command": 40,
+            "write_stdin": 11,
+            "apply_patch": 1
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "mteb-leaderboard__KEqRv9u",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/mteb-leaderboard__KEqRv9u",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1115.06,
+          "verifier_sec": 6.72,
+          "input_tokens": 11743929,
+          "cached_tokens": 11049669,
+          "output_tokens": 36598,
+          "cache_hit_rate": 0.9409,
+          "has_trajectory": true,
+          "agent_steps": 52,
+          "total_tool_calls": 52,
+          "tool_counts": {
+            "exec_command": 36,
+            "write_stdin": 7,
+            "wait_agent": 4,
+            "spawn_agent": 2,
+            "apply_patch": 1,
+            "interrupt_agent": 1,
+            "list_agents": 1
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "mteb-leaderboard__N6bLuGf",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/mteb-leaderboard__N6bLuGf",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 339.69,
+          "verifier_sec": 6.93,
+          "input_tokens": 1760786,
+          "cached_tokens": 1707373,
+          "output_tokens": 16133,
+          "cache_hit_rate": 0.9697,
+          "has_trajectory": true,
+          "agent_steps": 51,
+          "total_tool_calls": 50,
+          "tool_counts": {
+            "exec": 47,
+            "wait": 3
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "mteb-leaderboard__zZAL99A",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/mteb-leaderboard__zZAL99A",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 180.59,
+          "verifier_sec": 6.99,
+          "input_tokens": 4024018,
+          "cached_tokens": 3839776,
+          "output_tokens": 17247,
+          "cache_hit_rate": 0.9542,
+          "has_trajectory": true,
+          "agent_steps": 33,
+          "total_tool_calls": 31,
+          "tool_counts": {
+            "exec": 25,
+            "send_message": 4,
+            "spawn_agent": 1,
+            "wait_agent": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 18,
+      "task_name": "caffe-cifar-10",
+      "subset": "tb21",
+      "category": "machine-learning",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "caffe-cifar-10__V7KoLZz",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/caffe-cifar-10__V7KoLZz",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1106.75,
+          "verifier_sec": 134.71,
+          "input_tokens": 13258974,
+          "cached_tokens": 12938989,
+          "output_tokens": 13192,
+          "cache_hit_rate": 0.9759,
+          "has_trajectory": true,
+          "agent_steps": 89,
+          "total_tool_calls": 88,
+          "tool_counts": {
+            "exec_command": 72,
+            "write_stdin": 13,
+            "apply_patch": 3
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "caffe-cifar-10__X8q4s7q",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/caffe-cifar-10__X8q4s7q",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1354.57,
+          "verifier_sec": 15.84,
+          "input_tokens": 9111050,
+          "cached_tokens": 8665587,
+          "output_tokens": 9610,
+          "cache_hit_rate": 0.9511,
+          "has_trajectory": true,
+          "agent_steps": 83,
+          "total_tool_calls": 82,
+          "tool_counts": {
+            "exec_command": 61,
+            "write_stdin": 18,
+            "apply_patch": 3
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "caffe-cifar-10__mRtpXv6",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/caffe-cifar-10__mRtpXv6",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1429.84,
+          "verifier_sec": 15.41,
+          "input_tokens": 12719899,
+          "cached_tokens": 12175254,
+          "output_tokens": 14954,
+          "cache_hit_rate": 0.9572,
+          "has_trajectory": true,
+          "agent_steps": 84,
+          "total_tool_calls": 83,
+          "tool_counts": {
+            "exec_command": 63,
+            "write_stdin": 16,
+            "apply_patch": 4
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "caffe-cifar-10__bsmkWwB",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/caffe-cifar-10__bsmkWwB",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 574.32,
+          "verifier_sec": 133.19,
+          "input_tokens": 3882715,
+          "cached_tokens": 3806703,
+          "output_tokens": 22516,
+          "cache_hit_rate": 0.9804,
+          "has_trajectory": true,
+          "agent_steps": 71,
+          "total_tool_calls": 70,
+          "tool_counts": {
+            "exec": 70
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "caffe-cifar-10__FGMbzCE",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/caffe-cifar-10__FGMbzCE",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 455.88,
+          "verifier_sec": 130.14,
+          "input_tokens": 9827871,
+          "cached_tokens": 9419756,
+          "output_tokens": 67065,
+          "cache_hit_rate": 0.9585,
+          "has_trajectory": true,
+          "agent_steps": 59,
+          "total_tool_calls": 53,
+          "tool_counts": {
+            "exec": 40,
+            "send_message": 9,
+            "followup_task": 2,
+            "spawn_agent": 2
+          }
+        }
+      }
+    },
+    {
+      "rank": 19,
+      "task_name": "sam-cell-seg",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "scientific_and_data_pipeline",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "sam-cell-seg__4imapJD",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/sam-cell-seg__4imapJD",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'I have annotated histopathology slides with cell masks. The problem is that some of the masks \nare rectangles, while the rest ar",
+          "agent_sec": 503.94,
+          "verifier_sec": 30.7,
+          "input_tokens": 1713111,
+          "cached_tokens": 1536988,
+          "output_tokens": 19713,
+          "cache_hit_rate": 0.8972,
+          "has_trajectory": true,
+          "agent_steps": 41,
+          "total_tool_calls": 43,
+          "tool_counts": {
+            "exec_command": 31,
+            "write_stdin": 9,
+            "view_image": 3
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "sam-cell-seg__FFmDTpK",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/sam-cell-seg__FFmDTpK",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 1800.0 seconds",
+          "agent_sec": 1800.18,
+          "verifier_sec": 21.26,
+          "input_tokens": 4266792,
+          "cached_tokens": 3881072,
+          "output_tokens": 26735,
+          "cache_hit_rate": 0.9096,
+          "has_trajectory": true,
+          "agent_steps": 76,
+          "total_tool_calls": 79,
+          "tool_counts": {
+            "exec_command": 56,
+            "write_stdin": 15,
+            "view_image": 8
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "sam-cell-seg__ko77hb4",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/sam-cell-seg__ko77hb4",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1428.76,
+          "verifier_sec": 44.32,
+          "input_tokens": 3777061,
+          "cached_tokens": 3461016,
+          "output_tokens": 42657,
+          "cache_hit_rate": 0.9163,
+          "has_trajectory": true,
+          "agent_steps": 68,
+          "total_tool_calls": 68,
+          "tool_counts": {
+            "exec_command": 52,
+            "write_stdin": 10,
+            "view_image": 5,
+            "apply_patch": 1
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "sam-cell-seg__Gw8YxAo",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/sam-cell-seg__Gw8YxAo",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 176.08,
+          "verifier_sec": 1194.88,
+          "input_tokens": 105889,
+          "cached_tokens": 85124,
+          "output_tokens": 16416,
+          "cache_hit_rate": 0.8039,
+          "has_trajectory": true,
+          "agent_steps": 6,
+          "total_tool_calls": 5,
+          "tool_counts": {
+            "exec": 5
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "sam-cell-seg__6XdLdrU",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/sam-cell-seg__6XdLdrU",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 466.61,
+          "verifier_sec": 50.1,
+          "input_tokens": 1823747,
+          "cached_tokens": 1720094,
+          "output_tokens": 42568,
+          "cache_hit_rate": 0.9432,
+          "has_trajectory": true,
+          "agent_steps": 32,
+          "total_tool_calls": 31,
+          "tool_counts": {
+            "exec": 24,
+            "send_message": 4,
+            "spawn_agent": 3
+          }
+        }
+      }
+    },
+    {
+      "rank": 20,
+      "task_name": "schemelike-metacircular-eval",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "schemelike-metacircular-eval__tQ3BD3H",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/schemelike-metacircular-eval__tQ3BD3H",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1035.24,
+          "verifier_sec": 45.05,
+          "input_tokens": 18620201,
+          "cached_tokens": 18057603,
+          "output_tokens": 94172,
+          "cache_hit_rate": 0.9698,
+          "has_trajectory": true,
+          "agent_steps": 230,
+          "total_tool_calls": 229,
+          "tool_counts": {
+            "exec_command": 213,
+            "apply_patch": 11,
+            "write_stdin": 5
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "schemelike-metacircular-eval__xF6Qnoa",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/schemelike-metacircular-eval__xF6Qnoa",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'Write a file eval.scm that is a metacircular evaluator capable of interpreting the scheme-like language implemented by interp.py",
+          "agent_sec": 1723.87,
+          "verifier_sec": 24.83,
+          "input_tokens": 5332722,
+          "cached_tokens": 5113737,
+          "output_tokens": 64428,
+          "cache_hit_rate": 0.9589,
+          "has_trajectory": true,
+          "agent_steps": 67,
+          "total_tool_calls": 68,
+          "tool_counts": {
+            "exec_command": 41,
+            "write_stdin": 16,
+            "apply_patch": 11
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "schemelike-metacircular-eval__r2KVZVV",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/schemelike-metacircular-eval__r2KVZVV",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 137): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'Write a file eval.scm that is a metacircular evaluator capable of interpreting the scheme-like language implemented by interp.",
+          "agent_sec": 1088.85,
+          "verifier_sec": 64.87,
+          "input_tokens": 3289478,
+          "cached_tokens": 3035149,
+          "output_tokens": 25281,
+          "cache_hit_rate": 0.9227,
+          "has_trajectory": true,
+          "agent_steps": 72,
+          "total_tool_calls": 73,
+          "tool_counts": {
+            "exec_command": 60,
+            "write_stdin": 9,
+            "apply_patch": 4
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "schemelike-metacircular-eval__xgEYUX4",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/schemelike-metacircular-eval__xgEYUX4",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1446.39,
+          "verifier_sec": 399.4,
+          "input_tokens": 13095030,
+          "cached_tokens": 12903813,
+          "output_tokens": 98806,
+          "cache_hit_rate": 0.9854,
+          "has_trajectory": true,
+          "agent_steps": 97,
+          "total_tool_calls": 96,
+          "tool_counts": {
+            "exec": 89,
+            "wait": 7
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "schemelike-metacircular-eval__FaNv8Vp",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/schemelike-metacircular-eval__FaNv8Vp",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 954.45,
+          "verifier_sec": 163.06,
+          "input_tokens": 9105364,
+          "cached_tokens": 8897122,
+          "output_tokens": 96576,
+          "cache_hit_rate": 0.9771,
+          "has_trajectory": true,
+          "agent_steps": 61,
+          "total_tool_calls": 59,
+          "tool_counts": {
+            "exec": 40,
+            "send_message": 11,
+            "followup_task": 3,
+            "wait_agent": 3,
+            "spawn_agent": 2
+          }
+        }
+      }
+    },
+    {
+      "rank": 21,
+      "task_name": "regex-log",
+      "subset": "tb21",
+      "category": "data-processing",
+      "dimension": "large_file_and_patch_efficiency",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "regex-log__DtMqzYL",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/regex-log__DtMqzYL",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 499.4,
+          "verifier_sec": 18.64,
+          "input_tokens": 183391,
+          "cached_tokens": 149470,
+          "output_tokens": 78948,
+          "cache_hit_rate": 0.815,
+          "has_trajectory": true,
+          "agent_steps": 14,
+          "total_tool_calls": 13,
+          "tool_counts": {
+            "exec_command": 11,
+            "apply_patch": 2
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "regex-log__KTE4H3X",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/regex-log__KTE4H3X",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 585.42,
+          "verifier_sec": 15.68,
+          "input_tokens": 174868,
+          "cached_tokens": 130573,
+          "output_tokens": 47284,
+          "cache_hit_rate": 0.7467,
+          "has_trajectory": true,
+          "agent_steps": 14,
+          "total_tool_calls": 13,
+          "tool_counts": {
+            "exec_command": 11,
+            "apply_patch": 2
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "regex-log__griCwYT",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/regex-log__griCwYT",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.18,
+          "verifier_sec": 15.56,
+          "input_tokens": 561060,
+          "cached_tokens": 416254,
+          "output_tokens": 64531,
+          "cache_hit_rate": 0.7419,
+          "has_trajectory": true,
+          "agent_steps": 13,
+          "total_tool_calls": 13,
+          "tool_counts": {
+            "exec_command": 7,
+            "wait_agent": 3,
+            "apply_patch": 1,
+            "followup_task": 1,
+            "spawn_agent": 1
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "regex-log__cf8eoc5",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/regex-log__cf8eoc5",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 29.97,
+          "verifier_sec": 16.6,
+          "input_tokens": 21977,
+          "cached_tokens": 17992,
+          "output_tokens": 2623,
+          "cache_hit_rate": 0.8187,
+          "has_trajectory": true,
+          "agent_steps": 2,
+          "total_tool_calls": 1,
+          "tool_counts": {
+            "exec": 1
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "regex-log__rr2bjBE",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/regex-log__rr2bjBE",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 99.64,
+          "verifier_sec": 17.24,
+          "input_tokens": 191788,
+          "cached_tokens": 177676,
+          "output_tokens": 10516,
+          "cache_hit_rate": 0.9264,
+          "has_trajectory": true,
+          "agent_steps": 10,
+          "total_tool_calls": 9,
+          "tool_counts": {
+            "exec": 7,
+            "send_message": 1,
+            "spawn_agent": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 22,
+      "task_name": "path-tracing-reverse",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "path-tracing-reverse__aoVynBC",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/path-tracing-reverse__aoVynBC",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 203.29,
+          "verifier_sec": 13.21,
+          "input_tokens": 4304525,
+          "cached_tokens": 4128787,
+          "output_tokens": 19073,
+          "cache_hit_rate": 0.9592,
+          "has_trajectory": true,
+          "agent_steps": 43,
+          "total_tool_calls": 42,
+          "tool_counts": {
+            "exec_command": 41,
+            "write_stdin": 1
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "path-tracing-reverse__QgRyeGh",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/path-tracing-reverse__QgRyeGh",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 270.68,
+          "verifier_sec": 13.32,
+          "input_tokens": 1263354,
+          "cached_tokens": 1160916,
+          "output_tokens": 11231,
+          "cache_hit_rate": 0.9189,
+          "has_trajectory": true,
+          "agent_steps": 21,
+          "total_tool_calls": 20,
+          "tool_counts": {
+            "exec_command": 19,
+            "apply_patch": 1
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "path-tracing-reverse__o4zDy9s",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/path-tracing-reverse__o4zDy9s",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 383.82,
+          "verifier_sec": 13.09,
+          "input_tokens": 2318714,
+          "cached_tokens": 2180352,
+          "output_tokens": 12027,
+          "cache_hit_rate": 0.9403,
+          "has_trajectory": true,
+          "agent_steps": 28,
+          "total_tool_calls": 29,
+          "tool_counts": {
+            "exec_command": 28,
+            "apply_patch": 1
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "path-tracing-reverse__DasSQfj",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/path-tracing-reverse__DasSQfj",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 679.79,
+          "verifier_sec": 13.6,
+          "input_tokens": 6866983,
+          "cached_tokens": 6733011,
+          "output_tokens": 62120,
+          "cache_hit_rate": 0.9805,
+          "has_trajectory": true,
+          "agent_steps": 69,
+          "total_tool_calls": 68,
+          "tool_counts": {
+            "exec": 68
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "path-tracing-reverse__DKqAZdS",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/path-tracing-reverse__DKqAZdS",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 114.83,
+          "verifier_sec": 13.1,
+          "input_tokens": 1597831,
+          "cached_tokens": 1463086,
+          "output_tokens": 13974,
+          "cache_hit_rate": 0.9157,
+          "has_trajectory": true,
+          "agent_steps": 19,
+          "total_tool_calls": 18,
+          "tool_counts": {
+            "exec": 15,
+            "spawn_agent": 2,
+            "send_message": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 23,
+      "task_name": "dna-assembly",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "dna-assembly__TdGg6kU",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/dna-assembly__TdGg6kU",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'The file titled sequences.fasta contains the following sequences:\n  * input: A circular input plasmid.\n  * egfp: A linear DNA se",
+          "agent_sec": 34.25,
+          "verifier_sec": 16.17,
+          "input_tokens": 0,
+          "cached_tokens": 0,
+          "output_tokens": 0,
+          "cache_hit_rate": null,
+          "has_trajectory": true,
+          "agent_steps": 0,
+          "total_tool_calls": 0,
+          "tool_counts": {}
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "dna-assembly__LHBmTna",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/dna-assembly__LHBmTna",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'The file titled sequences.fasta contains the following sequences:\n  * input: A circular input plasmid.\n  * egfp: A linear DNA se",
+          "agent_sec": 36.67,
+          "verifier_sec": 17.35,
+          "input_tokens": 0,
+          "cached_tokens": 0,
+          "output_tokens": 0,
+          "cache_hit_rate": null,
+          "has_trajectory": true,
+          "agent_steps": 0,
+          "total_tool_calls": 0,
+          "tool_counts": {}
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "dna-assembly__xkZazty",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/dna-assembly__xkZazty",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'The file titled sequences.fasta contains the following sequences:\n  * input: A circular input plasmid.\n  * egfp: A linear DNA se",
+          "agent_sec": 646.94,
+          "verifier_sec": 6.15,
+          "input_tokens": 2560770,
+          "cached_tokens": 2348034,
+          "output_tokens": 18646,
+          "cache_hit_rate": 0.9169,
+          "has_trajectory": true,
+          "agent_steps": 19,
+          "total_tool_calls": 22,
+          "tool_counts": {
+            "exec_command": 12,
+            "wait_agent": 6,
+            "interrupt_agent": 1,
+            "list_agents": 1,
+            "spawn_agent": 1,
+            "write_stdin": 1
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "dna-assembly__coiAkvM",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/dna-assembly__coiAkvM",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 508.68,
+          "verifier_sec": 12.62,
+          "input_tokens": 937943,
+          "cached_tokens": 872169,
+          "output_tokens": 51918,
+          "cache_hit_rate": 0.9299,
+          "has_trajectory": true,
+          "agent_steps": 25,
+          "total_tool_calls": 24,
+          "tool_counts": {
+            "exec": 24
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "dna-assembly__M3HibBt",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/dna-assembly__M3HibBt",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 341.39,
+          "verifier_sec": 6.65,
+          "input_tokens": 2016745,
+          "cached_tokens": 1904620,
+          "output_tokens": 29986,
+          "cache_hit_rate": 0.9444,
+          "has_trajectory": true,
+          "agent_steps": 33,
+          "total_tool_calls": 31,
+          "tool_counts": {
+            "exec": 24,
+            "send_message": 4,
+            "spawn_agent": 2,
+            "followup_task": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 24,
+      "task_name": "pytorch-model-recovery",
+      "subset": "tb21",
+      "category": "model-training",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "pytorch-model-recovery__dbWjDHb",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/pytorch-model-recovery__dbWjDHb",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 653.57,
+          "verifier_sec": 187.15,
+          "input_tokens": 3091335,
+          "cached_tokens": 2918245,
+          "output_tokens": 49825,
+          "cache_hit_rate": 0.944,
+          "has_trajectory": true,
+          "agent_steps": 61,
+          "total_tool_calls": 60,
+          "tool_counts": {
+            "exec_command": 53,
+            "write_stdin": 7
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "pytorch-model-recovery__j2zuEx8",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/pytorch-model-recovery__j2zuEx8",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.22,
+          "verifier_sec": 81.7,
+          "input_tokens": 1005044,
+          "cached_tokens": 896330,
+          "output_tokens": 8631,
+          "cache_hit_rate": 0.8918,
+          "has_trajectory": true,
+          "agent_steps": 33,
+          "total_tool_calls": 33,
+          "tool_counts": {
+            "exec_command": 26,
+            "write_stdin": 7
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "pytorch-model-recovery__ah2PuJt",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/pytorch-model-recovery__ah2PuJt",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.18,
+          "verifier_sec": 86.8,
+          "input_tokens": 1219984,
+          "cached_tokens": 1095639,
+          "output_tokens": 22662,
+          "cache_hit_rate": 0.8981,
+          "has_trajectory": true,
+          "agent_steps": 45,
+          "total_tool_calls": 45,
+          "tool_counts": {
+            "exec_command": 37,
+            "write_stdin": 8
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "pytorch-model-recovery__BWNz8MM",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/pytorch-model-recovery__BWNz8MM",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 92.21,
+          "verifier_sec": 120.48,
+          "input_tokens": 72999,
+          "cached_tokens": 62384,
+          "output_tokens": 7323,
+          "cache_hit_rate": 0.8546,
+          "has_trajectory": true,
+          "agent_steps": 5,
+          "total_tool_calls": 4,
+          "tool_counts": {
+            "exec": 4
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "pytorch-model-recovery__qcgQhBp",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/pytorch-model-recovery__qcgQhBp",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 127.35,
+          "verifier_sec": 149.71,
+          "input_tokens": 509238,
+          "cached_tokens": 484750,
+          "output_tokens": 11088,
+          "cache_hit_rate": 0.9519,
+          "has_trajectory": true,
+          "agent_steps": 14,
+          "total_tool_calls": 12,
+          "tool_counts": {
+            "exec": 7,
+            "send_message": 4,
+            "spawn_agent": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 25,
+      "task_name": "chess-best-move",
+      "subset": "tb21",
+      "category": "games",
+      "dimension": "multimodal_and_reasoning",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "chess-best-move__23j8krQ",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/chess-best-move__23j8krQ",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 285.27,
+          "verifier_sec": 10.08,
+          "input_tokens": 420834,
+          "cached_tokens": 366783,
+          "output_tokens": 38213,
+          "cache_hit_rate": 0.8716,
+          "has_trajectory": true,
+          "agent_steps": 21,
+          "total_tool_calls": 21,
+          "tool_counts": {
+            "exec_command": 19,
+            "apply_patch": 1,
+            "view_image": 1
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "chess-best-move__AG9XMCB",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/chess-best-move__AG9XMCB",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 279.07,
+          "verifier_sec": 10.77,
+          "input_tokens": 84666,
+          "cached_tokens": 59057,
+          "output_tokens": 3725,
+          "cache_hit_rate": 0.6975,
+          "has_trajectory": true,
+          "agent_steps": 8,
+          "total_tool_calls": 8,
+          "tool_counts": {
+            "exec_command": 7,
+            "view_image": 1
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "chess-best-move__uxBCPfP",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/chess-best-move__uxBCPfP",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 132.47,
+          "verifier_sec": 10.87,
+          "input_tokens": 107694,
+          "cached_tokens": 80133,
+          "output_tokens": 9009,
+          "cache_hit_rate": 0.7441,
+          "has_trajectory": true,
+          "agent_steps": 8,
+          "total_tool_calls": 9,
+          "tool_counts": {
+            "exec_command": 7,
+            "view_image": 1,
+            "write_stdin": 1
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "chess-best-move__6T2ZfNA",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/chess-best-move__6T2ZfNA",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 167.65,
+          "verifier_sec": 10.16,
+          "input_tokens": 266972,
+          "cached_tokens": 245893,
+          "output_tokens": 7222,
+          "cache_hit_rate": 0.921,
+          "has_trajectory": true,
+          "agent_steps": 17,
+          "total_tool_calls": 16,
+          "tool_counts": {
+            "exec": 14,
+            "wait": 2
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "chess-best-move__Y2ayuNt",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/chess-best-move__Y2ayuNt",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 90.96,
+          "verifier_sec": 10.68,
+          "input_tokens": 414784,
+          "cached_tokens": 396358,
+          "output_tokens": 5282,
+          "cache_hit_rate": 0.9556,
+          "has_trajectory": true,
+          "agent_steps": 18,
+          "total_tool_calls": 14,
+          "tool_counts": {
+            "exec": 9,
+            "send_message": 4,
+            "spawn_agent": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 26,
+      "task_name": "embedding-drift-monitor",
+      "subset": "tb4",
+      "category": "ML",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "embedding-drift-monitor__jnisi6t",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/embedding-drift-monitor__jnisi6t",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1202.35,
+          "verifier_sec": 110.5,
+          "input_tokens": 8212179,
+          "cached_tokens": 7881998,
+          "output_tokens": 104755,
+          "cache_hit_rate": 0.9598,
+          "has_trajectory": true,
+          "agent_steps": 125,
+          "total_tool_calls": 124,
+          "tool_counts": {
+            "exec_command": 98,
+            "write_stdin": 16,
+            "apply_patch": 10
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "embedding-drift-monitor__JeH4ikz",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/embedding-drift-monitor__JeH4ikz",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1667.43,
+          "verifier_sec": 39.73,
+          "input_tokens": 3044902,
+          "cached_tokens": 2834861,
+          "output_tokens": 42480,
+          "cache_hit_rate": 0.931,
+          "has_trajectory": true,
+          "agent_steps": 74,
+          "total_tool_calls": 73,
+          "tool_counts": {
+            "exec_command": 59,
+            "write_stdin": 11,
+            "apply_patch": 3
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "embedding-drift-monitor__xmji2mf",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/embedding-drift-monitor__xmji2mf",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 1800.0 seconds",
+          "agent_sec": 1800.21,
+          "verifier_sec": 98.6,
+          "input_tokens": 3601921,
+          "cached_tokens": 3121546,
+          "output_tokens": 84608,
+          "cache_hit_rate": 0.8666,
+          "has_trajectory": true,
+          "agent_steps": 42,
+          "total_tool_calls": 43,
+          "tool_counts": {
+            "exec_command": 18,
+            "apply_patch": 7,
+            "wait_agent": 7,
+            "write_stdin": 6,
+            "spawn_agent": 3,
+            "list_agents": 2
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "embedding-drift-monitor__o6Pkqqc",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/embedding-drift-monitor__o6Pkqqc",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 321.68,
+          "verifier_sec": 14.07,
+          "input_tokens": 957997,
+          "cached_tokens": 919957,
+          "output_tokens": 27989,
+          "cache_hit_rate": 0.9603,
+          "has_trajectory": true,
+          "agent_steps": 32,
+          "total_tool_calls": 31,
+          "tool_counts": {
+            "exec": 31
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "embedding-drift-monitor__HUFkYeC",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/embedding-drift-monitor__HUFkYeC",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 301.72,
+          "verifier_sec": 50.15,
+          "input_tokens": 2055802,
+          "cached_tokens": 1940446,
+          "output_tokens": 52186,
+          "cache_hit_rate": 0.9439,
+          "has_trajectory": true,
+          "agent_steps": 31,
+          "total_tool_calls": 30,
+          "tool_counts": {
+            "exec": 19,
+            "send_message": 6,
+            "spawn_agent": 3,
+            "followup_task": 2
+          }
+        }
+      }
+    },
+    {
+      "rank": 27,
+      "task_name": "code-from-image",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "multimodal_and_reasoning",
+      "effective_eval_timeout_sec": 1200,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "code-from-image__9VsSdQf",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/code-from-image__9VsSdQf",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 23.47,
+          "verifier_sec": 7.09,
+          "input_tokens": 45268,
+          "cached_tokens": 28595,
+          "output_tokens": 2369,
+          "cache_hit_rate": 0.6317,
+          "has_trajectory": true,
+          "agent_steps": 5,
+          "total_tool_calls": 5,
+          "tool_counts": {
+            "exec_command": 3,
+            "apply_patch": 1,
+            "view_image": 1
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "code-from-image__hGvEgv3",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/code-from-image__hGvEgv3",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 38.59,
+          "verifier_sec": 6.95,
+          "input_tokens": 44678,
+          "cached_tokens": 27799,
+          "output_tokens": 1701,
+          "cache_hit_rate": 0.6222,
+          "has_trajectory": true,
+          "agent_steps": 5,
+          "total_tool_calls": 5,
+          "tool_counts": {
+            "exec_command": 3,
+            "apply_patch": 1,
+            "view_image": 1
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "code-from-image__qPYNcGJ",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/code-from-image__qPYNcGJ",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 75.21,
+          "verifier_sec": 6.81,
+          "input_tokens": 45383,
+          "cached_tokens": 26906,
+          "output_tokens": 2463,
+          "cache_hit_rate": 0.5929,
+          "has_trajectory": true,
+          "agent_steps": 5,
+          "total_tool_calls": 5,
+          "tool_counts": {
+            "exec_command": 3,
+            "apply_patch": 1,
+            "view_image": 1
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "code-from-image__t5oYhst",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/code-from-image__t5oYhst",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 16.41,
+          "verifier_sec": 7.09,
+          "input_tokens": 43514,
+          "cached_tokens": 40123,
+          "output_tokens": 791,
+          "cache_hit_rate": 0.9221,
+          "has_trajectory": true,
+          "agent_steps": 4,
+          "total_tool_calls": 3,
+          "tool_counts": {
+            "exec": 3
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "code-from-image__BS6SB8w",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/code-from-image__BS6SB8w",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 30.94,
+          "verifier_sec": 6.92,
+          "input_tokens": 129670,
+          "cached_tokens": 122482,
+          "output_tokens": 1385,
+          "cache_hit_rate": 0.9446,
+          "has_trajectory": true,
+          "agent_steps": 7,
+          "total_tool_calls": 4,
+          "tool_counts": {
+            "exec": 3,
+            "spawn_agent": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 28,
+      "task_name": "mvcc-lsm-compaction",
+      "subset": "tb4",
+      "category": "Software",
+      "dimension": "regression_guard_and_storage_cpp",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "mvcc-lsm-compaction__DV76mKR",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/mvcc-lsm-compaction__DV76mKR",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 582.8,
+          "verifier_sec": 276.45,
+          "input_tokens": 233248,
+          "cached_tokens": 194577,
+          "output_tokens": 92274,
+          "cache_hit_rate": 0.8342,
+          "has_trajectory": true,
+          "agent_steps": 13,
+          "total_tool_calls": 12,
+          "tool_counts": {
+            "exec_command": 8,
+            "apply_patch": 3,
+            "write_stdin": 1
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "mvcc-lsm-compaction__LCoSGFS",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/mvcc-lsm-compaction__LCoSGFS",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 335.74,
+          "verifier_sec": 266.68,
+          "input_tokens": 204195,
+          "cached_tokens": 158464,
+          "output_tokens": 3189,
+          "cache_hit_rate": 0.776,
+          "has_trajectory": true,
+          "agent_steps": 13,
+          "total_tool_calls": 12,
+          "tool_counts": {
+            "apply_patch": 6,
+            "exec_command": 6
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "mvcc-lsm-compaction__pcANv8j",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/mvcc-lsm-compaction__pcANv8j",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 207.98,
+          "verifier_sec": 266.85,
+          "input_tokens": 245047,
+          "cached_tokens": 182727,
+          "output_tokens": 4735,
+          "cache_hit_rate": 0.7457,
+          "has_trajectory": true,
+          "agent_steps": 14,
+          "total_tool_calls": 13,
+          "tool_counts": {
+            "exec_command": 9,
+            "apply_patch": 4
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "mvcc-lsm-compaction__3ZXzH33",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/mvcc-lsm-compaction__3ZXzH33",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 134.01,
+          "verifier_sec": 274.05,
+          "input_tokens": 193767,
+          "cached_tokens": 164067,
+          "output_tokens": 11939,
+          "cache_hit_rate": 0.8467,
+          "has_trajectory": true,
+          "agent_steps": 9,
+          "total_tool_calls": 8,
+          "tool_counts": {
+            "exec": 8
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "mvcc-lsm-compaction__6TweJ4g",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/mvcc-lsm-compaction__6TweJ4g",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 191.39,
+          "verifier_sec": 272.7,
+          "input_tokens": 726707,
+          "cached_tokens": 674153,
+          "output_tokens": 18686,
+          "cache_hit_rate": 0.9277,
+          "has_trajectory": true,
+          "agent_steps": 16,
+          "total_tool_calls": 15,
+          "tool_counts": {
+            "exec": 11,
+            "send_message": 3,
+            "spawn_agent": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 29,
+      "task_name": "dna-insert",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "regression_guard_and_storage_cpp",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "dna-insert__pxrQRFG",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/dna-insert__pxrQRFG",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 765.03,
+          "verifier_sec": 12.95,
+          "input_tokens": 6994419,
+          "cached_tokens": 6745448,
+          "output_tokens": 106661,
+          "cache_hit_rate": 0.9644,
+          "has_trajectory": true,
+          "agent_steps": 71,
+          "total_tool_calls": 70,
+          "tool_counts": {
+            "exec_command": 70
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "dna-insert__vYbwxR8",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/dna-insert__vYbwxR8",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 619.72,
+          "verifier_sec": 12.94,
+          "input_tokens": 2408688,
+          "cached_tokens": 2262517,
+          "output_tokens": 24742,
+          "cache_hit_rate": 0.9393,
+          "has_trajectory": true,
+          "agent_steps": 40,
+          "total_tool_calls": 39,
+          "tool_counts": {
+            "exec_command": 35,
+            "apply_patch": 2,
+            "write_stdin": 2
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "dna-insert__nGNBzBZ",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/dna-insert__nGNBzBZ",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 725.72,
+          "verifier_sec": 11.58,
+          "input_tokens": 2082843,
+          "cached_tokens": 1943447,
+          "output_tokens": 30626,
+          "cache_hit_rate": 0.9331,
+          "has_trajectory": true,
+          "agent_steps": 48,
+          "total_tool_calls": 47,
+          "tool_counts": {
+            "exec_command": 42,
+            "write_stdin": 3,
+            "apply_patch": 2
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "dna-insert__Qg7kUj8",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/dna-insert__Qg7kUj8",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 193.53,
+          "verifier_sec": 12.46,
+          "input_tokens": 391112,
+          "cached_tokens": 365189,
+          "output_tokens": 16439,
+          "cache_hit_rate": 0.9337,
+          "has_trajectory": true,
+          "agent_steps": 19,
+          "total_tool_calls": 18,
+          "tool_counts": {
+            "exec": 18
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "dna-insert__Aukq5aH",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/dna-insert__Aukq5aH",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 229.91,
+          "verifier_sec": 11.42,
+          "input_tokens": 938541,
+          "cached_tokens": 893026,
+          "output_tokens": 19960,
+          "cache_hit_rate": 0.9515,
+          "has_trajectory": true,
+          "agent_steps": 21,
+          "total_tool_calls": 19,
+          "tool_counts": {
+            "exec": 14,
+            "send_message": 4,
+            "spawn_agent": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 30,
+      "task_name": "video-processing",
+      "subset": "tb21",
+      "category": "video-processing",
+      "dimension": "regression_guard_and_storage_cpp",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-hydrogen-xhigh-direct": {
+          "trial_name": "video-processing__mwgGNEk",
+          "trial_dir": "eval/results/cand-gemini-hydrogen-xhigh-direct-30/video-processing__mwgGNEk",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'Write a script, named jump_analyzer.py, and place it in `/app/jump_analyzer.py` . The script analyzes MP4 videos of hurdle jumpe",
+          "agent_sec": 132.12,
+          "verifier_sec": 8.12,
+          "input_tokens": 361596,
+          "cached_tokens": 300353,
+          "output_tokens": 12887,
+          "cache_hit_rate": 0.8306,
+          "has_trajectory": true,
+          "agent_steps": 16,
+          "total_tool_calls": 23,
+          "tool_counts": {
+            "exec_command": 12,
+            "view_image": 11
+          }
+        },
+        "gemini-carbon-high-direct": {
+          "trial_name": "video-processing__9ukfLxb",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/video-processing__9ukfLxb",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1682.37,
+          "verifier_sec": 28.55,
+          "input_tokens": 2050385,
+          "cached_tokens": 1860611,
+          "output_tokens": 49464,
+          "cache_hit_rate": 0.9074,
+          "has_trajectory": true,
+          "agent_steps": 56,
+          "total_tool_calls": 74,
+          "tool_counts": {
+            "exec_command": 47,
+            "view_image": 24,
+            "write_stdin": 2,
+            "apply_patch": 1
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "video-processing__EX2ofF9",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/video-processing__EX2ofF9",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1463.39,
+          "verifier_sec": 21.9,
+          "input_tokens": 2863718,
+          "cached_tokens": 2587131,
+          "output_tokens": 46912,
+          "cache_hit_rate": 0.9034,
+          "has_trajectory": true,
+          "agent_steps": 75,
+          "total_tool_calls": 83,
+          "tool_counts": {
+            "exec_command": 57,
+            "view_image": 17,
+            "apply_patch": 5,
+            "write_stdin": 4
+          }
+        },
+        "gpt-6-luna-high": {
+          "trial_name": "video-processing__MZoLzwL",
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/video-processing__MZoLzwL",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 330.79,
+          "verifier_sec": 10.7,
+          "input_tokens": 1086411,
+          "cached_tokens": 1033316,
+          "output_tokens": 26438,
+          "cache_hit_rate": 0.9511,
+          "has_trajectory": true,
+          "agent_steps": 31,
+          "total_tool_calls": 30,
+          "tool_counts": {
+            "exec": 30
+          }
+        },
+        "gpt-6.1-sol-ultra": {
+          "trial_name": "video-processing__sAYGZCS",
+          "trial_dir": "eval/results/cand-dsh-codex-sol-ultra-v2-30/video-processing__sAYGZCS",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 445.21,
+          "verifier_sec": 26.21,
+          "input_tokens": 2132060,
+          "cached_tokens": 2015017,
+          "output_tokens": 34888,
+          "cache_hit_rate": 0.9451,
+          "has_trajectory": true,
+          "agent_steps": 31,
+          "total_tool_calls": 30,
+          "tool_counts": {
+            "exec": 22,
+            "send_message": 3,
+            "spawn_agent": 2,
+            "wait_agent": 2,
+            "followup_task": 1
+          }
+        }
+      }
+    }
+  ]
+}

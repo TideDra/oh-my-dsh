@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-git-worktrees
+      name: '@local/dsh-git-worktrees'
+      config: {}

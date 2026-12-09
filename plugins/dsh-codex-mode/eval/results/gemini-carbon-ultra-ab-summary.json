@@ -1,0 +1,2610 @@
+{
+  "generated_at": "2026-11-15T11:45:05.124665Z",
+  "dataset": "frontier-harness-eval/frontier-harness-eval@v1.1.0",
+  "task_count": 30,
+  "protocol": {
+    "base_url_host": "http://localhost:4141/v1",
+    "base_url_container": "http://host.docker.internal:4141/v1",
+    "api_protocol": "openai-responses",
+    "api_key": "sk-1234",
+    "model": "gpt-6-luna",
+    "reasoning_effort": "high",
+    "temperature": "model-default (responses API high reasoning)",
+    "sandbox_and_approvals": "disabled inside isolated Docker task container (--dangerously-bypass-approvals-and-sandbox / --permission-mode danger-full-access --approval-policy never)",
+    "max_agent_timeout_sec": 1800,
+    "attempts_per_task": 1
+  },
+  "runs": {
+    "gemini-carbon-high-direct": {
+      "job_dir": "eval/results/cand-gemini-carbon-high-direct-30",
+      "aggregate": {
+        "completed_trials": 30,
+        "valid_trials": 30,
+        "passes": 18,
+        "pass_rate": 0.6,
+        "timeouts": 4,
+        "timeout_rate": 0.1333,
+        "median_agent_sec": 659.5,
+        "mean_agent_sec": 793.3,
+        "total_input_tokens": 59878400,
+        "total_cached_tokens": 55782320,
+        "total_output_tokens": 571195,
+        "overall_cache_hit_rate": 0.9316,
+        "total_agent_steps": 1123,
+        "total_tool_calls": 1136,
+        "tool_usage_breakdown": {
+          "exec_command": 882,
+          "write_stdin": 129,
+          "apply_patch": 86,
+          "view_image": 39
+        }
+      }
+    },
+    "gemini-carbon-ultra-direct": {
+      "job_dir": "eval/results/cand-gemini-carbon-ultra-direct-30",
+      "aggregate": {
+        "completed_trials": 30,
+        "valid_trials": 30,
+        "passes": 20,
+        "pass_rate": 0.6667,
+        "timeouts": 7,
+        "timeout_rate": 0.2333,
+        "median_agent_sec": 900.2,
+        "mean_agent_sec": 884.4,
+        "total_input_tokens": 85816924,
+        "total_cached_tokens": 78536403,
+        "total_output_tokens": 972095,
+        "overall_cache_hit_rate": 0.9152,
+        "total_agent_steps": 1148,
+        "total_tool_calls": 1168,
+        "tool_usage_breakdown": {
+          "exec_command": 867,
+          "write_stdin": 130,
+          "apply_patch": 71,
+          "wait_agent": 39,
+          "view_image": 32,
+          "spawn_agent": 19,
+          "list_agents": 6,
+          "interrupt_agent": 2,
+          "followup_task": 1,
+          "send_message": 1
+        }
+      }
+    },
+    "gemini-carbon-ultra-codemode": {
+      "job_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30",
+      "aggregate": {
+        "completed_trials": 30,
+        "valid_trials": 30,
+        "passes": 14,
+        "pass_rate": 0.4667,
+        "timeouts": 9,
+        "timeout_rate": 0.3,
+        "median_agent_sec": 900.2,
+        "mean_agent_sec": 939.7,
+        "total_input_tokens": 77903155,
+        "total_cached_tokens": 72224114,
+        "total_output_tokens": 938852,
+        "overall_cache_hit_rate": 0.9271,
+        "total_agent_steps": 1005,
+        "total_tool_calls": 994,
+        "tool_usage_breakdown": {
+          "exec": 920,
+          "wait": 24,
+          "wait_agent": 22,
+          "apply_patch": 8,
+          "spawn_agent": 7,
+          "list_agents": 6,
+          "commentary": 2,
+          "interrupt_agent": 2,
+          "write_stdin": 2,
+          "send_message": 1
+        }
+      }
+    }
+  },
+  "by_dimension": {
+    "daemon_and_interactive_pty": {
+      "task_count": 4,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "passes": 3,
+          "total": 4,
+          "pass_rate": 0.75
+        },
+        "gemini-carbon-ultra-direct": {
+          "passes": 3,
+          "total": 4,
+          "pass_rate": 0.75
+        },
+        "gemini-carbon-ultra-codemode": {
+          "passes": 3,
+          "total": 4,
+          "pass_rate": 0.75
+        }
+      }
+    },
+    "multi_file_build_and_cli": {
+      "task_count": 5,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "passes": 4,
+          "total": 5,
+          "pass_rate": 0.8
+        },
+        "gemini-carbon-ultra-direct": {
+          "passes": 4,
+          "total": 5,
+          "pass_rate": 0.8
+        },
+        "gemini-carbon-ultra-codemode": {
+          "passes": 2,
+          "total": 5,
+          "pass_rate": 0.4
+        }
+      }
+    },
+    "test_repair_and_algorithmic_loop": {
+      "task_count": 5,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "passes": 1,
+          "total": 5,
+          "pass_rate": 0.2
+        },
+        "gemini-carbon-ultra-direct": {
+          "passes": 1,
+          "total": 5,
+          "pass_rate": 0.2
+        },
+        "gemini-carbon-ultra-codemode": {
+          "passes": 3,
+          "total": 5,
+          "pass_rate": 0.6
+        }
+      }
+    },
+    "large_file_and_patch_efficiency": {
+      "task_count": 3,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "passes": 1,
+          "total": 3,
+          "pass_rate": 0.3333
+        },
+        "gemini-carbon-ultra-direct": {
+          "passes": 1,
+          "total": 3,
+          "pass_rate": 0.3333
+        },
+        "gemini-carbon-ultra-codemode": {
+          "passes": 0,
+          "total": 3,
+          "pass_rate": 0.0
+        }
+      }
+    },
+    "complex_patch_and_multi_file_debug": {
+      "task_count": 5,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "passes": 3,
+          "total": 5,
+          "pass_rate": 0.6
+        },
+        "gemini-carbon-ultra-direct": {
+          "passes": 3,
+          "total": 5,
+          "pass_rate": 0.6
+        },
+        "gemini-carbon-ultra-codemode": {
+          "passes": 2,
+          "total": 5,
+          "pass_rate": 0.4
+        }
+      }
+    },
+    "scientific_and_data_pipeline": {
+      "task_count": 3,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "passes": 2,
+          "total": 3,
+          "pass_rate": 0.6667
+        },
+        "gemini-carbon-ultra-direct": {
+          "passes": 3,
+          "total": 3,
+          "pass_rate": 1.0
+        },
+        "gemini-carbon-ultra-codemode": {
+          "passes": 1,
+          "total": 3,
+          "pass_rate": 0.3333
+        }
+      }
+    },
+    "multimodal_and_reasoning": {
+      "task_count": 2,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "passes": 2,
+          "total": 2,
+          "pass_rate": 1.0
+        },
+        "gemini-carbon-ultra-direct": {
+          "passes": 2,
+          "total": 2,
+          "pass_rate": 1.0
+        },
+        "gemini-carbon-ultra-codemode": {
+          "passes": 1,
+          "total": 2,
+          "pass_rate": 0.5
+        }
+      }
+    },
+    "regression_guard_and_storage_cpp": {
+      "task_count": 3,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "passes": 2,
+          "total": 3,
+          "pass_rate": 0.6667
+        },
+        "gemini-carbon-ultra-direct": {
+          "passes": 3,
+          "total": 3,
+          "pass_rate": 1.0
+        },
+        "gemini-carbon-ultra-codemode": {
+          "passes": 2,
+          "total": 3,
+          "pass_rate": 0.6667
+        }
+      }
+    }
+  },
+  "per_task": [
+    {
+      "rank": 1,
+      "task_name": "hf-model-inference",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "hf-model-inference__4tQSKmK",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/hf-model-inference__4tQSKmK",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 256.47,
+          "verifier_sec": 9.01,
+          "input_tokens": 295860,
+          "cached_tokens": 239220,
+          "output_tokens": 5418,
+          "cache_hit_rate": 0.8086,
+          "has_trajectory": true,
+          "agent_steps": 23,
+          "total_tool_calls": 22,
+          "tool_counts": {
+            "exec_command": 17,
+            "apply_patch": 4,
+            "write_stdin": 1
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "hf-model-inference__NUqPfXy",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/hf-model-inference__NUqPfXy",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 219.13,
+          "verifier_sec": 8.92,
+          "input_tokens": 195138,
+          "cached_tokens": 153796,
+          "output_tokens": 5228,
+          "cache_hit_rate": 0.7881,
+          "has_trajectory": true,
+          "agent_steps": 17,
+          "total_tool_calls": 16,
+          "tool_counts": {
+            "exec_command": 13,
+            "write_stdin": 2,
+            "apply_patch": 1
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "hf-model-inference__Mc4Ufc2",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/hf-model-inference__Mc4Ufc2",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 349.71,
+          "verifier_sec": 9.5,
+          "input_tokens": 246335,
+          "cached_tokens": 204880,
+          "output_tokens": 6699,
+          "cache_hit_rate": 0.8317,
+          "has_trajectory": true,
+          "agent_steps": 16,
+          "total_tool_calls": 15,
+          "tool_counts": {
+            "exec": 14,
+            "wait": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 2,
+      "task_name": "kv-store-grpc",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "kv-store-grpc__Az6YFjX",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/kv-store-grpc__Az6YFjX",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 336.21,
+          "verifier_sec": 3.95,
+          "input_tokens": 194743,
+          "cached_tokens": 148768,
+          "output_tokens": 2575,
+          "cache_hit_rate": 0.7639,
+          "has_trajectory": true,
+          "agent_steps": 16,
+          "total_tool_calls": 15,
+          "tool_counts": {
+            "exec_command": 13,
+            "apply_patch": 2
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "kv-store-grpc__sutMnYN",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/kv-store-grpc__sutMnYN",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 170.9,
+          "verifier_sec": 3.95,
+          "input_tokens": 175478,
+          "cached_tokens": 138639,
+          "output_tokens": 2193,
+          "cache_hit_rate": 0.7901,
+          "has_trajectory": true,
+          "agent_steps": 15,
+          "total_tool_calls": 14,
+          "tool_counts": {
+            "exec_command": 12,
+            "apply_patch": 2
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "kv-store-grpc__h8zkLkw",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/kv-store-grpc__h8zkLkw",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 90.07,
+          "verifier_sec": 3.91,
+          "input_tokens": 133111,
+          "cached_tokens": 98194,
+          "output_tokens": 3374,
+          "cache_hit_rate": 0.7377,
+          "has_trajectory": true,
+          "agent_steps": 9,
+          "total_tool_calls": 8,
+          "tool_counts": {
+            "exec": 8
+          }
+        }
+      }
+    },
+    {
+      "rank": 3,
+      "task_name": "pypi-server",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "pypi-server__YatJDRn",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/pypi-server__YatJDRn",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 276.25,
+          "verifier_sec": 6.49,
+          "input_tokens": 344790,
+          "cached_tokens": 285903,
+          "output_tokens": 3011,
+          "cache_hit_rate": 0.8292,
+          "has_trajectory": true,
+          "agent_steps": 24,
+          "total_tool_calls": 23,
+          "tool_counts": {
+            "exec_command": 22,
+            "apply_patch": 1
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "pypi-server__Fy8TvWz",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/pypi-server__Fy8TvWz",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 85.11,
+          "verifier_sec": 6.61,
+          "input_tokens": 125824,
+          "cached_tokens": 97508,
+          "output_tokens": 2021,
+          "cache_hit_rate": 0.775,
+          "has_trajectory": true,
+          "agent_steps": 12,
+          "total_tool_calls": 11,
+          "tool_counts": {
+            "exec_command": 10,
+            "apply_patch": 1
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "pypi-server__YRn5g33",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/pypi-server__YRn5g33",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 299.86,
+          "verifier_sec": 6.43,
+          "input_tokens": 289010,
+          "cached_tokens": 240789,
+          "output_tokens": 7774,
+          "cache_hit_rate": 0.8332,
+          "has_trajectory": true,
+          "agent_steps": 15,
+          "total_tool_calls": 14,
+          "tool_counts": {
+            "exec": 14
+          }
+        }
+      }
+    },
+    {
+      "rank": 4,
+      "task_name": "pytorch-model-cli",
+      "subset": "tb21",
+      "category": "model-training",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "pytorch-model-cli__sEBHJKj",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/pytorch-model-cli__sEBHJKj",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 655.66,
+          "verifier_sec": 71.83,
+          "input_tokens": 1734586,
+          "cached_tokens": 1609512,
+          "output_tokens": 22350,
+          "cache_hit_rate": 0.9279,
+          "has_trajectory": true,
+          "agent_steps": 42,
+          "total_tool_calls": 42,
+          "tool_counts": {
+            "exec_command": 40,
+            "apply_patch": 1,
+            "write_stdin": 1
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "pytorch-model-cli__MnDgNDM",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/pytorch-model-cli__MnDgNDM",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 550.11,
+          "verifier_sec": 67.31,
+          "input_tokens": 1100132,
+          "cached_tokens": 970550,
+          "output_tokens": 21137,
+          "cache_hit_rate": 0.8822,
+          "has_trajectory": true,
+          "agent_steps": 35,
+          "total_tool_calls": 35,
+          "tool_counts": {
+            "exec_command": 32,
+            "apply_patch": 1,
+            "spawn_agent": 1,
+            "write_stdin": 1
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "pytorch-model-cli__gotbwfB",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/pytorch-model-cli__gotbwfB",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 630.25,
+          "verifier_sec": 68.75,
+          "input_tokens": 1000706,
+          "cached_tokens": 910889,
+          "output_tokens": 23243,
+          "cache_hit_rate": 0.9102,
+          "has_trajectory": true,
+          "agent_steps": 25,
+          "total_tool_calls": 24,
+          "tool_counts": {
+            "exec": 24
+          }
+        }
+      }
+    },
+    {
+      "rank": 5,
+      "task_name": "adaptive-rejection-sampler",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "adaptive-rejection-sampler__hPt8chD",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/adaptive-rejection-sampler__hPt8chD",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 462.42,
+          "verifier_sec": 12.64,
+          "input_tokens": 1428654,
+          "cached_tokens": 1316541,
+          "output_tokens": 31242,
+          "cache_hit_rate": 0.9215,
+          "has_trajectory": true,
+          "agent_steps": 30,
+          "total_tool_calls": 29,
+          "tool_counts": {
+            "exec_command": 21,
+            "apply_patch": 7,
+            "write_stdin": 1
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "adaptive-rejection-sampler__uhVkxNd",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/adaptive-rejection-sampler__uhVkxNd",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 561.41,
+          "verifier_sec": 13.42,
+          "input_tokens": 1084737,
+          "cached_tokens": 977119,
+          "output_tokens": 29314,
+          "cache_hit_rate": 0.9008,
+          "has_trajectory": true,
+          "agent_steps": 23,
+          "total_tool_calls": 22,
+          "tool_counts": {
+            "exec_command": 16,
+            "apply_patch": 5,
+            "write_stdin": 1
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "adaptive-rejection-sampler__v3AZvEq",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/adaptive-rejection-sampler__v3AZvEq",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.16,
+          "verifier_sec": 12.54,
+          "input_tokens": 483985,
+          "cached_tokens": 270736,
+          "output_tokens": 63155,
+          "cache_hit_rate": 0.5594,
+          "has_trajectory": true,
+          "agent_steps": 10,
+          "total_tool_calls": 10,
+          "tool_counts": {
+            "exec": 8,
+            "apply_patch": 1,
+            "wait": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 6,
+      "task_name": "gcode-to-text",
+      "subset": "tb21",
+      "category": "file-operations",
+      "dimension": "large_file_and_patch_efficiency",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "gcode-to-text__EHrr3YW",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/gcode-to-text__EHrr3YW",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.18,
+          "verifier_sec": 6.89,
+          "input_tokens": 1748166,
+          "cached_tokens": 1505942,
+          "output_tokens": 26836,
+          "cache_hit_rate": 0.8614,
+          "has_trajectory": true,
+          "agent_steps": 46,
+          "total_tool_calls": 46,
+          "tool_counts": {
+            "exec_command": 41,
+            "view_image": 5
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "gcode-to-text__R3risCZ",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/gcode-to-text__R3risCZ",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.18,
+          "verifier_sec": 6.86,
+          "input_tokens": 1520598,
+          "cached_tokens": 1249251,
+          "output_tokens": 29723,
+          "cache_hit_rate": 0.8216,
+          "has_trajectory": true,
+          "agent_steps": 33,
+          "total_tool_calls": 35,
+          "tool_counts": {
+            "exec_command": 26,
+            "view_image": 8,
+            "write_stdin": 1
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "gcode-to-text__H8ee4mF",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/gcode-to-text__H8ee4mF",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.19,
+          "verifier_sec": 6.89,
+          "input_tokens": 1811675,
+          "cached_tokens": 1455321,
+          "output_tokens": 43442,
+          "cache_hit_rate": 0.8033,
+          "has_trajectory": true,
+          "agent_steps": 24,
+          "total_tool_calls": 24,
+          "tool_counts": {
+            "exec": 23,
+            "commentary": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 7,
+      "task_name": "wal-recovery-ordering",
+      "subset": "tb4",
+      "category": "Software",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "wal-recovery-ordering__HZ88Vdh",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/wal-recovery-ordering__HZ88Vdh",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 520.27,
+          "verifier_sec": 45.43,
+          "input_tokens": 699558,
+          "cached_tokens": 616968,
+          "output_tokens": 19038,
+          "cache_hit_rate": 0.8819,
+          "has_trajectory": true,
+          "agent_steps": 26,
+          "total_tool_calls": 25,
+          "tool_counts": {
+            "exec_command": 15,
+            "apply_patch": 10
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "wal-recovery-ordering__YGZqZgQ",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/wal-recovery-ordering__YGZqZgQ",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 1800.0 seconds",
+          "agent_sec": 1800.18,
+          "verifier_sec": 155.57,
+          "input_tokens": 1862289,
+          "cached_tokens": 1431108,
+          "output_tokens": 95882,
+          "cache_hit_rate": 0.7685,
+          "has_trajectory": true,
+          "agent_steps": 23,
+          "total_tool_calls": 24,
+          "tool_counts": {
+            "apply_patch": 7,
+            "exec_command": 7,
+            "wait_agent": 6,
+            "spawn_agent": 3,
+            "send_message": 1
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "wal-recovery-ordering__fY4Zodj",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/wal-recovery-ordering__fY4Zodj",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 437.42,
+          "verifier_sec": 44.24,
+          "input_tokens": 1017212,
+          "cached_tokens": 908359,
+          "output_tokens": 18846,
+          "cache_hit_rate": 0.893,
+          "has_trajectory": true,
+          "agent_steps": 32,
+          "total_tool_calls": 31,
+          "tool_counts": {
+            "exec": 30,
+            "apply_patch": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 8,
+      "task_name": "tune-mjcf",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "tune-mjcf__uKcy5hN",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/tune-mjcf__uKcy5hN",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.18,
+          "verifier_sec": 8.28,
+          "input_tokens": 1132960,
+          "cached_tokens": 1026002,
+          "output_tokens": 12718,
+          "cache_hit_rate": 0.9056,
+          "has_trajectory": true,
+          "agent_steps": 40,
+          "total_tool_calls": 40,
+          "tool_counts": {
+            "exec_command": 28,
+            "write_stdin": 12
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "tune-mjcf__vBbgJN5",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/tune-mjcf__vBbgJN5",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.17,
+          "verifier_sec": 8.2,
+          "input_tokens": 1190681,
+          "cached_tokens": 1065917,
+          "output_tokens": 15560,
+          "cache_hit_rate": 0.8952,
+          "has_trajectory": true,
+          "agent_steps": 46,
+          "total_tool_calls": 46,
+          "tool_counts": {
+            "exec_command": 33,
+            "write_stdin": 13
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "tune-mjcf__MUQpFWE",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/tune-mjcf__MUQpFWE",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.21,
+          "verifier_sec": 29.71,
+          "input_tokens": 1466645,
+          "cached_tokens": 1344778,
+          "output_tokens": 20108,
+          "cache_hit_rate": 0.9169,
+          "has_trajectory": true,
+          "agent_steps": 42,
+          "total_tool_calls": 42,
+          "tool_counts": {
+            "exec": 41,
+            "wait": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 9,
+      "task_name": "mailman",
+      "subset": "tb21",
+      "category": "system-administration",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "mailman__4Em4R4w",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/mailman__4Em4R4w",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1031.9,
+          "verifier_sec": 36.52,
+          "input_tokens": 5694863,
+          "cached_tokens": 5484346,
+          "output_tokens": 9678,
+          "cache_hit_rate": 0.963,
+          "has_trajectory": true,
+          "agent_steps": 61,
+          "total_tool_calls": 60,
+          "tool_counts": {
+            "exec_command": 57,
+            "apply_patch": 2,
+            "write_stdin": 1
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "mailman__KCPtoF4",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/mailman__KCPtoF4",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1072.88,
+          "verifier_sec": 30.47,
+          "input_tokens": 6923855,
+          "cached_tokens": 6678141,
+          "output_tokens": 11468,
+          "cache_hit_rate": 0.9645,
+          "has_trajectory": true,
+          "agent_steps": 80,
+          "total_tool_calls": 81,
+          "tool_counts": {
+            "exec_command": 74,
+            "apply_patch": 4,
+            "write_stdin": 3
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "mailman__Fy6t5fo",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/mailman__Fy6t5fo",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 792.49,
+          "verifier_sec": 35.71,
+          "input_tokens": 4253477,
+          "cached_tokens": 4082725,
+          "output_tokens": 15281,
+          "cache_hit_rate": 0.9599,
+          "has_trajectory": true,
+          "agent_steps": 52,
+          "total_tool_calls": 51,
+          "tool_counts": {
+            "exec": 50,
+            "apply_patch": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 10,
+      "task_name": "model-extraction-relu-logits",
+      "subset": "tb21",
+      "category": "mathematics",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "model-extraction-relu-logits__qjbw2jV",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/model-extraction-relu-logits__qjbw2jV",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'I have a ReLU neural network that you can query by importing `forward.py` and calling forward(x) which returns a single floating",
+          "agent_sec": 663.39,
+          "verifier_sec": 8.17,
+          "input_tokens": 95287,
+          "cached_tokens": 74604,
+          "output_tokens": 11776,
+          "cache_hit_rate": 0.7829,
+          "has_trajectory": true,
+          "agent_steps": 9,
+          "total_tool_calls": 9,
+          "tool_counts": {
+            "exec_command": 9
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "model-extraction-relu-logits__bhZ6amq",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/model-extraction-relu-logits__bhZ6amq",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.19,
+          "verifier_sec": 7.54,
+          "input_tokens": 578374,
+          "cached_tokens": 454564,
+          "output_tokens": 44414,
+          "cache_hit_rate": 0.7859,
+          "has_trajectory": true,
+          "agent_steps": 18,
+          "total_tool_calls": 19,
+          "tool_counts": {
+            "exec_command": 10,
+            "wait_agent": 6,
+            "spawn_agent": 3
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "model-extraction-relu-logits__zSZKKaw",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/model-extraction-relu-logits__zSZKKaw",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.18,
+          "verifier_sec": 7.59,
+          "input_tokens": 174313,
+          "cached_tokens": 134012,
+          "output_tokens": 13587,
+          "cache_hit_rate": 0.7688,
+          "has_trajectory": true,
+          "agent_steps": 11,
+          "total_tool_calls": 11,
+          "tool_counts": {
+            "exec": 11
+          }
+        }
+      }
+    },
+    {
+      "rank": 11,
+      "task_name": "roy-polymorph-cn",
+      "subset": "tb4",
+      "category": "Science",
+      "dimension": "scientific_and_data_pipeline",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "roy-polymorph-cn__rfAzw8H",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/roy-polymorph-cn__rfAzw8H",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 309.84,
+          "verifier_sec": 15.79,
+          "input_tokens": 628333,
+          "cached_tokens": 566699,
+          "output_tokens": 19958,
+          "cache_hit_rate": 0.9019,
+          "has_trajectory": true,
+          "agent_steps": 21,
+          "total_tool_calls": 20,
+          "tool_counts": {
+            "exec_command": 20
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "roy-polymorph-cn__LwKKz7y",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/roy-polymorph-cn__LwKKz7y",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1260.59,
+          "verifier_sec": 15.73,
+          "input_tokens": 3533856,
+          "cached_tokens": 2938318,
+          "output_tokens": 134153,
+          "cache_hit_rate": 0.8315,
+          "has_trajectory": true,
+          "agent_steps": 25,
+          "total_tool_calls": 25,
+          "tool_counts": {
+            "exec_command": 18,
+            "wait_agent": 4,
+            "spawn_agent": 3
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "roy-polymorph-cn__vtYBVi7",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/roy-polymorph-cn__vtYBVi7",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 1800.0 seconds",
+          "agent_sec": 1800.19,
+          "verifier_sec": 15.47,
+          "input_tokens": 3363256,
+          "cached_tokens": 2831099,
+          "output_tokens": 99331,
+          "cache_hit_rate": 0.8418,
+          "has_trajectory": true,
+          "agent_steps": 38,
+          "total_tool_calls": 39,
+          "tool_counts": {
+            "exec": 24,
+            "wait_agent": 9,
+            "list_agents": 3,
+            "spawn_agent": 2,
+            "commentary": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 12,
+      "task_name": "batched-eval-parity",
+      "subset": "tb4",
+      "category": "ML",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "batched-eval-parity__88kAbw3",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/batched-eval-parity__88kAbw3",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1121.58,
+          "verifier_sec": 63.41,
+          "input_tokens": 4527101,
+          "cached_tokens": 4321386,
+          "output_tokens": 59949,
+          "cache_hit_rate": 0.9546,
+          "has_trajectory": true,
+          "agent_steps": 70,
+          "total_tool_calls": 73,
+          "tool_counts": {
+            "exec_command": 51,
+            "apply_patch": 16,
+            "write_stdin": 6
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "batched-eval-parity__w8kQB7K",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/batched-eval-parity__w8kQB7K",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 1800.0 seconds",
+          "agent_sec": 1800.19,
+          "verifier_sec": 62.09,
+          "input_tokens": 8575515,
+          "cached_tokens": 7846980,
+          "output_tokens": 79675,
+          "cache_hit_rate": 0.915,
+          "has_trajectory": true,
+          "agent_steps": 79,
+          "total_tool_calls": 87,
+          "tool_counts": {
+            "exec_command": 61,
+            "apply_patch": 18,
+            "wait_agent": 3,
+            "list_agents": 2,
+            "write_stdin": 2,
+            "spawn_agent": 1
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "batched-eval-parity__3NKyxEq",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/batched-eval-parity__3NKyxEq",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 1800.0 seconds",
+          "agent_sec": 1800.18,
+          "verifier_sec": 61.22,
+          "input_tokens": 4441351,
+          "cached_tokens": 4239479,
+          "output_tokens": 62257,
+          "cache_hit_rate": 0.9545,
+          "has_trajectory": true,
+          "agent_steps": 58,
+          "total_tool_calls": 58,
+          "tool_counts": {
+            "exec": 55,
+            "apply_patch": 1,
+            "send_message": 1,
+            "write_stdin": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 13,
+      "task_name": "large-scale-text-editing",
+      "subset": "tb21",
+      "category": "file-operations",
+      "dimension": "large_file_and_patch_efficiency",
+      "effective_eval_timeout_sec": 1200,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "large-scale-text-editing__PAUU7Cw",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/large-scale-text-editing__PAUU7Cw",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'Transform /app/input.csv (1 million rows) to match /app/expected.csv exactly using **keystroke-efficient** Vim macros. Save your",
+          "agent_sec": 364.91,
+          "verifier_sec": 8.87,
+          "input_tokens": 171281,
+          "cached_tokens": 134677,
+          "output_tokens": 3822,
+          "cache_hit_rate": 0.7863,
+          "has_trajectory": true,
+          "agent_steps": 16,
+          "total_tool_calls": 16,
+          "tool_counts": {
+            "exec_command": 11,
+            "write_stdin": 5
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "large-scale-text-editing__WHTuCax",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/large-scale-text-editing__WHTuCax",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 1200.0 seconds",
+          "agent_sec": 1200.22,
+          "verifier_sec": 13.61,
+          "input_tokens": 1517066,
+          "cached_tokens": 1374148,
+          "output_tokens": 34358,
+          "cache_hit_rate": 0.9058,
+          "has_trajectory": true,
+          "agent_steps": 57,
+          "total_tool_calls": 57,
+          "tool_counts": {
+            "exec_command": 30,
+            "write_stdin": 27
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "large-scale-text-editing__rBVuS6C",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/large-scale-text-editing__rBVuS6C",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'Transform /app/input.csv (1 million rows) to match /app/expected.csv exactly using **keystroke-efficient** Vim macros. Save your",
+          "agent_sec": 406.66,
+          "verifier_sec": 8.82,
+          "input_tokens": 341025,
+          "cached_tokens": 291185,
+          "output_tokens": 8481,
+          "cache_hit_rate": 0.8539,
+          "has_trajectory": true,
+          "agent_steps": 19,
+          "total_tool_calls": 19,
+          "tool_counts": {
+            "exec": 19
+          }
+        }
+      }
+    },
+    {
+      "rank": 14,
+      "task_name": "rstan-to-pystan",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "rstan-to-pystan__dYBKWeW",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/rstan-to-pystan__dYBKWeW",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 1800.0 seconds",
+          "agent_sec": 1800.2,
+          "verifier_sec": 10.16,
+          "input_tokens": 3875553,
+          "cached_tokens": 3625743,
+          "output_tokens": 10174,
+          "cache_hit_rate": 0.9355,
+          "has_trajectory": true,
+          "agent_steps": 55,
+          "total_tool_calls": 57,
+          "tool_counts": {
+            "exec_command": 38,
+            "write_stdin": 17,
+            "apply_patch": 2
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "rstan-to-pystan__WfRPJsp",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/rstan-to-pystan__WfRPJsp",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1164.68,
+          "verifier_sec": 10.73,
+          "input_tokens": 4068657,
+          "cached_tokens": 3634017,
+          "output_tokens": 11650,
+          "cache_hit_rate": 0.8932,
+          "has_trajectory": true,
+          "agent_steps": 43,
+          "total_tool_calls": 42,
+          "tool_counts": {
+            "exec_command": 28,
+            "write_stdin": 13,
+            "apply_patch": 1
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "rstan-to-pystan__r2FFW3a",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/rstan-to-pystan__r2FFW3a",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 137): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'You are given datasets /app/train_X.csv, /app/train_y.csv, /app/test_X.csv, /app/meta_public.json; and a R script /app/gp_rsta",
+          "agent_sec": 1285.28,
+          "verifier_sec": 10.09,
+          "input_tokens": 4643493,
+          "cached_tokens": 4369066,
+          "output_tokens": 23787,
+          "cache_hit_rate": 0.9409,
+          "has_trajectory": true,
+          "agent_steps": 54,
+          "total_tool_calls": 54,
+          "tool_counts": {
+            "exec": 45,
+            "wait": 8,
+            "apply_patch": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 15,
+      "task_name": "cancel-async-tasks",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "cancel-async-tasks__6chj4Dc",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/cancel-async-tasks__6chj4Dc",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.18,
+          "verifier_sec": 20.18,
+          "input_tokens": 1417818,
+          "cached_tokens": 1278023,
+          "output_tokens": 24000,
+          "cache_hit_rate": 0.9014,
+          "has_trajectory": true,
+          "agent_steps": 55,
+          "total_tool_calls": 55,
+          "tool_counts": {
+            "exec_command": 47,
+            "apply_patch": 8
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "cancel-async-tasks__F8pfdpa",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/cancel-async-tasks__F8pfdpa",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.17,
+          "verifier_sec": 8.22,
+          "input_tokens": 1656874,
+          "cached_tokens": 1475998,
+          "output_tokens": 33713,
+          "cache_hit_rate": 0.8908,
+          "has_trajectory": true,
+          "agent_steps": 16,
+          "total_tool_calls": 17,
+          "tool_counts": {
+            "exec_command": 16,
+            "spawn_agent": 1
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "cancel-async-tasks__pXfVB89",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/cancel-async-tasks__pXfVB89",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 558.57,
+          "verifier_sec": 20.18,
+          "input_tokens": 1429286,
+          "cached_tokens": 1292528,
+          "output_tokens": 18510,
+          "cache_hit_rate": 0.9043,
+          "has_trajectory": true,
+          "agent_steps": 52,
+          "total_tool_calls": 51,
+          "tool_counts": {
+            "exec": 50,
+            "apply_patch": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 16,
+      "task_name": "sqlite-with-gcov",
+      "subset": "tb21",
+      "category": "system-administration",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "sqlite-with-gcov__TwjV6P3",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/sqlite-with-gcov__TwjV6P3",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.18,
+          "verifier_sec": 13.44,
+          "input_tokens": 3531555,
+          "cached_tokens": 3345607,
+          "output_tokens": 3653,
+          "cache_hit_rate": 0.9473,
+          "has_trajectory": true,
+          "agent_steps": 46,
+          "total_tool_calls": 46,
+          "tool_counts": {
+            "exec_command": 41,
+            "write_stdin": 3,
+            "apply_patch": 2
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "sqlite-with-gcov__Bam2PqQ",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/sqlite-with-gcov__Bam2PqQ",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 748.65,
+          "verifier_sec": 11.16,
+          "input_tokens": 4570349,
+          "cached_tokens": 4347092,
+          "output_tokens": 5897,
+          "cache_hit_rate": 0.9512,
+          "has_trajectory": true,
+          "agent_steps": 53,
+          "total_tool_calls": 52,
+          "tool_counts": {
+            "exec_command": 50,
+            "write_stdin": 2
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "sqlite-with-gcov__N6sStrH",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/sqlite-with-gcov__N6sStrH",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 902.03,
+          "verifier_sec": 25.49,
+          "input_tokens": 3659230,
+          "cached_tokens": 3495093,
+          "output_tokens": 8693,
+          "cache_hit_rate": 0.9551,
+          "has_trajectory": true,
+          "agent_steps": 47,
+          "total_tool_calls": 47,
+          "tool_counts": {
+            "exec": 45,
+            "wait": 2
+          }
+        }
+      }
+    },
+    {
+      "rank": 17,
+      "task_name": "mteb-leaderboard",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "scientific_and_data_pipeline",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "mteb-leaderboard__sYQMwt2",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/mteb-leaderboard__sYQMwt2",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1104.41,
+          "verifier_sec": 6.91,
+          "input_tokens": 3365948,
+          "cached_tokens": 3150855,
+          "output_tokens": 11777,
+          "cache_hit_rate": 0.9361,
+          "has_trajectory": true,
+          "agent_steps": 53,
+          "total_tool_calls": 52,
+          "tool_counts": {
+            "exec_command": 40,
+            "write_stdin": 11,
+            "apply_patch": 1
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "mteb-leaderboard__KEqRv9u",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/mteb-leaderboard__KEqRv9u",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1115.06,
+          "verifier_sec": 6.72,
+          "input_tokens": 11743929,
+          "cached_tokens": 11049669,
+          "output_tokens": 36598,
+          "cache_hit_rate": 0.9409,
+          "has_trajectory": true,
+          "agent_steps": 52,
+          "total_tool_calls": 52,
+          "tool_counts": {
+            "exec_command": 36,
+            "write_stdin": 7,
+            "wait_agent": 4,
+            "spawn_agent": 2,
+            "apply_patch": 1,
+            "interrupt_agent": 1,
+            "list_agents": 1
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "mteb-leaderboard__QZm3GRr",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/mteb-leaderboard__QZm3GRr",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1312.09,
+          "verifier_sec": 8.1,
+          "input_tokens": 21846561,
+          "cached_tokens": 20811746,
+          "output_tokens": 75230,
+          "cache_hit_rate": 0.9526,
+          "has_trajectory": true,
+          "agent_steps": 68,
+          "total_tool_calls": 69,
+          "tool_counts": {
+            "exec": 60,
+            "wait_agent": 3,
+            "spawn_agent": 2,
+            "wait": 2,
+            "interrupt_agent": 1,
+            "list_agents": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 18,
+      "task_name": "caffe-cifar-10",
+      "subset": "tb21",
+      "category": "machine-learning",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "caffe-cifar-10__X8q4s7q",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/caffe-cifar-10__X8q4s7q",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1354.57,
+          "verifier_sec": 15.84,
+          "input_tokens": 9111050,
+          "cached_tokens": 8665587,
+          "output_tokens": 9610,
+          "cache_hit_rate": 0.9511,
+          "has_trajectory": true,
+          "agent_steps": 83,
+          "total_tool_calls": 82,
+          "tool_counts": {
+            "exec_command": 61,
+            "write_stdin": 18,
+            "apply_patch": 3
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "caffe-cifar-10__mRtpXv6",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/caffe-cifar-10__mRtpXv6",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1429.84,
+          "verifier_sec": 15.41,
+          "input_tokens": 12719899,
+          "cached_tokens": 12175254,
+          "output_tokens": 14954,
+          "cache_hit_rate": 0.9572,
+          "has_trajectory": true,
+          "agent_steps": 84,
+          "total_tool_calls": 83,
+          "tool_counts": {
+            "exec_command": 63,
+            "write_stdin": 16,
+            "apply_patch": 4
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "caffe-cifar-10__JYEBm9R",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/caffe-cifar-10__JYEBm9R",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1614.91,
+          "verifier_sec": 127.5,
+          "input_tokens": 3573095,
+          "cached_tokens": 3321589,
+          "output_tokens": 14001,
+          "cache_hit_rate": 0.9296,
+          "has_trajectory": true,
+          "agent_steps": 48,
+          "total_tool_calls": 47,
+          "tool_counts": {
+            "exec": 45,
+            "wait": 2
+          }
+        }
+      }
+    },
+    {
+      "rank": 19,
+      "task_name": "sam-cell-seg",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "scientific_and_data_pipeline",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "sam-cell-seg__FFmDTpK",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/sam-cell-seg__FFmDTpK",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 1800.0 seconds",
+          "agent_sec": 1800.18,
+          "verifier_sec": 21.26,
+          "input_tokens": 4266792,
+          "cached_tokens": 3881072,
+          "output_tokens": 26735,
+          "cache_hit_rate": 0.9096,
+          "has_trajectory": true,
+          "agent_steps": 76,
+          "total_tool_calls": 79,
+          "tool_counts": {
+            "exec_command": 56,
+            "write_stdin": 15,
+            "view_image": 8
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "sam-cell-seg__ko77hb4",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/sam-cell-seg__ko77hb4",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1428.76,
+          "verifier_sec": 44.32,
+          "input_tokens": 3777061,
+          "cached_tokens": 3461016,
+          "output_tokens": 42657,
+          "cache_hit_rate": 0.9163,
+          "has_trajectory": true,
+          "agent_steps": 68,
+          "total_tool_calls": 68,
+          "tool_counts": {
+            "exec_command": 52,
+            "write_stdin": 10,
+            "view_image": 5,
+            "apply_patch": 1
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "sam-cell-seg__u5C77NG",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/sam-cell-seg__u5C77NG",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 1800.0 seconds",
+          "agent_sec": 1800.17,
+          "verifier_sec": 28.3,
+          "input_tokens": 4070383,
+          "cached_tokens": 3627303,
+          "output_tokens": 45491,
+          "cache_hit_rate": 0.8911,
+          "has_trajectory": true,
+          "agent_steps": 64,
+          "total_tool_calls": 64,
+          "tool_counts": {
+            "exec": 59,
+            "wait": 5
+          }
+        }
+      }
+    },
+    {
+      "rank": 20,
+      "task_name": "schemelike-metacircular-eval",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "schemelike-metacircular-eval__xF6Qnoa",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/schemelike-metacircular-eval__xF6Qnoa",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'Write a file eval.scm that is a metacircular evaluator capable of interpreting the scheme-like language implemented by interp.py",
+          "agent_sec": 1723.87,
+          "verifier_sec": 24.83,
+          "input_tokens": 5332722,
+          "cached_tokens": 5113737,
+          "output_tokens": 64428,
+          "cache_hit_rate": 0.9589,
+          "has_trajectory": true,
+          "agent_steps": 67,
+          "total_tool_calls": 68,
+          "tool_counts": {
+            "exec_command": 41,
+            "write_stdin": 16,
+            "apply_patch": 11
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "schemelike-metacircular-eval__r2KVZVV",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/schemelike-metacircular-eval__r2KVZVV",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 137): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'Write a file eval.scm that is a metacircular evaluator capable of interpreting the scheme-like language implemented by interp.",
+          "agent_sec": 1088.85,
+          "verifier_sec": 64.87,
+          "input_tokens": 3289478,
+          "cached_tokens": 3035149,
+          "output_tokens": 25281,
+          "cache_hit_rate": 0.9227,
+          "has_trajectory": true,
+          "agent_steps": 72,
+          "total_tool_calls": 73,
+          "tool_counts": {
+            "exec_command": 60,
+            "write_stdin": 9,
+            "apply_patch": 4
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "schemelike-metacircular-eval__BvR4Y8Z",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/schemelike-metacircular-eval__BvR4Y8Z",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 1800.0 seconds",
+          "agent_sec": 1800.48,
+          "verifier_sec": 40.38,
+          "input_tokens": 3042059,
+          "cached_tokens": 2882943,
+          "output_tokens": 50593,
+          "cache_hit_rate": 0.9477,
+          "has_trajectory": true,
+          "agent_steps": 47,
+          "total_tool_calls": 47,
+          "tool_counts": {
+            "exec": 46,
+            "write_stdin": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 21,
+      "task_name": "regex-log",
+      "subset": "tb21",
+      "category": "data-processing",
+      "dimension": "large_file_and_patch_efficiency",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "regex-log__KTE4H3X",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/regex-log__KTE4H3X",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 585.42,
+          "verifier_sec": 15.68,
+          "input_tokens": 174868,
+          "cached_tokens": 130573,
+          "output_tokens": 47284,
+          "cache_hit_rate": 0.7467,
+          "has_trajectory": true,
+          "agent_steps": 14,
+          "total_tool_calls": 13,
+          "tool_counts": {
+            "exec_command": 11,
+            "apply_patch": 2
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "regex-log__griCwYT",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/regex-log__griCwYT",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.18,
+          "verifier_sec": 15.56,
+          "input_tokens": 561060,
+          "cached_tokens": 416254,
+          "output_tokens": 64531,
+          "cache_hit_rate": 0.7419,
+          "has_trajectory": true,
+          "agent_steps": 13,
+          "total_tool_calls": 13,
+          "tool_counts": {
+            "exec_command": 7,
+            "wait_agent": 3,
+            "apply_patch": 1,
+            "followup_task": 1,
+            "spawn_agent": 1
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "regex-log__szuspZx",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/regex-log__szuspZx",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.18,
+          "verifier_sec": 14.47,
+          "input_tokens": 462914,
+          "cached_tokens": 384471,
+          "output_tokens": 33274,
+          "cache_hit_rate": 0.8305,
+          "has_trajectory": true,
+          "agent_steps": 11,
+          "total_tool_calls": 11,
+          "tool_counts": {
+            "exec": 5,
+            "wait_agent": 4,
+            "list_agents": 1,
+            "spawn_agent": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 22,
+      "task_name": "path-tracing-reverse",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "path-tracing-reverse__QgRyeGh",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/path-tracing-reverse__QgRyeGh",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 270.68,
+          "verifier_sec": 13.32,
+          "input_tokens": 1263354,
+          "cached_tokens": 1160916,
+          "output_tokens": 11231,
+          "cache_hit_rate": 0.9189,
+          "has_trajectory": true,
+          "agent_steps": 21,
+          "total_tool_calls": 20,
+          "tool_counts": {
+            "exec_command": 19,
+            "apply_patch": 1
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "path-tracing-reverse__o4zDy9s",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/path-tracing-reverse__o4zDy9s",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 383.82,
+          "verifier_sec": 13.09,
+          "input_tokens": 2318714,
+          "cached_tokens": 2180352,
+          "output_tokens": 12027,
+          "cache_hit_rate": 0.9403,
+          "has_trajectory": true,
+          "agent_steps": 28,
+          "total_tool_calls": 29,
+          "tool_counts": {
+            "exec_command": 28,
+            "apply_patch": 1
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "path-tracing-reverse__co52QjM",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/path-tracing-reverse__co52QjM",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'I'\"'\"'ve compiled a program at /app/mystery. Write a C program /app/mystery.c that performs an identical operation. You can do t",
+          "agent_sec": 541.03,
+          "verifier_sec": 11.44,
+          "input_tokens": 1154748,
+          "cached_tokens": 1062239,
+          "output_tokens": 6161,
+          "cache_hit_rate": 0.9199,
+          "has_trajectory": true,
+          "agent_steps": 16,
+          "total_tool_calls": 16,
+          "tool_counts": {
+            "exec": 16
+          }
+        }
+      }
+    },
+    {
+      "rank": 23,
+      "task_name": "dna-assembly",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "dna-assembly__LHBmTna",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/dna-assembly__LHBmTna",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'The file titled sequences.fasta contains the following sequences:\n  * input: A circular input plasmid.\n  * egfp: A linear DNA se",
+          "agent_sec": 36.67,
+          "verifier_sec": 17.35,
+          "input_tokens": 0,
+          "cached_tokens": 0,
+          "output_tokens": 0,
+          "cache_hit_rate": null,
+          "has_trajectory": true,
+          "agent_steps": 0,
+          "total_tool_calls": 0,
+          "tool_counts": {}
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "dna-assembly__xkZazty",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/dna-assembly__xkZazty",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'The file titled sequences.fasta contains the following sequences:\n  * input: A circular input plasmid.\n  * egfp: A linear DNA se",
+          "agent_sec": 646.94,
+          "verifier_sec": 6.15,
+          "input_tokens": 2560770,
+          "cached_tokens": 2348034,
+          "output_tokens": 18646,
+          "cache_hit_rate": 0.9169,
+          "has_trajectory": true,
+          "agent_steps": 19,
+          "total_tool_calls": 22,
+          "tool_counts": {
+            "exec_command": 12,
+            "wait_agent": 6,
+            "interrupt_agent": 1,
+            "list_agents": 1,
+            "spawn_agent": 1,
+            "write_stdin": 1
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "dna-assembly__5cSnkVY",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/dna-assembly__5cSnkVY",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1497.7,
+          "verifier_sec": 6.81,
+          "input_tokens": 9062555,
+          "cached_tokens": 8781404,
+          "output_tokens": 50820,
+          "cache_hit_rate": 0.969,
+          "has_trajectory": true,
+          "agent_steps": 80,
+          "total_tool_calls": 79,
+          "tool_counts": {
+            "exec": 78,
+            "apply_patch": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 24,
+      "task_name": "pytorch-model-recovery",
+      "subset": "tb21",
+      "category": "model-training",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "pytorch-model-recovery__j2zuEx8",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/pytorch-model-recovery__j2zuEx8",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.22,
+          "verifier_sec": 81.7,
+          "input_tokens": 1005044,
+          "cached_tokens": 896330,
+          "output_tokens": 8631,
+          "cache_hit_rate": 0.8918,
+          "has_trajectory": true,
+          "agent_steps": 33,
+          "total_tool_calls": 33,
+          "tool_counts": {
+            "exec_command": 26,
+            "write_stdin": 7
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "pytorch-model-recovery__ah2PuJt",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/pytorch-model-recovery__ah2PuJt",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 900.18,
+          "verifier_sec": 86.8,
+          "input_tokens": 1219984,
+          "cached_tokens": 1095639,
+          "output_tokens": 22662,
+          "cache_hit_rate": 0.8981,
+          "has_trajectory": true,
+          "agent_steps": 45,
+          "total_tool_calls": 45,
+          "tool_counts": {
+            "exec_command": 37,
+            "write_stdin": 8
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "pytorch-model-recovery__5oHD2K8",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/pytorch-model-recovery__5oHD2K8",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 900.0 seconds",
+          "agent_sec": 911.79,
+          "verifier_sec": 98.51,
+          "input_tokens": 713953,
+          "cached_tokens": 647584,
+          "output_tokens": 12712,
+          "cache_hit_rate": 0.907,
+          "has_trajectory": true,
+          "agent_steps": 25,
+          "total_tool_calls": 25,
+          "tool_counts": {
+            "exec": 23,
+            "wait": 2
+          }
+        }
+      }
+    },
+    {
+      "rank": 25,
+      "task_name": "chess-best-move",
+      "subset": "tb21",
+      "category": "games",
+      "dimension": "multimodal_and_reasoning",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "chess-best-move__AG9XMCB",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/chess-best-move__AG9XMCB",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 279.07,
+          "verifier_sec": 10.77,
+          "input_tokens": 84666,
+          "cached_tokens": 59057,
+          "output_tokens": 3725,
+          "cache_hit_rate": 0.6975,
+          "has_trajectory": true,
+          "agent_steps": 8,
+          "total_tool_calls": 8,
+          "tool_counts": {
+            "exec_command": 7,
+            "view_image": 1
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "chess-best-move__uxBCPfP",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/chess-best-move__uxBCPfP",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 132.47,
+          "verifier_sec": 10.87,
+          "input_tokens": 107694,
+          "cached_tokens": 80133,
+          "output_tokens": 9009,
+          "cache_hit_rate": 0.7441,
+          "has_trajectory": true,
+          "agent_steps": 8,
+          "total_tool_calls": 9,
+          "tool_counts": {
+            "exec_command": 7,
+            "view_image": 1,
+            "write_stdin": 1
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "chess-best-move__YdKjaKW",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/chess-best-move__YdKjaKW",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 279.81,
+          "verifier_sec": 8.27,
+          "input_tokens": 220912,
+          "cached_tokens": 176715,
+          "output_tokens": 5707,
+          "cache_hit_rate": 0.7999,
+          "has_trajectory": true,
+          "agent_steps": 13,
+          "total_tool_calls": 12,
+          "tool_counts": {
+            "exec": 12
+          }
+        }
+      }
+    },
+    {
+      "rank": 26,
+      "task_name": "embedding-drift-monitor",
+      "subset": "tb4",
+      "category": "ML",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "embedding-drift-monitor__JeH4ikz",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/embedding-drift-monitor__JeH4ikz",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1667.43,
+          "verifier_sec": 39.73,
+          "input_tokens": 3044902,
+          "cached_tokens": 2834861,
+          "output_tokens": 42480,
+          "cache_hit_rate": 0.931,
+          "has_trajectory": true,
+          "agent_steps": 74,
+          "total_tool_calls": 73,
+          "tool_counts": {
+            "exec_command": 59,
+            "write_stdin": 11,
+            "apply_patch": 3
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "embedding-drift-monitor__xmji2mf",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/embedding-drift-monitor__xmji2mf",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 1800.0 seconds",
+          "agent_sec": 1800.21,
+          "verifier_sec": 98.6,
+          "input_tokens": 3601921,
+          "cached_tokens": 3121546,
+          "output_tokens": 84608,
+          "cache_hit_rate": 0.8666,
+          "has_trajectory": true,
+          "agent_steps": 42,
+          "total_tool_calls": 43,
+          "tool_counts": {
+            "exec_command": 18,
+            "apply_patch": 7,
+            "wait_agent": 7,
+            "write_stdin": 6,
+            "spawn_agent": 3,
+            "list_agents": 2
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "embedding-drift-monitor__RLuNBHM",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/embedding-drift-monitor__RLuNBHM",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 1800.0 seconds",
+          "agent_sec": 1800.2,
+          "verifier_sec": 43.78,
+          "input_tokens": 2422512,
+          "cached_tokens": 2147185,
+          "output_tokens": 68317,
+          "cache_hit_rate": 0.8863,
+          "has_trajectory": true,
+          "agent_steps": 54,
+          "total_tool_calls": 54,
+          "tool_counts": {
+            "exec": 51,
+            "apply_patch": 1,
+            "spawn_agent": 1,
+            "wait_agent": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 27,
+      "task_name": "code-from-image",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "multimodal_and_reasoning",
+      "effective_eval_timeout_sec": 1200,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "code-from-image__hGvEgv3",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/code-from-image__hGvEgv3",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 38.59,
+          "verifier_sec": 6.95,
+          "input_tokens": 44678,
+          "cached_tokens": 27799,
+          "output_tokens": 1701,
+          "cache_hit_rate": 0.6222,
+          "has_trajectory": true,
+          "agent_steps": 5,
+          "total_tool_calls": 5,
+          "tool_counts": {
+            "exec_command": 3,
+            "apply_patch": 1,
+            "view_image": 1
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "code-from-image__qPYNcGJ",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/code-from-image__qPYNcGJ",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 75.21,
+          "verifier_sec": 6.81,
+          "input_tokens": 45383,
+          "cached_tokens": 26906,
+          "output_tokens": 2463,
+          "cache_hit_rate": 0.5929,
+          "has_trajectory": true,
+          "agent_steps": 5,
+          "total_tool_calls": 5,
+          "tool_counts": {
+            "exec_command": 3,
+            "apply_patch": 1,
+            "view_image": 1
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "code-from-image__oMjcRwA",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/code-from-image__oMjcRwA",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 59.03,
+          "verifier_sec": 6.59,
+          "input_tokens": 60789,
+          "cached_tokens": 40416,
+          "output_tokens": 1934,
+          "cache_hit_rate": 0.6649,
+          "has_trajectory": true,
+          "agent_steps": 5,
+          "total_tool_calls": 4,
+          "tool_counts": {
+            "exec": 4
+          }
+        }
+      }
+    },
+    {
+      "rank": 28,
+      "task_name": "mvcc-lsm-compaction",
+      "subset": "tb4",
+      "category": "Software",
+      "dimension": "regression_guard_and_storage_cpp",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "mvcc-lsm-compaction__LCoSGFS",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/mvcc-lsm-compaction__LCoSGFS",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 335.74,
+          "verifier_sec": 266.68,
+          "input_tokens": 204195,
+          "cached_tokens": 158464,
+          "output_tokens": 3189,
+          "cache_hit_rate": 0.776,
+          "has_trajectory": true,
+          "agent_steps": 13,
+          "total_tool_calls": 12,
+          "tool_counts": {
+            "apply_patch": 6,
+            "exec_command": 6
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "mvcc-lsm-compaction__pcANv8j",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/mvcc-lsm-compaction__pcANv8j",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 207.98,
+          "verifier_sec": 266.85,
+          "input_tokens": 245047,
+          "cached_tokens": 182727,
+          "output_tokens": 4735,
+          "cache_hit_rate": 0.7457,
+          "has_trajectory": true,
+          "agent_steps": 14,
+          "total_tool_calls": 13,
+          "tool_counts": {
+            "exec_command": 9,
+            "apply_patch": 4
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "mvcc-lsm-compaction__YJ38Vq6",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/mvcc-lsm-compaction__YJ38Vq6",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1412.58,
+          "verifier_sec": 283.07,
+          "input_tokens": 794086,
+          "cached_tokens": 653130,
+          "output_tokens": 87640,
+          "cache_hit_rate": 0.8225,
+          "has_trajectory": true,
+          "agent_steps": 25,
+          "total_tool_calls": 24,
+          "tool_counts": {
+            "exec": 16,
+            "wait_agent": 5,
+            "interrupt_agent": 1,
+            "list_agents": 1,
+            "spawn_agent": 1
+          }
+        }
+      }
+    },
+    {
+      "rank": 29,
+      "task_name": "dna-insert",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "regression_guard_and_storage_cpp",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "dna-insert__vYbwxR8",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/dna-insert__vYbwxR8",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 619.72,
+          "verifier_sec": 12.94,
+          "input_tokens": 2408688,
+          "cached_tokens": 2262517,
+          "output_tokens": 24742,
+          "cache_hit_rate": 0.9393,
+          "has_trajectory": true,
+          "agent_steps": 40,
+          "total_tool_calls": 39,
+          "tool_counts": {
+            "exec_command": 35,
+            "apply_patch": 2,
+            "write_stdin": 2
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "dna-insert__nGNBzBZ",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/dna-insert__nGNBzBZ",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 725.72,
+          "verifier_sec": 11.58,
+          "input_tokens": 2082843,
+          "cached_tokens": 1943447,
+          "output_tokens": 30626,
+          "cache_hit_rate": 0.9331,
+          "has_trajectory": true,
+          "agent_steps": 48,
+          "total_tool_calls": 47,
+          "tool_counts": {
+            "exec_command": 42,
+            "write_stdin": 3,
+            "apply_patch": 2
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "dna-insert__jQMbG6Y",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/dna-insert__jQMbG6Y",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 602.57,
+          "verifier_sec": 16.06,
+          "input_tokens": 1065263,
+          "cached_tokens": 969460,
+          "output_tokens": 23025,
+          "cache_hit_rate": 0.9101,
+          "has_trajectory": true,
+          "agent_steps": 25,
+          "total_tool_calls": 24,
+          "tool_counts": {
+            "exec": 24
+          }
+        }
+      }
+    },
+    {
+      "rank": 30,
+      "task_name": "video-processing",
+      "subset": "tb21",
+      "category": "video-processing",
+      "dimension": "regression_guard_and_storage_cpp",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "gemini-carbon-high-direct": {
+          "trial_name": "video-processing__9ukfLxb",
+          "trial_dir": "eval/results/cand-gemini-carbon-high-direct-30/video-processing__9ukfLxb",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1682.37,
+          "verifier_sec": 28.55,
+          "input_tokens": 2050385,
+          "cached_tokens": 1860611,
+          "output_tokens": 49464,
+          "cache_hit_rate": 0.9074,
+          "has_trajectory": true,
+          "agent_steps": 56,
+          "total_tool_calls": 74,
+          "tool_counts": {
+            "exec_command": 47,
+            "view_image": 24,
+            "write_stdin": 2,
+            "apply_patch": 1
+          }
+        },
+        "gemini-carbon-ultra-direct": {
+          "trial_name": "video-processing__EX2ofF9",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-direct-30/video-processing__EX2ofF9",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 1463.39,
+          "verifier_sec": 21.9,
+          "input_tokens": 2863718,
+          "cached_tokens": 2587131,
+          "output_tokens": 46912,
+          "cache_hit_rate": 0.9034,
+          "has_trajectory": true,
+          "agent_steps": 75,
+          "total_tool_calls": 83,
+          "tool_counts": {
+            "exec_command": 57,
+            "view_image": 17,
+            "apply_patch": 5,
+            "write_stdin": 4
+          }
+        },
+        "gemini-carbon-ultra-codemode": {
+          "trial_name": "video-processing__rUrmduc",
+          "trial_dir": "eval/results/cand-gemini-carbon-ultra-codemode-30/video-processing__rUrmduc",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": "NonZeroAgentExitCodeError",
+          "exception_message": "Command failed (exit 1): export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; export PATH=/opt/node/bin:$PATH; mkdir -p /logs/agent /logs/agent/dsh-home; printf %s 'Write a script, named jump_analyzer.py, and place it in `/app/jump_analyzer.py` . The script analyzes MP4 videos of hurdle jumpe",
+          "agent_sec": 705.25,
+          "verifier_sec": 8.53,
+          "input_tokens": 659215,
+          "cached_tokens": 548796,
+          "output_tokens": 27379,
+          "cache_hit_rate": 0.8325,
+          "has_trajectory": true,
+          "agent_steps": 20,
+          "total_tool_calls": 20,
+          "tool_counts": {
+            "exec": 20
+          }
+        }
+      }
+    }
+  ]
+}

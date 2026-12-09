@@ -1,0 +1,4055 @@
+{
+  "generated_at": "2026-11-14T15:40:04.766331Z",
+  "profiles": {
+    "dsh-creator": {
+      "passes": 12,
+      "pass_rate": 0.4,
+      "timeouts": 0,
+      "timeout_rate": 0.0,
+      "job_wall_clock_sec": 2760.94,
+      "sum_agent_sec": 8913.48,
+      "mean_agent_sec": 297.12,
+      "median_agent_sec": 235.68,
+      "p90_agent_sec": 574.43,
+      "total_steps": 770,
+      "mean_steps": 25.67,
+      "sec_per_step": 11.58,
+      "total_tool_calls": 1044,
+      "tool_calls_breakdown": {
+        "bash": 355,
+        "read": 185,
+        "glob": 88,
+        "todo_write": 80,
+        "web_fetch": 67,
+        "write": 56,
+        "edit": 55,
+        "job_output": 37,
+        "grep": 29,
+        "read_image": 20,
+        "present": 17,
+        "job_list": 16,
+        "create_goal": 12,
+        "update_goal": 11,
+        "get_goal": 4,
+        "job_kill": 4,
+        "subagent": 3,
+        "subagent_fork": 2,
+        "working_directory": 2,
+        "interrupt_agent": 1
+      },
+      "nested_codemode_calls": {
+        "exec_command": 0,
+        "write_stdin": 0,
+        "apply_patch": 0,
+        "view_image": 0,
+        "clock__curr_time": 0,
+        "promise_all": 0
+      },
+      "total_tool_errors": 48,
+      "tool_error_rate": 0.046,
+      "rg_not_found_total": 0,
+      "yield_cells_total": 0,
+      "total_input_tokens": 35465174,
+      "total_cached_tokens": 33977988,
+      "total_output_tokens": 566142,
+      "cache_hit_rate": 0.9581
+    },
+    "codex": {
+      "passes": 15,
+      "pass_rate": 0.5,
+      "timeouts": 0,
+      "timeout_rate": 0.0,
+      "job_wall_clock_sec": 3357.36,
+      "sum_agent_sec": 8350.75,
+      "mean_agent_sec": 278.36,
+      "median_agent_sec": 239.38,
+      "p90_agent_sec": 628.6,
+      "total_steps": 674,
+      "mean_steps": 22.47,
+      "sec_per_step": 12.39,
+      "total_tool_calls": 644,
+      "tool_calls_breakdown": {
+        "exec": 644
+      },
+      "nested_codemode_calls": {
+        "exec_command": 447,
+        "write_stdin": 153,
+        "apply_patch": 67,
+        "view_image": 32,
+        "clock__curr_time": 0,
+        "promise_all": 18
+      },
+      "total_tool_errors": 14,
+      "tool_error_rate": 0.0217,
+      "rg_not_found_total": 0,
+      "yield_cells_total": 0,
+      "total_input_tokens": 26126326,
+      "total_cached_tokens": 25108655,
+      "total_output_tokens": 516392,
+      "cache_hit_rate": 0.961
+    },
+    "dsh-codex-v1": {
+      "passes": 18,
+      "pass_rate": 0.6,
+      "timeouts": 0,
+      "timeout_rate": 0.0,
+      "job_wall_clock_sec": 2441.55,
+      "sum_agent_sec": 8156.75,
+      "mean_agent_sec": 271.89,
+      "median_agent_sec": 225.86,
+      "p90_agent_sec": 526.91,
+      "total_steps": 797,
+      "mean_steps": 26.57,
+      "sec_per_step": 10.23,
+      "total_tool_calls": 944,
+      "tool_calls_breakdown": {
+        "exec_command": 604,
+        "update_plan": 108,
+        "apply_patch": 105,
+        "write_stdin": 100,
+        "view_image": 27
+      },
+      "nested_codemode_calls": {
+        "exec_command": 0,
+        "write_stdin": 0,
+        "apply_patch": 0,
+        "view_image": 0,
+        "clock__curr_time": 0,
+        "promise_all": 0
+      },
+      "total_tool_errors": 27,
+      "tool_error_rate": 0.0286,
+      "rg_not_found_total": 31,
+      "yield_cells_total": 0,
+      "total_input_tokens": 27561343,
+      "total_cached_tokens": 26388348,
+      "total_output_tokens": 543533,
+      "cache_hit_rate": 0.9574
+    },
+    "dsh-codex-pure": {
+      "passes": 17,
+      "pass_rate": 0.5667,
+      "timeouts": 1,
+      "timeout_rate": 0.0333,
+      "job_wall_clock_sec": 2828.06,
+      "sum_agent_sec": 10197.88,
+      "mean_agent_sec": 339.93,
+      "median_agent_sec": 224.44,
+      "p90_agent_sec": 701.83,
+      "total_steps": 843,
+      "mean_steps": 28.1,
+      "sec_per_step": 12.1,
+      "total_tool_calls": 814,
+      "tool_calls_breakdown": {
+        "exec": 795,
+        "wait": 19
+      },
+      "nested_codemode_calls": {
+        "exec_command": 786,
+        "write_stdin": 107,
+        "apply_patch": 110,
+        "view_image": 24,
+        "clock__curr_time": 0,
+        "promise_all": 151
+      },
+      "total_tool_errors": 20,
+      "tool_error_rate": 0.0246,
+      "rg_not_found_total": 0,
+      "yield_cells_total": 19,
+      "total_input_tokens": 46685454,
+      "total_cached_tokens": 45392807,
+      "total_output_tokens": 655801,
+      "cache_hit_rate": 0.9723
+    }
+  },
+  "co_passed_codex_vs_pure": {
+    "count": 11,
+    "tasks": [
+      "hf-model-inference",
+      "pytorch-model-cli",
+      "tune-mjcf",
+      "mailman",
+      "rstan-to-pystan",
+      "sqlite-with-gcov",
+      "regex-log",
+      "path-tracing-reverse",
+      "pytorch-model-recovery",
+      "code-from-image",
+      "mvcc-lsm-compaction"
+    ],
+    "codex_sum_sec": 2768.4,
+    "pure_sum_sec": 3192.34,
+    "sum_sec_ratio": 1.153,
+    "codex_median_sec": 218.92,
+    "pure_median_sec": 155.33,
+    "median_per_task_ratio": 0.841,
+    "geomean_per_task_ratio": 0.939,
+    "faster_in_pure_count": 6,
+    "codex_sum_steps": 239,
+    "pure_sum_steps": 328
+  },
+  "co_passed_3way": {
+    "count": 9,
+    "tasks": [
+      "pytorch-model-cli",
+      "tune-mjcf",
+      "mailman",
+      "rstan-to-pystan",
+      "sqlite-with-gcov",
+      "regex-log",
+      "path-tracing-reverse",
+      "pytorch-model-recovery",
+      "code-from-image"
+    ],
+    "creator_sum_sec": 3081.69,
+    "codex_sum_sec": 2398.31,
+    "pure_sum_sec": 2987.9,
+    "creator_median_sec": 245.19,
+    "codex_median_sec": 241.08,
+    "pure_median_sec": 188.73
+  },
+  "per_task": [
+    {
+      "rank": 1,
+      "task_name": "hf-model-inference",
+      "dimension": "daemon_and_interactive_pty",
+      "runs": {
+        "dsh-creator": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 325.23,
+          "verifier_sec": 12.34,
+          "steps": 25,
+          "in_tok": 293004,
+          "cache_tok": 281798,
+          "out_tok": 7504,
+          "tool_calls": {
+            "todo_write": 5,
+            "bash": 17,
+            "write": 1,
+            "read": 1,
+            "job_output": 3,
+            "edit": 1,
+            "job_kill": 1
+          },
+          "total_tool_calls": 29,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 4,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/hf-model-inference__WAXUhDQ"
+        },
+        "codex": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 151.17,
+          "verifier_sec": 249.7,
+          "steps": 20,
+          "in_tok": 310026,
+          "cache_tok": 299617,
+          "out_tok": 8685,
+          "tool_calls": {
+            "exec": 19
+          },
+          "total_tool_calls": 19,
+          "nested_calls": {
+            "exec_command": 14,
+            "write_stdin": 4,
+            "apply_patch": 1,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/hf-model-inference__WHcewet"
+        },
+        "dsh-codex-v1": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 287.64,
+          "verifier_sec": 9.28,
+          "steps": 26,
+          "in_tok": 210712,
+          "cache_tok": 197294,
+          "out_tok": 8894,
+          "tool_calls": {
+            "update_plan": 4,
+            "exec_command": 13,
+            "apply_patch": 3,
+            "write_stdin": 9
+          },
+          "total_tool_calls": 29,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 1,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/hf-model-inference__dctm2w8"
+        },
+        "dsh-codex-pure": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 70.43,
+          "verifier_sec": 178.42,
+          "steps": 12,
+          "in_tok": 139628,
+          "cache_tok": 133314,
+          "out_tok": 4261,
+          "tool_calls": {
+            "exec": 11
+          },
+          "total_tool_calls": 11,
+          "nested_calls": {
+            "exec_command": 8,
+            "write_stdin": 2,
+            "apply_patch": 1,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/hf-model-inference__ULDKKJq"
+        }
+      }
+    },
+    {
+      "rank": 2,
+      "task_name": "kv-store-grpc",
+      "dimension": "daemon_and_interactive_pty",
+      "runs": {
+        "dsh-creator": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 66.97,
+          "verifier_sec": 4.43,
+          "steps": 17,
+          "in_tok": 154839,
+          "cache_tok": 148695,
+          "out_tok": 3997,
+          "tool_calls": {
+            "todo_write": 5,
+            "glob": 2,
+            "bash": 8,
+            "write": 2,
+            "read": 1,
+            "job_output": 1,
+            "present": 1
+          },
+          "total_tool_calls": 20,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 2,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/kv-store-grpc__aTkU2oZ"
+        },
+        "codex": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 64.41,
+          "verifier_sec": 4.32,
+          "steps": 12,
+          "in_tok": 166240,
+          "cache_tok": 159015,
+          "out_tok": 4379,
+          "tool_calls": {
+            "exec": 11
+          },
+          "total_tool_calls": 11,
+          "nested_calls": {
+            "exec_command": 10,
+            "write_stdin": 1,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/kv-store-grpc__RCe3wPB"
+        },
+        "dsh-codex-v1": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 69.26,
+          "verifier_sec": 3.96,
+          "steps": 18,
+          "in_tok": 116265,
+          "cache_tok": 107744,
+          "out_tok": 5313,
+          "tool_calls": {
+            "update_plan": 4,
+            "exec_command": 15,
+            "write_stdin": 1,
+            "apply_patch": 3
+          },
+          "total_tool_calls": 23,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 1,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/kv-store-grpc__9FhsFMx"
+        },
+        "dsh-codex-pure": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 61.79,
+          "verifier_sec": 3.92,
+          "steps": 13,
+          "in_tok": 160767,
+          "cache_tok": 154339,
+          "out_tok": 4128,
+          "tool_calls": {
+            "exec": 12
+          },
+          "total_tool_calls": 12,
+          "nested_calls": {
+            "exec_command": 11,
+            "write_stdin": 1,
+            "apply_patch": 3,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 1
+          },
+          "tool_errors": 3,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/kv-store-grpc__gBQx8Qq"
+        }
+      }
+    },
+    {
+      "rank": 3,
+      "task_name": "pypi-server",
+      "dimension": "daemon_and_interactive_pty",
+      "runs": {
+        "dsh-creator": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 79.11,
+          "verifier_sec": 14.98,
+          "steps": 17,
+          "in_tok": 166586,
+          "cache_tok": 159458,
+          "out_tok": 5181,
+          "tool_calls": {
+            "create_goal": 1,
+            "todo_write": 5,
+            "working_directory": 1,
+            "glob": 1,
+            "bash": 6,
+            "write": 5,
+            "job_output": 1,
+            "update_goal": 1
+          },
+          "total_tool_calls": 21,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 2,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/pypi-server__6bZFP7q"
+        },
+        "codex": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 70.13,
+          "verifier_sec": 14.87,
+          "steps": 10,
+          "in_tok": 129850,
+          "cache_tok": 123749,
+          "out_tok": 4990,
+          "tool_calls": {
+            "exec": 9
+          },
+          "total_tool_calls": 9,
+          "nested_calls": {
+            "exec_command": 7,
+            "write_stdin": 0,
+            "apply_patch": 2,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/pypi-server__4PWww8t"
+        },
+        "dsh-codex-v1": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 95.52,
+          "verifier_sec": 6.39,
+          "steps": 19,
+          "in_tok": 136182,
+          "cache_tok": 125684,
+          "out_tok": 7795,
+          "tool_calls": {
+            "update_plan": 5,
+            "exec_command": 12,
+            "apply_patch": 4
+          },
+          "total_tool_calls": 21,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 1,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/pypi-server__BpjPdHL"
+        },
+        "dsh-codex-pure": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 74.89,
+          "verifier_sec": 6.96,
+          "steps": 10,
+          "in_tok": 128280,
+          "cache_tok": 120010,
+          "out_tok": 6247,
+          "tool_calls": {
+            "exec": 9
+          },
+          "total_tool_calls": 9,
+          "nested_calls": {
+            "exec_command": 8,
+            "write_stdin": 0,
+            "apply_patch": 2,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/pypi-server__kKDcg8P"
+        }
+      }
+    },
+    {
+      "rank": 4,
+      "task_name": "pytorch-model-cli",
+      "dimension": "multi_file_build_and_cli",
+      "runs": {
+        "dsh-creator": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 203.24,
+          "verifier_sec": 90.32,
+          "steps": 21,
+          "in_tok": 465551,
+          "cache_tok": 433325,
+          "out_tok": 14551,
+          "tool_calls": {
+            "create_goal": 1,
+            "todo_write": 3,
+            "bash": 14,
+            "glob": 2,
+            "read": 2,
+            "read_image": 1,
+            "write": 1,
+            "grep": 1,
+            "update_goal": 1,
+            "present": 1
+          },
+          "total_tool_calls": 27,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/pytorch-model-cli__oyriQ8c"
+        },
+        "codex": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 122.28,
+          "verifier_sec": 75.57,
+          "steps": 16,
+          "in_tok": 282376,
+          "cache_tok": 264505,
+          "out_tok": 7885,
+          "tool_calls": {
+            "exec": 15
+          },
+          "total_tool_calls": 15,
+          "nested_calls": {
+            "exec_command": 13,
+            "write_stdin": 3,
+            "apply_patch": 1,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 1
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/pytorch-model-cli__j2NaisF"
+        },
+        "dsh-codex-v1": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 242.91,
+          "verifier_sec": 78.0,
+          "steps": 27,
+          "in_tok": 446350,
+          "cache_tok": 416535,
+          "out_tok": 23069,
+          "tool_calls": {
+            "update_plan": 4,
+            "exec_command": 23,
+            "apply_patch": 6
+          },
+          "total_tool_calls": 33,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 2,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/pytorch-model-cli__MKHgJv7"
+        },
+        "dsh-codex-pure": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 155.33,
+          "verifier_sec": 76.11,
+          "steps": 24,
+          "in_tok": 495701,
+          "cache_tok": 473959,
+          "out_tok": 9988,
+          "tool_calls": {
+            "exec": 23
+          },
+          "total_tool_calls": 23,
+          "nested_calls": {
+            "exec_command": 19,
+            "write_stdin": 4,
+            "apply_patch": 4,
+            "view_image": 1,
+            "clock__curr_time": 0,
+            "promise_all": 4
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/pytorch-model-cli__8rdTAaS"
+        }
+      }
+    },
+    {
+      "rank": 5,
+      "task_name": "adaptive-rejection-sampler",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "runs": {
+        "dsh-creator": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 324.79,
+          "verifier_sec": 13.39,
+          "steps": 25,
+          "in_tok": 1026246,
+          "cache_tok": 971438,
+          "out_tok": 27270,
+          "tool_calls": {
+            "todo_write": 3,
+            "bash": 9,
+            "glob": 2,
+            "write": 1,
+            "job_output": 6,
+            "read": 3,
+            "edit": 2,
+            "present": 1
+          },
+          "total_tool_calls": 27,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 2,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/adaptive-rejection-sampler__d8T9dMt"
+        },
+        "codex": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 280.26,
+          "verifier_sec": 13.42,
+          "steps": 15,
+          "in_tok": 409736,
+          "cache_tok": 382087,
+          "out_tok": 23598,
+          "tool_calls": {
+            "exec": 14
+          },
+          "total_tool_calls": 14,
+          "nested_calls": {
+            "exec_command": 7,
+            "write_stdin": 4,
+            "apply_patch": 3,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/adaptive-rejection-sampler__NkbNVew"
+        },
+        "dsh-codex-v1": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 386.36,
+          "verifier_sec": 18.15,
+          "steps": 36,
+          "in_tok": 1213628,
+          "cache_tok": 1164084,
+          "out_tok": 32097,
+          "tool_calls": {
+            "update_plan": 5,
+            "exec_command": 15,
+            "write_stdin": 11,
+            "apply_patch": 7
+          },
+          "total_tool_calls": 38,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 2,
+          "rg_not_found": 1,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/adaptive-rejection-sampler__nAta3rQ"
+        },
+        "dsh-codex-pure": {
+          "passed": false,
+          "outcome": "TIMEOUT",
+          "timeout": true,
+          "exc": "AgentTimeoutError",
+          "agent_sec": 900.17,
+          "verifier_sec": 10.94,
+          "steps": 11,
+          "in_tok": 321958,
+          "cache_tok": 285104,
+          "out_tok": 25058,
+          "tool_calls": {
+            "exec": 11
+          },
+          "total_tool_calls": 11,
+          "nested_calls": {
+            "exec_command": 9,
+            "write_stdin": 4,
+            "apply_patch": 2,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 4
+          },
+          "tool_errors": 2,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/adaptive-rejection-sampler__uh9pDtG"
+        }
+      }
+    },
+    {
+      "rank": 6,
+      "task_name": "gcode-to-text",
+      "dimension": "large_file_and_patch_efficiency",
+      "runs": {
+        "dsh-creator": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 259.57,
+          "verifier_sec": 7.59,
+          "steps": 25,
+          "in_tok": 1306619,
+          "cache_tok": 1238020,
+          "out_tok": 23248,
+          "tool_calls": {
+            "glob": 2,
+            "read": 1,
+            "grep": 2,
+            "bash": 12,
+            "read_image": 11,
+            "write": 1,
+            "present": 1
+          },
+          "total_tool_calls": 30,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 2,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/gcode-to-text__PpTD9cN"
+        },
+        "codex": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 237.67,
+          "verifier_sec": 7.13,
+          "steps": 21,
+          "in_tok": 502790,
+          "cache_tok": 468850,
+          "out_tok": 20897,
+          "tool_calls": {
+            "exec": 20
+          },
+          "total_tool_calls": 20,
+          "nested_calls": {
+            "exec_command": 20,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 8,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 2,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/gcode-to-text__6ETaXk6"
+        },
+        "dsh-codex-v1": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 197.81,
+          "verifier_sec": 8.31,
+          "steps": 22,
+          "in_tok": 853843,
+          "cache_tok": 796944,
+          "out_tok": 16589,
+          "tool_calls": {
+            "exec_command": 21,
+            "view_image": 8
+          },
+          "total_tool_calls": 29,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 1,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/gcode-to-text__SSeuf6A"
+        },
+        "dsh-codex-pure": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 488.64,
+          "verifier_sec": 7.14,
+          "steps": 33,
+          "in_tok": 1235958,
+          "cache_tok": 1172971,
+          "out_tok": 40410,
+          "tool_calls": {
+            "exec": 32
+          },
+          "total_tool_calls": 32,
+          "nested_calls": {
+            "exec_command": 22,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 10,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/gcode-to-text__K4AzP7j"
+        }
+      }
+    },
+    {
+      "rank": 7,
+      "task_name": "wal-recovery-ordering",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "runs": {
+        "dsh-creator": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 318.46,
+          "verifier_sec": 49.85,
+          "steps": 20,
+          "in_tok": 655244,
+          "cache_tok": 604997,
+          "out_tok": 32514,
+          "tool_calls": {
+            "create_goal": 1,
+            "todo_write": 3,
+            "bash": 11,
+            "glob": 1,
+            "grep": 6,
+            "read": 19,
+            "write": 10,
+            "edit": 1,
+            "update_goal": 1
+          },
+          "total_tool_calls": 53,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 3,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/wal-recovery-ordering__LUNLW8p"
+        },
+        "codex": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 261.52,
+          "verifier_sec": 48.75,
+          "steps": 14,
+          "in_tok": 398451,
+          "cache_tok": 361343,
+          "out_tok": 22635,
+          "tool_calls": {
+            "exec": 13
+          },
+          "total_tool_calls": 13,
+          "nested_calls": {
+            "exec_command": 7,
+            "write_stdin": 0,
+            "apply_patch": 6,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/wal-recovery-ordering__miofbVi"
+        },
+        "dsh-codex-v1": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 236.73,
+          "verifier_sec": 49.86,
+          "steps": 20,
+          "in_tok": 464477,
+          "cache_tok": 424525,
+          "out_tok": 24581,
+          "tool_calls": {
+            "update_plan": 4,
+            "exec_command": 13,
+            "apply_patch": 7
+          },
+          "total_tool_calls": 24,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 1,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/wal-recovery-ordering__udnS5Sb"
+        },
+        "dsh-codex-pure": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 256.63,
+          "verifier_sec": 48.77,
+          "steps": 23,
+          "in_tok": 640154,
+          "cache_tok": 601696,
+          "out_tok": 22045,
+          "tool_calls": {
+            "exec": 22
+          },
+          "total_tool_calls": 22,
+          "nested_calls": {
+            "exec_command": 14,
+            "write_stdin": 2,
+            "apply_patch": 8,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 3
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/wal-recovery-ordering__rGZugK2"
+        }
+      }
+    },
+    {
+      "rank": 8,
+      "task_name": "tune-mjcf",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "runs": {
+        "dsh-creator": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 179.02,
+          "verifier_sec": 25.0,
+          "steps": 21,
+          "in_tok": 226527,
+          "cache_tok": 216804,
+          "out_tok": 5395,
+          "tool_calls": {
+            "create_goal": 1,
+            "todo_write": 3,
+            "working_directory": 1,
+            "glob": 1,
+            "read": 3,
+            "bash": 7,
+            "write": 1,
+            "edit": 2,
+            "update_goal": 1,
+            "present": 1
+          },
+          "total_tool_calls": 21,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/tune-mjcf__2gXnucp"
+        },
+        "codex": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 244.81,
+          "verifier_sec": 25.01,
+          "steps": 17,
+          "in_tok": 348356,
+          "cache_tok": 329784,
+          "out_tok": 10937,
+          "tool_calls": {
+            "exec": 16
+          },
+          "total_tool_calls": 16,
+          "nested_calls": {
+            "exec_command": 15,
+            "write_stdin": 0,
+            "apply_patch": 1,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/tune-mjcf__7z28rCb"
+        },
+        "dsh-codex-v1": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 279.35,
+          "verifier_sec": 23.46,
+          "steps": 27,
+          "in_tok": 286139,
+          "cache_tok": 270353,
+          "out_tok": 8740,
+          "tool_calls": {
+            "update_plan": 5,
+            "exec_command": 17,
+            "write_stdin": 8,
+            "apply_patch": 2
+          },
+          "total_tool_calls": 32,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 1,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/tune-mjcf__MAvT6Wp"
+        },
+        "dsh-codex-pure": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 255.36,
+          "verifier_sec": 24.52,
+          "steps": 15,
+          "in_tok": 270713,
+          "cache_tok": 251974,
+          "out_tok": 12735,
+          "tool_calls": {
+            "exec": 13,
+            "wait": 1
+          },
+          "total_tool_calls": 14,
+          "nested_calls": {
+            "exec_command": 15,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 1
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 1,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/tune-mjcf__AGkniuc"
+        }
+      }
+    },
+    {
+      "rank": 9,
+      "task_name": "mailman",
+      "dimension": "daemon_and_interactive_pty",
+      "runs": {
+        "dsh-creator": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 403.64,
+          "verifier_sec": 36.97,
+          "steps": 45,
+          "in_tok": 2071250,
+          "cache_tok": 2002233,
+          "out_tok": 26334,
+          "tool_calls": {
+            "create_goal": 1,
+            "todo_write": 5,
+            "bash": 31,
+            "glob": 19,
+            "read": 22,
+            "grep": 4,
+            "edit": 1,
+            "write": 1,
+            "get_goal": 1,
+            "update_goal": 1
+          },
+          "total_tool_calls": 86,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 2,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/mailman__NvVENdK"
+        },
+        "codex": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 260.87,
+          "verifier_sec": 32.64,
+          "steps": 29,
+          "in_tok": 1370658,
+          "cache_tok": 1314542,
+          "out_tok": 17359,
+          "tool_calls": {
+            "exec": 28
+          },
+          "total_tool_calls": 28,
+          "nested_calls": {
+            "exec_command": 25,
+            "write_stdin": 3,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/mailman__3AfgN9y"
+        },
+        "dsh-codex-v1": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 291.88,
+          "verifier_sec": 38.02,
+          "steps": 36,
+          "in_tok": 1505258,
+          "cache_tok": 1443941,
+          "out_tok": 18697,
+          "tool_calls": {
+            "update_plan": 4,
+            "exec_command": 35,
+            "write_stdin": 5
+          },
+          "total_tool_calls": 44,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 2,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/mailman__rxdLRCQ"
+        },
+        "dsh-codex-pure": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 462.04,
+          "verifier_sec": 31.68,
+          "steps": 67,
+          "in_tok": 5286074,
+          "cache_tok": 5172319,
+          "out_tok": 35729,
+          "tool_calls": {
+            "exec": 66
+          },
+          "total_tool_calls": 66,
+          "nested_calls": {
+            "exec_command": 100,
+            "write_stdin": 15,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 28
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/mailman__bbsHQe9"
+        }
+      }
+    },
+    {
+      "rank": 10,
+      "task_name": "model-extraction-relu-logits",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "runs": {
+        "dsh-creator": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 9.87,
+          "verifier_sec": 8.35,
+          "steps": 1,
+          "in_tok": 6317,
+          "cache_tok": 5596,
+          "out_tok": 397,
+          "tool_calls": {},
+          "total_tool_calls": 0,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/model-extraction-relu-logits__KMTwmeu"
+        },
+        "codex": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 9.81,
+          "verifier_sec": 7.96,
+          "steps": 1,
+          "in_tok": 10159,
+          "cache_tok": 9919,
+          "out_tok": 545,
+          "tool_calls": {},
+          "total_tool_calls": 0,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/model-extraction-relu-logits__bbm3ppi"
+        },
+        "dsh-codex-v1": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 7.88,
+          "verifier_sec": 13.07,
+          "steps": 1,
+          "in_tok": 2459,
+          "cache_tok": 2191,
+          "out_tok": 262,
+          "tool_calls": {},
+          "total_tool_calls": 0,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/model-extraction-relu-logits__kw2yjWE"
+        },
+        "dsh-codex-pure": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 11.2,
+          "verifier_sec": 8.27,
+          "steps": 1,
+          "in_tok": 9497,
+          "cache_tok": 8407,
+          "out_tok": 676,
+          "tool_calls": {},
+          "total_tool_calls": 0,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/model-extraction-relu-logits__uRmENpV"
+        }
+      }
+    },
+    {
+      "rank": 11,
+      "task_name": "roy-polymorph-cn",
+      "dimension": "scientific_and_data_pipeline",
+      "runs": {
+        "dsh-creator": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 120.68,
+          "verifier_sec": 19.52,
+          "steps": 11,
+          "in_tok": 166195,
+          "cache_tok": 151780,
+          "out_tok": 9381,
+          "tool_calls": {
+            "todo_write": 3,
+            "glob": 2,
+            "read": 4,
+            "bash": 3,
+            "write": 1,
+            "present": 1
+          },
+          "total_tool_calls": 14,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/roy-polymorph-cn__8BPg5hS"
+        },
+        "codex": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 108.27,
+          "verifier_sec": 19.85,
+          "steps": 5,
+          "in_tok": 74239,
+          "cache_tok": 62668,
+          "out_tok": 9063,
+          "tool_calls": {
+            "exec": 4
+          },
+          "total_tool_calls": 4,
+          "nested_calls": {
+            "exec_command": 4,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/roy-polymorph-cn__VJMMxLv"
+        },
+        "dsh-codex-v1": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 139.12,
+          "verifier_sec": 20.42,
+          "steps": 13,
+          "in_tok": 182927,
+          "cache_tok": 157206,
+          "out_tok": 12428,
+          "tool_calls": {
+            "update_plan": 3,
+            "exec_command": 11
+          },
+          "total_tool_calls": 14,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 1,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/roy-polymorph-cn__KUtAzUj"
+        },
+        "dsh-codex-pure": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 130.85,
+          "verifier_sec": 17.3,
+          "steps": 9,
+          "in_tok": 146051,
+          "cache_tok": 126550,
+          "out_tok": 12086,
+          "tool_calls": {
+            "exec": 8
+          },
+          "total_tool_calls": 8,
+          "nested_calls": {
+            "exec_command": 8,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/roy-polymorph-cn__FoFyvBv"
+        }
+      }
+    },
+    {
+      "rank": 12,
+      "task_name": "batched-eval-parity",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "runs": {
+        "dsh-creator": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 740.02,
+          "verifier_sec": 65.4,
+          "steps": 61,
+          "in_tok": 3796581,
+          "cache_tok": 3700518,
+          "out_tok": 62939,
+          "tool_calls": {
+            "create_goal": 1,
+            "todo_write": 3,
+            "bash": 23,
+            "glob": 4,
+            "subagent": 2,
+            "read": 20,
+            "grep": 1,
+            "edit": 12,
+            "write": 7,
+            "update_goal": 1
+          },
+          "total_tool_calls": 74,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/batched-eval-parity__HP2nDmH"
+        },
+        "codex": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 616.73,
+          "verifier_sec": 134.16,
+          "steps": 43,
+          "in_tok": 2213087,
+          "cache_tok": 2146666,
+          "out_tok": 47232,
+          "tool_calls": {
+            "exec": 42
+          },
+          "total_tool_calls": 42,
+          "nested_calls": {
+            "exec_command": 17,
+            "write_stdin": 12,
+            "apply_patch": 13,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/batched-eval-parity__Vw3qKrT"
+        },
+        "dsh-codex-v1": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 649.28,
+          "verifier_sec": 181.37,
+          "steps": 47,
+          "in_tok": 3300057,
+          "cache_tok": 3189318,
+          "out_tok": 59221,
+          "tool_calls": {
+            "update_plan": 4,
+            "exec_command": 35,
+            "apply_patch": 19,
+            "write_stdin": 6
+          },
+          "total_tool_calls": 64,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 1,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/batched-eval-parity__nAbwuH2"
+        },
+        "dsh-codex-pure": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 618.09,
+          "verifier_sec": 70.3,
+          "steps": 38,
+          "in_tok": 2770923,
+          "cache_tok": 2655579,
+          "out_tok": 61394,
+          "tool_calls": {
+            "exec": 37
+          },
+          "total_tool_calls": 37,
+          "nested_calls": {
+            "exec_command": 54,
+            "write_stdin": 0,
+            "apply_patch": 18,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 16
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/batched-eval-parity__pbebBvx"
+        }
+      }
+    },
+    {
+      "rank": 13,
+      "task_name": "large-scale-text-editing",
+      "dimension": "large_file_and_patch_efficiency",
+      "runs": {
+        "dsh-creator": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 193.95,
+          "verifier_sec": 69.33,
+          "steps": 12,
+          "in_tok": 127936,
+          "cache_tok": 118485,
+          "out_tok": 7273,
+          "tool_calls": {
+            "todo_write": 2,
+            "bash": 6,
+            "glob": 1,
+            "write": 1,
+            "read": 1
+          },
+          "total_tool_calls": 11,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/large-scale-text-editing__V5ZM7gf"
+        },
+        "codex": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 465.91,
+          "verifier_sec": 64.31,
+          "steps": 43,
+          "in_tok": 940671,
+          "cache_tok": 915457,
+          "out_tok": 23530,
+          "tool_calls": {
+            "exec": 42
+          },
+          "total_tool_calls": 42,
+          "nested_calls": {
+            "exec_command": 16,
+            "write_stdin": 26,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/large-scale-text-editing__cJVgHQH"
+        },
+        "dsh-codex-v1": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 149.64,
+          "verifier_sec": 61.74,
+          "steps": 20,
+          "in_tok": 173442,
+          "cache_tok": 162962,
+          "out_tok": 8219,
+          "tool_calls": {
+            "update_plan": 4,
+            "exec_command": 12,
+            "apply_patch": 2,
+            "write_stdin": 4
+          },
+          "total_tool_calls": 22,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 1,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/large-scale-text-editing__B65g6Lr"
+        },
+        "dsh-codex-pure": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 386.75,
+          "verifier_sec": 56.35,
+          "steps": 25,
+          "in_tok": 435572,
+          "cache_tok": 418610,
+          "out_tok": 13449,
+          "tool_calls": {
+            "exec": 20,
+            "wait": 4
+          },
+          "total_tool_calls": 24,
+          "nested_calls": {
+            "exec_command": 15,
+            "write_stdin": 5,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 1
+          },
+          "tool_errors": 2,
+          "rg_not_found": 0,
+          "yield_cells": 4,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/large-scale-text-editing__9LdJSDm"
+        }
+      }
+    },
+    {
+      "rank": 14,
+      "task_name": "rstan-to-pystan",
+      "dimension": "multi_file_build_and_cli",
+      "runs": {
+        "dsh-creator": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 1134.69,
+          "verifier_sec": 13.72,
+          "steps": 63,
+          "in_tok": 2762523,
+          "cache_tok": 2683743,
+          "out_tok": 27085,
+          "tool_calls": {
+            "create_goal": 1,
+            "todo_write": 4,
+            "read": 13,
+            "glob": 4,
+            "bash": 27,
+            "write": 1,
+            "job_list": 6,
+            "job_output": 10,
+            "grep": 2,
+            "edit": 4,
+            "get_goal": 1,
+            "update_goal": 1,
+            "present": 2
+          },
+          "total_tool_calls": 76,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 2,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/rstan-to-pystan__ijYoiDE"
+        },
+        "codex": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 996.04,
+          "verifier_sec": 10.68,
+          "steps": 71,
+          "in_tok": 2965034,
+          "cache_tok": 2914984,
+          "out_tok": 16482,
+          "tool_calls": {
+            "exec": 70
+          },
+          "total_tool_calls": 70,
+          "nested_calls": {
+            "exec_command": 26,
+            "write_stdin": 42,
+            "apply_patch": 2,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 2,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/rstan-to-pystan__HctpUib"
+        },
+        "dsh-codex-v1": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 953.05,
+          "verifier_sec": 10.41,
+          "steps": 60,
+          "in_tok": 2136004,
+          "cache_tok": 2065329,
+          "out_tok": 20829,
+          "tool_calls": {
+            "update_plan": 4,
+            "exec_command": 46,
+            "write_stdin": 14,
+            "apply_patch": 4
+          },
+          "total_tool_calls": 68,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 1,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/rstan-to-pystan__DXQxrSW"
+        },
+        "dsh-codex-pure": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 1108.06,
+          "verifier_sec": 9.66,
+          "steps": 90,
+          "in_tok": 4171650,
+          "cache_tok": 4102348,
+          "out_tok": 31303,
+          "tool_calls": {
+            "exec": 87,
+            "wait": 2
+          },
+          "total_tool_calls": 89,
+          "nested_calls": {
+            "exec_command": 60,
+            "write_stdin": 36,
+            "apply_patch": 4,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 9
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 2,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/rstan-to-pystan__P97so8E"
+        }
+      }
+    },
+    {
+      "rank": 15,
+      "task_name": "cancel-async-tasks",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "runs": {
+        "dsh-creator": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 29.12,
+          "verifier_sec": 20.51,
+          "steps": 7,
+          "in_tok": 51600,
+          "cache_tok": 48703,
+          "out_tok": 1817,
+          "tool_calls": {
+            "bash": 4,
+            "glob": 1,
+            "write": 1,
+            "read": 1,
+            "present": 1
+          },
+          "total_tool_calls": 8,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 2,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/cancel-async-tasks__rm3Wab3"
+        },
+        "codex": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 26.25,
+          "verifier_sec": 20.22,
+          "steps": 3,
+          "in_tok": 33826,
+          "cache_tok": 31698,
+          "out_tok": 1818,
+          "tool_calls": {
+            "exec": 2
+          },
+          "total_tool_calls": 2,
+          "nested_calls": {
+            "exec_command": 2,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/cancel-async-tasks__SgueYh8"
+        },
+        "dsh-codex-v1": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 56.66,
+          "verifier_sec": 20.5,
+          "steps": 13,
+          "in_tok": 63695,
+          "cache_tok": 58813,
+          "out_tok": 3770,
+          "tool_calls": {
+            "update_plan": 4,
+            "exec_command": 9,
+            "apply_patch": 2
+          },
+          "total_tool_calls": 15,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 1,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/cancel-async-tasks__rR7fxDc"
+        },
+        "dsh-codex-pure": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 17.72,
+          "verifier_sec": 20.91,
+          "steps": 3,
+          "in_tok": 29998,
+          "cache_tok": 27889,
+          "out_tok": 1148,
+          "tool_calls": {
+            "exec": 2
+          },
+          "total_tool_calls": 2,
+          "nested_calls": {
+            "exec_command": 1,
+            "write_stdin": 0,
+            "apply_patch": 1,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/cancel-async-tasks__Z4PVrcU"
+        }
+      }
+    },
+    {
+      "rank": 16,
+      "task_name": "sqlite-with-gcov",
+      "dimension": "multi_file_build_and_cli",
+      "runs": {
+        "dsh-creator": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 245.19,
+          "verifier_sec": 17.61,
+          "steps": 35,
+          "in_tok": 992734,
+          "cache_tok": 943060,
+          "out_tok": 13213,
+          "tool_calls": {
+            "todo_write": 3,
+            "bash": 18,
+            "read": 11,
+            "glob": 4,
+            "job_list": 2,
+            "job_output": 3,
+            "grep": 4
+          },
+          "total_tool_calls": 45,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 2,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/sqlite-with-gcov__6UsKfwY"
+        },
+        "codex": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 241.08,
+          "verifier_sec": 14.62,
+          "steps": 40,
+          "in_tok": 1285648,
+          "cache_tok": 1249785,
+          "out_tok": 7897,
+          "tool_calls": {
+            "exec": 39
+          },
+          "total_tool_calls": 39,
+          "nested_calls": {
+            "exec_command": 21,
+            "write_stdin": 18,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/sqlite-with-gcov__xkyuoAq"
+        },
+        "dsh-codex-v1": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 193.63,
+          "verifier_sec": 11.97,
+          "steps": 20,
+          "in_tok": 239092,
+          "cache_tok": 220412,
+          "out_tok": 4650,
+          "tool_calls": {
+            "update_plan": 4,
+            "exec_command": 14,
+            "write_stdin": 6
+          },
+          "total_tool_calls": 24,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 2,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/sqlite-with-gcov__eLJr4A8"
+        },
+        "dsh-codex-pure": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 188.73,
+          "verifier_sec": 11.5,
+          "steps": 31,
+          "in_tok": 758435,
+          "cache_tok": 730624,
+          "out_tok": 6471,
+          "tool_calls": {
+            "exec": 30
+          },
+          "total_tool_calls": 30,
+          "nested_calls": {
+            "exec_command": 20,
+            "write_stdin": 10,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/sqlite-with-gcov__sYrxPV4"
+        }
+      }
+    },
+    {
+      "rank": 17,
+      "task_name": "mteb-leaderboard",
+      "dimension": "scientific_and_data_pipeline",
+      "runs": {
+        "dsh-creator": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 213.15,
+          "verifier_sec": 6.9,
+          "steps": 28,
+          "in_tok": 3041172,
+          "cache_tok": 2849041,
+          "out_tok": 12615,
+          "tool_calls": {
+            "todo_write": 2,
+            "web_fetch": 50,
+            "grep": 1,
+            "subagent": 1,
+            "bash": 1,
+            "glob": 1,
+            "write": 1,
+            "read": 1,
+            "interrupt_agent": 1
+          },
+          "total_tool_calls": 59,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/mteb-leaderboard__mr36RzC"
+        },
+        "codex": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 421.19,
+          "verifier_sec": 7.39,
+          "steps": 57,
+          "in_tok": 4324858,
+          "cache_tok": 4190096,
+          "out_tok": 25276,
+          "tool_calls": {
+            "exec": 56
+          },
+          "total_tool_calls": 56,
+          "nested_calls": {
+            "exec_command": 55,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/mteb-leaderboard__x4BaiLr"
+        },
+        "dsh-codex-v1": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 214.99,
+          "verifier_sec": 6.82,
+          "steps": 44,
+          "in_tok": 1864972,
+          "cache_tok": 1787887,
+          "out_tok": 14076,
+          "tool_calls": {
+            "update_plan": 4,
+            "exec_command": 40,
+            "apply_patch": 2
+          },
+          "total_tool_calls": 46,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 1,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/mteb-leaderboard__j3VDPif"
+        },
+        "dsh-codex-pure": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 339.69,
+          "verifier_sec": 6.93,
+          "steps": 51,
+          "in_tok": 1760786,
+          "cache_tok": 1707373,
+          "out_tok": 16133,
+          "tool_calls": {
+            "exec": 47,
+            "wait": 3
+          },
+          "total_tool_calls": 50,
+          "nested_calls": {
+            "exec_command": 46,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 3,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/mteb-leaderboard__N6bLuGf"
+        }
+      }
+    },
+    {
+      "rank": 18,
+      "task_name": "caffe-cifar-10",
+      "dimension": "multi_file_build_and_cli",
+      "runs": {
+        "dsh-creator": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": "NonZeroAgentExitCodeError",
+          "agent_sec": 566.13,
+          "verifier_sec": 6.96,
+          "steps": 64,
+          "in_tok": 6568751,
+          "cache_tok": 6393073,
+          "out_tok": 40992,
+          "tool_calls": {
+            "create_goal": 1,
+            "todo_write": 6,
+            "bash": 23,
+            "glob": 6,
+            "read": 22,
+            "job_list": 5,
+            "job_output": 11,
+            "edit": 10,
+            "write": 1,
+            "grep": 1,
+            "get_goal": 1,
+            "job_kill": 2
+          },
+          "total_tool_calls": 89,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/caffe-cifar-10__VP2ct55"
+        },
+        "codex": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 755.66,
+          "verifier_sec": 6.71,
+          "steps": 76,
+          "in_tok": 4150474,
+          "cache_tok": 4068213,
+          "out_tok": 26004,
+          "tool_calls": {
+            "exec": 75
+          },
+          "total_tool_calls": 75,
+          "nested_calls": {
+            "exec_command": 44,
+            "write_stdin": 38,
+            "apply_patch": 2,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 7
+          },
+          "tool_errors": 2,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/caffe-cifar-10__pKcbWym"
+        },
+        "dsh-codex-v1": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 640.83,
+          "verifier_sec": 135.02,
+          "steps": 66,
+          "in_tok": 4684969,
+          "cache_tok": 4571547,
+          "out_tok": 23335,
+          "tool_calls": {
+            "update_plan": 6,
+            "exec_command": 52,
+            "write_stdin": 21,
+            "apply_patch": 6
+          },
+          "total_tool_calls": 85,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 2,
+          "rg_not_found": 2,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/caffe-cifar-10__69avghV"
+        },
+        "dsh-codex-pure": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 574.32,
+          "verifier_sec": 133.19,
+          "steps": 71,
+          "in_tok": 3882715,
+          "cache_tok": 3806703,
+          "out_tok": 22516,
+          "tool_calls": {
+            "exec": 70
+          },
+          "total_tool_calls": 70,
+          "nested_calls": {
+            "exec_command": 67,
+            "write_stdin": 18,
+            "apply_patch": 2,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 15
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/caffe-cifar-10__bsmkWwB"
+        }
+      }
+    },
+    {
+      "rank": 19,
+      "task_name": "sam-cell-seg",
+      "dimension": "scientific_and_data_pipeline",
+      "runs": {
+        "dsh-creator": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 226.16,
+          "verifier_sec": 1313.75,
+          "steps": 16,
+          "in_tok": 392513,
+          "cache_tok": 358570,
+          "out_tok": 21915,
+          "tool_calls": {
+            "todo_write": 3,
+            "glob": 2,
+            "read": 5,
+            "bash": 5,
+            "read_image": 1,
+            "write": 1,
+            "edit": 2,
+            "grep": 1,
+            "present": 1
+          },
+          "total_tool_calls": 21,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 3,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/sam-cell-seg__EN68GfH"
+        },
+        "codex": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 143.07,
+          "verifier_sec": 1975.89,
+          "steps": 4,
+          "in_tok": 58954,
+          "cache_tok": 44903,
+          "out_tok": 12913,
+          "tool_calls": {
+            "exec": 3
+          },
+          "total_tool_calls": 3,
+          "nested_calls": {
+            "exec_command": 2,
+            "write_stdin": 0,
+            "apply_patch": 1,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/sam-cell-seg__hiKrZq4"
+        },
+        "dsh-codex-v1": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 265.67,
+          "verifier_sec": 1002.13,
+          "steps": 16,
+          "in_tok": 336919,
+          "cache_tok": 303835,
+          "out_tok": 26087,
+          "tool_calls": {
+            "update_plan": 4,
+            "exec_command": 12,
+            "apply_patch": 4
+          },
+          "total_tool_calls": 20,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 1,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/sam-cell-seg__Zy2uGVD"
+        },
+        "dsh-codex-pure": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 176.08,
+          "verifier_sec": 1194.88,
+          "steps": 6,
+          "in_tok": 105889,
+          "cache_tok": 85124,
+          "out_tok": 16416,
+          "tool_calls": {
+            "exec": 5
+          },
+          "total_tool_calls": 5,
+          "nested_calls": {
+            "exec_command": 10,
+            "write_stdin": 0,
+            "apply_patch": 1,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 4
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/sam-cell-seg__Gw8YxAo"
+        }
+      }
+    },
+    {
+      "rank": 20,
+      "task_name": "schemelike-metacircular-eval",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "runs": {
+        "dsh-creator": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 356.46,
+          "verifier_sec": 208.97,
+          "steps": 29,
+          "in_tok": 899196,
+          "cache_tok": 862881,
+          "out_tok": 19177,
+          "tool_calls": {
+            "create_goal": 1,
+            "todo_write": 3,
+            "bash": 15,
+            "glob": 10,
+            "read": 9,
+            "grep": 4,
+            "write": 2,
+            "edit": 2,
+            "update_goal": 1,
+            "present": 1
+          },
+          "total_tool_calls": 48,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/schemelike-metacircular-eval__LigS86M"
+        },
+        "codex": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 259.01,
+          "verifier_sec": 131.18,
+          "steps": 17,
+          "in_tok": 435156,
+          "cache_tok": 404044,
+          "out_tok": 19060,
+          "tool_calls": {
+            "exec": 16
+          },
+          "total_tool_calls": 16,
+          "nested_calls": {
+            "exec_command": 13,
+            "write_stdin": 0,
+            "apply_patch": 3,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/schemelike-metacircular-eval__Qgb33EX"
+        },
+        "dsh-codex-v1": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 327.13,
+          "verifier_sec": 98.82,
+          "steps": 35,
+          "in_tok": 1252917,
+          "cache_tok": 1202388,
+          "out_tok": 24198,
+          "tool_calls": {
+            "update_plan": 4,
+            "exec_command": 29,
+            "apply_patch": 7,
+            "write_stdin": 2
+          },
+          "total_tool_calls": 42,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 2,
+          "rg_not_found": 1,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/schemelike-metacircular-eval__pK4AgSD"
+        },
+        "dsh-codex-pure": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 1446.39,
+          "verifier_sec": 399.4,
+          "steps": 97,
+          "in_tok": 13095030,
+          "cache_tok": 12903813,
+          "out_tok": 98806,
+          "tool_calls": {
+            "exec": 89,
+            "wait": 7
+          },
+          "total_tool_calls": 96,
+          "nested_calls": {
+            "exec_command": 88,
+            "write_stdin": 9,
+            "apply_patch": 20,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 18
+          },
+          "tool_errors": 4,
+          "rg_not_found": 0,
+          "yield_cells": 7,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/schemelike-metacircular-eval__xgEYUX4"
+        }
+      }
+    },
+    {
+      "rank": 21,
+      "task_name": "regex-log",
+      "dimension": "large_file_and_patch_efficiency",
+      "runs": {
+        "dsh-creator": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 52.89,
+          "verifier_sec": 15.36,
+          "steps": 7,
+          "in_tok": 67884,
+          "cache_tok": 62292,
+          "out_tok": 4230,
+          "tool_calls": {
+            "write": 2,
+            "read": 1,
+            "bash": 2,
+            "present": 1
+          },
+          "total_tool_calls": 6,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/regex-log__CHPWxx8"
+        },
+        "codex": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 35.64,
+          "verifier_sec": 15.81,
+          "steps": 3,
+          "in_tok": 35342,
+          "cache_tok": 32583,
+          "out_tok": 2610,
+          "tool_calls": {
+            "exec": 2
+          },
+          "total_tool_calls": 2,
+          "nested_calls": {
+            "exec_command": 2,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/regex-log__7kBJHMw"
+        },
+        "dsh-codex-v1": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 83.91,
+          "verifier_sec": 15.59,
+          "steps": 9,
+          "in_tok": 58533,
+          "cache_tok": 51198,
+          "out_tok": 7207,
+          "tool_calls": {
+            "exec_command": 8,
+            "apply_patch": 2
+          },
+          "total_tool_calls": 10,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/regex-log__a6HLhoD"
+        },
+        "dsh-codex-pure": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 29.97,
+          "verifier_sec": 16.6,
+          "steps": 2,
+          "in_tok": 21977,
+          "cache_tok": 17992,
+          "out_tok": 2623,
+          "tool_calls": {
+            "exec": 1
+          },
+          "total_tool_calls": 1,
+          "nested_calls": {
+            "exec_command": 1,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/regex-log__cf8eoc5"
+        }
+      }
+    },
+    {
+      "rank": 22,
+      "task_name": "path-tracing-reverse",
+      "dimension": "multi_file_build_and_cli",
+      "runs": {
+        "dsh-creator": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 547.74,
+          "verifier_sec": 14.92,
+          "steps": 50,
+          "in_tok": 4133593,
+          "cache_tok": 4012335,
+          "out_tok": 45884,
+          "tool_calls": {
+            "todo_write": 2,
+            "create_goal": 1,
+            "bash": 36,
+            "subagent_fork": 1,
+            "glob": 1,
+            "write": 1,
+            "edit": 4,
+            "read": 1,
+            "update_goal": 1,
+            "present": 1
+          },
+          "total_tool_calls": 49,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 3,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/path-tracing-reverse__f2DvCxA"
+        },
+        "codex": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 360.51,
+          "verifier_sec": 15.55,
+          "steps": 20,
+          "in_tok": 1362774,
+          "cache_tok": 1265882,
+          "out_tok": 29678,
+          "tool_calls": {
+            "exec": 19
+          },
+          "total_tool_calls": 19,
+          "nested_calls": {
+            "exec_command": 40,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 9
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/path-tracing-reverse__T5Fs5MD"
+        },
+        "dsh-codex-v1": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 514.25,
+          "verifier_sec": 13.05,
+          "steps": 44,
+          "in_tok": 3533515,
+          "cache_tok": 3418712,
+          "out_tok": 44414,
+          "tool_calls": {
+            "update_plan": 5,
+            "exec_command": 37,
+            "view_image": 2,
+            "apply_patch": 8
+          },
+          "total_tool_calls": 52,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 1,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/path-tracing-reverse__yMdKsjw"
+        },
+        "dsh-codex-pure": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 679.79,
+          "verifier_sec": 13.6,
+          "steps": 69,
+          "in_tok": 6866983,
+          "cache_tok": 6733011,
+          "out_tok": 62120,
+          "tool_calls": {
+            "exec": 68
+          },
+          "total_tool_calls": 68,
+          "nested_calls": {
+            "exec_command": 99,
+            "write_stdin": 0,
+            "apply_patch": 11,
+            "view_image": 1,
+            "clock__curr_time": 0,
+            "promise_all": 24
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/path-tracing-reverse__DasSQfj"
+        }
+      }
+    },
+    {
+      "rank": 23,
+      "task_name": "dna-assembly",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "runs": {
+        "dsh-creator": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 566.63,
+          "verifier_sec": 17.32,
+          "steps": 28,
+          "in_tok": 2121708,
+          "cache_tok": 1946149,
+          "out_tok": 53282,
+          "tool_calls": {
+            "todo_write": 2,
+            "glob": 5,
+            "read": 2,
+            "bash": 14,
+            "web_fetch": 14,
+            "write": 1,
+            "present": 1
+          },
+          "total_tool_calls": 39,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/dna-assembly__ZMyj8hR"
+        },
+        "codex": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 735.45,
+          "verifier_sec": 7.57,
+          "steps": 30,
+          "in_tok": 1281454,
+          "cache_tok": 1201683,
+          "out_tok": 60433,
+          "tool_calls": {
+            "exec": 29
+          },
+          "total_tool_calls": 29,
+          "nested_calls": {
+            "exec_command": 28,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/dna-assembly__S5Rahrt"
+        },
+        "dsh-codex-v1": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 461.13,
+          "verifier_sec": 12.65,
+          "steps": 35,
+          "in_tok": 1268596,
+          "cache_tok": 1197859,
+          "out_tok": 45003,
+          "tool_calls": {
+            "update_plan": 4,
+            "exec_command": 35,
+            "apply_patch": 2
+          },
+          "total_tool_calls": 41,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 1,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/dna-assembly__yxtAwRj"
+        },
+        "dsh-codex-pure": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 508.68,
+          "verifier_sec": 12.62,
+          "steps": 25,
+          "in_tok": 937943,
+          "cache_tok": 872169,
+          "out_tok": 51918,
+          "tool_calls": {
+            "exec": 24
+          },
+          "total_tool_calls": 24,
+          "nested_calls": {
+            "exec_command": 29,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 6
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/dna-assembly__coiAkvM"
+        }
+      }
+    },
+    {
+      "rank": 24,
+      "task_name": "pytorch-model-recovery",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "runs": {
+        "dsh-creator": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 286.06,
+          "verifier_sec": 143.75,
+          "steps": 14,
+          "in_tok": 185186,
+          "cache_tok": 172226,
+          "out_tok": 8609,
+          "tool_calls": {
+            "todo_write": 2,
+            "bash": 8,
+            "glob": 1,
+            "write": 1,
+            "job_list": 1,
+            "job_output": 1,
+            "present": 1
+          },
+          "total_tool_calls": 15,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/pytorch-model-recovery__G9rHeE2"
+        },
+        "codex": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 112.08,
+          "verifier_sec": 176.64,
+          "steps": 5,
+          "in_tok": 77226,
+          "cache_tok": 65436,
+          "out_tok": 8930,
+          "tool_calls": {
+            "exec": 4
+          },
+          "total_tool_calls": 4,
+          "nested_calls": {
+            "exec_command": 4,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/pytorch-model-recovery__cABjQYG"
+        },
+        "dsh-codex-v1": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 194.95,
+          "verifier_sec": 235.4,
+          "steps": 20,
+          "in_tok": 208598,
+          "cache_tok": 195489,
+          "out_tok": 8749,
+          "tool_calls": {
+            "update_plan": 5,
+            "exec_command": 6,
+            "apply_patch": 3,
+            "write_stdin": 6
+          },
+          "total_tool_calls": 20,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/pytorch-model-recovery__oCAhMQN"
+        },
+        "dsh-codex-pure": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 92.21,
+          "verifier_sec": 120.48,
+          "steps": 5,
+          "in_tok": 72999,
+          "cache_tok": 62384,
+          "out_tok": 7323,
+          "tool_calls": {
+            "exec": 4
+          },
+          "total_tool_calls": 4,
+          "nested_calls": {
+            "exec_command": 4,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/pytorch-model-recovery__BWNz8MM"
+        }
+      }
+    },
+    {
+      "rank": 25,
+      "task_name": "chess-best-move",
+      "dimension": "multimodal_and_reasoning",
+      "runs": {
+        "dsh-creator": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 62.58,
+          "verifier_sec": 10.7,
+          "steps": 7,
+          "in_tok": 64006,
+          "cache_tok": 57957,
+          "out_tok": 4569,
+          "tool_calls": {
+            "read_image": 1,
+            "bash": 2,
+            "glob": 1,
+            "write": 1,
+            "read": 1
+          },
+          "total_tool_calls": 6,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/chess-best-move__vHZS5Wm"
+        },
+        "codex": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 58.25,
+          "verifier_sec": 10.73,
+          "steps": 3,
+          "in_tok": 35934,
+          "cache_tok": 30691,
+          "out_tok": 4678,
+          "tool_calls": {
+            "exec": 2
+          },
+          "total_tool_calls": 2,
+          "nested_calls": {
+            "exec_command": 1,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 1,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/chess-best-move__jtkxVTt"
+        },
+        "dsh-codex-v1": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 59.66,
+          "verifier_sec": 11.51,
+          "steps": 8,
+          "in_tok": 38715,
+          "cache_tok": 32703,
+          "out_tok": 4798,
+          "tool_calls": {
+            "exec_command": 6,
+            "view_image": 1
+          },
+          "total_tool_calls": 7,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/chess-best-move__obNB7ch"
+        },
+        "dsh-codex-pure": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 167.65,
+          "verifier_sec": 10.16,
+          "steps": 17,
+          "in_tok": 266972,
+          "cache_tok": 245893,
+          "out_tok": 7222,
+          "tool_calls": {
+            "exec": 14,
+            "wait": 2
+          },
+          "total_tool_calls": 16,
+          "nested_calls": {
+            "exec_command": 12,
+            "write_stdin": 1,
+            "apply_patch": 0,
+            "view_image": 1,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 2,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/chess-best-move__6T2ZfNA"
+        }
+      }
+    },
+    {
+      "rank": 26,
+      "task_name": "embedding-drift-monitor",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "runs": {
+        "dsh-creator": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 644.64,
+          "verifier_sec": 119.25,
+          "steps": 38,
+          "in_tok": 1266179,
+          "cache_tok": 1215642,
+          "out_tok": 33001,
+          "tool_calls": {
+            "create_goal": 1,
+            "todo_write": 3,
+            "bash": 13,
+            "glob": 4,
+            "read": 20,
+            "grep": 1,
+            "subagent_fork": 1,
+            "job_list": 2,
+            "write": 8,
+            "job_output": 1,
+            "job_kill": 1,
+            "edit": 9,
+            "get_goal": 1,
+            "update_goal": 1
+          },
+          "total_tool_calls": 66,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/embedding-drift-monitor__MtZV2xv"
+        },
+        "codex": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 431.44,
+          "verifier_sec": 118.53,
+          "steps": 35,
+          "in_tok": 1118954,
+          "cache_tok": 1074262,
+          "out_tok": 35359,
+          "tool_calls": {
+            "exec": 34
+          },
+          "total_tool_calls": 34,
+          "nested_calls": {
+            "exec_command": 8,
+            "write_stdin": 0,
+            "apply_patch": 26,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/embedding-drift-monitor__K9U5z7L"
+        },
+        "dsh-codex-v1": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 388.22,
+          "verifier_sec": 144.73,
+          "steps": 26,
+          "in_tok": 779372,
+          "cache_tok": 729533,
+          "out_tok": 34111,
+          "tool_calls": {
+            "update_plan": 4,
+            "exec_command": 22,
+            "write_stdin": 5,
+            "apply_patch": 6
+          },
+          "total_tool_calls": 37,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 2,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/embedding-drift-monitor__WweL3qf"
+        },
+        "dsh-codex-pure": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 321.68,
+          "verifier_sec": 14.07,
+          "steps": 32,
+          "in_tok": 957997,
+          "cache_tok": 919957,
+          "out_tok": 27989,
+          "tool_calls": {
+            "exec": 31
+          },
+          "total_tool_calls": 31,
+          "nested_calls": {
+            "exec_command": 15,
+            "write_stdin": 0,
+            "apply_patch": 25,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 5
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/embedding-drift-monitor__o6Pkqqc"
+        }
+      }
+    },
+    {
+      "rank": 27,
+      "task_name": "code-from-image",
+      "dimension": "multimodal_and_reasoning",
+      "runs": {
+        "dsh-creator": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 29.22,
+          "verifier_sec": 8.06,
+          "steps": 7,
+          "in_tok": 58155,
+          "cache_tok": 54397,
+          "out_tok": 1364,
+          "tool_calls": {
+            "read_image": 1,
+            "bash": 3,
+            "write": 1,
+            "read": 1
+          },
+          "total_tool_calls": 6,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 2,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/code-from-image__YmRYNsA"
+        },
+        "codex": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 25.0,
+          "verifier_sec": 9.82,
+          "steps": 5,
+          "in_tok": 59375,
+          "cache_tok": 56194,
+          "out_tok": 1409,
+          "tool_calls": {
+            "exec": 4
+          },
+          "total_tool_calls": 4,
+          "nested_calls": {
+            "exec_command": 3,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 2,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/code-from-image__tqxdv4N"
+        },
+        "dsh-codex-v1": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 14.37,
+          "verifier_sec": 7.01,
+          "steps": 3,
+          "in_tok": 10391,
+          "cache_tok": 8345,
+          "out_tok": 454,
+          "tool_calls": {
+            "view_image": 1,
+            "exec_command": 1
+          },
+          "total_tool_calls": 2,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/code-from-image__sQVnqG8"
+        },
+        "dsh-codex-pure": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 16.41,
+          "verifier_sec": 7.09,
+          "steps": 4,
+          "in_tok": 43514,
+          "cache_tok": 40123,
+          "out_tok": 791,
+          "tool_calls": {
+            "exec": 3
+          },
+          "total_tool_calls": 3,
+          "nested_calls": {
+            "exec_command": 2,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 1,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/code-from-image__t5oYhst"
+        }
+      }
+    },
+    {
+      "rank": 28,
+      "task_name": "mvcc-lsm-compaction",
+      "dimension": "regression_guard_and_storage_cpp",
+      "runs": {
+        "dsh-creator": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 96.49,
+          "verifier_sec": 281.13,
+          "steps": 16,
+          "in_tok": 235978,
+          "cache_tok": 220314,
+          "out_tok": 5447,
+          "tool_calls": {
+            "create_goal": 1,
+            "todo_write": 4,
+            "bash": 6,
+            "read": 16,
+            "glob": 1,
+            "edit": 3,
+            "update_goal": 1
+          },
+          "total_tool_calls": 32,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 2,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/mvcc-lsm-compaction__zBYX5jX"
+        },
+        "codex": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 218.92,
+          "verifier_sec": 271.07,
+          "steps": 13,
+          "in_tok": 351265,
+          "cache_tok": 323734,
+          "out_tok": 15845,
+          "tool_calls": {
+            "exec": 12
+          },
+          "total_tool_calls": 12,
+          "nested_calls": {
+            "exec_command": 9,
+            "write_stdin": 0,
+            "apply_patch": 3,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 1
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/mvcc-lsm-compaction__rBTk8N3"
+        },
+        "dsh-codex-v1": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 92.87,
+          "verifier_sec": 279.29,
+          "steps": 15,
+          "in_tok": 183839,
+          "cache_tok": 164076,
+          "out_tok": 7152,
+          "tool_calls": {
+            "update_plan": 5,
+            "exec_command": 15,
+            "apply_patch": 2
+          },
+          "total_tool_calls": 22,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 2,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/mvcc-lsm-compaction__Gch89us"
+        },
+        "dsh-codex-pure": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 134.01,
+          "verifier_sec": 274.05,
+          "steps": 9,
+          "in_tok": 193767,
+          "cache_tok": 164067,
+          "out_tok": 11939,
+          "tool_calls": {
+            "exec": 8
+          },
+          "total_tool_calls": 8,
+          "nested_calls": {
+            "exec_command": 11,
+            "write_stdin": 0,
+            "apply_patch": 2,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 6
+          },
+          "tool_errors": 0,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/mvcc-lsm-compaction__3ZXzH33"
+        }
+      }
+    },
+    {
+      "rank": 29,
+      "task_name": "dna-insert",
+      "dimension": "regression_guard_and_storage_cpp",
+      "runs": {
+        "dsh-creator": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 202.65,
+          "verifier_sec": 20.9,
+          "steps": 19,
+          "in_tok": 434746,
+          "cache_tok": 398565,
+          "out_tok": 19613,
+          "tool_calls": {
+            "todo_write": 2,
+            "bash": 10,
+            "glob": 6,
+            "read": 2,
+            "grep": 1,
+            "web_fetch": 3,
+            "write": 1,
+            "present": 1
+          },
+          "total_tool_calls": 26,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/dna-insert__2yWDr6s"
+        },
+        "codex": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 235.96,
+          "verifier_sec": 14.56,
+          "steps": 24,
+          "in_tok": 543208,
+          "cache_tok": 517705,
+          "out_tok": 17661,
+          "tool_calls": {
+            "exec": 23
+          },
+          "total_tool_calls": 23,
+          "nested_calls": {
+            "exec_command": 20,
+            "write_stdin": 2,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/dna-insert__xJtFUqT"
+        },
+        "dsh-codex-v1": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 177.82,
+          "verifier_sec": 11.17,
+          "steps": 23,
+          "in_tok": 315554,
+          "cache_tok": 293038,
+          "out_tok": 15003,
+          "tool_calls": {
+            "update_plan": 5,
+            "exec_command": 20,
+            "write_stdin": 2,
+            "apply_patch": 2
+          },
+          "total_tool_calls": 29,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 1,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/dna-insert__WtBXDfy"
+        },
+        "dsh-codex-pure": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 193.53,
+          "verifier_sec": 12.46,
+          "steps": 19,
+          "in_tok": 391112,
+          "cache_tok": 365189,
+          "out_tok": 16439,
+          "tool_calls": {
+            "exec": 18
+          },
+          "total_tool_calls": 18,
+          "nested_calls": {
+            "exec_command": 23,
+            "write_stdin": 0,
+            "apply_patch": 1,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 6
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/dna-insert__Qg7kUj8"
+        }
+      }
+    },
+    {
+      "rank": 30,
+      "task_name": "video-processing",
+      "dimension": "regression_guard_and_storage_cpp",
+      "runs": {
+        "dsh-creator": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 429.13,
+          "verifier_sec": 10.97,
+          "steps": 41,
+          "in_tok": 1726355,
+          "cache_tok": 1665893,
+          "out_tok": 27345,
+          "tool_calls": {
+            "todo_write": 4,
+            "glob": 4,
+            "bash": 21,
+            "read_image": 5,
+            "write": 1,
+            "edit": 2,
+            "read": 2,
+            "present": 1
+          },
+          "total_tool_calls": 40,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/base-dsh-creator-30/video-processing__RG4vaU3"
+        },
+        "codex": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 401.36,
+          "verifier_sec": 12.96,
+          "steps": 22,
+          "in_tok": 850205,
+          "cache_tok": 798560,
+          "out_tok": 28604,
+          "tool_calls": {
+            "exec": 21
+          },
+          "total_tool_calls": 21,
+          "nested_calls": {
+            "exec_command": 14,
+            "write_stdin": 0,
+            "apply_patch": 3,
+            "view_image": 21,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 2,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/ref-codex-30/video-processing__df8TLPo"
+        },
+        "dsh-codex-v1": {
+          "passed": true,
+          "outcome": "PASS",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 484.23,
+          "verifier_sec": 11.46,
+          "steps": 48,
+          "in_tok": 1693923,
+          "cache_tok": 1628403,
+          "out_tok": 33792,
+          "tool_calls": {
+            "update_plan": 4,
+            "exec_command": 30,
+            "view_image": 15,
+            "apply_patch": 2
+          },
+          "total_tool_calls": 51,
+          "nested_calls": {
+            "exec_command": 0,
+            "write_stdin": 0,
+            "apply_patch": 0,
+            "view_image": 0,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 2,
+          "rg_not_found": 1,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-v1-30/video-processing__42BQfKM"
+        },
+        "dsh-codex-pure": {
+          "passed": false,
+          "outcome": "FAIL",
+          "timeout": false,
+          "exc": null,
+          "agent_sec": 330.79,
+          "verifier_sec": 10.7,
+          "steps": 31,
+          "in_tok": 1086411,
+          "cache_tok": 1033316,
+          "out_tok": 26438,
+          "tool_calls": {
+            "exec": 30
+          },
+          "total_tool_calls": 30,
+          "nested_calls": {
+            "exec_command": 15,
+            "write_stdin": 0,
+            "apply_patch": 5,
+            "view_image": 10,
+            "clock__curr_time": 0,
+            "promise_all": 0
+          },
+          "tool_errors": 1,
+          "rg_not_found": 0,
+          "yield_cells": 0,
+          "trial_dir": "eval/results/cand-dsh-codex-pure-30/video-processing__MZoLzwL"
+        }
+      }
+    }
+  ]
+}

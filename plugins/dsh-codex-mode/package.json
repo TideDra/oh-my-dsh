@@ -1,0 +1,95 @@
+{
+  "name": "@local/dsh-codex-mode",
+  "version": "1.0.1",
+  "private": true,
+  "type": "module",
+  "description": "1:1 OpenAI Codex CLI agent preset for DeepSeek Harness — GPT-6 CodeMode, Direct tools, V4A fuzzy patch editing, unified PTY execution, and Multi-Agent V2 with an Ultra toggle.",
+  "license": "MIT",
+  "author": "TideDra",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TideDra/dsh-codex-mode.git"
+  },
+  "homepage": "https://github.com/TideDra/dsh-codex-mode#readme",
+  "bugs": {
+    "url": "https://github.com/TideDra/dsh-codex-mode/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "dsh-preset",
+    "codex",
+    "codex-cli",
+    "coding-agent",
+    "multi-agent"
+  ],
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.0-rc.1 <0.3.0-0"
+  },
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./src/ui-entry.js",
+    "./preset": "./src/index.js",
+    "./preset/locale/*.json": "./locale/*.json",
+    "./preset/icon": "./icon.svg",
+    "./client": "./client.js",
+    "./prompts": "./src/prompts.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "client.js",
+    "src/*.js",
+    "cordis.patch.yml",
+    "headless.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node test/unit-test.mjs && node test/verify-web-preset.mjs && node test/qa-verification-suite.mjs && node test/wire-payload-diff.mjs",
+    "test:unit": "node test/unit-test.mjs",
+    "test:web": "node test/verify-web-preset.mjs",
+    "test:qa": "node test/qa-verification-suite.mjs",
+    "test:wire": "node test/wire-payload-diff.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-commands",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-api-session-controller"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*",
+    "@deepseek-ai/dsh-attachment": "*",
+    "@deepseek-ai/dsh-brand": "*",
+    "@deepseek-ai/dsh-fs": "*",
+    "@deepseek-ai/dsh-fs-patch": "*",
+    "@deepseek-ai/dsh-llm": "*",
+    "@deepseek-ai/dsh-sandbox": "*",
+    "@deepseek-ai/dsh-scope": "*",
+    "@deepseek-ai/dsh-subprocess": "*",
+    "@deepseek-ai/dsh-subprocess-local": "*",
+    "@deepseek-ai/dsh-system-prompt": "*",
+    "@deepseek-ai/dsh-tools": "*",
+    "@deepseek-ai/dsh-util-values": "*",
+    "@vscode/ripgrep": "*",
+    "diff": "*",
+    "zod": "*"
+  }
+}

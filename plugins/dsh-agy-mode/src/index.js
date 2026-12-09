@@ -1,0 +1,241 @@
+import { importDshPackage } from './dsh-deps.js'
+import { installAgyCompactionHook } from './compaction-hook.js'
+import { registerAgyEnvelopesAndLifecycle } from './envelopes.js'
+import { registerAgyFilesystemTools } from './fs-tools.js'
+import {
+  cleanupAgySessionState,
+  ensureAgySessionState,
+  getAgySessionByAgentId,
+  listAllActiveAgySessions,
+} from './session-state.js'
+import { registerAgySubagentTools } from './subagent-tools.js'
+import { registerAgyStepsTool } from './steps-tool.js'
+import { registerAgyTaskAndCommandTools } from './task-manager.js'
+import { installAgyWireBridge } from './wire-bridge.js'
+import { registerAgyWorkflowSwarmSearchAskTools } from './workflow-swarm-tools.js'
+
+export const name = 'agy-mode'
+
+export const inject = [
+  'agents',
+  'tools',
+  'fs',
+  'systemPrompt',
+  'workingDirectory',
+]
+
+/**
+ * Mount the 100% verbatim Google Antigravity CLI (`agy 1.5.9`, internal engine `jetski/cortex`)
+ * Harness composition into either:
+ * 1) A strictly isolated Web Agent Preset scope (`preset-agy` in `cordis.patch.yml`), OR
+ * 2) A Headless CLI / Harbor benchmark plane (`headless.patch.yml`).
+ *
+ * Guarantees:
+ * - Zero custom prompt additions or benchmark hacks: `systemInstruction` matches `agy 1.5.9`
+ *   XML blocks byte-for-byte;
+ * - Exact 14 native `agy 1.5.9` tools (and optional `finish` ONLY when `jsonSchema` is set),
+ *   preserving every parameter name's exact PascalCase / camelCase / snake_case;
+ * - Zero cross-preset leakage: other presets (`standard`, `cordis`, `codex`) and global UI
+ *   dropdowns remain 100% untouched.
+ *
+ * @param {import('@deepseek-ai/cordis').Context} ctx
+ * @param {Record<string, any>} config
+ */
+export async function apply(ctx, config = {}) {
+  const [{ scopeChainOf, scopeOf }, { PERSONA_PREFIX_SECTION }] = await Promise.all([
+    importDshPackage('@deepseek-ai/dsh-scope', ctx),
+    importDshPackage('@deepseek-ai/dsh-system-prompt', ctx),
+  ])
+
+  const mountScope = scopeOf(ctx)
+  const isScopedPreset = mountScope !== undefined
+
+  /**
+   * Determine whether `agent` belongs to this mounted `agy-mode` instance:
+   * - In Headless CLI (`mountScope === undefined`), every agent in the process runs in `agy-mode`.
+   * - In Web / Desktop (`mountScope !== undefined`), ONLY agents whose scope chain contains
+   *   `mountScope` (or were spawned as a child of a registered `preset-agy` session) match!
+   */
+  const isOwnedAgyAgent = (agent) => {
+    if (!agent) return false
+    if (!isScopedPreset) return true
+    if (getAgySessionByAgentId(agent.id) !== undefined) return true
+    try {
+      for (const s of scopeChainOf(agent)) {
+        if (s === mountScope) return true
+      }
+    } catch {}
+    const presetSvc = ctx.get('agentPresets')
+    if (presetSvc && agent.session && presetSvc.presetForSession(agent.session) === 'agy') {
+      return true
+    }
+    return false
+  }
+
+  // 1. Register all 15 verbatim `agy 1.5.16` tools (+ conditional `finish` when `jsonSchema` is set)
+  await registerAgyFilesystemTools(ctx, config)
+  await registerAgyTaskAndCommandTools(ctx, config)
+  await registerAgyStepsTool(ctx, config)
+  await registerAgySubagentTools(ctx, config)
+  await registerAgyWorkflowSwarmSearchAskTools(ctx, config)
+
+  // 2. Only when `config.restrictGlobalTools === true`, mask inherited Host global tools;
+  //    in Web `preset-agy` (`restrictGlobalTools: false`), all Host-mounted global tools remain visible!
+  if (Boolean(config.restrictGlobalTools) && isScopedPreset) {
+    let activeRestrictionDispose = null
+
+    const refreshGlobalToolMask = () => {
+      activeRestrictionDispose?.()
+      activeRestrictionDispose = null
+      let restrictable = []
+      try {
+        // Compute restrictable global names visible above this preset scope
+        const globalSchemas = ctx.tools.schemas(undefined)
+        restrictable = globalSchemas
+          .map((s) => s.name)
+          .filter((n) => n !== 'run_code')
+      } catch {
+        restrictable = []
+      }
+      if (restrictable.length > 0) {
+        try {
+          activeRestrictionDispose = ctx.tools.restrict({ deny: restrictable })
+        } catch {
+          activeRestrictionDispose = null
+        }
+      }
+    }
+
+    refreshGlobalToolMask()
+    const offToolsChange = ctx.on('tools/change', () => {
+      refreshGlobalToolMask()
+    })
+    ctx.effect(() => () => {
+      offToolsChange?.()
+      activeRestrictionDispose?.()
+    }, 'agy-mode.restrictInheritedGlobalTools()')
+  }
+
+  // 3. Install `<USER_REQUEST>` / `<ADDITIONAL_METADATA>` / `<USER_SETTINGS_CHANGE>` / `<SYSTEM_MESSAGE>`
+  //    envelopes, Reactive Wakeup `turn-stopping` bridge, 10-image FIFO protection, and transcript logging
+  await registerAgyEnvelopesAndLifecycle(ctx, config, isOwnedAgyAgent)
+
+  // 4. Install verbatim Checkpointer / `/compact` 7-section `<summary>` -> `<CONTEXT_SUMMARY>` hook
+  if (config.enableCompactionHook ?? true) {
+    await installAgyCompactionHook(ctx)
+  }
+
+  // 4b. Install zero-fetch-patching Wire Bridge (native 14-tool order at `systemPrompt.assemble` +
+  //     public `pi-ai` `onPayload`/`onProviderStreamEvent` CAPI hooks ONLY for raw `PiAiAdapter`,
+  //     leaving `globalThis.fetch` and `dsh-copilot-live` 100% untouched!)
+  if (config.enableWireBridge ?? true) {
+    installAgyWireBridge(ctx, isOwnedAgyAgent)
+  }
+
+  // 5. Install byte-exact static XML `systemInstruction` (`complete: true` + `suppressRuntimeContext()`).
+  const sectionName = isScopedPreset ? PERSONA_PREFIX_SECTION : 'agy:complete-system-prompt'
+  ctx.effect(
+    () =>
+      ctx.systemPrompt.section({
+        name: sectionName,
+        order: 0,
+        interpolate: false,
+        complete: true,
+        text: (promptCtx) => {
+          const agent = promptCtx?.agent ?? promptCtx?.scope
+          if (agent && typeof agent === 'object' && 'id' in agent && 'session' in agent) {
+            const state = ensureAgySessionState(ctx, agent, config)
+            return state.staticSystemInstruction
+          }
+          // Fallback for static inspection without a live Agent instance
+          const previewState = ensureAgySessionState(
+            ctx,
+            { id: '00000000-0000-4000-8000-000000000000', session: {} },
+            config,
+          )
+          const text = previewState.staticSystemInstruction
+          void cleanupAgySessionState(previewState, { killNonDaemonTasks: false })
+          return text
+        },
+      }),
+    'agy-mode.completeSystemPrompt()',
+  )
+  ctx.systemPrompt.suppressRuntimeContext()
+
+  // 6. Clean up non-daemon background process groups when an owned session is disposed or process exits,
+  //    while keeping `IsDaemon: true` background servers detached and alive!
+  ctx.on('agent/disposed', ({ agent }) => {
+    const state = agent ? getAgySessionByAgentId(agent.id) : undefined
+    if (state) {
+      void cleanupAgySessionState(state, { killNonDaemonTasks: true })
+    }
+  })
+
+  const signalActiveNonDaemonTasks = (sig = 'SIGTERM') => {
+    for (const state of listAllActiveAgySessions()) {
+      for (const task of state.tasks.values()) {
+        if (task.status !== 'RUNNING') continue
+        if (task.isDaemon) {
+          try {
+            task.detachForExit?.()
+          } catch {}
+        } else if (typeof task.pid === 'number' && task.pid > 0) {
+          try {
+            process.kill(-task.pid, sig)
+          } catch {
+            try {
+              process.kill(task.pid, sig)
+            } catch {}
+          }
+        }
+      }
+    }
+  }
+  const onProcessExit = () => {
+    // At Node's final synchronous `exit` tick (after graceful async `fiber.dispose()` has completed
+    // or was bypassed by abrupt `SIGHUP` / `process.exit`), ensure ZERO non-daemon survivors remain!
+    signalActiveNonDaemonTasks('SIGTERM')
+    signalActiveNonDaemonTasks('SIGKILL')
+  }
+  const onSigterm = () => {
+    signalActiveNonDaemonTasks('SIGTERM')
+    if (process.listenerCount('SIGTERM') <= 1) {
+      process.exit(143)
+    }
+  }
+  const onSigint = () => {
+    signalActiveNonDaemonTasks('SIGTERM')
+    if (process.listenerCount('SIGINT') <= 1) {
+      process.exit(130)
+    }
+  }
+  const onSighup = () => {
+    signalActiveNonDaemonTasks('SIGTERM')
+    if (process.listenerCount('SIGHUP') <= 1) {
+      process.exit(129)
+    }
+  }
+  process.on('exit', onProcessExit)
+  process.on('SIGTERM', onSigterm)
+  process.on('SIGINT', onSigint)
+  process.on('SIGHUP', onSighup)
+  ctx.effect(
+    () => async () => {
+      signalActiveNonDaemonTasks('SIGTERM')
+      process.off('exit', onProcessExit)
+      process.off('SIGTERM', onSigterm)
+      process.off('SIGINT', onSigint)
+      process.off('SIGHUP', onSighup)
+      for (const state of listAllActiveAgySessions()) {
+        await cleanupAgySessionState(state, { killNonDaemonTasks: true })
+      }
+    },
+    'agy-mode.teardownSessionTasks()',
+  )
+}
+
+export * from './prompts.js'
+export * from './schemas.js'
+export * from './customization.js'
+export * from './truncation.js'
+export * from './steps-tool.js'

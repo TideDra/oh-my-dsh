@@ -1,0 +1,45 @@
+# Headless patch reproducing DSH Creator (`preset-cordis`) on top of `dsh --profile headless`.
+# Matches `@deepseek-ai/dsh-web-app/presets/cordis.patch.yml` + Web host services:
+#   - Persona: `You are a coding agent powered by the {{model}} model.`
+#   - All `dsh-base` tools active (`bash`, `job_*`, `read`, `read_image`, `write`, `edit` with `applyPatch: false`,
+#     `glob`, `grep`, `skill`, `exit_plan_mode`, `subagent`, `subagent_fork`, `workflow`, `send_message`, `list_agents`,
+#     `todo_write`, `create_goal`/`update_goal`/`get_goal`, `web_search`/`web_fetch`, `working_directory`)
+#   - Plus `preset-cordis` exclusive tools & context:
+#     `time-context`, `schedule` + `tool-schedule` (`schedule_*`), `cordis-host-runner` + `cordis-inspect-providers` + `tool-cordis` (`cordis_inspect_*`),
+#     `tool-ask-user` (`ask_user_question`), `present` (`@deepseek-ai/dsh-tool-present`),
+#     `skill-filesystem` with `@deepseek-ai/dsh-agent-preset/skills`,
+#     and `harness:source` / `app:web-surface` prompt sections reproducing `dsh-harness-dev-context`.
+
+- id: skill-filesystem
+  name: '@deepseek-ai/dsh-skill-filesystem'
+  config:
+    customSkillDirs:
+      - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
+
+- insert:
+    - id: time-context
+      name: '@deepseek-ai/dsh-time-context'
+
+    - id: schedule
+      name: '@deepseek-ai/dsh-schedule'
+
+    - id: tool-schedule
+      name: '@deepseek-ai/dsh-tool-schedule'
+
+    - id: cordis-host-runner
+      name: '@deepseek-ai/dsh-cordis-host-runner'
+
+    - id: cordis-inspect-providers
+      name: '@deepseek-ai/dsh-tool-cordis/host'
+
+    - id: tool-cordis
+      name: '@deepseek-ai/dsh-tool-cordis'
+
+    - id: tool-ask-user
+      name: '@deepseek-ai/dsh-tool-ask-user'
+
+    - id: present
+      name: '@deepseek-ai/dsh-tool-present'
+
+    - id: creator-dev-context
+      name: './creator-dev-context.mjs'

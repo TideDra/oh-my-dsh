@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Codex mode",
+    "description": "Adds an exact OpenAI Codex CLI agent preset with GPT-6 CodeMode, Direct tools, V4A fuzzy patch editing, unified PTY execution, and Multi-Agent V2 with an Ultra toggle."
+  }
+}

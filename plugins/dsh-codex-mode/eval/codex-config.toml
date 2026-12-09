@@ -1,0 +1,17 @@
+# Codex CLI 0.164.0 base configuration for FrontierHarness local evaluation
+# Harbor's Codex adapter merges OPENAI_BASE_URL onto this config and uploads it to $CODEX_HOME/config.toml.
+
+model_provider = "local_proxy"
+web_search = "disabled"
+
+[features]
+plugins = false
+remote_plugin = false
+recommended_plugins = false
+
+[model_providers.local_proxy]
+name = "Local Copilot Proxy (Responses)"
+base_url = "http://host.docker.internal:4141/v1"
+env_key = "OPENAI_API_KEY"
+wire_api = "responses"
+supports_websockets = false

@@ -1,0 +1,9 @@
+# Bundle patch for @local/dsh-codex-compat:
+# Bridges DSH's built-in tools (currently Schedule tools: schedule_create, schedule_list,
+# schedule_view, schedule_edit) into the isolated `codex` preset without modifying @local/dsh-codex-mode.
+- insert:
+    - id: codex-compat
+      name: '@local/dsh-codex-compat'
+      config:
+        targetPreset: 'codex'
+        enableDshSchedule: true

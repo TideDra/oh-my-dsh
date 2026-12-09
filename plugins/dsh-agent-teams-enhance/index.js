@@ -1,0 +1,672 @@
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { importDshPackage } from './src/dsh-deps.js'
+
+const [{ default: z }] = await Promise.all([
+  importDshPackage('@deepseek-ai/schemastery'),
+])
+
+export const name = 'agent-teams-enhance'
+export const inject = ['agents', 'tools', 'subagents', 'systemPrompt']
+
+export const Config = z.object({
+  stateDir: z.string().default('.agent-teams'),
+})
+
+const MEMBER_LABEL_PREFIX = 'agent-teams:'
+const PRESETS_FILENAME = 'member-presets.json'
+
+const MEMBER_TOOL_NAMES = [
+  'agent_teams_claim_task',
+  'agent_teams_update_task',
+  'agent_teams_send_message',
+  'agent_teams_status',
+]
+
+const CAPTAIN_TOOL_NAMES = [
+  'agent_teams_create',
+  'agent_teams_approve',
+  'agent_teams_edit_plan',
+  'agent_teams_add_member',
+  'agent_teams_remove_member',
+  'agent_teams_create_task',
+  'agent_teams_reassign_task',
+  'agent_teams_amend_task',
+  'agent_teams_resume',
+  'agent_teams_delete',
+]
+
+const FALLBACK_TEAM_MEMBER_PROMPT =
+  'You are an AgentTeams member. Follow your assigned member persona and task contract. Use agent_teams_claim_task, agent_teams_update_task, agent_teams_send_message and agent_teams_status for your own work. Include the current attempt_id in updates; report completion or failure to the captain. Do not create, approve, edit or resume a team. If your durable membership is unavailable, report that to the parent instead of creating a replacement.'
+
+const CAPTAIN_PRESET_TIP =
+  'Member preset override: you may optionally pass `agentPreset` (e.g. "codex", "agy", "standard") on `agent_teams_create` (`plan.members[].agentPreset`) or `agent_teams_add_member` (`agentPreset`); omit it to inherit your current preset.'
+
+const AGENT_PRESET_PARAM_DESC =
+  'Optional agent preset id for this member (e.g. "codex", "agy", "standard"). Omit to inherit the captain\'s current preset.'
+
+function workspaceOf(agent) {
+  return agent?.session?.header?.cwd ?? process.cwd()
+}
+
+function stateRootOf(cwd, stateDir) {
+  return join(cwd, stateDir)
+}
+
+function presetsFilePath(cwd, stateDir, teamId) {
+  return join(stateRootOf(cwd, stateDir), teamId, PRESETS_FILENAME)
+}
+
+function readTeamPresetsFile(cwd, stateDir, teamId) {
+  const filePath = presetsFilePath(cwd, stateDir, teamId)
+  try {
+    if (!existsSync(filePath)) return {}
+    const parsed = JSON.parse(readFileSync(filePath, 'utf8'))
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}
+  } catch {
+    return {}
+  }
+}
+
+function writeTeamPresetsFile(cwd, stateDir, teamId, map) {
+  const teamDir = join(stateRootOf(cwd, stateDir), teamId)
+  mkdirSync(teamDir, { recursive: true })
+  writeFileSync(join(teamDir, PRESETS_FILENAME), JSON.stringify(map, null, 2) + '\n', 'utf8')
+}
+
+function parseMemberLabel(label) {
+  if (typeof label !== 'string' || !label.startsWith(MEMBER_LABEL_PREFIX)) return undefined
+  const rest = label.slice(MEMBER_LABEL_PREFIX.length)
+  const sep = rest.indexOf(':')
+  if (sep <= 0 || sep >= rest.length - 1) return undefined
+  return {
+    teamId: rest.slice(0, sep),
+    memberName: rest.slice(sep + 1),
+  }
+}
+
+function readTeamJsonSync(teamFilePath) {
+  try {
+    if (!existsSync(teamFilePath)) return undefined
+    return JSON.parse(readFileSync(teamFilePath, 'utf8'))
+  } catch {
+    return undefined
+  }
+}
+
+function findActiveTeamForCaptainSync(cwd, stateDir, captain) {
+  const root = stateRootOf(cwd, stateDir)
+  let entries
+  try {
+    entries = readdirSync(root, { withFileTypes: true })
+  } catch {
+    return undefined
+  }
+  const captainId = captain?.id
+  const parentId = captain?.session?.header?.parentSession
+  for (const entry of entries) {
+    if (!entry.isDirectory() || entry.name === 'archive') continue
+    const team = readTeamJsonSync(join(root, entry.name, 'team.json'))
+    if (!team) continue
+    if (team.captainSessionId === captainId || (parentId && team.captainSessionId === parentId)) {
+      return team
+    }
+  }
+  return undefined
+}
+
+function isPersistedTeamMemberSync(cwd, stateDir, agentId) {
+  const root = stateRootOf(cwd, stateDir)
+  let entries
+  try {
+    entries = readdirSync(root, { withFileTypes: true })
+  } catch {
+    return false
+  }
+  for (const entry of entries) {
+    if (!entry.isDirectory() || entry.name === 'archive') continue
+    const team = readTeamJsonSync(join(root, entry.name, 'team.json'))
+    if (!team || !Array.isArray(team.members)) continue
+    if (team.members.some((m) => m && m.id === agentId)) {
+      return true
+    }
+  }
+  return false
+}
+
+async function validatePresetId(ctx, presetId) {
+  const trimmed = typeof presetId === 'string' ? presetId.trim() : ''
+  if (!trimmed) return undefined
+  const presetsSvc = ctx.get('agentPresets')
+  if (!presetsSvc || typeof presetsSvc.resolve !== 'function') return trimmed
+  let resolved
+  try {
+    resolved = await presetsSvc.resolve(trimmed)
+  } catch (err) {
+    throw new Error(`Unknown agentPreset "${trimmed}": ${err instanceof Error ? err.message : String(err)}`)
+  }
+  if (resolved?.broken) {
+    throw new Error(`agentPreset "${trimmed}" is broken: ${resolved.broken}`)
+  }
+  return trimmed
+}
+
+function cloneJson(value) {
+  if (value === undefined) return undefined
+  return JSON.parse(JSON.stringify(value))
+}
+
+function addSchemaProperty(schemaObj, propName, propSchema) {
+  if (!schemaObj || typeof schemaObj !== 'object') return schemaObj
+  if (schemaObj.type === 'object' || schemaObj.properties) {
+    return {
+      ...schemaObj,
+      properties: {
+        ...(schemaObj.properties ?? {}),
+        [propName]: propSchema,
+      },
+    }
+  }
+  return {
+    ...schemaObj,
+    [propName]: propSchema,
+  }
+}
+
+function patchCreateParameters(parameters) {
+  const next = cloneJson(parameters) ?? {}
+  if (next.properties?.plan?.properties?.members?.items) {
+    next.properties.plan.properties.members.items = addSchemaProperty(
+      next.properties.plan.properties.members.items,
+      'agentPreset',
+      { type: 'string', description: AGENT_PRESET_PARAM_DESC },
+    )
+  } else if (next.plan?.properties?.members?.items) {
+    next.plan.properties.members.items = addSchemaProperty(
+      next.plan.properties.members.items,
+      'agentPreset',
+      { type: 'string', description: AGENT_PRESET_PARAM_DESC },
+    )
+  }
+  return next
+}
+
+function patchAddMemberParameters(parameters) {
+  const next = cloneJson(parameters) ?? {}
+  return addSchemaProperty(next, 'agentPreset', {
+    type: 'string',
+    description: AGENT_PRESET_PARAM_DESC,
+  })
+}
+
+function patchEditPlanParameters(parameters) {
+  const next = cloneJson(parameters) ?? {}
+  if (next.properties?.operations?.items) {
+    next.properties.operations.items = addSchemaProperty(
+      next.properties.operations.items,
+      'agentPreset',
+      {
+        type: 'string',
+        description:
+          'Optional agent preset id for update_member (empty string clears it back to inheriting the captain\'s preset).',
+      },
+    )
+  } else if (next.operations?.items) {
+    next.operations.items = addSchemaProperty(next.operations.items, 'agentPreset', {
+      type: 'string',
+      description:
+        'Optional agent preset id for update_member (empty string clears it back to inheriting the captain\'s preset).',
+    })
+  }
+  return next
+}
+
+function buildShadowDefinition(origDef, patchedParameters, executeFn) {
+  const def = {
+    name: origDef.name,
+    description: origDef.description,
+    parameters: patchedParameters,
+    output: origDef.output,
+    execute: executeFn,
+  }
+  if (origDef.deferLoading !== undefined) def.deferLoading = origDef.deferLoading
+  if (origDef.timeoutMs !== undefined) def.timeoutMs = origDef.timeoutMs
+  if (typeof origDef.isConcurrencySafe === 'function') def.isConcurrencySafe = origDef.isConcurrencySafe
+  if (typeof origDef.presentCall === 'function') def.presentCall = origDef.presentCall
+  if (typeof origDef.presentResult === 'function') def.presentResult = origDef.presentResult
+  if (typeof origDef.projectContent === 'function') def.projectContent = origDef.projectContent
+  if (typeof origDef.finalizeContent === 'function') def.finalizeContent = origDef.finalizeContent
+  return def
+}
+
+function readGlobalMemberPrompt(ctx, agent) {
+  try {
+    const section = ctx.systemPrompt?.layers?.global?.sections?.get('agent-teams:usage')
+    if (section && section.text !== undefined) {
+      const text = typeof section.text === 'function' ? section.text({ agent }) : section.text
+      const trimmed = String(text ?? '').trim()
+      if (trimmed) return trimmed
+    }
+  } catch {}
+  return FALLBACK_TEAM_MEMBER_PROMPT
+}
+
+/**
+ * Enhances `@nanmicoder/dsh-agent-teams`:
+ * 1. Allows members to specify `agentPreset` (default: inherit parent/captain preset).
+ * 2. Automatically mounts missing AgentTeams member tools & prompt for subagents
+ *    running in presets that do not include AgentTeams by default (e.g. `codex`).
+ */
+export function apply(ctx, rawConfig = {}) {
+  const stateDir =
+    typeof rawConfig.stateDir === 'string' && rawConfig.stateDir.trim()
+      ? rawConfig.stateDir.trim()
+      : '.agent-teams'
+
+  // In-memory cache: `${cwd}\0${teamId}\0${memberName}` -> presetId
+  const presetCache = new Map()
+  // Track member childIds and in-flight spawns so agent/created recognizes them immediately
+  const knownMemberIds = new Set()
+  const inflightSpawnsByParent = new Map() // parentId -> count
+
+  const setCachedMemberPreset = (cwd, teamId, memberName, presetId) => {
+    const key = `${cwd}\0${teamId}\0${memberName}`
+    if (presetId) presetCache.set(key, presetId)
+    else presetCache.delete(key)
+  }
+
+  const getMemberPreset = (cwd, teamId, memberName) => {
+    const key = `${cwd}\0${teamId}\0${memberName}`
+    if (presetCache.has(key)) return presetCache.get(key)
+    const disk = readTeamPresetsFile(cwd, stateDir, teamId)
+    const preset = typeof disk[memberName] === 'string' && disk[memberName].trim() ? disk[memberName].trim() : undefined
+    if (preset) presetCache.set(key, preset)
+    return preset
+  }
+
+  const isMemberAgent = (agent) => {
+    if (!agent) return false
+    if (knownMemberIds.has(agent.id)) return true
+    const header = agent.session?.header
+    if (!header || header.origin !== 'subagent') return false
+    const parentId = header.parentSession
+    if (parentId && (inflightSpawnsByParent.get(parentId) ?? 0) > 0) {
+      knownMemberIds.add(agent.id)
+      return true
+    }
+    const cwd = workspaceOf(agent)
+    if (isPersistedTeamMemberSync(cwd, stateDir, agent.id)) {
+      knownMemberIds.add(agent.id)
+      return true
+    }
+    return false
+  }
+
+  // 1. Wrap `ctx.subagents.startActivation` to inject `agentPreset` for AgentTeams members
+  const runtime = ctx.subagents
+  const origStartActivation = runtime.startActivation
+  if (typeof origStartActivation === 'function') {
+    const desc = Object.getOwnPropertyDescriptor(runtime, 'startActivation')
+    const wrappedStartActivation = async function agentTeamsEnhanceStartActivation(spec) {
+      const label = spec?.label ?? spec?.request?.label
+      const parsed = parseMemberLabel(label)
+      if (!parsed) {
+        return Reflect.apply(origStartActivation, runtime, [spec])
+      }
+
+      const parent = spec?.parent ?? spec?.request?.parent
+      const parentId = parent?.id
+      const cwd = workspaceOf(parent)
+      const memberPreset = getMemberPreset(cwd, parsed.teamId, parsed.memberName)
+
+      let nextSpec = spec
+      if (memberPreset) {
+        if (spec?.request && typeof spec.request === 'object') {
+          nextSpec = {
+            ...spec,
+            request: {
+              ...spec.request,
+              agentPreset: spec.request.agentPreset ?? memberPreset,
+            },
+          }
+        } else {
+          nextSpec = {
+            ...spec,
+            agentPreset: spec.agentPreset ?? memberPreset,
+          }
+        }
+      }
+
+      if (parentId) {
+        inflightSpawnsByParent.set(parentId, (inflightSpawnsByParent.get(parentId) ?? 0) + 1)
+      }
+      try {
+        const activation = await Reflect.apply(origStartActivation, runtime, [nextSpec])
+        if (activation?.childId) {
+          knownMemberIds.add(activation.childId)
+        }
+        return activation
+      } finally {
+        if (parentId) {
+          const prev = inflightSpawnsByParent.get(parentId) ?? 0
+          if (prev <= 1) inflightSpawnsByParent.delete(parentId)
+          else inflightSpawnsByParent.set(parentId, prev - 1)
+        }
+      }
+    }
+
+    Object.defineProperty(runtime, 'startActivation', {
+      value: wrappedStartActivation,
+      writable: true,
+      configurable: true,
+    })
+    ctx.effect(() => () => {
+      if (Object.getOwnPropertyDescriptor(runtime, 'startActivation')?.value !== wrappedStartActivation) return
+      if (desc === undefined) Reflect.deleteProperty(runtime, 'startActivation')
+      else Object.defineProperty(runtime, 'startActivation', desc)
+    }, 'agent-teams-enhance.startActivation()')
+  }
+
+  // 2. Per-agent setup:
+  //    - For members: auto-mount missing MEMBER_TOOL_NAMES & restrict CAPTAIN_TOOL_NAMES
+  //    - For non-members: shadow agent_teams_create / agent_teams_add_member / agent_teams_edit_plan
+  //      with `agentPreset` parameter support.
+  const memberDisposers = new Map() // agentId -> disposer[]
+  const captainDisposers = new Map() // agentId -> Map<toolName, { origDef, dispose }>
+
+  const cleanupAgent = (agentId) => {
+    const mList = memberDisposers.get(agentId)
+    if (mList) {
+      memberDisposers.delete(agentId)
+      for (const fn of mList) {
+        try { fn?.() } catch {}
+      }
+    }
+    const cMap = captainDisposers.get(agentId)
+    if (cMap) {
+      captainDisposers.delete(agentId)
+      for (const entry of cMap.values()) {
+        try { entry.dispose?.() } catch {}
+      }
+    }
+  }
+
+  const ensureMemberCapabilities = (agent) => {
+    if (!agent?.ctx?.tools) return
+    const id = String(agent.id)
+    let list = memberDisposers.get(id)
+    if (!list) {
+      list = []
+      memberDisposers.set(id, list)
+    }
+
+    for (const toolName of MEMBER_TOOL_NAMES) {
+      if (agent.ctx.tools.get(toolName, agent) === undefined) {
+        const globalDef = ctx.tools.get(toolName)
+        if (globalDef) {
+          try {
+            const dispose = agent.ctx.tools.register(globalDef)
+            const release = agent.ctx.effect(() => dispose, `agent-teams-enhance:member-tool:${toolName}`)
+            list.push(dispose, release)
+          } catch {}
+        }
+      }
+    }
+
+    const visibleCaptainTools = CAPTAIN_TOOL_NAMES.filter((t) => agent.ctx.tools.get(t, agent) !== undefined)
+    if (visibleCaptainTools.length > 0) {
+      try {
+        const dispose = agent.ctx.tools.restrict({ deny: visibleCaptainTools })
+        const release = agent.ctx.effect(() => dispose, 'agent-teams-enhance:member-restrict-captain')
+        list.push(dispose, release)
+      } catch {}
+    }
+  }
+
+  const syncCaptainWrappers = (agent) => {
+    if (!agent?.ctx?.tools) return
+    const id = String(agent.id)
+    let cMap = captainDisposers.get(id)
+    if (!cMap) {
+      cMap = new Map()
+      captainDisposers.set(id, cMap)
+    }
+
+    const targets = [
+      {
+        name: 'agent_teams_create',
+        patchParams: patchCreateParameters,
+        wrapExecute: (origDef) => async (args, exec) => {
+          const cleanArgs = cloneJson(args) ?? {}
+          const pendingPresets = new Map()
+          if (Array.isArray(cleanArgs.plan?.members)) {
+            for (const member of cleanArgs.plan.members) {
+              if (!member || typeof member !== 'object') continue
+              const rawPreset = member.agentPreset ?? member.preset
+              delete member.agentPreset
+              delete member.preset
+              if (rawPreset !== undefined) {
+                const validated = await validatePresetId(ctx, rawPreset)
+                if (validated && typeof member.name === 'string' && member.name.trim()) {
+                  pendingPresets.set(member.name.trim(), validated)
+                }
+              }
+            }
+          }
+
+          const result = await origDef.execute(cleanArgs, exec)
+          const teamId = result?.team_id
+          if (typeof teamId === 'string' && teamId && pendingPresets.size > 0) {
+            const cwd = workspaceOf(exec?.agent ?? agent)
+            const existing = readTeamPresetsFile(cwd, stateDir, teamId)
+            for (const [mName, presetId] of pendingPresets.entries()) {
+              existing[mName] = presetId
+              setCachedMemberPreset(cwd, teamId, mName, presetId)
+            }
+            writeTeamPresetsFile(cwd, stateDir, teamId, existing)
+          }
+          return result
+        },
+      },
+      {
+        name: 'agent_teams_add_member',
+        patchParams: patchAddMemberParameters,
+        wrapExecute: (origDef) => async (args, exec) => {
+          const cleanArgs = cloneJson(args) ?? {}
+          const rawPreset = cleanArgs.agentPreset ?? cleanArgs.preset
+          delete cleanArgs.agentPreset
+          delete cleanArgs.preset
+          const validated = rawPreset !== undefined ? await validatePresetId(ctx, rawPreset) : undefined
+
+          const result = await origDef.execute(cleanArgs, exec)
+          if (validated) {
+            const caller = exec?.agent ?? agent
+            const cwd = workspaceOf(caller)
+            const team = findActiveTeamForCaptainSync(cwd, stateDir, caller)
+            const memberName = result?.member_name ?? cleanArgs.name?.trim()
+            if (team?.id && memberName) {
+              const existing = readTeamPresetsFile(cwd, stateDir, team.id)
+              existing[memberName] = validated
+              setCachedMemberPreset(cwd, stateDir, memberName, validated)
+              writeTeamPresetsFile(cwd, stateDir, team.id, existing)
+            }
+          }
+          return result
+        },
+      },
+      {
+        name: 'agent_teams_edit_plan',
+        patchParams: patchEditPlanParameters,
+        wrapExecute: (origDef) => async (args, exec) => {
+          const cleanArgs = cloneJson(args) ?? {}
+          const updates = new Map()
+          if (Array.isArray(cleanArgs.operations)) {
+            for (const op of cleanArgs.operations) {
+              if (!op || typeof op !== 'object') continue
+              const rawPreset = op.agentPreset ?? op.preset
+              delete op.agentPreset
+              delete op.preset
+              if (op.action === 'update_member' && rawPreset !== undefined && typeof op.member_name === 'string') {
+                const trimmed = String(rawPreset).trim()
+                const validated = trimmed === '' ? '' : await validatePresetId(ctx, trimmed)
+                updates.set(op.member_name.trim(), validated)
+              }
+            }
+          }
+
+          const result = await origDef.execute(cleanArgs, exec)
+          if (updates.size > 0) {
+            const caller = exec?.agent ?? agent
+            const cwd = workspaceOf(caller)
+            const team = findActiveTeamForCaptainSync(cwd, stateDir, caller)
+            if (team?.id) {
+              const existing = readTeamPresetsFile(cwd, stateDir, team.id)
+              for (const [mName, presetId] of updates.entries()) {
+                if (presetId === '') {
+                  delete existing[mName]
+                  setCachedMemberPreset(cwd, stateDir, mName, undefined)
+                } else {
+                  existing[mName] = presetId
+                  setCachedMemberPreset(cwd, stateDir, mName, presetId)
+                }
+              }
+              writeTeamPresetsFile(cwd, stateDir, team.id, existing)
+            }
+          }
+          return result
+        },
+      },
+    ]
+
+    for (const target of targets) {
+      const globalDef = ctx.tools.get(target.name)
+      const prev = cMap.get(target.name)
+      if (!globalDef) {
+        if (prev) {
+          cMap.delete(target.name)
+          try { prev.dispose?.() } catch {}
+        }
+        continue
+      }
+      if (prev && prev.origDef === globalDef) continue
+      if (prev) {
+        cMap.delete(target.name)
+        try { prev.dispose?.() } catch {}
+      }
+      try {
+        const shadowDef = buildShadowDefinition(
+          globalDef,
+          target.patchParams(globalDef.parameters),
+          target.wrapExecute(globalDef),
+        )
+        const dispose = agent.ctx.tools.register(shadowDef)
+        const release = agent.ctx.effect(() => dispose, `agent-teams-enhance:shadow:${target.name}`)
+        cMap.set(target.name, {
+          origDef: globalDef,
+          dispose: () => {
+            try { dispose() } catch {}
+            try { release() } catch {}
+          },
+        })
+      } catch {}
+    }
+  }
+
+  const syncAgent = (agent) => {
+    if (!agent?.ctx) return
+    if (isMemberAgent(agent)) {
+      ensureMemberCapabilities(agent)
+    } else {
+      syncCaptainWrappers(agent)
+    }
+  }
+
+  try {
+    for (const liveAgent of ctx.agents.list()) {
+      syncAgent(liveAgent)
+    }
+  } catch {}
+
+  const offCreated = ctx.on('agent/created', ({ agent }) => {
+    syncAgent(agent)
+  })
+
+  const offDisposed = ctx.on('agent/disposed', ({ agent }) => {
+    if (!agent) return
+    cleanupAgent(String(agent.id))
+  })
+
+  const offToolsChange = ctx.on('tools/change', () => {
+    try {
+      for (const liveAgent of ctx.agents.list()) {
+        syncAgent(liveAgent)
+      }
+    } catch {}
+  })
+
+  ctx.effect(() => () => {
+    offCreated?.()
+    offDisposed?.()
+    offToolsChange?.()
+    for (const id of [...memberDisposers.keys()]) cleanupAgent(id)
+    for (const id of [...captainDisposers.keys()]) cleanupAgent(id)
+  }, 'agent-teams-enhance.agents()')
+
+  // 3. Wrap `ctx.systemPrompt.assemble` so:
+  //    - Member agents in `complete: true` presets (e.g. `codex`) still receive the AgentTeams member prompt.
+  //    - Captain agents see the `agentPreset` parameter tip.
+  if (typeof ctx.systemPrompt.assemble === 'function') {
+    const origAssemble = ctx.systemPrompt.assemble.bind(ctx.systemPrompt)
+
+    const wrappedAssemble = async function agentTeamsEnhanceSystemPromptAssemble(assembleCtx = {}) {
+      const res = await origAssemble(assembleCtx)
+      const agent = assembleCtx?.agent ?? assembleCtx?.scope
+      if (!agent || !Array.isArray(res?.sections)) return res
+
+      if (isMemberAgent(agent)) {
+        const hasMemberPrompt = res.sections.some((s) =>
+          String(s?.text ?? '').includes('You are an AgentTeams member.'),
+        )
+        if (hasMemberPrompt) return res
+
+        const memberPrompt = readGlobalMemberPrompt(ctx, agent)
+        if (res.sections.length === 0) {
+          return {
+            ...res,
+            sections: [{ name: 'agent-teams:member-auto', order: 117, text: memberPrompt }],
+          }
+        }
+        const first = res.sections[0]
+        return {
+          ...res,
+          sections: [
+            { ...first, text: `${String(first?.text ?? '')}\n\n${memberPrompt}` },
+            ...res.sections.slice(1),
+          ],
+        }
+      }
+
+      // Captain prompt tip
+      const idx = res.sections.findIndex((s) =>
+        String(s?.text ?? '').includes('AgentTeams captain protocol:'),
+      )
+      if (idx >= 0) {
+        const targetSection = res.sections[idx]
+        const text = String(targetSection?.text ?? '')
+        if (!text.includes(CAPTAIN_PRESET_TIP)) {
+          const nextSections = [...res.sections]
+          nextSections[idx] = { ...targetSection, text: `${text}\n${CAPTAIN_PRESET_TIP}` }
+          return { ...res, sections: nextSections }
+        }
+      }
+      return res
+    }
+
+    ctx.systemPrompt.assemble = wrappedAssemble
+    ctx.effect(() => () => {
+      if (ctx.systemPrompt.assemble === wrappedAssemble) {
+        ctx.systemPrompt.assemble = origAssemble
+      }
+    }, 'agent-teams-enhance.systemPromptAssemble()')
+  }
+}

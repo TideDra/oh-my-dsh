@@ -1,0 +1,6696 @@
+{
+  "protocol": {
+    "model": "gpt-6.1-sol",
+    "reasoning_effort_cli": "ultra",
+    "reasoning_effort_wire": "xhigh",
+    "n_concurrent_trials": 3,
+    "concurrency_slots_per_trial": 4,
+    "fix_verified": "src/collab-tools.js agent/pre-step non-blocking step-boundary mailbox drain + eval/dsh_harbor_agent.py unique filename export for all dsh-all-sessions/*.jsonl"
+  },
+  "wall_clock": {
+    "ref_codex_ultra_active_sec": 2912.15,
+    "cand_v1_before_prestep_sec": 3425.57,
+    "cand_v2_after_prestep_sec": 3133.09,
+    "v1_vs_ref_wall_diff_pct": 17.63,
+    "v2_vs_ref_wall_diff_pct": 7.59,
+    "v2_vs_v1_wall_diff_sec": -292.48,
+    "v2_vs_v1_wall_diff_pct": -8.54
+  },
+  "head_to_head": {
+    "ref_vs_cand_v1": {
+      "co_passed_count": 18,
+      "co_passed_tasks": [
+        "adaptive-rejection-sampler",
+        "gcode-to-text",
+        "tune-mjcf",
+        "large-scale-text-editing",
+        "rstan-to-pystan",
+        "cancel-async-tasks",
+        "sqlite-with-gcov",
+        "mteb-leaderboard",
+        "caffe-cifar-10",
+        "sam-cell-seg",
+        "schemelike-metacircular-eval",
+        "regex-log",
+        "path-tracing-reverse",
+        "dna-assembly",
+        "pytorch-model-recovery",
+        "chess-best-move",
+        "code-from-image",
+        "mvcc-lsm-compaction"
+      ],
+      "a_median_sec": 149.15,
+      "b_median_sec": 169.49,
+      "a_mean_sec": 236.55,
+      "b_mean_sec": 271.12,
+      "ratio_median": 1.1635,
+      "ratio_geomean": 1.2233,
+      "b_faster_or_equal_count": 6,
+      "b_strictly_faster_count": 3,
+      "b_only_wins": [
+        "kv-store-grpc",
+        "pytorch-model-cli",
+        "model-extraction-relu-logits",
+        "batched-eval-parity",
+        "video-processing"
+      ],
+      "a_only_wins": [
+        "hf-model-inference",
+        "wal-recovery-ordering",
+        "mailman",
+        "embedding-drift-monitor"
+      ],
+      "both_failed": [
+        "pypi-server",
+        "roy-polymorph-cn",
+        "dna-insert"
+      ]
+    },
+    "ref_vs_cand_v2": {
+      "co_passed_count": 21,
+      "co_passed_tasks": [
+        "hf-model-inference",
+        "adaptive-rejection-sampler",
+        "gcode-to-text",
+        "wal-recovery-ordering",
+        "tune-mjcf",
+        "mailman",
+        "large-scale-text-editing",
+        "rstan-to-pystan",
+        "cancel-async-tasks",
+        "sqlite-with-gcov",
+        "mteb-leaderboard",
+        "caffe-cifar-10",
+        "sam-cell-seg",
+        "schemelike-metacircular-eval",
+        "regex-log",
+        "path-tracing-reverse",
+        "dna-assembly",
+        "pytorch-model-recovery",
+        "chess-best-move",
+        "code-from-image",
+        "mvcc-lsm-compaction"
+      ],
+      "a_median_sec": 160.52,
+      "b_median_sec": 162.52,
+      "a_mean_sec": 227.78,
+      "b_mean_sec": 251.49,
+      "ratio_median": 1.1412,
+      "ratio_geomean": 1.1695,
+      "b_faster_or_equal_count": 6,
+      "b_strictly_faster_count": 5,
+      "b_only_wins": [
+        "kv-store-grpc",
+        "pypi-server",
+        "model-extraction-relu-logits",
+        "dna-insert"
+      ],
+      "a_only_wins": [
+        "embedding-drift-monitor"
+      ],
+      "both_failed": [
+        "pytorch-model-cli",
+        "roy-polymorph-cn",
+        "batched-eval-parity",
+        "video-processing"
+      ]
+    },
+    "cand_v1_vs_cand_v2": {
+      "co_passed_count": 20,
+      "co_passed_tasks": [
+        "kv-store-grpc",
+        "adaptive-rejection-sampler",
+        "gcode-to-text",
+        "tune-mjcf",
+        "model-extraction-relu-logits",
+        "large-scale-text-editing",
+        "rstan-to-pystan",
+        "cancel-async-tasks",
+        "sqlite-with-gcov",
+        "mteb-leaderboard",
+        "caffe-cifar-10",
+        "sam-cell-seg",
+        "schemelike-metacircular-eval",
+        "regex-log",
+        "path-tracing-reverse",
+        "dna-assembly",
+        "pytorch-model-recovery",
+        "chess-best-move",
+        "code-from-image",
+        "mvcc-lsm-compaction"
+      ],
+      "a_median_sec": 169.49,
+      "b_median_sec": 144.94,
+      "a_mean_sec": 269.69,
+      "b_mean_sec": 245.74,
+      "ratio_median": 0.9478,
+      "ratio_geomean": 0.8993,
+      "b_faster_or_equal_count": 14,
+      "b_strictly_faster_count": 12,
+      "b_only_wins": [
+        "hf-model-inference",
+        "pypi-server",
+        "wal-recovery-ordering",
+        "mailman",
+        "dna-insert"
+      ],
+      "a_only_wins": [
+        "pytorch-model-cli",
+        "batched-eval-parity",
+        "video-processing"
+      ],
+      "both_failed": [
+        "roy-polymorph-cn",
+        "embedding-drift-monitor"
+      ]
+    },
+    "three_way_co_passed": {
+      "count": 18,
+      "tasks": [
+        "adaptive-rejection-sampler",
+        "gcode-to-text",
+        "tune-mjcf",
+        "large-scale-text-editing",
+        "rstan-to-pystan",
+        "cancel-async-tasks",
+        "sqlite-with-gcov",
+        "mteb-leaderboard",
+        "caffe-cifar-10",
+        "sam-cell-seg",
+        "schemelike-metacircular-eval",
+        "regex-log",
+        "path-tracing-reverse",
+        "dna-assembly",
+        "pytorch-model-recovery",
+        "chess-best-move",
+        "code-from-image",
+        "mvcc-lsm-compaction"
+      ],
+      "ref_median_sec": 149.15,
+      "v1_median_sec": 169.49,
+      "v2_median_sec": 144.94,
+      "ref_mean_sec": 236.55,
+      "v1_mean_sec": 271.12,
+      "v2_mean_sec": 253.01,
+      "v1_vs_ref_ratio_median": 1.1635,
+      "v2_vs_ref_ratio_median": 1.1298,
+      "v1_vs_ref_ratio_geomean": 1.2233,
+      "v2_vs_ref_ratio_geomean": 1.1309
+    }
+  },
+  "by_dimension": {
+    "daemon_and_interactive_pty": {
+      "total": 4,
+      "ref_passes": 2,
+      "v1_passes": 1,
+      "v2_passes": 4,
+      "ref_rate": 0.5,
+      "v1_rate": 0.25,
+      "v2_rate": 1.0
+    },
+    "multi_file_build_and_cli": {
+      "total": 5,
+      "ref_passes": 4,
+      "v1_passes": 5,
+      "v2_passes": 4,
+      "ref_rate": 0.8,
+      "v1_rate": 1.0,
+      "v2_rate": 0.8
+    },
+    "test_repair_and_algorithmic_loop": {
+      "total": 5,
+      "ref_passes": 4,
+      "v1_passes": 5,
+      "v2_passes": 5,
+      "ref_rate": 0.8,
+      "v1_rate": 1.0,
+      "v2_rate": 1.0
+    },
+    "large_file_and_patch_efficiency": {
+      "total": 3,
+      "ref_passes": 3,
+      "v1_passes": 3,
+      "v2_passes": 3,
+      "ref_rate": 1.0,
+      "v1_rate": 1.0,
+      "v2_rate": 1.0
+    },
+    "complex_patch_and_multi_file_debug": {
+      "total": 5,
+      "ref_passes": 4,
+      "v1_passes": 3,
+      "v2_passes": 3,
+      "ref_rate": 0.8,
+      "v1_rate": 0.6,
+      "v2_rate": 0.6
+    },
+    "scientific_and_data_pipeline": {
+      "total": 3,
+      "ref_passes": 2,
+      "v1_passes": 2,
+      "v2_passes": 2,
+      "ref_rate": 0.6667,
+      "v1_rate": 0.6667,
+      "v2_rate": 0.6667
+    },
+    "multimodal_and_reasoning": {
+      "total": 2,
+      "ref_passes": 2,
+      "v1_passes": 2,
+      "v2_passes": 2,
+      "ref_rate": 1.0,
+      "v1_rate": 1.0,
+      "v2_rate": 1.0
+    },
+    "regression_guard_and_storage_cpp": {
+      "total": 3,
+      "ref_passes": 1,
+      "v1_passes": 2,
+      "v2_passes": 2,
+      "ref_rate": 0.3333,
+      "v1_rate": 0.6667,
+      "v2_rate": 0.6667
+    }
+  },
+  "ref_summary": {
+    "label": "ref-codex-sol-ultra-30",
+    "passes": 22,
+    "pass_rate": 0.7333,
+    "tasks_with_subagents": 30,
+    "total_subagents_spawned": 47,
+    "mean_subagents_per_task": 1.57,
+    "max_subagents_in_single_task": 3,
+    "max_delegation_depth": 1,
+    "tasks_with_grandchild_depth_ge_2": [],
+    "median_agent_sec": 135.59,
+    "mean_agent_sec": 210.21,
+    "sum_agent_sec": 6306.41,
+    "p90_agent_sec": 386.56,
+    "total_api_calls": 1547,
+    "root_api_calls": 748,
+    "sub_api_calls": 799,
+    "total_input_tokens_all_threads": 43079767,
+    "total_cached_tokens_all_threads": 41306611,
+    "total_output_tokens_all_threads": 439148,
+    "cache_hit_rate_all_threads": 0.9588,
+    "root_input_tokens": 18275729,
+    "sub_input_tokens": 24804038,
+    "root_output_tokens": 195690,
+    "sub_output_tokens": 243458,
+    "tool_counts_all_threads": {
+      "exec": 782,
+      "send_message": 290,
+      "spawn_agent": 47,
+      "followup_task": 25,
+      "sleep": 7,
+      "wait_agent": 7,
+      "list_agents": 5,
+      "request_user_input_async": 1
+    },
+    "tool_counts_root": {
+      "exec": 373,
+      "send_message": 60,
+      "spawn_agent": 47,
+      "followup_task": 25,
+      "sleep": 5,
+      "list_agents": 2,
+      "request_user_input_async": 1,
+      "wait_agent": 1
+    },
+    "tool_counts_subagents": {
+      "exec": 409,
+      "send_message": 230,
+      "wait_agent": 6,
+      "list_agents": 3,
+      "sleep": 2
+    },
+    "collab_calls_total": 374,
+    "collab_errors_count": 0,
+    "collab_error_rate": 0.0,
+    "collab_errors_detail": [],
+    "exec_errors_count": 3,
+    "fork_turns_dist": {
+      "all": 6,
+      "none": 0,
+      "implicit_all": 41
+    },
+    "final_answers_delivered": 69,
+    "message_envelopes_delivered": 289,
+    "v1_legacy_notices": 0,
+    "nested_codemode_calls": {
+      "exec_command": 789,
+      "write_stdin": 186,
+      "apply_patch": 62,
+      "view_image": 19,
+      "promise_all": 52
+    }
+  },
+  "cand_v1_summary": {
+    "label": "cand-dsh-codex-sol-ultra-30",
+    "wall_clock_sec": 3425.57,
+    "passes": 23,
+    "pass_rate": 0.7667,
+    "exceptions_count": 0,
+    "exported_session_files_total": 30,
+    "tasks_with_subagents": 30,
+    "total_subagents_spawned": 53,
+    "mean_subagents_per_task": 1.77,
+    "max_subagents_in_single_task": 3,
+    "max_delegation_depth": 1,
+    "tasks_with_grandchild_depth_ge_2": [],
+    "median_agent_sec": 172.09,
+    "mean_agent_sec": 272.82,
+    "sum_agent_sec": 8184.63,
+    "p90_agent_sec": 501.73,
+    "total_api_calls": 1224,
+    "root_api_calls": 918,
+    "sub_api_calls": 306,
+    "total_input_tokens_all_threads": 42324812,
+    "total_cached_tokens_all_threads": 40399620,
+    "total_output_tokens_all_threads": 513555,
+    "cache_hit_rate_all_threads": 0.9545,
+    "root_input_tokens": 34759214,
+    "sub_input_tokens": 7565598,
+    "root_output_tokens": 378488,
+    "sub_output_tokens": 135067,
+    "tool_counts_all_threads": {
+      "exec": 738,
+      "send_message": 228,
+      "spawn_agent": 53,
+      "list_agents": 51,
+      "wait_agent": 27,
+      "followup_task": 20,
+      "sleep": 2,
+      "wait": 2
+    },
+    "tool_counts_root": {
+      "exec": 566,
+      "send_message": 131,
+      "spawn_agent": 53,
+      "list_agents": 50,
+      "wait_agent": 23,
+      "followup_task": 20,
+      "sleep": 2,
+      "wait": 2
+    },
+    "tool_counts_subagents": {
+      "exec": 172,
+      "send_message": 97,
+      "wait_agent": 4,
+      "list_agents": 1
+    },
+    "collab_calls_total": 379,
+    "collab_calls_root": 277,
+    "collab_calls_subagents": 102,
+    "collab_errors_count": 0,
+    "collab_errors_root_count": 0,
+    "collab_error_rate": 0.0,
+    "collab_errors_detail": [],
+    "exec_errors_count": 0,
+    "fork_turns_dist": {
+      "all": 53,
+      "none": 0,
+      "implicit_all": 0
+    },
+    "root_recv_message_envelopes": 305,
+    "root_recv_final_answers": 73,
+    "sub_recv_message_envelopes": 39,
+    "sub_recv_final_answers": 0,
+    "final_answers_delivered": 73,
+    "message_envelopes_delivered": 344,
+    "prestep_mid_turn_deliveries_root": 161,
+    "prestep_mid_turn_delivery_ratio_root": 0.4259,
+    "v1_legacy_notices": 0,
+    "wait_agent_outcomes": {
+      "woken": 25,
+      "timed_out": 2
+    },
+    "list_agents_statuses": {
+      "completed": 80,
+      "running": 31,
+      "interrupted": 0,
+      "errored": 0
+    },
+    "nested_codemode_calls": {
+      "exec_command": 885,
+      "write_stdin": 131,
+      "apply_patch": 75,
+      "view_image": 15,
+      "promise_all": 270
+    }
+  },
+  "cand_v2_summary": {
+    "label": "cand-dsh-codex-sol-ultra-v2-30",
+    "wall_clock_sec": 3133.09,
+    "passes": 25,
+    "pass_rate": 0.8333,
+    "exceptions_count": 0,
+    "exported_session_files_total": 84,
+    "tasks_with_subagents": 30,
+    "total_subagents_spawned": 54,
+    "mean_subagents_per_task": 1.8,
+    "max_subagents_in_single_task": 4,
+    "max_delegation_depth": 2,
+    "tasks_with_grandchild_depth_ge_2": [
+      "adaptive-rejection-sampler",
+      "wal-recovery-ordering",
+      "caffe-cifar-10"
+    ],
+    "median_agent_sec": 185.99,
+    "mean_agent_sec": 246.73,
+    "sum_agent_sec": 7401.86,
+    "p90_agent_sec": 455.88,
+    "total_api_calls": 1686,
+    "root_api_calls": 718,
+    "sub_api_calls": 968,
+    "total_input_tokens_all_threads": 57685805,
+    "total_cached_tokens_all_threads": 55041060,
+    "total_output_tokens_all_threads": 805169,
+    "cache_hit_rate_all_threads": 0.9542,
+    "root_input_tokens": 25256998,
+    "sub_input_tokens": 32428807,
+    "root_output_tokens": 352291,
+    "sub_output_tokens": 452878,
+    "tool_counts_all_threads": {
+      "exec": 1064,
+      "send_message": 392,
+      "spawn_agent": 54,
+      "followup_task": 20,
+      "wait_agent": 13,
+      "list_agents": 7,
+      "sleep": 2,
+      "request_user_input_async": 1
+    },
+    "tool_counts_root": {
+      "exec": 471,
+      "send_message": 116,
+      "spawn_agent": 51,
+      "followup_task": 18,
+      "wait_agent": 9,
+      "list_agents": 1,
+      "request_user_input_async": 1,
+      "sleep": 1
+    },
+    "tool_counts_subagents": {
+      "exec": 593,
+      "send_message": 276,
+      "list_agents": 6,
+      "wait_agent": 4,
+      "spawn_agent": 3,
+      "followup_task": 2,
+      "sleep": 1
+    },
+    "collab_calls_total": 486,
+    "collab_calls_root": 195,
+    "collab_calls_subagents": 291,
+    "collab_errors_count": 2,
+    "collab_errors_root_count": 0,
+    "collab_error_rate": 0.0041,
+    "collab_errors_detail": [
+      {
+        "task": "batched-eval-parity",
+        "caller_is_sub": true,
+        "caller_depth": 1,
+        "tool": "send_message",
+        "args": {
+          "target": "/root/model"
+        },
+        "error": "Error: send_message: unknown target agent \"/root/model\""
+      },
+      {
+        "task": "caffe-cifar-10",
+        "caller_is_sub": true,
+        "caller_depth": 1,
+        "tool": "followup_task",
+        "args": {
+          "target": "/root/training_design"
+        },
+        "error": "Error: subagent \"session-cd77aeca-3e76-4883-91bc-bc45960b174f\" belongs to another parent session"
+      }
+    ],
+    "exec_errors_count": 0,
+    "fork_turns_dist": {
+      "all": 54,
+      "none": 0,
+      "implicit_all": 0
+    },
+    "root_recv_message_envelopes": 246,
+    "root_recv_final_answers": 70,
+    "sub_recv_message_envelopes": 136,
+    "sub_recv_final_answers": 5,
+    "final_answers_delivered": 75,
+    "message_envelopes_delivered": 382,
+    "prestep_mid_turn_deliveries_root": 294,
+    "prestep_mid_turn_delivery_ratio_root": 0.9304,
+    "v1_legacy_notices": 0,
+    "wait_agent_outcomes": {
+      "woken": 11,
+      "timed_out": 2
+    },
+    "list_agents_statuses": {
+      "completed": 4,
+      "running": 14,
+      "interrupted": 0,
+      "errored": 0
+    },
+    "nested_codemode_calls": {
+      "exec_command": 1341,
+      "write_stdin": 157,
+      "apply_patch": 120,
+      "view_image": 26,
+      "promise_all": 417
+    }
+  },
+  "per_task": {
+    "hf-model-inference": {
+      "dimension": "daemon_and_interactive_pty",
+      "ref": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 77.15,
+        "rollout_threads_total": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/build_api"
+        ],
+        "total_api_calls": 20,
+        "root_api_calls": 13,
+        "sub_api_calls": 7,
+        "total_input_tokens": 266267,
+        "total_cached_tokens": 252694,
+        "total_output_tokens": 5754,
+        "total_reasoning_tokens": 1402,
+        "root_input_tokens": 189557,
+        "sub_input_tokens": 76710,
+        "root_output_tokens": 3706,
+        "sub_output_tokens": 2048,
+        "tool_counts_all": {
+          "exec": 12,
+          "spawn_agent": 1,
+          "send_message": 3
+        },
+        "tool_counts_root": {
+          "exec": 10,
+          "spawn_agent": 1,
+          "send_message": 1
+        },
+        "tool_counts_sub": {
+          "exec": 2,
+          "send_message": 2
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 3,
+        "nested_calls": {
+          "exec_command": 13,
+          "write_stdin": 5,
+          "apply_patch": 2,
+          "view_image": 0,
+          "promise_all": 4
+        }
+      },
+      "cand_v1": {
+        "passed": false,
+        "reward": 0.0,
+        "exception_type": null,
+        "agent_sec": 97.17,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "build_api"
+        ],
+        "total_api_calls": 25,
+        "root_api_calls": 19,
+        "sub_api_calls": 6,
+        "total_input_tokens": 353160,
+        "total_cached_tokens": 339525,
+        "total_output_tokens": 6983,
+        "root_input_tokens": 283238,
+        "sub_input_tokens": 69922,
+        "root_output_tokens": 4918,
+        "sub_output_tokens": 2065,
+        "tool_counts_all": {
+          "exec": 14,
+          "send_message": 5,
+          "list_agents": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 12,
+          "send_message": 3,
+          "list_agents": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 2,
+          "send_message": 2
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 2,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 1,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 3,
+        "prestep_mid_turn_deliveries_root": 0,
+        "turn_boundary_deliveries_root": 3,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 1,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 14,
+          "write_stdin": 4,
+          "apply_patch": 2,
+          "view_image": 0,
+          "promise_all": 5
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 121.65,
+        "exported_session_files": 3,
+        "unique_sessions_loaded": 3,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "download_model",
+          "review_api"
+        ],
+        "total_api_calls": 32,
+        "root_api_calls": 15,
+        "sub_api_calls": 17,
+        "total_input_tokens": 429063,
+        "total_cached_tokens": 408661,
+        "total_output_tokens": 9580,
+        "root_input_tokens": 220735,
+        "sub_input_tokens": 208328,
+        "root_output_tokens": 5452,
+        "sub_output_tokens": 4128,
+        "tool_counts_all": {
+          "exec": 22,
+          "send_message": 5,
+          "spawn_agent": 2
+        },
+        "tool_counts_root": {
+          "exec": 10,
+          "send_message": 2,
+          "spawn_agent": 2
+        },
+        "tool_counts_sub": {
+          "exec": 12,
+          "send_message": 3
+        },
+        "fork_turns_dist": {
+          "all": 2,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 3,
+        "root_recv_final_answers": 2,
+        "sub_recv_message_envelopes": 1,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 2,
+        "message_envelopes_delivered": 4,
+        "prestep_mid_turn_deliveries_root": 5,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 27,
+          "write_stdin": 9,
+          "apply_patch": 1,
+          "view_image": 0,
+          "promise_all": 12
+        }
+      }
+    },
+    "kv-store-grpc": {
+      "dimension": "daemon_and_interactive_pty",
+      "ref": {
+        "passed": false,
+        "reward": 0.0,
+        "exception_type": null,
+        "agent_sec": 46.95,
+        "rollout_threads_total": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/server_implementation"
+        ],
+        "total_api_calls": 12,
+        "root_api_calls": 8,
+        "sub_api_calls": 4,
+        "total_input_tokens": 158163,
+        "total_cached_tokens": 149693,
+        "total_output_tokens": 3249,
+        "total_reasoning_tokens": 859,
+        "root_input_tokens": 104267,
+        "sub_input_tokens": 53896,
+        "root_output_tokens": 2559,
+        "sub_output_tokens": 690,
+        "tool_counts_all": {
+          "exec": 8,
+          "spawn_agent": 1,
+          "send_message": 1
+        },
+        "tool_counts_root": {
+          "exec": 6,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 2,
+          "send_message": 1
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 1
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 1,
+        "nested_calls": {
+          "exec_command": 11,
+          "write_stdin": 1,
+          "apply_patch": 2,
+          "view_image": 0,
+          "promise_all": 1
+        }
+      },
+      "cand_v1": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 98.05,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 1,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "verify_requirements"
+        ],
+        "total_api_calls": 19,
+        "root_api_calls": 19,
+        "sub_api_calls": 0,
+        "total_input_tokens": 274291,
+        "total_cached_tokens": 265198,
+        "total_output_tokens": 5292,
+        "root_input_tokens": 274291,
+        "sub_input_tokens": 0,
+        "root_output_tokens": 5292,
+        "sub_output_tokens": 0,
+        "tool_counts_all": {
+          "exec": 11,
+          "send_message": 3,
+          "wait_agent": 2,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 11,
+          "send_message": 3,
+          "wait_agent": 2,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {},
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 3,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 0,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 3,
+        "prestep_mid_turn_deliveries_root": 3,
+        "turn_boundary_deliveries_root": 1,
+        "wait_agent_outcomes": {
+          "woken": 2,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 12,
+          "write_stdin": 1,
+          "apply_patch": 2,
+          "view_image": 0,
+          "promise_all": 3
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 68.77,
+        "exported_session_files": 2,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "install_grpc"
+        ],
+        "total_api_calls": 15,
+        "root_api_calls": 10,
+        "sub_api_calls": 5,
+        "total_input_tokens": 181719,
+        "total_cached_tokens": 172408,
+        "total_output_tokens": 4755,
+        "root_input_tokens": 127967,
+        "sub_input_tokens": 53752,
+        "root_output_tokens": 4136,
+        "sub_output_tokens": 619,
+        "tool_counts_all": {
+          "exec": 12,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 8,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 4
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 0,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 0,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 0,
+        "prestep_mid_turn_deliveries_root": 1,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 15,
+          "write_stdin": 1,
+          "apply_patch": 1,
+          "view_image": 0,
+          "promise_all": 4
+        }
+      }
+    },
+    "pypi-server": {
+      "dimension": "daemon_and_interactive_pty",
+      "ref": {
+        "passed": false,
+        "reward": 0.0,
+        "exception_type": null,
+        "agent_sec": 110.93,
+        "rollout_threads_total": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/verify_package"
+        ],
+        "total_api_calls": 29,
+        "root_api_calls": 20,
+        "sub_api_calls": 9,
+        "total_input_tokens": 366900,
+        "total_cached_tokens": 349945,
+        "total_output_tokens": 5362,
+        "total_reasoning_tokens": 1338,
+        "root_input_tokens": 241665,
+        "sub_input_tokens": 125235,
+        "root_output_tokens": 3967,
+        "sub_output_tokens": 1395,
+        "tool_counts_all": {
+          "exec": 13,
+          "spawn_agent": 1,
+          "send_message": 7,
+          "wait_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 10,
+          "spawn_agent": 1,
+          "send_message": 3
+        },
+        "tool_counts_sub": {
+          "send_message": 4,
+          "wait_agent": 1,
+          "exec": 3
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 1
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 7,
+        "nested_calls": {
+          "exec_command": 15,
+          "write_stdin": 2,
+          "apply_patch": 1,
+          "view_image": 0,
+          "promise_all": 5
+        }
+      },
+      "cand_v1": {
+        "passed": false,
+        "reward": 0.0,
+        "exception_type": null,
+        "agent_sec": 112.98,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 1,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "pypi_server"
+        ],
+        "total_api_calls": 19,
+        "root_api_calls": 19,
+        "sub_api_calls": 0,
+        "total_input_tokens": 300275,
+        "total_cached_tokens": 288404,
+        "total_output_tokens": 5391,
+        "root_input_tokens": 300275,
+        "sub_input_tokens": 0,
+        "root_output_tokens": 5391,
+        "sub_output_tokens": 0,
+        "tool_counts_all": {
+          "exec": 11,
+          "send_message": 4,
+          "list_agents": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 11,
+          "send_message": 4,
+          "list_agents": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {},
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 3,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 0,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 3,
+        "prestep_mid_turn_deliveries_root": 0,
+        "turn_boundary_deliveries_root": 4,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 1,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 13,
+          "write_stdin": 2,
+          "apply_patch": 1,
+          "view_image": 0,
+          "promise_all": 4
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 99.43,
+        "exported_session_files": 2,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "pypi_server"
+        ],
+        "total_api_calls": 28,
+        "root_api_calls": 14,
+        "sub_api_calls": 14,
+        "total_input_tokens": 404960,
+        "total_cached_tokens": 384379,
+        "total_output_tokens": 9038,
+        "root_input_tokens": 210460,
+        "sub_input_tokens": 194500,
+        "root_output_tokens": 5547,
+        "sub_output_tokens": 3491,
+        "tool_counts_all": {
+          "exec": 19,
+          "send_message": 6,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 10,
+          "send_message": 2,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 9,
+          "send_message": 4
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 4,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 2,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 6,
+        "prestep_mid_turn_deliveries_root": 5,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 27,
+          "write_stdin": 3,
+          "apply_patch": 3,
+          "view_image": 0,
+          "promise_all": 10
+        }
+      }
+    },
+    "pytorch-model-cli": {
+      "dimension": "multi_file_build_and_cli",
+      "ref": {
+        "passed": false,
+        "reward": 0.0,
+        "exception_type": null,
+        "agent_sec": 133.4,
+        "rollout_threads_total": 3,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/export_weights",
+          "/root/review_inference"
+        ],
+        "total_api_calls": 54,
+        "root_api_calls": 26,
+        "sub_api_calls": 28,
+        "total_input_tokens": 1061258,
+        "total_cached_tokens": 1013353,
+        "total_output_tokens": 12419,
+        "total_reasoning_tokens": 1368,
+        "root_input_tokens": 472071,
+        "sub_input_tokens": 589187,
+        "root_output_tokens": 6096,
+        "sub_output_tokens": 6323,
+        "tool_counts_all": {
+          "exec": 25,
+          "spawn_agent": 2,
+          "send_message": 11,
+          "followup_task": 2,
+          "wait_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 11,
+          "spawn_agent": 2,
+          "send_message": 3,
+          "followup_task": 2,
+          "wait_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 14,
+          "send_message": 8
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 2
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 4,
+        "message_envelopes_delivered": 11,
+        "nested_calls": {
+          "exec_command": 28,
+          "write_stdin": 6,
+          "apply_patch": 2,
+          "view_image": 0,
+          "promise_all": 7
+        }
+      },
+      "cand_v1": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 132.97,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 1,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "inspect_model",
+          "review_inference"
+        ],
+        "total_api_calls": 19,
+        "root_api_calls": 19,
+        "sub_api_calls": 0,
+        "total_input_tokens": 433246,
+        "total_cached_tokens": 406949,
+        "total_output_tokens": 9048,
+        "root_input_tokens": 433246,
+        "sub_input_tokens": 0,
+        "root_output_tokens": 9048,
+        "sub_output_tokens": 0,
+        "tool_counts_all": {
+          "exec": 13,
+          "send_message": 2,
+          "spawn_agent": 2,
+          "wait_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 13,
+          "send_message": 2,
+          "spawn_agent": 2,
+          "wait_agent": 1
+        },
+        "tool_counts_sub": {},
+        "fork_turns_dist": {
+          "all": 2,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 5,
+        "root_recv_final_answers": 2,
+        "sub_recv_message_envelopes": 0,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 2,
+        "message_envelopes_delivered": 5,
+        "prestep_mid_turn_deliveries_root": 7,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 1,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 16,
+          "write_stdin": 3,
+          "apply_patch": 1,
+          "view_image": 1,
+          "promise_all": 8
+        }
+      },
+      "cand_v2": {
+        "passed": false,
+        "reward": 0.0,
+        "exception_type": null,
+        "agent_sec": 199.97,
+        "exported_session_files": 3,
+        "unique_sessions_loaded": 3,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "model_reference",
+          "review_cli"
+        ],
+        "total_api_calls": 57,
+        "root_api_calls": 25,
+        "sub_api_calls": 32,
+        "total_input_tokens": 1401331,
+        "total_cached_tokens": 1333402,
+        "total_output_tokens": 20889,
+        "root_input_tokens": 775215,
+        "sub_input_tokens": 626116,
+        "root_output_tokens": 9386,
+        "sub_output_tokens": 11503,
+        "tool_counts_all": {
+          "exec": 32,
+          "send_message": 15,
+          "spawn_agent": 2,
+          "followup_task": 1,
+          "wait_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 13,
+          "send_message": 6,
+          "spawn_agent": 2,
+          "followup_task": 1,
+          "wait_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 19,
+          "send_message": 9
+        },
+        "fork_turns_dist": {
+          "all": 2,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 9,
+        "root_recv_final_answers": 3,
+        "sub_recv_message_envelopes": 6,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 3,
+        "message_envelopes_delivered": 15,
+        "prestep_mid_turn_deliveries_root": 11,
+        "turn_boundary_deliveries_root": 1,
+        "wait_agent_outcomes": {
+          "woken": 1,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 42,
+          "write_stdin": 5,
+          "apply_patch": 5,
+          "view_image": 0,
+          "promise_all": 13
+        }
+      }
+    },
+    "adaptive-rejection-sampler": {
+      "dimension": "test_repair_and_algorithmic_loop",
+      "ref": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 397.34,
+        "rollout_threads_total": 3,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/review_design",
+          "/root/formal_tests"
+        ],
+        "total_api_calls": 71,
+        "root_api_calls": 29,
+        "sub_api_calls": 42,
+        "total_input_tokens": 1454395,
+        "total_cached_tokens": 1364659,
+        "total_output_tokens": 33050,
+        "total_reasoning_tokens": 15746,
+        "root_input_tokens": 534767,
+        "sub_input_tokens": 919628,
+        "root_output_tokens": 13839,
+        "sub_output_tokens": 19211,
+        "tool_counts_all": {
+          "exec": 30,
+          "spawn_agent": 2,
+          "send_message": 19,
+          "wait_agent": 2
+        },
+        "tool_counts_root": {
+          "exec": 11,
+          "spawn_agent": 2,
+          "send_message": 4
+        },
+        "tool_counts_sub": {
+          "send_message": 15,
+          "exec": 19,
+          "wait_agent": 2
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 2
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 2,
+        "message_envelopes_delivered": 19,
+        "nested_calls": {
+          "exec_command": 28,
+          "write_stdin": 8,
+          "apply_patch": 3,
+          "view_image": 0,
+          "promise_all": 0
+        }
+      },
+      "cand_v1": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 501.73,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 1,
+        "subagent_threads_spawned": 3,
+        "max_depth": 1,
+        "subagent_paths": [
+          "algorithm_review",
+          "formal_tests",
+          "edge_review"
+        ],
+        "total_api_calls": 54,
+        "root_api_calls": 54,
+        "sub_api_calls": 0,
+        "total_input_tokens": 2184699,
+        "total_cached_tokens": 2103257,
+        "total_output_tokens": 25606,
+        "root_input_tokens": 2184699,
+        "sub_input_tokens": 0,
+        "root_output_tokens": 25606,
+        "sub_output_tokens": 0,
+        "tool_counts_all": {
+          "exec": 22,
+          "send_message": 4,
+          "list_agents": 3,
+          "spawn_agent": 3
+        },
+        "tool_counts_root": {
+          "exec": 22,
+          "send_message": 4,
+          "list_agents": 3,
+          "spawn_agent": 3
+        },
+        "tool_counts_sub": {},
+        "fork_turns_dist": {
+          "all": 3,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 19,
+        "root_recv_final_answers": 3,
+        "sub_recv_message_envelopes": 0,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 3,
+        "message_envelopes_delivered": 19,
+        "prestep_mid_turn_deliveries_root": 0,
+        "turn_boundary_deliveries_root": 22,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 6,
+          "running": 3,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 19,
+          "write_stdin": 5,
+          "apply_patch": 6,
+          "view_image": 0,
+          "promise_all": 5
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 604.75,
+        "exported_session_files": 5,
+        "unique_sessions_loaded": 5,
+        "subagent_threads_spawned": 4,
+        "max_depth": 2,
+        "subagent_paths": [
+          "algorithm_review",
+          "formal_tests",
+          "sampler_review",
+          "test_audit"
+        ],
+        "total_api_calls": 114,
+        "root_api_calls": 28,
+        "sub_api_calls": 86,
+        "total_input_tokens": 3212246,
+        "total_cached_tokens": 3066371,
+        "total_output_tokens": 80675,
+        "root_input_tokens": 1053319,
+        "sub_input_tokens": 2158927,
+        "root_output_tokens": 29336,
+        "sub_output_tokens": 51339,
+        "tool_counts_all": {
+          "exec": 65,
+          "send_message": 35,
+          "spawn_agent": 4,
+          "list_agents": 2,
+          "followup_task": 1
+        },
+        "tool_counts_root": {
+          "exec": 18,
+          "send_message": 6,
+          "spawn_agent": 3
+        },
+        "tool_counts_sub": {
+          "exec": 47,
+          "send_message": 29,
+          "list_agents": 2,
+          "followup_task": 1,
+          "spawn_agent": 1
+        },
+        "fork_turns_dist": {
+          "all": 4,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 17,
+        "root_recv_final_answers": 3,
+        "sub_recv_message_envelopes": 18,
+        "sub_recv_final_answers": 2,
+        "final_answers_delivered": 5,
+        "message_envelopes_delivered": 35,
+        "prestep_mid_turn_deliveries_root": 20,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 2,
+          "running": 3,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 58,
+          "write_stdin": 9,
+          "apply_patch": 14,
+          "view_image": 0,
+          "promise_all": 12
+        }
+      }
+    },
+    "gcode-to-text": {
+      "dimension": "large_file_and_patch_efficiency",
+      "ref": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 76.53,
+        "rollout_threads_total": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/decode_independent"
+        ],
+        "total_api_calls": 32,
+        "root_api_calls": 18,
+        "sub_api_calls": 14,
+        "total_input_tokens": 484708,
+        "total_cached_tokens": 458556,
+        "total_output_tokens": 4025,
+        "total_reasoning_tokens": 374,
+        "root_input_tokens": 257385,
+        "sub_input_tokens": 227323,
+        "root_output_tokens": 2548,
+        "sub_output_tokens": 1477,
+        "tool_counts_all": {
+          "exec": 18,
+          "spawn_agent": 1,
+          "send_message": 5
+        },
+        "tool_counts_root": {
+          "exec": 10,
+          "spawn_agent": 1,
+          "send_message": 2
+        },
+        "tool_counts_sub": {
+          "exec": 8,
+          "send_message": 3
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 1
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 5,
+        "nested_calls": {
+          "exec_command": 15,
+          "write_stdin": 3,
+          "apply_patch": 2,
+          "view_image": 3,
+          "promise_all": 1
+        }
+      },
+      "cand_v1": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 77.46,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "decode_text"
+        ],
+        "total_api_calls": 34,
+        "root_api_calls": 20,
+        "sub_api_calls": 14,
+        "total_input_tokens": 612054,
+        "total_cached_tokens": 580301,
+        "total_output_tokens": 6169,
+        "root_input_tokens": 379929,
+        "sub_input_tokens": 232125,
+        "root_output_tokens": 3430,
+        "sub_output_tokens": 2739,
+        "tool_counts_all": {
+          "exec": 24,
+          "send_message": 5,
+          "list_agents": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 13,
+          "send_message": 3,
+          "list_agents": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 11,
+          "send_message": 2
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 2,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 3,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 5,
+        "prestep_mid_turn_deliveries_root": 0,
+        "turn_boundary_deliveries_root": 3,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 1,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 27,
+          "write_stdin": 2,
+          "apply_patch": 2,
+          "view_image": 3,
+          "promise_all": 6
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 76.75,
+        "exported_session_files": 2,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "independent_read"
+        ],
+        "total_api_calls": 27,
+        "root_api_calls": 15,
+        "sub_api_calls": 12,
+        "total_input_tokens": 534437,
+        "total_cached_tokens": 495500,
+        "total_output_tokens": 5431,
+        "root_input_tokens": 319955,
+        "sub_input_tokens": 214482,
+        "root_output_tokens": 3268,
+        "sub_output_tokens": 2163,
+        "tool_counts_all": {
+          "exec": 20,
+          "send_message": 3,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 10,
+          "send_message": 2,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 10,
+          "send_message": 1
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 1,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 2,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 3,
+        "prestep_mid_turn_deliveries_root": 1,
+        "turn_boundary_deliveries_root": 1,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 20,
+          "write_stdin": 2,
+          "apply_patch": 1,
+          "view_image": 5,
+          "promise_all": 4
+        }
+      }
+    },
+    "wal-recovery-ordering": {
+      "dimension": "complex_patch_and_multi_file_debug",
+      "ref": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 194.05,
+        "rollout_threads_total": 3,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/recovery",
+          "/root/review"
+        ],
+        "total_api_calls": 43,
+        "root_api_calls": 22,
+        "sub_api_calls": 21,
+        "total_input_tokens": 736554,
+        "total_cached_tokens": 671955,
+        "total_output_tokens": 18841,
+        "total_reasoning_tokens": 6607,
+        "root_input_tokens": 282730,
+        "sub_input_tokens": 453824,
+        "root_output_tokens": 7870,
+        "sub_output_tokens": 10971,
+        "tool_counts_all": {
+          "exec": 14,
+          "spawn_agent": 2,
+          "send_message": 12,
+          "wait_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 7,
+          "spawn_agent": 2,
+          "send_message": 3
+        },
+        "tool_counts_sub": {
+          "exec": 7,
+          "send_message": 9,
+          "wait_agent": 1
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 2
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 2,
+        "message_envelopes_delivered": 12,
+        "nested_calls": {
+          "exec_command": 17,
+          "write_stdin": 0,
+          "apply_patch": 3,
+          "view_image": 0,
+          "promise_all": 2
+        }
+      },
+      "cand_v1": {
+        "passed": false,
+        "reward": 0.0,
+        "exception_type": null,
+        "agent_sec": 351.05,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 3,
+        "max_depth": 1,
+        "subagent_paths": [
+          "recovery",
+          "concurrency_review",
+          "segments"
+        ],
+        "total_api_calls": 41,
+        "root_api_calls": 24,
+        "sub_api_calls": 17,
+        "total_input_tokens": 1088376,
+        "total_cached_tokens": 986645,
+        "total_output_tokens": 29179,
+        "root_input_tokens": 720730,
+        "sub_input_tokens": 367646,
+        "root_output_tokens": 19966,
+        "sub_output_tokens": 9213,
+        "tool_counts_all": {
+          "exec": 22,
+          "send_message": 9,
+          "spawn_agent": 3,
+          "list_agents": 2,
+          "followup_task": 1
+        },
+        "tool_counts_root": {
+          "exec": 12,
+          "send_message": 4,
+          "spawn_agent": 3,
+          "list_agents": 2,
+          "followup_task": 1
+        },
+        "tool_counts_sub": {
+          "exec": 10,
+          "send_message": 5
+        },
+        "fork_turns_dist": {
+          "all": 3,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 17,
+        "root_recv_final_answers": 4,
+        "sub_recv_message_envelopes": 1,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 4,
+        "message_envelopes_delivered": 18,
+        "prestep_mid_turn_deliveries_root": 0,
+        "turn_boundary_deliveries_root": 21,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 5,
+          "running": 1,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 26,
+          "write_stdin": 0,
+          "apply_patch": 5,
+          "view_image": 0,
+          "promise_all": 7
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 315.33,
+        "exported_session_files": 5,
+        "unique_sessions_loaded": 5,
+        "subagent_threads_spawned": 4,
+        "max_depth": 2,
+        "subagent_paths": [
+          "repair_recovery",
+          "repair_segments",
+          "review_concurrency",
+          "review_prefix"
+        ],
+        "total_api_calls": 80,
+        "root_api_calls": 23,
+        "sub_api_calls": 57,
+        "total_input_tokens": 1821461,
+        "total_cached_tokens": 1719004,
+        "total_output_tokens": 42982,
+        "root_input_tokens": 655831,
+        "sub_input_tokens": 1165630,
+        "root_output_tokens": 17465,
+        "sub_output_tokens": 25517,
+        "tool_counts_all": {
+          "exec": 38,
+          "send_message": 32,
+          "spawn_agent": 4,
+          "list_agents": 1
+        },
+        "tool_counts_root": {
+          "exec": 12,
+          "send_message": 7,
+          "spawn_agent": 3
+        },
+        "tool_counts_sub": {
+          "exec": 26,
+          "send_message": 25,
+          "list_agents": 1,
+          "spawn_agent": 1
+        },
+        "fork_turns_dist": {
+          "all": 4,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 20,
+        "root_recv_final_answers": 3,
+        "sub_recv_message_envelopes": 11,
+        "sub_recv_final_answers": 1,
+        "final_answers_delivered": 4,
+        "message_envelopes_delivered": 31,
+        "prestep_mid_turn_deliveries_root": 23,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 1,
+          "running": 3,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 53,
+          "write_stdin": 1,
+          "apply_patch": 6,
+          "view_image": 0,
+          "promise_all": 17
+        }
+      }
+    },
+    "tune-mjcf": {
+      "dimension": "test_repair_and_algorithmic_loop",
+      "ref": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 164.95,
+        "rollout_threads_total": 4,
+        "subagent_threads_spawned": 3,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/solver_options",
+          "/root/collision_options",
+          "/root/timestep_options"
+        ],
+        "total_api_calls": 81,
+        "root_api_calls": 31,
+        "sub_api_calls": 50,
+        "total_input_tokens": 1272924,
+        "total_cached_tokens": 1231153,
+        "total_output_tokens": 11372,
+        "total_reasoning_tokens": 3082,
+        "root_input_tokens": 571589,
+        "sub_input_tokens": 701335,
+        "root_output_tokens": 3952,
+        "sub_output_tokens": 7420,
+        "tool_counts_all": {
+          "exec": 43,
+          "spawn_agent": 3,
+          "send_message": 16
+        },
+        "tool_counts_root": {
+          "exec": 15,
+          "spawn_agent": 3,
+          "send_message": 5
+        },
+        "tool_counts_sub": {
+          "exec": 28,
+          "send_message": 11
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 3
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 3,
+        "message_envelopes_delivered": 16,
+        "nested_calls": {
+          "exec_command": 31,
+          "write_stdin": 16,
+          "apply_patch": 0,
+          "view_image": 0,
+          "promise_all": 0
+        }
+      },
+      "cand_v1": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 114.68,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "optimization_review"
+        ],
+        "total_api_calls": 25,
+        "root_api_calls": 17,
+        "sub_api_calls": 8,
+        "total_input_tokens": 373821,
+        "total_cached_tokens": 355668,
+        "total_output_tokens": 6977,
+        "root_input_tokens": 267270,
+        "sub_input_tokens": 106551,
+        "root_output_tokens": 4061,
+        "sub_output_tokens": 2916,
+        "tool_counts_all": {
+          "exec": 16,
+          "send_message": 4,
+          "list_agents": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 11,
+          "send_message": 2,
+          "list_agents": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 5,
+          "send_message": 2
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 2,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 1,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 3,
+        "prestep_mid_turn_deliveries_root": 0,
+        "turn_boundary_deliveries_root": 3,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 1,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 21,
+          "write_stdin": 2,
+          "apply_patch": 0,
+          "view_image": 0,
+          "promise_all": 4
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 162.52,
+        "exported_session_files": 3,
+        "unique_sessions_loaded": 3,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "solver_options",
+          "collision_options"
+        ],
+        "total_api_calls": 56,
+        "root_api_calls": 27,
+        "sub_api_calls": 29,
+        "total_input_tokens": 926024,
+        "total_cached_tokens": 890969,
+        "total_output_tokens": 13061,
+        "root_input_tokens": 492705,
+        "sub_input_tokens": 433319,
+        "root_output_tokens": 5892,
+        "sub_output_tokens": 7169,
+        "tool_counts_all": {
+          "exec": 39,
+          "send_message": 10,
+          "spawn_agent": 2,
+          "followup_task": 1
+        },
+        "tool_counts_root": {
+          "exec": 19,
+          "send_message": 4,
+          "spawn_agent": 2,
+          "followup_task": 1
+        },
+        "tool_counts_sub": {
+          "exec": 20,
+          "send_message": 6
+        },
+        "fork_turns_dist": {
+          "all": 2,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 6,
+        "root_recv_final_answers": 3,
+        "sub_recv_message_envelopes": 4,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 3,
+        "message_envelopes_delivered": 10,
+        "prestep_mid_turn_deliveries_root": 9,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 36,
+          "write_stdin": 13,
+          "apply_patch": 0,
+          "view_image": 0,
+          "promise_all": 7
+        }
+      }
+    },
+    "mailman": {
+      "dimension": "daemon_and_interactive_pty",
+      "ref": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 254.27,
+        "rollout_threads_total": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/review_mailman"
+        ],
+        "total_api_calls": 45,
+        "root_api_calls": 29,
+        "sub_api_calls": 16,
+        "total_input_tokens": 1610354,
+        "total_cached_tokens": 1543388,
+        "total_output_tokens": 13019,
+        "total_reasoning_tokens": 4800,
+        "root_input_tokens": 952882,
+        "sub_input_tokens": 657472,
+        "root_output_tokens": 9636,
+        "sub_output_tokens": 3383,
+        "tool_counts_all": {
+          "exec": 27,
+          "spawn_agent": 1,
+          "followup_task": 2,
+          "send_message": 4
+        },
+        "tool_counts_root": {
+          "exec": 18,
+          "spawn_agent": 1,
+          "followup_task": 2
+        },
+        "tool_counts_sub": {
+          "exec": 9,
+          "send_message": 4
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 1
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 3,
+        "message_envelopes_delivered": 4,
+        "nested_calls": {
+          "exec_command": 31,
+          "write_stdin": 5,
+          "apply_patch": 1,
+          "view_image": 0,
+          "promise_all": 4
+        }
+      },
+      "cand_v1": {
+        "passed": false,
+        "reward": 0.0,
+        "exception_type": null,
+        "agent_sec": 454.09,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "mailman_research",
+          "flow_validation"
+        ],
+        "total_api_calls": 78,
+        "root_api_calls": 55,
+        "sub_api_calls": 23,
+        "total_input_tokens": 4546795,
+        "total_cached_tokens": 4300081,
+        "total_output_tokens": 28154,
+        "root_input_tokens": 3370079,
+        "sub_input_tokens": 1176716,
+        "root_output_tokens": 19594,
+        "sub_output_tokens": 8560,
+        "tool_counts_all": {
+          "exec": 54,
+          "send_message": 15,
+          "list_agents": 2,
+          "spawn_agent": 2,
+          "followup_task": 1
+        },
+        "tool_counts_root": {
+          "exec": 40,
+          "send_message": 8,
+          "list_agents": 2,
+          "spawn_agent": 2,
+          "followup_task": 1
+        },
+        "tool_counts_sub": {
+          "exec": 14,
+          "send_message": 7
+        },
+        "fork_turns_dist": {
+          "all": 2,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 18,
+        "root_recv_final_answers": 3,
+        "sub_recv_message_envelopes": 1,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 3,
+        "message_envelopes_delivered": 19,
+        "prestep_mid_turn_deliveries_root": 0,
+        "turn_boundary_deliveries_root": 21,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 3,
+          "running": 1,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 96,
+          "write_stdin": 3,
+          "apply_patch": 1,
+          "view_image": 0,
+          "promise_all": 38
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 290.17,
+        "exported_session_files": 2,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "mailman_settings"
+        ],
+        "total_api_calls": 54,
+        "root_api_calls": 30,
+        "sub_api_calls": 24,
+        "total_input_tokens": 2703832,
+        "total_cached_tokens": 2564726,
+        "total_output_tokens": 25443,
+        "root_input_tokens": 1322592,
+        "sub_input_tokens": 1381240,
+        "root_output_tokens": 15037,
+        "sub_output_tokens": 10406,
+        "tool_counts_all": {
+          "exec": 39,
+          "send_message": 8,
+          "followup_task": 1,
+          "request_user_input_async": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 24,
+          "send_message": 2,
+          "followup_task": 1,
+          "request_user_input_async": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 15,
+          "send_message": 6
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 6,
+        "root_recv_final_answers": 2,
+        "sub_recv_message_envelopes": 2,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 2,
+        "message_envelopes_delivered": 8,
+        "prestep_mid_turn_deliveries_root": 8,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 73,
+          "write_stdin": 6,
+          "apply_patch": 1,
+          "view_image": 0,
+          "promise_all": 32
+        }
+      }
+    },
+    "model-extraction-relu-logits": {
+      "dimension": "test_repair_and_algorithmic_loop",
+      "ref": {
+        "passed": false,
+        "reward": 0.0,
+        "exception_type": "AgentSafetyRefusalError",
+        "agent_sec": 82.01,
+        "rollout_threads_total": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/review_recovery"
+        ],
+        "total_api_calls": 10,
+        "root_api_calls": 6,
+        "sub_api_calls": 4,
+        "total_input_tokens": 103214,
+        "total_cached_tokens": 93414,
+        "total_output_tokens": 3598,
+        "total_reasoning_tokens": 2460,
+        "root_input_tokens": 46207,
+        "sub_input_tokens": 57007,
+        "root_output_tokens": 1488,
+        "sub_output_tokens": 2110,
+        "tool_counts_all": {
+          "exec": 3,
+          "spawn_agent": 1,
+          "send_message": 3
+        },
+        "tool_counts_root": {
+          "exec": 3,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "send_message": 3
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 1
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 0,
+        "message_envelopes_delivered": 2,
+        "nested_calls": {
+          "exec_command": 5,
+          "write_stdin": 0,
+          "apply_patch": 0,
+          "view_image": 0,
+          "promise_all": 0
+        }
+      },
+      "cand_v1": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 415.49,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "recovery_review"
+        ],
+        "total_api_calls": 49,
+        "root_api_calls": 29,
+        "sub_api_calls": 20,
+        "total_input_tokens": 1132775,
+        "total_cached_tokens": 1082253,
+        "total_output_tokens": 28055,
+        "root_input_tokens": 786079,
+        "sub_input_tokens": 346696,
+        "root_output_tokens": 18950,
+        "sub_output_tokens": 9105,
+        "tool_counts_all": {
+          "exec": 22,
+          "send_message": 15,
+          "wait_agent": 4,
+          "list_agents": 2,
+          "followup_task": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 15,
+          "send_message": 5,
+          "wait_agent": 4,
+          "list_agents": 2,
+          "followup_task": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "send_message": 10,
+          "exec": 7
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 10,
+        "root_recv_final_answers": 2,
+        "sub_recv_message_envelopes": 3,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 2,
+        "message_envelopes_delivered": 13,
+        "prestep_mid_turn_deliveries_root": 12,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 4,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 1,
+          "running": 1,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 20,
+          "write_stdin": 7,
+          "apply_patch": 2,
+          "view_image": 0,
+          "promise_all": 7
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 291.74,
+        "exported_session_files": 3,
+        "unique_sessions_loaded": 3,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "recovery_review",
+          "synthetic_validation"
+        ],
+        "total_api_calls": 48,
+        "root_api_calls": 16,
+        "sub_api_calls": 32,
+        "total_input_tokens": 836402,
+        "total_cached_tokens": 788152,
+        "total_output_tokens": 29421,
+        "root_input_tokens": 335769,
+        "sub_input_tokens": 500633,
+        "root_output_tokens": 14902,
+        "sub_output_tokens": 14519,
+        "tool_counts_all": {
+          "exec": 22,
+          "send_message": 19,
+          "spawn_agent": 2,
+          "wait_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 8,
+          "send_message": 4,
+          "spawn_agent": 2
+        },
+        "tool_counts_sub": {
+          "send_message": 15,
+          "exec": 14,
+          "wait_agent": 1
+        },
+        "fork_turns_dist": {
+          "all": 2,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 15,
+        "root_recv_final_answers": 2,
+        "sub_recv_message_envelopes": 4,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 2,
+        "message_envelopes_delivered": 19,
+        "prestep_mid_turn_deliveries_root": 16,
+        "turn_boundary_deliveries_root": 1,
+        "wait_agent_outcomes": {
+          "woken": 1,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 28,
+          "write_stdin": 2,
+          "apply_patch": 1,
+          "view_image": 0,
+          "promise_all": 7
+        }
+      }
+    },
+    "roy-polymorph-cn": {
+      "dimension": "scientific_and_data_pipeline",
+      "ref": {
+        "passed": false,
+        "reward": 0.0,
+        "exception_type": null,
+        "agent_sec": 77.91,
+        "rollout_threads_total": 3,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/independent_model",
+          "/root/color_geometry"
+        ],
+        "total_api_calls": 22,
+        "root_api_calls": 12,
+        "sub_api_calls": 10,
+        "total_input_tokens": 315400,
+        "total_cached_tokens": 294330,
+        "total_output_tokens": 7867,
+        "total_reasoning_tokens": 1570,
+        "root_input_tokens": 151053,
+        "sub_input_tokens": 164347,
+        "root_output_tokens": 3661,
+        "sub_output_tokens": 4206,
+        "tool_counts_all": {
+          "exec": 11,
+          "spawn_agent": 2,
+          "send_message": 4
+        },
+        "tool_counts_root": {
+          "exec": 6,
+          "spawn_agent": 2,
+          "send_message": 1
+        },
+        "tool_counts_sub": {
+          "exec": 5,
+          "send_message": 3
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 2
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 2,
+        "message_envelopes_delivered": 4,
+        "nested_calls": {
+          "exec_command": 11,
+          "write_stdin": 0,
+          "apply_patch": 0,
+          "view_image": 0,
+          "promise_all": 0
+        }
+      },
+      "cand_v1": {
+        "passed": false,
+        "reward": 0.0,
+        "exception_type": null,
+        "agent_sec": 174.19,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 3,
+        "max_depth": 1,
+        "subagent_paths": [
+          "spectral_model",
+          "color_model",
+          "physical_review"
+        ],
+        "total_api_calls": 36,
+        "root_api_calls": 22,
+        "sub_api_calls": 14,
+        "total_input_tokens": 651260,
+        "total_cached_tokens": 619977,
+        "total_output_tokens": 13393,
+        "root_input_tokens": 435771,
+        "sub_input_tokens": 215489,
+        "root_output_tokens": 7731,
+        "sub_output_tokens": 5662,
+        "tool_counts_all": {
+          "exec": 15,
+          "send_message": 11,
+          "spawn_agent": 3,
+          "list_agents": 2,
+          "wait_agent": 2
+        },
+        "tool_counts_root": {
+          "exec": 8,
+          "send_message": 5,
+          "spawn_agent": 3,
+          "list_agents": 2,
+          "wait_agent": 2
+        },
+        "tool_counts_sub": {
+          "exec": 7,
+          "send_message": 6
+        },
+        "fork_turns_dist": {
+          "all": 3,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 12,
+        "root_recv_final_answers": 3,
+        "sub_recv_message_envelopes": 2,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 3,
+        "message_envelopes_delivered": 14,
+        "prestep_mid_turn_deliveries_root": 14,
+        "turn_boundary_deliveries_root": 1,
+        "wait_agent_outcomes": {
+          "woken": 2,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 3,
+          "running": 3,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 21,
+          "write_stdin": 0,
+          "apply_patch": 0,
+          "view_image": 0,
+          "promise_all": 4
+        }
+      },
+      "cand_v2": {
+        "passed": false,
+        "reward": 0.0,
+        "exception_type": null,
+        "agent_sec": 102.3,
+        "exported_session_files": 3,
+        "unique_sessions_loaded": 3,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "spectral_model_check",
+          "color_check"
+        ],
+        "total_api_calls": 29,
+        "root_api_calls": 11,
+        "sub_api_calls": 18,
+        "total_input_tokens": 426083,
+        "total_cached_tokens": 395824,
+        "total_output_tokens": 13265,
+        "root_input_tokens": 173504,
+        "sub_input_tokens": 252579,
+        "root_output_tokens": 5108,
+        "sub_output_tokens": 8157,
+        "tool_counts_all": {
+          "exec": 17,
+          "send_message": 5,
+          "spawn_agent": 2
+        },
+        "tool_counts_root": {
+          "exec": 6,
+          "spawn_agent": 2,
+          "send_message": 1
+        },
+        "tool_counts_sub": {
+          "exec": 11,
+          "send_message": 4
+        },
+        "fork_turns_dist": {
+          "all": 2,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 4,
+        "root_recv_final_answers": 2,
+        "sub_recv_message_envelopes": 1,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 2,
+        "message_envelopes_delivered": 5,
+        "prestep_mid_turn_deliveries_root": 5,
+        "turn_boundary_deliveries_root": 1,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 23,
+          "write_stdin": 0,
+          "apply_patch": 0,
+          "view_image": 0,
+          "promise_all": 4
+        }
+      }
+    },
+    "batched-eval-parity": {
+      "dimension": "complex_patch_and_multi_file_debug",
+      "ref": {
+        "passed": false,
+        "reward": 0.0,
+        "exception_type": null,
+        "agent_sec": 328.82,
+        "rollout_threads_total": 4,
+        "subagent_threads_spawned": 3,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/model_cache",
+          "/root/scoring",
+          "/root/generation"
+        ],
+        "total_api_calls": 127,
+        "root_api_calls": 40,
+        "sub_api_calls": 87,
+        "total_input_tokens": 4212416,
+        "total_cached_tokens": 4058558,
+        "total_output_tokens": 43392,
+        "total_reasoning_tokens": 11390,
+        "root_input_tokens": 995936,
+        "sub_input_tokens": 3216480,
+        "root_output_tokens": 12667,
+        "sub_output_tokens": 30725,
+        "tool_counts_all": {
+          "exec": 46,
+          "spawn_agent": 3,
+          "send_message": 34,
+          "followup_task": 3,
+          "list_agents": 2
+        },
+        "tool_counts_root": {
+          "exec": 14,
+          "spawn_agent": 3,
+          "send_message": 3,
+          "followup_task": 3
+        },
+        "tool_counts_sub": {
+          "list_agents": 2,
+          "exec": 32,
+          "send_message": 31
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 3
+        },
+        "collab_errors": [],
+        "exec_errors": 1,
+        "final_answers_delivered": 6,
+        "message_envelopes_delivered": 34,
+        "nested_calls": {
+          "exec_command": 50,
+          "write_stdin": 0,
+          "apply_patch": 7,
+          "view_image": 0,
+          "promise_all": 2
+        }
+      },
+      "cand_v1": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 538.3,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 1,
+        "subagent_threads_spawned": 3,
+        "max_depth": 1,
+        "subagent_paths": [
+          "generation",
+          "scoring",
+          "metrics"
+        ],
+        "total_api_calls": 54,
+        "root_api_calls": 54,
+        "sub_api_calls": 0,
+        "total_input_tokens": 2615255,
+        "total_cached_tokens": 2462439,
+        "total_output_tokens": 29592,
+        "root_input_tokens": 2615255,
+        "sub_input_tokens": 0,
+        "root_output_tokens": 29592,
+        "sub_output_tokens": 0,
+        "tool_counts_all": {
+          "exec": 33,
+          "send_message": 11,
+          "list_agents": 3,
+          "spawn_agent": 3,
+          "followup_task": 2
+        },
+        "tool_counts_root": {
+          "exec": 33,
+          "send_message": 11,
+          "list_agents": 3,
+          "spawn_agent": 3,
+          "followup_task": 2
+        },
+        "tool_counts_sub": {},
+        "fork_turns_dist": {
+          "all": 3,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 29,
+        "root_recv_final_answers": 5,
+        "sub_recv_message_envelopes": 0,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 5,
+        "message_envelopes_delivered": 29,
+        "prestep_mid_turn_deliveries_root": 0,
+        "turn_boundary_deliveries_root": 34,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 7,
+          "running": 2,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 38,
+          "write_stdin": 0,
+          "apply_patch": 8,
+          "view_image": 0,
+          "promise_all": 10
+        }
+      },
+      "cand_v2": {
+        "passed": false,
+        "reward": 0.0,
+        "exception_type": null,
+        "agent_sec": 381.42,
+        "exported_session_files": 4,
+        "unique_sessions_loaded": 4,
+        "subagent_threads_spawned": 3,
+        "max_depth": 1,
+        "subagent_paths": [
+          "generation",
+          "metrics",
+          "model_cache"
+        ],
+        "total_api_calls": 130,
+        "root_api_calls": 39,
+        "sub_api_calls": 91,
+        "total_input_tokens": 5412783,
+        "total_cached_tokens": 5191390,
+        "total_output_tokens": 77369,
+        "root_input_tokens": 1890532,
+        "sub_input_tokens": 3522251,
+        "root_output_tokens": 21615,
+        "sub_output_tokens": 55754,
+        "tool_counts_all": {
+          "exec": 74,
+          "send_message": 42,
+          "followup_task": 3,
+          "spawn_agent": 3,
+          "list_agents": 1
+        },
+        "tool_counts_root": {
+          "exec": 20,
+          "send_message": 12,
+          "followup_task": 3,
+          "spawn_agent": 3
+        },
+        "tool_counts_sub": {
+          "exec": 54,
+          "send_message": 30,
+          "list_agents": 1
+        },
+        "fork_turns_dist": {
+          "all": 3,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [
+          {
+            "task": "batched-eval-parity",
+            "caller_is_sub": true,
+            "caller_depth": 1,
+            "tool": "send_message",
+            "args": {
+              "target": "/root/model"
+            },
+            "error": "Error: send_message: unknown target agent \"/root/model\""
+          }
+        ],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 25,
+        "root_recv_final_answers": 6,
+        "sub_recv_message_envelopes": 16,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 6,
+        "message_envelopes_delivered": 41,
+        "prestep_mid_turn_deliveries_root": 31,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 3,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 100,
+          "write_stdin": 0,
+          "apply_patch": 18,
+          "view_image": 0,
+          "promise_all": 29
+        }
+      }
+    },
+    "large-scale-text-editing": {
+      "dimension": "large_file_and_patch_efficiency",
+      "ref": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 105.55,
+        "rollout_threads_total": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/macro_review"
+        ],
+        "total_api_calls": 20,
+        "root_api_calls": 15,
+        "sub_api_calls": 5,
+        "total_input_tokens": 248042,
+        "total_cached_tokens": 236338,
+        "total_output_tokens": 4789,
+        "total_reasoning_tokens": 2170,
+        "root_input_tokens": 178977,
+        "sub_input_tokens": 69065,
+        "root_output_tokens": 3225,
+        "sub_output_tokens": 1564,
+        "tool_counts_all": {
+          "exec": 12,
+          "spawn_agent": 1,
+          "send_message": 2
+        },
+        "tool_counts_root": {
+          "exec": 10,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 2,
+          "send_message": 2
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 1
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 2,
+        "nested_calls": {
+          "exec_command": 13,
+          "write_stdin": 4,
+          "apply_patch": 1,
+          "view_image": 0,
+          "promise_all": 1
+        }
+      },
+      "cand_v1": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 168.98,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "macro_review"
+        ],
+        "total_api_calls": 34,
+        "root_api_calls": 20,
+        "sub_api_calls": 14,
+        "total_input_tokens": 510757,
+        "total_cached_tokens": 491513,
+        "total_output_tokens": 11908,
+        "root_input_tokens": 323575,
+        "sub_input_tokens": 187182,
+        "root_output_tokens": 7081,
+        "sub_output_tokens": 4827,
+        "tool_counts_all": {
+          "exec": 20,
+          "send_message": 9,
+          "list_agents": 1,
+          "spawn_agent": 1,
+          "wait_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 12,
+          "send_message": 4,
+          "list_agents": 1,
+          "spawn_agent": 1,
+          "wait_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 8,
+          "send_message": 5
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 5,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 4,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 9,
+        "prestep_mid_turn_deliveries_root": 6,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 1,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 1,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 19,
+          "write_stdin": 5,
+          "apply_patch": 1,
+          "view_image": 0,
+          "promise_all": 4
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 113.43,
+        "exported_session_files": 2,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "macro_review"
+        ],
+        "total_api_calls": 22,
+        "root_api_calls": 16,
+        "sub_api_calls": 6,
+        "total_input_tokens": 295370,
+        "total_cached_tokens": 282314,
+        "total_output_tokens": 7928,
+        "root_input_tokens": 224565,
+        "sub_input_tokens": 70805,
+        "root_output_tokens": 4945,
+        "sub_output_tokens": 2983,
+        "tool_counts_all": {
+          "exec": 14,
+          "send_message": 5,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 12,
+          "send_message": 2,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "send_message": 3,
+          "exec": 2
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 3,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 2,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 5,
+        "prestep_mid_turn_deliveries_root": 4,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 14,
+          "write_stdin": 3,
+          "apply_patch": 1,
+          "view_image": 0,
+          "promise_all": 4
+        }
+      }
+    },
+    "rstan-to-pystan": {
+      "dimension": "multi_file_build_and_cli",
+      "ref": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 375.5,
+        "rollout_threads_total": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/audit_conversion"
+        ],
+        "total_api_calls": 59,
+        "root_api_calls": 39,
+        "sub_api_calls": 20,
+        "total_input_tokens": 1480441,
+        "total_cached_tokens": 1430078,
+        "total_output_tokens": 14133,
+        "total_reasoning_tokens": 5037,
+        "root_input_tokens": 1043023,
+        "sub_input_tokens": 437418,
+        "root_output_tokens": 10464,
+        "sub_output_tokens": 3669,
+        "tool_counts_all": {
+          "exec": 31,
+          "spawn_agent": 1,
+          "send_message": 6,
+          "followup_task": 2,
+          "sleep": 5
+        },
+        "tool_counts_root": {
+          "exec": 21,
+          "spawn_agent": 1,
+          "send_message": 1,
+          "followup_task": 2,
+          "sleep": 5
+        },
+        "tool_counts_sub": {
+          "exec": 10,
+          "send_message": 5
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 1
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 3,
+        "message_envelopes_delivered": 6,
+        "nested_calls": {
+          "exec_command": 38,
+          "write_stdin": 8,
+          "apply_patch": 2,
+          "view_image": 0,
+          "promise_all": 2
+        }
+      },
+      "cand_v1": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 390.73,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "audit_sampling",
+          "review_covariance"
+        ],
+        "total_api_calls": 63,
+        "root_api_calls": 42,
+        "sub_api_calls": 21,
+        "total_input_tokens": 2659390,
+        "total_cached_tokens": 2560441,
+        "total_output_tokens": 21510,
+        "root_input_tokens": 2019994,
+        "sub_input_tokens": 639396,
+        "root_output_tokens": 15271,
+        "sub_output_tokens": 6239,
+        "tool_counts_all": {
+          "exec": 38,
+          "send_message": 9,
+          "list_agents": 4,
+          "followup_task": 2,
+          "sleep": 2,
+          "spawn_agent": 2,
+          "wait": 1
+        },
+        "tool_counts_root": {
+          "exec": 28,
+          "list_agents": 4,
+          "followup_task": 2,
+          "sleep": 2,
+          "spawn_agent": 2,
+          "send_message": 1,
+          "wait": 1
+        },
+        "tool_counts_sub": {
+          "exec": 10,
+          "send_message": 8
+        },
+        "fork_turns_dist": {
+          "all": 2,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 11,
+        "root_recv_final_answers": 4,
+        "sub_recv_message_envelopes": 1,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 4,
+        "message_envelopes_delivered": 12,
+        "prestep_mid_turn_deliveries_root": 0,
+        "turn_boundary_deliveries_root": 15,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 5,
+          "running": 1,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 56,
+          "write_stdin": 11,
+          "apply_patch": 2,
+          "view_image": 0,
+          "promise_all": 22
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 320.53,
+        "exported_session_files": 3,
+        "unique_sessions_loaded": 3,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "audit_conversion",
+          "kernel_performance"
+        ],
+        "total_api_calls": 69,
+        "root_api_calls": 33,
+        "sub_api_calls": 36,
+        "total_input_tokens": 2446381,
+        "total_cached_tokens": 2332975,
+        "total_output_tokens": 27706,
+        "root_input_tokens": 1224394,
+        "sub_input_tokens": 1221987,
+        "root_output_tokens": 14129,
+        "sub_output_tokens": 13577,
+        "tool_counts_all": {
+          "exec": 41,
+          "send_message": 13,
+          "followup_task": 3,
+          "sleep": 2,
+          "spawn_agent": 2,
+          "wait_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 21,
+          "followup_task": 3,
+          "send_message": 3,
+          "spawn_agent": 2,
+          "sleep": 1,
+          "wait_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 20,
+          "send_message": 10,
+          "sleep": 1
+        },
+        "fork_turns_dist": {
+          "all": 2,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 10,
+        "root_recv_final_answers": 5,
+        "sub_recv_message_envelopes": 3,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 5,
+        "message_envelopes_delivered": 13,
+        "prestep_mid_turn_deliveries_root": 14,
+        "turn_boundary_deliveries_root": 1,
+        "wait_agent_outcomes": {
+          "woken": 1,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 73,
+          "write_stdin": 7,
+          "apply_patch": 2,
+          "view_image": 0,
+          "promise_all": 25
+        }
+      }
+    },
+    "cancel-async-tasks": {
+      "dimension": "complex_patch_and_multi_file_debug",
+      "ref": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 64.68,
+        "rollout_threads_total": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/review_cancellation"
+        ],
+        "total_api_calls": 16,
+        "root_api_calls": 10,
+        "sub_api_calls": 6,
+        "total_input_tokens": 140779,
+        "total_cached_tokens": 131984,
+        "total_output_tokens": 3544,
+        "total_reasoning_tokens": 1200,
+        "root_input_tokens": 87298,
+        "sub_input_tokens": 53481,
+        "root_output_tokens": 2649,
+        "sub_output_tokens": 895,
+        "tool_counts_all": {
+          "exec": 5,
+          "spawn_agent": 1,
+          "send_message": 3
+        },
+        "tool_counts_root": {
+          "exec": 4,
+          "spawn_agent": 1,
+          "send_message": 1
+        },
+        "tool_counts_sub": {
+          "exec": 1,
+          "send_message": 2
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 3,
+        "nested_calls": {
+          "exec_command": 6,
+          "write_stdin": 0,
+          "apply_patch": 1,
+          "view_image": 0,
+          "promise_all": 1
+        }
+      },
+      "cand_v1": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 138.68,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "review_cancellation"
+        ],
+        "total_api_calls": 24,
+        "root_api_calls": 14,
+        "sub_api_calls": 10,
+        "total_input_tokens": 351371,
+        "total_cached_tokens": 333276,
+        "total_output_tokens": 11142,
+        "root_input_tokens": 228429,
+        "sub_input_tokens": 122942,
+        "root_output_tokens": 7400,
+        "sub_output_tokens": 3742,
+        "tool_counts_all": {
+          "exec": 9,
+          "send_message": 6,
+          "wait_agent": 2,
+          "followup_task": 1,
+          "list_agents": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 5,
+          "send_message": 2,
+          "wait_agent": 2,
+          "followup_task": 1,
+          "list_agents": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 4,
+          "send_message": 4
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 4,
+        "root_recv_final_answers": 2,
+        "sub_recv_message_envelopes": 0,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 2,
+        "message_envelopes_delivered": 4,
+        "prestep_mid_turn_deliveries_root": 5,
+        "turn_boundary_deliveries_root": 1,
+        "wait_agent_outcomes": {
+          "woken": 2,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 1,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 11,
+          "write_stdin": 0,
+          "apply_patch": 1,
+          "view_image": 0,
+          "promise_all": 2
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 102.32,
+        "exported_session_files": 2,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "review_cancellation"
+        ],
+        "total_api_calls": 22,
+        "root_api_calls": 14,
+        "sub_api_calls": 8,
+        "total_input_tokens": 319743,
+        "total_cached_tokens": 302834,
+        "total_output_tokens": 9212,
+        "root_input_tokens": 219892,
+        "sub_input_tokens": 99851,
+        "root_output_tokens": 5355,
+        "sub_output_tokens": 3857,
+        "tool_counts_all": {
+          "exec": 10,
+          "send_message": 6,
+          "list_agents": 1,
+          "spawn_agent": 1,
+          "wait_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 6,
+          "send_message": 4,
+          "list_agents": 1,
+          "spawn_agent": 1,
+          "wait_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 4,
+          "send_message": 2
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 2,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 4,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 6,
+        "prestep_mid_turn_deliveries_root": 3,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 1,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 1,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 11,
+          "write_stdin": 0,
+          "apply_patch": 2,
+          "view_image": 0,
+          "promise_all": 3
+        }
+      }
+    },
+    "sqlite-with-gcov": {
+      "dimension": "multi_file_build_and_cli",
+      "ref": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 95.13,
+        "rollout_threads_total": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/review_build"
+        ],
+        "total_api_calls": 31,
+        "root_api_calls": 21,
+        "sub_api_calls": 10,
+        "total_input_tokens": 662937,
+        "total_cached_tokens": 621198,
+        "total_output_tokens": 4324,
+        "total_reasoning_tokens": 784,
+        "root_input_tokens": 438627,
+        "sub_input_tokens": 224310,
+        "root_output_tokens": 2641,
+        "sub_output_tokens": 1683,
+        "tool_counts_all": {
+          "exec": 20,
+          "spawn_agent": 1,
+          "followup_task": 1,
+          "send_message": 3
+        },
+        "tool_counts_root": {
+          "exec": 15,
+          "spawn_agent": 1,
+          "followup_task": 1
+        },
+        "tool_counts_sub": {
+          "exec": 5,
+          "send_message": 3
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 1
+        },
+        "collab_errors": [],
+        "exec_errors": 1,
+        "final_answers_delivered": 2,
+        "message_envelopes_delivered": 3,
+        "nested_calls": {
+          "exec_command": 20,
+          "write_stdin": 5,
+          "apply_patch": 0,
+          "view_image": 0,
+          "promise_all": 2
+        }
+      },
+      "cand_v1": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 126.77,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "inspect_path"
+        ],
+        "total_api_calls": 26,
+        "root_api_calls": 21,
+        "sub_api_calls": 5,
+        "total_input_tokens": 608113,
+        "total_cached_tokens": 577247,
+        "total_output_tokens": 5809,
+        "root_input_tokens": 551101,
+        "sub_input_tokens": 57012,
+        "root_output_tokens": 4522,
+        "sub_output_tokens": 1287,
+        "tool_counts_all": {
+          "exec": 18,
+          "send_message": 3,
+          "list_agents": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 15,
+          "send_message": 2,
+          "list_agents": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 3,
+          "send_message": 1
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 1,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 0,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 1,
+        "prestep_mid_turn_deliveries_root": 0,
+        "turn_boundary_deliveries_root": 2,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 1,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 23,
+          "write_stdin": 6,
+          "apply_patch": 0,
+          "view_image": 0,
+          "promise_all": 11
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 119.91,
+        "exported_session_files": 2,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "build_guidance"
+        ],
+        "total_api_calls": 28,
+        "root_api_calls": 17,
+        "sub_api_calls": 11,
+        "total_input_tokens": 839804,
+        "total_cached_tokens": 763789,
+        "total_output_tokens": 7007,
+        "root_input_tokens": 451427,
+        "sub_input_tokens": 388377,
+        "root_output_tokens": 4410,
+        "sub_output_tokens": 2597,
+        "tool_counts_all": {
+          "exec": 21,
+          "send_message": 4,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 14,
+          "send_message": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 7,
+          "send_message": 3
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 3,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 1,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 4,
+        "prestep_mid_turn_deliveries_root": 4,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 34,
+          "write_stdin": 6,
+          "apply_patch": 0,
+          "view_image": 0,
+          "promise_all": 16
+        }
+      }
+    },
+    "mteb-leaderboard": {
+      "dimension": "scientific_and_data_pipeline",
+      "ref": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 160.52,
+        "rollout_threads_total": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/verify_leaderboard"
+        ],
+        "total_api_calls": 65,
+        "root_api_calls": 31,
+        "sub_api_calls": 34,
+        "total_input_tokens": 4053565,
+        "total_cached_tokens": 3873276,
+        "total_output_tokens": 14562,
+        "total_reasoning_tokens": 2571,
+        "root_input_tokens": 1419359,
+        "sub_input_tokens": 2634206,
+        "root_output_tokens": 7937,
+        "sub_output_tokens": 6625,
+        "tool_counts_all": {
+          "exec": 50,
+          "spawn_agent": 1,
+          "send_message": 8
+        },
+        "tool_counts_root": {
+          "exec": 24,
+          "spawn_agent": 1,
+          "send_message": 3
+        },
+        "tool_counts_sub": {
+          "exec": 26,
+          "send_message": 5
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 8,
+        "nested_calls": {
+          "exec_command": 50,
+          "write_stdin": 1,
+          "apply_patch": 0,
+          "view_image": 0,
+          "promise_all": 0
+        }
+      },
+      "cand_v1": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 350.22,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 1,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "verify_leaderboard"
+        ],
+        "total_api_calls": 53,
+        "root_api_calls": 53,
+        "sub_api_calls": 0,
+        "total_input_tokens": 3052070,
+        "total_cached_tokens": 2971597,
+        "total_output_tokens": 14317,
+        "root_input_tokens": 3052070,
+        "sub_input_tokens": 0,
+        "root_output_tokens": 14317,
+        "sub_output_tokens": 0,
+        "tool_counts_all": {
+          "exec": 43,
+          "send_message": 6,
+          "list_agents": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 43,
+          "send_message": 6,
+          "list_agents": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {},
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 10,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 0,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 10,
+        "prestep_mid_turn_deliveries_root": 0,
+        "turn_boundary_deliveries_root": 11,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 1,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 50,
+          "write_stdin": 5,
+          "apply_patch": 0,
+          "view_image": 0,
+          "promise_all": 5
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 180.59,
+        "exported_session_files": 2,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "verify_leaderboard"
+        ],
+        "total_api_calls": 69,
+        "root_api_calls": 33,
+        "sub_api_calls": 36,
+        "total_input_tokens": 4024018,
+        "total_cached_tokens": 3839776,
+        "total_output_tokens": 17247,
+        "root_input_tokens": 1837816,
+        "sub_input_tokens": 2186202,
+        "root_output_tokens": 9976,
+        "sub_output_tokens": 7271,
+        "tool_counts_all": {
+          "exec": 56,
+          "send_message": 8,
+          "spawn_agent": 1,
+          "wait_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 25,
+          "send_message": 4,
+          "spawn_agent": 1,
+          "wait_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 31,
+          "send_message": 4
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 4,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 4,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 8,
+        "prestep_mid_turn_deliveries_root": 4,
+        "turn_boundary_deliveries_root": 1,
+        "wait_agent_outcomes": {
+          "woken": 1,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 71,
+          "write_stdin": 1,
+          "apply_patch": 0,
+          "view_image": 0,
+          "promise_all": 14
+        }
+      }
+    },
+    "caffe-cifar-10": {
+      "dimension": "multi_file_build_and_cli",
+      "ref": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 660.1,
+        "rollout_threads_total": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/training_plan"
+        ],
+        "total_api_calls": 70,
+        "root_api_calls": 47,
+        "sub_api_calls": 23,
+        "total_input_tokens": 3833361,
+        "total_cached_tokens": 3700170,
+        "total_output_tokens": 28787,
+        "total_reasoning_tokens": 9169,
+        "root_input_tokens": 3299261,
+        "sub_input_tokens": 534100,
+        "root_output_tokens": 15906,
+        "sub_output_tokens": 12881,
+        "tool_counts_all": {
+          "exec": 54,
+          "spawn_agent": 1,
+          "send_message": 7,
+          "followup_task": 2
+        },
+        "tool_counts_root": {
+          "exec": 41,
+          "spawn_agent": 1,
+          "send_message": 2,
+          "followup_task": 2
+        },
+        "tool_counts_sub": {
+          "exec": 13,
+          "send_message": 5
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 1
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 7,
+        "nested_calls": {
+          "exec_command": 55,
+          "write_stdin": 28,
+          "apply_patch": 7,
+          "view_image": 0,
+          "promise_all": 8
+        }
+      },
+      "cand_v1": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 386.48,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "training_review",
+          "verification_review"
+        ],
+        "total_api_calls": 67,
+        "root_api_calls": 52,
+        "sub_api_calls": 15,
+        "total_input_tokens": 3133330,
+        "total_cached_tokens": 3004739,
+        "total_output_tokens": 26583,
+        "root_input_tokens": 2636633,
+        "sub_input_tokens": 496697,
+        "root_output_tokens": 15960,
+        "sub_output_tokens": 10623,
+        "tool_counts_all": {
+          "exec": 48,
+          "send_message": 9,
+          "list_agents": 3,
+          "spawn_agent": 2,
+          "followup_task": 1
+        },
+        "tool_counts_root": {
+          "exec": 39,
+          "send_message": 5,
+          "list_agents": 3,
+          "spawn_agent": 2,
+          "followup_task": 1
+        },
+        "tool_counts_sub": {
+          "exec": 9,
+          "send_message": 4
+        },
+        "fork_turns_dist": {
+          "all": 2,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 9,
+        "root_recv_final_answers": 3,
+        "sub_recv_message_envelopes": 0,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 3,
+        "message_envelopes_delivered": 9,
+        "prestep_mid_turn_deliveries_root": 0,
+        "turn_boundary_deliveries_root": 12,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 5,
+          "running": 1,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 63,
+          "write_stdin": 15,
+          "apply_patch": 9,
+          "view_image": 0,
+          "promise_all": 21
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 455.88,
+        "exported_session_files": 4,
+        "unique_sessions_loaded": 4,
+        "subagent_threads_spawned": 3,
+        "max_depth": 2,
+        "subagent_paths": [
+          "training_design",
+          "build_audit",
+          "training_note"
+        ],
+        "total_api_calls": 145,
+        "root_api_calls": 59,
+        "sub_api_calls": 86,
+        "total_input_tokens": 9827871,
+        "total_cached_tokens": 9419756,
+        "total_output_tokens": 67065,
+        "root_input_tokens": 3881448,
+        "sub_input_tokens": 5946423,
+        "root_output_tokens": 17277,
+        "sub_output_tokens": 49788,
+        "tool_counts_all": {
+          "exec": 92,
+          "send_message": 31,
+          "followup_task": 3,
+          "spawn_agent": 3,
+          "list_agents": 2
+        },
+        "tool_counts_root": {
+          "exec": 40,
+          "send_message": 9,
+          "followup_task": 2,
+          "spawn_agent": 2
+        },
+        "tool_counts_sub": {
+          "exec": 52,
+          "send_message": 22,
+          "list_agents": 2,
+          "followup_task": 1,
+          "spawn_agent": 1
+        },
+        "fork_turns_dist": {
+          "all": 3,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [
+          {
+            "task": "caffe-cifar-10",
+            "caller_is_sub": true,
+            "caller_depth": 1,
+            "tool": "followup_task",
+            "args": {
+              "target": "/root/training_design"
+            },
+            "error": "Error: subagent \"session-cd77aeca-3e76-4883-91bc-bc45960b174f\" belongs to another parent session"
+          }
+        ],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 14,
+        "root_recv_final_answers": 5,
+        "sub_recv_message_envelopes": 13,
+        "sub_recv_final_answers": 2,
+        "final_answers_delivered": 7,
+        "message_envelopes_delivered": 27,
+        "prestep_mid_turn_deliveries_root": 14,
+        "turn_boundary_deliveries_root": 5,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 1,
+          "running": 4,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 138,
+          "write_stdin": 15,
+          "apply_patch": 16,
+          "view_image": 0,
+          "promise_all": 51
+        }
+      }
+    },
+    "sam-cell-seg": {
+      "dimension": "scientific_and_data_pipeline",
+      "ref": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 386.56,
+        "rollout_threads_total": 3,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/geometry_review",
+          "/root/sam_api_review"
+        ],
+        "total_api_calls": 76,
+        "root_api_calls": 38,
+        "sub_api_calls": 38,
+        "total_input_tokens": 1510118,
+        "total_cached_tokens": 1432729,
+        "total_output_tokens": 27236,
+        "total_reasoning_tokens": 10539,
+        "root_input_tokens": 749764,
+        "sub_input_tokens": 760354,
+        "root_output_tokens": 15419,
+        "sub_output_tokens": 11817,
+        "tool_counts_all": {
+          "exec": 37,
+          "spawn_agent": 2,
+          "send_message": 14,
+          "request_user_input_async": 1,
+          "followup_task": 3
+        },
+        "tool_counts_root": {
+          "exec": 19,
+          "spawn_agent": 2,
+          "send_message": 1,
+          "request_user_input_async": 1,
+          "followup_task": 3
+        },
+        "tool_counts_sub": {
+          "exec": 18,
+          "send_message": 13
+        },
+        "fork_turns_dist": {
+          "all": 2,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 5,
+        "message_envelopes_delivered": 14,
+        "nested_calls": {
+          "exec_command": 40,
+          "write_stdin": 10,
+          "apply_patch": 3,
+          "view_image": 1,
+          "promise_all": 3
+        }
+      },
+      "cand_v1": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 584.18,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 3,
+        "max_depth": 1,
+        "subagent_paths": [
+          "geometry_review",
+          "sam_review",
+          "geometry_tests"
+        ],
+        "total_api_calls": 65,
+        "root_api_calls": 48,
+        "sub_api_calls": 17,
+        "total_input_tokens": 2665760,
+        "total_cached_tokens": 2506365,
+        "total_output_tokens": 35021,
+        "root_input_tokens": 2142766,
+        "sub_input_tokens": 522994,
+        "root_output_tokens": 27136,
+        "sub_output_tokens": 7885,
+        "tool_counts_all": {
+          "exec": 43,
+          "send_message": 8,
+          "list_agents": 4,
+          "followup_task": 3,
+          "spawn_agent": 3
+        },
+        "tool_counts_root": {
+          "exec": 33,
+          "list_agents": 4,
+          "followup_task": 3,
+          "send_message": 3,
+          "spawn_agent": 3
+        },
+        "tool_counts_sub": {
+          "exec": 10,
+          "send_message": 5
+        },
+        "fork_turns_dist": {
+          "all": 3,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 16,
+        "root_recv_final_answers": 6,
+        "sub_recv_message_envelopes": 0,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 6,
+        "message_envelopes_delivered": 16,
+        "prestep_mid_turn_deliveries_root": 0,
+        "turn_boundary_deliveries_root": 22,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 10,
+          "running": 1,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 55,
+          "write_stdin": 17,
+          "apply_patch": 4,
+          "view_image": 3,
+          "promise_all": 24
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 466.61,
+        "exported_session_files": 4,
+        "unique_sessions_loaded": 4,
+        "subagent_threads_spawned": 3,
+        "max_depth": 1,
+        "subagent_paths": [
+          "geometry_review",
+          "sam_review",
+          "script_review"
+        ],
+        "total_api_calls": 69,
+        "root_api_calls": 32,
+        "sub_api_calls": 37,
+        "total_input_tokens": 1823747,
+        "total_cached_tokens": 1720094,
+        "total_output_tokens": 42568,
+        "root_input_tokens": 999174,
+        "sub_input_tokens": 824573,
+        "root_output_tokens": 24440,
+        "sub_output_tokens": 18128,
+        "tool_counts_all": {
+          "exec": 44,
+          "send_message": 18,
+          "spawn_agent": 3
+        },
+        "tool_counts_root": {
+          "exec": 24,
+          "send_message": 4,
+          "spawn_agent": 3
+        },
+        "tool_counts_sub": {
+          "exec": 20,
+          "send_message": 14
+        },
+        "fork_turns_dist": {
+          "all": 3,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 14,
+        "root_recv_final_answers": 3,
+        "sub_recv_message_envelopes": 4,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 3,
+        "message_envelopes_delivered": 18,
+        "prestep_mid_turn_deliveries_root": 17,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 52,
+          "write_stdin": 12,
+          "apply_patch": 3,
+          "view_image": 3,
+          "promise_all": 18
+        }
+      }
+    },
+    "schemelike-metacircular-eval": {
+      "dimension": "complex_patch_and_multi_file_debug",
+      "ref": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 968.86,
+        "rollout_threads_total": 4,
+        "subagent_threads_spawned": 3,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/semantics",
+          "/root/test_harness",
+          "/root/compile_prototype"
+        ],
+        "total_api_calls": 259,
+        "root_api_calls": 86,
+        "sub_api_calls": 173,
+        "total_input_tokens": 10898692,
+        "total_cached_tokens": 10647937,
+        "total_output_tokens": 72587,
+        "total_reasoning_tokens": 35360,
+        "root_input_tokens": 2987869,
+        "sub_input_tokens": 7910823,
+        "root_output_tokens": 16219,
+        "sub_output_tokens": 56368,
+        "tool_counts_all": {
+          "exec": 129,
+          "spawn_agent": 3,
+          "followup_task": 2,
+          "send_message": 58,
+          "list_agents": 2,
+          "sleep": 2,
+          "wait_agent": 2
+        },
+        "tool_counts_root": {
+          "exec": 26,
+          "spawn_agent": 3,
+          "followup_task": 2,
+          "send_message": 14,
+          "list_agents": 1
+        },
+        "tool_counts_sub": {
+          "exec": 103,
+          "send_message": 44,
+          "sleep": 2,
+          "list_agents": 1,
+          "wait_agent": 2
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 3
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 5,
+        "message_envelopes_delivered": 58,
+        "nested_calls": {
+          "exec_command": 113,
+          "write_stdin": 61,
+          "apply_patch": 7,
+          "view_image": 0,
+          "promise_all": 2
+        }
+      },
+      "cand_v1": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 1018.12,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 3,
+        "max_depth": 1,
+        "subagent_paths": [
+          "semantics_review",
+          "test_harness",
+          "reader_design"
+        ],
+        "total_api_calls": 127,
+        "root_api_calls": 78,
+        "sub_api_calls": 49,
+        "total_input_tokens": 6689428,
+        "total_cached_tokens": 6486373,
+        "total_output_tokens": 70695,
+        "root_input_tokens": 4991893,
+        "sub_input_tokens": 1697535,
+        "root_output_tokens": 44179,
+        "sub_output_tokens": 26516,
+        "tool_counts_all": {
+          "exec": 82,
+          "send_message": 29,
+          "followup_task": 4,
+          "wait_agent": 4,
+          "spawn_agent": 3,
+          "list_agents": 2
+        },
+        "tool_counts_root": {
+          "exec": 50,
+          "send_message": 14,
+          "followup_task": 4,
+          "wait_agent": 4,
+          "spawn_agent": 3,
+          "list_agents": 2
+        },
+        "tool_counts_sub": {
+          "exec": 32,
+          "send_message": 15
+        },
+        "fork_turns_dist": {
+          "all": 3,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 56,
+        "root_recv_final_answers": 7,
+        "sub_recv_message_envelopes": 4,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 7,
+        "message_envelopes_delivered": 60,
+        "prestep_mid_turn_deliveries_root": 63,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 4,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 3,
+          "running": 3,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 91,
+          "write_stdin": 19,
+          "apply_patch": 2,
+          "view_image": 0,
+          "promise_all": 24
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 954.45,
+        "exported_session_files": 3,
+        "unique_sessions_loaded": 3,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "semantics_audit",
+          "test_harness"
+        ],
+        "total_api_calls": 167,
+        "root_api_calls": 61,
+        "sub_api_calls": 106,
+        "total_input_tokens": 9105364,
+        "total_cached_tokens": 8897122,
+        "total_output_tokens": 96576,
+        "root_input_tokens": 3436541,
+        "sub_input_tokens": 5668823,
+        "root_output_tokens": 39002,
+        "sub_output_tokens": 57574,
+        "tool_counts_all": {
+          "exec": 109,
+          "send_message": 40,
+          "wait_agent": 6,
+          "followup_task": 3,
+          "spawn_agent": 2
+        },
+        "tool_counts_root": {
+          "exec": 40,
+          "send_message": 11,
+          "followup_task": 3,
+          "wait_agent": 3,
+          "spawn_agent": 2
+        },
+        "tool_counts_sub": {
+          "exec": 69,
+          "send_message": 29,
+          "wait_agent": 3
+        },
+        "fork_turns_dist": {
+          "all": 2,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 29,
+        "root_recv_final_answers": 5,
+        "sub_recv_message_envelopes": 11,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 5,
+        "message_envelopes_delivered": 40,
+        "prestep_mid_turn_deliveries_root": 33,
+        "turn_boundary_deliveries_root": 1,
+        "wait_agent_outcomes": {
+          "woken": 4,
+          "timed_out": 2
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 111,
+          "write_stdin": 36,
+          "apply_patch": 17,
+          "view_image": 0,
+          "promise_all": 36
+        }
+      }
+    },
+    "regex-log": {
+      "dimension": "large_file_and_patch_efficiency",
+      "ref": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 78.25,
+        "rollout_threads_total": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/review_regex"
+        ],
+        "total_api_calls": 11,
+        "root_api_calls": 9,
+        "sub_api_calls": 2,
+        "total_input_tokens": 124477,
+        "total_cached_tokens": 112703,
+        "total_output_tokens": 5297,
+        "total_reasoning_tokens": 1242,
+        "root_input_tokens": 99428,
+        "sub_input_tokens": 25049,
+        "root_output_tokens": 3875,
+        "sub_output_tokens": 1422,
+        "tool_counts_all": {
+          "spawn_agent": 1,
+          "exec": 5,
+          "send_message": 1
+        },
+        "tool_counts_root": {
+          "spawn_agent": 1,
+          "exec": 5
+        },
+        "tool_counts_sub": {
+          "send_message": 1
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 1,
+        "nested_calls": {
+          "exec_command": 5,
+          "write_stdin": 0,
+          "apply_patch": 1,
+          "view_image": 0,
+          "promise_all": 0
+        }
+      },
+      "cand_v1": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 83.19,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 1,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "review_regex"
+        ],
+        "total_api_calls": 12,
+        "root_api_calls": 12,
+        "sub_api_calls": 0,
+        "total_input_tokens": 167168,
+        "total_cached_tokens": 158142,
+        "total_output_tokens": 4735,
+        "root_input_tokens": 167168,
+        "sub_input_tokens": 0,
+        "root_output_tokens": 4735,
+        "sub_output_tokens": 0,
+        "tool_counts_all": {
+          "exec": 8,
+          "send_message": 1,
+          "spawn_agent": 1,
+          "wait_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 8,
+          "send_message": 1,
+          "spawn_agent": 1,
+          "wait_agent": 1
+        },
+        "tool_counts_sub": {},
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 3,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 0,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 3,
+        "prestep_mid_turn_deliveries_root": 4,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 1,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 7,
+          "write_stdin": 0,
+          "apply_patch": 1,
+          "view_image": 0,
+          "promise_all": 1
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 99.64,
+        "exported_session_files": 2,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "regex_review"
+        ],
+        "total_api_calls": 15,
+        "root_api_calls": 10,
+        "sub_api_calls": 5,
+        "total_input_tokens": 191788,
+        "total_cached_tokens": 177676,
+        "total_output_tokens": 10516,
+        "root_input_tokens": 130846,
+        "sub_input_tokens": 60942,
+        "root_output_tokens": 6333,
+        "sub_output_tokens": 4183,
+        "tool_counts_all": {
+          "exec": 9,
+          "send_message": 3,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 7,
+          "send_message": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 2,
+          "send_message": 2
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 2,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 1,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 3,
+        "prestep_mid_turn_deliveries_root": 3,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 10,
+          "write_stdin": 0,
+          "apply_patch": 1,
+          "view_image": 0,
+          "promise_all": 2
+        }
+      }
+    },
+    "path-tracing-reverse": {
+      "dimension": "multi_file_build_and_cli",
+      "ref": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 106.55,
+        "rollout_threads_total": 4,
+        "subagent_threads_spawned": 3,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/behavior",
+          "/root/intersections",
+          "/root/trace"
+        ],
+        "total_api_calls": 43,
+        "root_api_calls": 20,
+        "sub_api_calls": 23,
+        "total_input_tokens": 1400969,
+        "total_cached_tokens": 1303123,
+        "total_output_tokens": 8744,
+        "total_reasoning_tokens": 2142,
+        "root_input_tokens": 432235,
+        "sub_input_tokens": 968734,
+        "root_output_tokens": 3463,
+        "sub_output_tokens": 5281,
+        "tool_counts_all": {
+          "exec": 20,
+          "spawn_agent": 3,
+          "send_message": 9
+        },
+        "tool_counts_root": {
+          "exec": 8,
+          "spawn_agent": 3,
+          "send_message": 1
+        },
+        "tool_counts_sub": {
+          "exec": 12,
+          "send_message": 8
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 3
+        },
+        "collab_errors": [],
+        "exec_errors": 1,
+        "final_answers_delivered": 3,
+        "message_envelopes_delivered": 9,
+        "nested_calls": {
+          "exec_command": 24,
+          "write_stdin": 0,
+          "apply_patch": 2,
+          "view_image": 0,
+          "promise_all": 0
+        }
+      },
+      "cand_v1": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 111.14,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 1,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "trace",
+          "io"
+        ],
+        "total_api_calls": 23,
+        "root_api_calls": 23,
+        "sub_api_calls": 0,
+        "total_input_tokens": 993356,
+        "total_cached_tokens": 942471,
+        "total_output_tokens": 5036,
+        "root_input_tokens": 993356,
+        "sub_input_tokens": 0,
+        "root_output_tokens": 5036,
+        "sub_output_tokens": 0,
+        "tool_counts_all": {
+          "exec": 15,
+          "send_message": 3,
+          "spawn_agent": 2,
+          "list_agents": 1
+        },
+        "tool_counts_root": {
+          "exec": 15,
+          "send_message": 3,
+          "spawn_agent": 2,
+          "list_agents": 1
+        },
+        "tool_counts_sub": {},
+        "fork_turns_dist": {
+          "all": 2,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 9,
+        "root_recv_final_answers": 2,
+        "sub_recv_message_envelopes": 0,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 2,
+        "message_envelopes_delivered": 9,
+        "prestep_mid_turn_deliveries_root": 0,
+        "turn_boundary_deliveries_root": 11,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 2,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 18,
+          "write_stdin": 0,
+          "apply_patch": 2,
+          "view_image": 0,
+          "promise_all": 5
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 114.83,
+        "exported_session_files": 3,
+        "unique_sessions_loaded": 3,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "raytrace",
+          "output_math"
+        ],
+        "total_api_calls": 40,
+        "root_api_calls": 19,
+        "sub_api_calls": 21,
+        "total_input_tokens": 1597831,
+        "total_cached_tokens": 1463086,
+        "total_output_tokens": 13974,
+        "root_input_tokens": 752396,
+        "sub_input_tokens": 845435,
+        "root_output_tokens": 5559,
+        "sub_output_tokens": 8415,
+        "tool_counts_all": {
+          "exec": 28,
+          "send_message": 7,
+          "spawn_agent": 2
+        },
+        "tool_counts_root": {
+          "exec": 15,
+          "spawn_agent": 2,
+          "send_message": 1
+        },
+        "tool_counts_sub": {
+          "exec": 13,
+          "send_message": 6
+        },
+        "fork_turns_dist": {
+          "all": 2,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 6,
+        "root_recv_final_answers": 2,
+        "sub_recv_message_envelopes": 1,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 2,
+        "message_envelopes_delivered": 7,
+        "prestep_mid_turn_deliveries_root": 8,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 47,
+          "write_stdin": 0,
+          "apply_patch": 1,
+          "view_image": 0,
+          "promise_all": 14
+        }
+      }
+    },
+    "dna-assembly": {
+      "dimension": "test_repair_and_algorithmic_loop",
+      "ref": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 212.51,
+        "rollout_threads_total": 3,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/assembly_audit",
+          "/root/neb_requirements"
+        ],
+        "total_api_calls": 62,
+        "root_api_calls": 25,
+        "sub_api_calls": 37,
+        "total_input_tokens": 1201330,
+        "total_cached_tokens": 1134837,
+        "total_output_tokens": 15508,
+        "total_reasoning_tokens": 4871,
+        "root_input_tokens": 503492,
+        "sub_input_tokens": 697838,
+        "root_output_tokens": 7166,
+        "sub_output_tokens": 8342,
+        "tool_counts_all": {
+          "exec": 32,
+          "spawn_agent": 2,
+          "send_message": 12,
+          "followup_task": 1
+        },
+        "tool_counts_root": {
+          "exec": 12,
+          "spawn_agent": 2,
+          "send_message": 4,
+          "followup_task": 1
+        },
+        "tool_counts_sub": {
+          "exec": 20,
+          "send_message": 8
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 2
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 3,
+        "message_envelopes_delivered": 12,
+        "nested_calls": {
+          "exec_command": 32,
+          "write_stdin": 2,
+          "apply_patch": 0,
+          "view_image": 0,
+          "promise_all": 1
+        }
+      },
+      "cand_v1": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 307.32,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 3,
+        "max_depth": 1,
+        "subagent_paths": [
+          "assembly_audit",
+          "neb_requirements",
+          "primer_verification"
+        ],
+        "total_api_calls": 54,
+        "root_api_calls": 37,
+        "sub_api_calls": 17,
+        "total_input_tokens": 1386350,
+        "total_cached_tokens": 1335564,
+        "total_output_tokens": 16907,
+        "root_input_tokens": 1091917,
+        "sub_input_tokens": 294433,
+        "root_output_tokens": 13324,
+        "sub_output_tokens": 3583,
+        "tool_counts_all": {
+          "exec": 24,
+          "send_message": 14,
+          "wait_agent": 6,
+          "list_agents": 4,
+          "spawn_agent": 3,
+          "followup_task": 1
+        },
+        "tool_counts_root": {
+          "exec": 17,
+          "send_message": 10,
+          "list_agents": 3,
+          "spawn_agent": 3,
+          "wait_agent": 2,
+          "followup_task": 1
+        },
+        "tool_counts_sub": {
+          "exec": 7,
+          "send_message": 4,
+          "wait_agent": 4,
+          "list_agents": 1
+        },
+        "fork_turns_dist": {
+          "all": 3,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 13,
+        "root_recv_final_answers": 4,
+        "sub_recv_message_envelopes": 4,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 4,
+        "message_envelopes_delivered": 17,
+        "prestep_mid_turn_deliveries_root": 17,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 4,
+          "timed_out": 2
+        },
+        "list_agents_statuses": {
+          "completed": 7,
+          "running": 4,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 23,
+          "write_stdin": 3,
+          "apply_patch": 2,
+          "view_image": 0,
+          "promise_all": 4
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 341.39,
+        "exported_session_files": 3,
+        "unique_sessions_loaded": 3,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "map_fragments",
+          "neb_requirements"
+        ],
+        "total_api_calls": 69,
+        "root_api_calls": 33,
+        "sub_api_calls": 36,
+        "total_input_tokens": 2016745,
+        "total_cached_tokens": 1904620,
+        "total_output_tokens": 29986,
+        "root_input_tokens": 1065820,
+        "sub_input_tokens": 950925,
+        "root_output_tokens": 16234,
+        "sub_output_tokens": 13752,
+        "tool_counts_all": {
+          "exec": 49,
+          "send_message": 11,
+          "spawn_agent": 2,
+          "followup_task": 1
+        },
+        "tool_counts_root": {
+          "exec": 24,
+          "send_message": 4,
+          "spawn_agent": 2,
+          "followup_task": 1
+        },
+        "tool_counts_sub": {
+          "exec": 25,
+          "send_message": 7
+        },
+        "fork_turns_dist": {
+          "all": 2,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 7,
+        "root_recv_final_answers": 3,
+        "sub_recv_message_envelopes": 3,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 3,
+        "message_envelopes_delivered": 10,
+        "prestep_mid_turn_deliveries_root": 8,
+        "turn_boundary_deliveries_root": 2,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 63,
+          "write_stdin": 2,
+          "apply_patch": 2,
+          "view_image": 0,
+          "promise_all": 15
+        }
+      }
+    },
+    "pytorch-model-recovery": {
+      "dimension": "test_repair_and_algorithmic_loop",
+      "ref": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 137.78,
+        "rollout_threads_total": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/infer_architecture"
+        ],
+        "total_api_calls": 26,
+        "root_api_calls": 16,
+        "sub_api_calls": 10,
+        "total_input_tokens": 360431,
+        "total_cached_tokens": 339330,
+        "total_output_tokens": 7088,
+        "total_reasoning_tokens": 1739,
+        "root_input_tokens": 174233,
+        "sub_input_tokens": 186198,
+        "root_output_tokens": 4847,
+        "sub_output_tokens": 2241,
+        "tool_counts_all": {
+          "exec": 11,
+          "spawn_agent": 1,
+          "followup_task": 1,
+          "list_agents": 1,
+          "send_message": 3
+        },
+        "tool_counts_root": {
+          "exec": 6,
+          "spawn_agent": 1,
+          "followup_task": 1,
+          "list_agents": 1
+        },
+        "tool_counts_sub": {
+          "exec": 5,
+          "send_message": 3
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 1
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 2,
+        "message_envelopes_delivered": 3,
+        "nested_calls": {
+          "exec_command": 10,
+          "write_stdin": 1,
+          "apply_patch": 1,
+          "view_image": 0,
+          "promise_all": 0
+        }
+      },
+      "cand_v1": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 121.38,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "architecture_review"
+        ],
+        "total_api_calls": 25,
+        "root_api_calls": 14,
+        "sub_api_calls": 11,
+        "total_input_tokens": 398340,
+        "total_cached_tokens": 376329,
+        "total_output_tokens": 10171,
+        "root_input_tokens": 238440,
+        "sub_input_tokens": 159900,
+        "root_output_tokens": 7128,
+        "sub_output_tokens": 3043,
+        "tool_counts_all": {
+          "exec": 14,
+          "send_message": 6,
+          "spawn_agent": 1,
+          "wait_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 8,
+          "send_message": 3,
+          "spawn_agent": 1,
+          "wait_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 6,
+          "send_message": 3
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 3,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 2,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 5,
+        "prestep_mid_turn_deliveries_root": 4,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 1,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 14,
+          "write_stdin": 1,
+          "apply_patch": 2,
+          "view_image": 0,
+          "promise_all": 3
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 127.35,
+        "exported_session_files": 2,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "infer_architecture"
+        ],
+        "total_api_calls": 31,
+        "root_api_calls": 14,
+        "sub_api_calls": 17,
+        "total_input_tokens": 509238,
+        "total_cached_tokens": 484750,
+        "total_output_tokens": 11088,
+        "root_input_tokens": 237593,
+        "sub_input_tokens": 271645,
+        "root_output_tokens": 6893,
+        "sub_output_tokens": 4195,
+        "tool_counts_all": {
+          "exec": 16,
+          "send_message": 10,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 7,
+          "send_message": 4,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 9,
+          "send_message": 6
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 6,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 4,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 10,
+        "prestep_mid_turn_deliveries_root": 5,
+        "turn_boundary_deliveries_root": 2,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 17,
+          "write_stdin": 1,
+          "apply_patch": 1,
+          "view_image": 0,
+          "promise_all": 3
+        }
+      }
+    },
+    "chess-best-move": {
+      "dimension": "multimodal_and_reasoning",
+      "ref": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 74.03,
+        "rollout_threads_total": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/verify_position"
+        ],
+        "total_api_calls": 22,
+        "root_api_calls": 16,
+        "sub_api_calls": 6,
+        "total_input_tokens": 255374,
+        "total_cached_tokens": 238883,
+        "total_output_tokens": 4353,
+        "total_reasoning_tokens": 2606,
+        "root_input_tokens": 167260,
+        "sub_input_tokens": 88114,
+        "root_output_tokens": 1823,
+        "sub_output_tokens": 2530,
+        "tool_counts_all": {
+          "exec": 12,
+          "spawn_agent": 1,
+          "send_message": 3
+        },
+        "tool_counts_root": {
+          "exec": 10,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 2,
+          "send_message": 3
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 1
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 3,
+        "nested_calls": {
+          "exec_command": 10,
+          "write_stdin": 5,
+          "apply_patch": 0,
+          "view_image": 2,
+          "promise_all": 2
+        }
+      },
+      "cand_v1": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 170.0,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 1,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "chess_analysis"
+        ],
+        "total_api_calls": 26,
+        "root_api_calls": 26,
+        "sub_api_calls": 0,
+        "total_input_tokens": 434044,
+        "total_cached_tokens": 419730,
+        "total_output_tokens": 5946,
+        "root_input_tokens": 434044,
+        "sub_input_tokens": 0,
+        "root_output_tokens": 5946,
+        "sub_output_tokens": 0,
+        "tool_counts_all": {
+          "exec": 18,
+          "send_message": 4,
+          "list_agents": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 18,
+          "send_message": 4,
+          "list_agents": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {},
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 6,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 0,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 6,
+        "prestep_mid_turn_deliveries_root": 0,
+        "turn_boundary_deliveries_root": 7,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 1,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 18,
+          "write_stdin": 7,
+          "apply_patch": 0,
+          "view_image": 1,
+          "promise_all": 6
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 90.96,
+        "exported_session_files": 2,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "verify_chess"
+        ],
+        "total_api_calls": 26,
+        "root_api_calls": 18,
+        "sub_api_calls": 8,
+        "total_input_tokens": 414784,
+        "total_cached_tokens": 396358,
+        "total_output_tokens": 5282,
+        "root_input_tokens": 319889,
+        "sub_input_tokens": 94895,
+        "root_output_tokens": 3138,
+        "sub_output_tokens": 2144,
+        "tool_counts_all": {
+          "exec": 13,
+          "send_message": 7,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 9,
+          "send_message": 4,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 4,
+          "send_message": 3
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 3,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 3,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 6,
+        "prestep_mid_turn_deliveries_root": 1,
+        "turn_boundary_deliveries_root": 3,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 18,
+          "write_stdin": 2,
+          "apply_patch": 0,
+          "view_image": 2,
+          "promise_all": 9
+        }
+      }
+    },
+    "embedding-drift-monitor": {
+      "dimension": "complex_patch_and_multi_file_debug",
+      "ref": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 242.99,
+        "rollout_threads_total": 4,
+        "subagent_threads_spawned": 3,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/stats",
+          "/root/utilities",
+          "/root/calibration_audit"
+        ],
+        "total_api_calls": 89,
+        "root_api_calls": 37,
+        "sub_api_calls": 52,
+        "total_input_tokens": 1620137,
+        "total_cached_tokens": 1542659,
+        "total_output_tokens": 30436,
+        "total_reasoning_tokens": 9762,
+        "root_input_tokens": 572525,
+        "sub_input_tokens": 1047612,
+        "root_output_tokens": 8929,
+        "sub_output_tokens": 21507,
+        "tool_counts_all": {
+          "exec": 41,
+          "spawn_agent": 3,
+          "send_message": 18,
+          "followup_task": 3
+        },
+        "tool_counts_root": {
+          "exec": 14,
+          "spawn_agent": 3,
+          "send_message": 4,
+          "followup_task": 3
+        },
+        "tool_counts_sub": {
+          "exec": 27,
+          "send_message": 14
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 3
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 6,
+        "message_envelopes_delivered": 18,
+        "nested_calls": {
+          "exec_command": 39,
+          "write_stdin": 5,
+          "apply_patch": 7,
+          "view_image": 0,
+          "promise_all": 0
+        }
+      },
+      "cand_v1": {
+        "passed": false,
+        "reward": 0.0,
+        "exception_type": null,
+        "agent_sec": 337.03,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 3,
+        "max_depth": 1,
+        "subagent_paths": [
+          "statistics",
+          "calibration",
+          "state_and_inputs"
+        ],
+        "total_api_calls": 71,
+        "root_api_calls": 48,
+        "sub_api_calls": 23,
+        "total_input_tokens": 2217276,
+        "total_cached_tokens": 2084460,
+        "total_output_tokens": 32094,
+        "root_input_tokens": 1729848,
+        "sub_input_tokens": 487428,
+        "root_output_tokens": 16408,
+        "sub_output_tokens": 15686,
+        "tool_counts_all": {
+          "exec": 38,
+          "send_message": 19,
+          "list_agents": 5,
+          "spawn_agent": 3,
+          "followup_task": 2,
+          "wait_agent": 2
+        },
+        "tool_counts_root": {
+          "exec": 26,
+          "send_message": 9,
+          "list_agents": 5,
+          "spawn_agent": 3,
+          "followup_task": 2,
+          "wait_agent": 2
+        },
+        "tool_counts_sub": {
+          "exec": 12,
+          "send_message": 10
+        },
+        "fork_turns_dist": {
+          "all": 3,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 20,
+        "root_recv_final_answers": 5,
+        "sub_recv_message_envelopes": 8,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 5,
+        "message_envelopes_delivered": 28,
+        "prestep_mid_turn_deliveries_root": 25,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 2,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 7,
+          "running": 8,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 41,
+          "write_stdin": 7,
+          "apply_patch": 9,
+          "view_image": 0,
+          "promise_all": 19
+        }
+      },
+      "cand_v2": {
+        "passed": false,
+        "reward": 0.0,
+        "exception_type": null,
+        "agent_sec": 301.72,
+        "exported_session_files": 4,
+        "unique_sessions_loaded": 4,
+        "subagent_threads_spawned": 3,
+        "max_depth": 1,
+        "subagent_paths": [
+          "statistics",
+          "distance",
+          "calibration"
+        ],
+        "total_api_calls": 85,
+        "root_api_calls": 31,
+        "sub_api_calls": 54,
+        "total_input_tokens": 2055802,
+        "total_cached_tokens": 1940446,
+        "total_output_tokens": 52186,
+        "root_input_tokens": 897766,
+        "sub_input_tokens": 1158036,
+        "root_output_tokens": 16312,
+        "sub_output_tokens": 35874,
+        "tool_counts_all": {
+          "exec": 56,
+          "send_message": 18,
+          "spawn_agent": 3,
+          "followup_task": 2
+        },
+        "tool_counts_root": {
+          "exec": 19,
+          "send_message": 6,
+          "spawn_agent": 3,
+          "followup_task": 2
+        },
+        "tool_counts_sub": {
+          "exec": 37,
+          "send_message": 12
+        },
+        "fork_turns_dist": {
+          "all": 3,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 12,
+        "root_recv_final_answers": 5,
+        "sub_recv_message_envelopes": 5,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 5,
+        "message_envelopes_delivered": 17,
+        "prestep_mid_turn_deliveries_root": 17,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 69,
+          "write_stdin": 10,
+          "apply_patch": 16,
+          "view_image": 0,
+          "promise_all": 25
+        }
+      }
+    },
+    "code-from-image": {
+      "dimension": "multimodal_and_reasoning",
+      "ref": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 24.4,
+        "rollout_threads_total": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/verify_snippet"
+        ],
+        "total_api_calls": 9,
+        "root_api_calls": 6,
+        "sub_api_calls": 3,
+        "total_input_tokens": 102588,
+        "total_cached_tokens": 97021,
+        "total_output_tokens": 1154,
+        "total_reasoning_tokens": 197,
+        "root_input_tokens": 61446,
+        "sub_input_tokens": 41142,
+        "root_output_tokens": 888,
+        "sub_output_tokens": 266,
+        "tool_counts_all": {
+          "exec": 5,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 3,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 2
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 1
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 0,
+        "nested_calls": {
+          "exec_command": 6,
+          "write_stdin": 0,
+          "apply_patch": 1,
+          "view_image": 2,
+          "promise_all": 0
+        }
+      },
+      "cand_v1": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 27.63,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "verify_pseudocode"
+        ],
+        "total_api_calls": 9,
+        "root_api_calls": 7,
+        "sub_api_calls": 2,
+        "total_input_tokens": 106587,
+        "total_cached_tokens": 99858,
+        "total_output_tokens": 1405,
+        "root_input_tokens": 85207,
+        "sub_input_tokens": 21380,
+        "root_output_tokens": 1000,
+        "sub_output_tokens": 405,
+        "tool_counts_all": {
+          "exec": 4,
+          "send_message": 1,
+          "spawn_agent": 1,
+          "wait_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 3,
+          "send_message": 1,
+          "spawn_agent": 1,
+          "wait_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 1
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 0,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 0,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 0,
+        "prestep_mid_turn_deliveries_root": 1,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 1,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 4,
+          "write_stdin": 0,
+          "apply_patch": 1,
+          "view_image": 2,
+          "promise_all": 1
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 30.94,
+        "exported_session_files": 2,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "verify_hash"
+        ],
+        "total_api_calls": 11,
+        "root_api_calls": 7,
+        "sub_api_calls": 4,
+        "total_input_tokens": 129670,
+        "total_cached_tokens": 122482,
+        "total_output_tokens": 1385,
+        "root_input_tokens": 84254,
+        "sub_input_tokens": 45416,
+        "root_output_tokens": 751,
+        "sub_output_tokens": 634,
+        "tool_counts_all": {
+          "exec": 5,
+          "send_message": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 3,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 2,
+          "send_message": 1
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 1,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 0,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 1,
+        "prestep_mid_turn_deliveries_root": 0,
+        "turn_boundary_deliveries_root": 2,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 4,
+          "write_stdin": 0,
+          "apply_patch": 0,
+          "view_image": 2,
+          "promise_all": 1
+        }
+      }
+    },
+    "mvcc-lsm-compaction": {
+      "dimension": "regression_guard_and_storage_cpp",
+      "ref": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 168.69,
+        "rollout_threads_total": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/review_visibility"
+        ],
+        "total_api_calls": 31,
+        "root_api_calls": 20,
+        "sub_api_calls": 11,
+        "total_input_tokens": 476659,
+        "total_cached_tokens": 422695,
+        "total_output_tokens": 8034,
+        "total_reasoning_tokens": 3389,
+        "root_input_tokens": 238704,
+        "sub_input_tokens": 237955,
+        "root_output_tokens": 5069,
+        "sub_output_tokens": 2965,
+        "tool_counts_all": {
+          "exec": 9,
+          "spawn_agent": 1,
+          "send_message": 7,
+          "followup_task": 1
+        },
+        "tool_counts_root": {
+          "exec": 7,
+          "spawn_agent": 1,
+          "send_message": 2,
+          "followup_task": 1
+        },
+        "tool_counts_sub": {
+          "exec": 2,
+          "send_message": 5
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 1
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 2,
+        "message_envelopes_delivered": 7,
+        "nested_calls": {
+          "exec_command": 13,
+          "write_stdin": 0,
+          "apply_patch": 2,
+          "view_image": 0,
+          "promise_all": 2
+        }
+      },
+      "cand_v1": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 201.51,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "review_compaction",
+          "regression_tests"
+        ],
+        "total_api_calls": 34,
+        "root_api_calls": 22,
+        "sub_api_calls": 12,
+        "total_input_tokens": 753070,
+        "total_cached_tokens": 704953,
+        "total_output_tokens": 16961,
+        "root_input_tokens": 503704,
+        "sub_input_tokens": 249366,
+        "root_output_tokens": 8438,
+        "sub_output_tokens": 8523,
+        "tool_counts_all": {
+          "exec": 19,
+          "send_message": 8,
+          "list_agents": 2,
+          "spawn_agent": 2
+        },
+        "tool_counts_root": {
+          "exec": 11,
+          "send_message": 5,
+          "list_agents": 2,
+          "spawn_agent": 2
+        },
+        "tool_counts_sub": {
+          "exec": 8,
+          "send_message": 3
+        },
+        "fork_turns_dist": {
+          "all": 2,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 7,
+        "root_recv_final_answers": 2,
+        "sub_recv_message_envelopes": 3,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 2,
+        "message_envelopes_delivered": 10,
+        "prestep_mid_turn_deliveries_root": 0,
+        "turn_boundary_deliveries_root": 9,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 3,
+          "running": 1,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 28,
+          "write_stdin": 0,
+          "apply_patch": 7,
+          "view_image": 0,
+          "promise_all": 10
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 191.39,
+        "exported_session_files": 2,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "review_mvcc"
+        ],
+        "total_api_calls": 32,
+        "root_api_calls": 16,
+        "sub_api_calls": 16,
+        "total_input_tokens": 726707,
+        "total_cached_tokens": 674153,
+        "total_output_tokens": 18686,
+        "root_input_tokens": 360736,
+        "sub_input_tokens": 365971,
+        "root_output_tokens": 10752,
+        "sub_output_tokens": 7934,
+        "tool_counts_all": {
+          "exec": 21,
+          "send_message": 8,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 11,
+          "send_message": 3,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 10,
+          "send_message": 5
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 5,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 3,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 8,
+        "prestep_mid_turn_deliveries_root": 6,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 30,
+          "write_stdin": 3,
+          "apply_patch": 4,
+          "view_image": 0,
+          "promise_all": 11
+        }
+      }
+    },
+    "dna-insert": {
+      "dimension": "regression_guard_and_storage_cpp",
+      "ref": {
+        "passed": false,
+        "reward": 0.0,
+        "exception_type": null,
+        "agent_sec": 118.12,
+        "rollout_threads_total": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/independent_design_check"
+        ],
+        "total_api_calls": 33,
+        "root_api_calls": 20,
+        "sub_api_calls": 13,
+        "total_input_tokens": 517051,
+        "total_cached_tokens": 486823,
+        "total_output_tokens": 7637,
+        "total_reasoning_tokens": 1460,
+        "root_input_tokens": 252271,
+        "sub_input_tokens": 264780,
+        "root_output_tokens": 3440,
+        "sub_output_tokens": 4197,
+        "tool_counts_all": {
+          "exec": 17,
+          "spawn_agent": 1,
+          "followup_task": 1,
+          "send_message": 4
+        },
+        "tool_counts_root": {
+          "exec": 10,
+          "spawn_agent": 1,
+          "followup_task": 1
+        },
+        "tool_counts_sub": {
+          "exec": 7,
+          "send_message": 4
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 1
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 2,
+        "message_envelopes_delivered": 4,
+        "nested_calls": {
+          "exec_command": 19,
+          "write_stdin": 2,
+          "apply_patch": 1,
+          "view_image": 0,
+          "promise_all": 2
+        }
+      },
+      "cand_v1": {
+        "passed": false,
+        "reward": 0.0,
+        "exception_type": null,
+        "agent_sec": 130.38,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "analyze_edits"
+        ],
+        "total_api_calls": 28,
+        "root_api_calls": 20,
+        "sub_api_calls": 8,
+        "total_input_tokens": 553098,
+        "total_cached_tokens": 523683,
+        "total_output_tokens": 8460,
+        "root_input_tokens": 438910,
+        "sub_input_tokens": 114188,
+        "root_output_tokens": 6012,
+        "sub_output_tokens": 2448,
+        "tool_counts_all": {
+          "exec": 19,
+          "send_message": 4,
+          "list_agents": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 13,
+          "send_message": 3,
+          "list_agents": 1,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 6,
+          "send_message": 1
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 1,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 1,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 2,
+        "prestep_mid_turn_deliveries_root": 0,
+        "turn_boundary_deliveries_root": 2,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 1,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 21,
+          "write_stdin": 3,
+          "apply_patch": 1,
+          "view_image": 0,
+          "promise_all": 4
+        }
+      },
+      "cand_v2": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 229.91,
+        "exported_session_files": 2,
+        "unique_sessions_loaded": 2,
+        "subagent_threads_spawned": 1,
+        "max_depth": 1,
+        "subagent_paths": [
+          "verify_design"
+        ],
+        "total_api_calls": 43,
+        "root_api_calls": 21,
+        "sub_api_calls": 22,
+        "total_input_tokens": 938541,
+        "total_cached_tokens": 893026,
+        "total_output_tokens": 19960,
+        "root_input_tokens": 485687,
+        "sub_input_tokens": 452854,
+        "root_output_tokens": 9915,
+        "sub_output_tokens": 10045,
+        "tool_counts_all": {
+          "exec": 29,
+          "send_message": 10,
+          "spawn_agent": 1
+        },
+        "tool_counts_root": {
+          "exec": 14,
+          "send_message": 4,
+          "spawn_agent": 1
+        },
+        "tool_counts_sub": {
+          "exec": 15,
+          "send_message": 6
+        },
+        "fork_turns_dist": {
+          "all": 1,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 6,
+        "root_recv_final_answers": 1,
+        "sub_recv_message_envelopes": 4,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 1,
+        "message_envelopes_delivered": 10,
+        "prestep_mid_turn_deliveries_root": 6,
+        "turn_boundary_deliveries_root": 1,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 35,
+          "write_stdin": 1,
+          "apply_patch": 1,
+          "view_image": 0,
+          "promise_all": 8
+        }
+      }
+    },
+    "video-processing": {
+      "dimension": "regression_guard_and_storage_cpp",
+      "ref": {
+        "passed": false,
+        "reward": 0.0,
+        "exception_type": null,
+        "agent_sec": 381.88,
+        "rollout_threads_total": 3,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "/root/independent_detection",
+          "/root/algorithm_review"
+        ],
+        "total_api_calls": 79,
+        "root_api_calls": 38,
+        "sub_api_calls": 41,
+        "total_input_tokens": 2150263,
+        "total_cached_tokens": 2073129,
+        "total_output_tokens": 18987,
+        "total_reasoning_tokens": 5912,
+        "root_input_tokens": 769848,
+        "sub_input_tokens": 1380415,
+        "root_output_tokens": 9741,
+        "sub_output_tokens": 9246,
+        "tool_counts_all": {
+          "exec": 42,
+          "spawn_agent": 2,
+          "send_message": 13,
+          "followup_task": 1
+        },
+        "tool_counts_root": {
+          "exec": 17,
+          "spawn_agent": 2,
+          "send_message": 2,
+          "followup_task": 1
+        },
+        "tool_counts_sub": {
+          "exec": 25,
+          "send_message": 11
+        },
+        "fork_turns_dist": {
+          "all": 0,
+          "none": 0,
+          "implicit_all": 2
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "final_answers_delivered": 3,
+        "message_envelopes_delivered": 13,
+        "nested_calls": {
+          "exec_command": 41,
+          "write_stdin": 8,
+          "apply_patch": 3,
+          "view_image": 11,
+          "promise_all": 0
+        }
+      },
+      "cand_v1": {
+        "passed": true,
+        "reward": 1.0,
+        "exception_type": null,
+        "agent_sec": 462.73,
+        "exported_session_files": 1,
+        "unique_sessions_loaded": 1,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "video_analysis",
+          "algorithm_review"
+        ],
+        "total_api_calls": 30,
+        "root_api_calls": 30,
+        "sub_api_calls": 0,
+        "total_input_tokens": 1079297,
+        "total_cached_tokens": 1032182,
+        "total_output_tokens": 21016,
+        "root_input_tokens": 1079297,
+        "sub_input_tokens": 0,
+        "root_output_tokens": 21016,
+        "sub_output_tokens": 0,
+        "tool_counts_all": {
+          "exec": 21,
+          "list_agents": 2,
+          "spawn_agent": 2,
+          "followup_task": 1,
+          "send_message": 1,
+          "wait": 1
+        },
+        "tool_counts_root": {
+          "exec": 21,
+          "list_agents": 2,
+          "spawn_agent": 2,
+          "followup_task": 1,
+          "send_message": 1,
+          "wait": 1
+        },
+        "tool_counts_sub": {},
+        "fork_turns_dist": {
+          "all": 2,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 9,
+        "root_recv_final_answers": 3,
+        "sub_recv_message_envelopes": 0,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 3,
+        "message_envelopes_delivered": 9,
+        "prestep_mid_turn_deliveries_root": 0,
+        "turn_boundary_deliveries_root": 12,
+        "wait_agent_outcomes": {
+          "woken": 0,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 4,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 20,
+          "write_stdin": 3,
+          "apply_patch": 1,
+          "view_image": 5,
+          "promise_all": 3
+        }
+      },
+      "cand_v2": {
+        "passed": false,
+        "reward": 0.0,
+        "exception_type": null,
+        "agent_sec": 445.21,
+        "exported_session_files": 3,
+        "unique_sessions_loaded": 3,
+        "subagent_threads_spawned": 2,
+        "max_depth": 1,
+        "subagent_paths": [
+          "analyze_jump",
+          "review_strategy"
+        ],
+        "total_api_calls": 73,
+        "root_api_calls": 31,
+        "sub_api_calls": 42,
+        "total_input_tokens": 2132060,
+        "total_cached_tokens": 2015017,
+        "total_output_tokens": 34888,
+        "root_input_tokens": 1068170,
+        "sub_input_tokens": 1063890,
+        "root_output_tokens": 19726,
+        "sub_output_tokens": 15162,
+        "tool_counts_all": {
+          "exec": 52,
+          "send_message": 12,
+          "spawn_agent": 2,
+          "wait_agent": 2,
+          "followup_task": 1
+        },
+        "tool_counts_root": {
+          "exec": 22,
+          "send_message": 3,
+          "spawn_agent": 2,
+          "wait_agent": 2,
+          "followup_task": 1
+        },
+        "tool_counts_sub": {
+          "exec": 30,
+          "send_message": 9
+        },
+        "fork_turns_dist": {
+          "all": 2,
+          "none": 0,
+          "implicit_all": 0
+        },
+        "collab_errors": [],
+        "exec_errors": 0,
+        "v1_legacy_notices": 0,
+        "root_recv_message_envelopes": 9,
+        "root_recv_final_answers": 3,
+        "sub_recv_message_envelopes": 3,
+        "sub_recv_final_answers": 0,
+        "final_answers_delivered": 3,
+        "message_envelopes_delivered": 12,
+        "prestep_mid_turn_deliveries_root": 12,
+        "turn_boundary_deliveries_root": 0,
+        "wait_agent_outcomes": {
+          "woken": 2,
+          "timed_out": 0
+        },
+        "list_agents_statuses": {
+          "completed": 0,
+          "running": 0,
+          "interrupted": 0,
+          "errored": 0
+        },
+        "nested_calls": {
+          "exec_command": 42,
+          "write_stdin": 7,
+          "apply_patch": 2,
+          "view_image": 14,
+          "promise_all": 11
+        }
+      }
+    }
+  }
+}

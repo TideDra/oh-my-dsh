@@ -1,0 +1,11 @@
+- id: optional-session-title-all-prompts
+  config:
+    targetWords: 5
+    targetCjkCharacters: 10
+    maxInputBytes: 4096
+    maxOutputTokens: 4096
+    timeoutMs: 60000
+
+- insert:
+    - id: fork-session-title-unpin
+      name: '@local/session-title-all-prompts-config'

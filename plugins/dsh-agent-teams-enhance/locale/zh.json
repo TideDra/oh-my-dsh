@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "AgentTeams 预设增强",
+    "description": "支持 AgentTeams 子智能体默认继承父智能体预设或单独指定其他预设（如 codex），并在目标预设未默认挂载 AgentTeams 插件时自动为子智能体挂载协作工具与提示词。"
+  }
+}
