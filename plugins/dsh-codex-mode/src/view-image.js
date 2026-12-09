@@ -101,7 +101,16 @@ export async function registerViewImageTool(ctx, regOptions = {}) {
   ])
 
   ctx.inject(['attachments'], (imageCtx) => {
-    imageCtx.tools.register(
+    const registerTool = (def, predicate) => {
+      if (regOptions.toolHost?.register) {
+        regOptions.toolHost.register(def, predicate, imageCtx)
+      } else if (predicate) {
+        imageCtx.tools.register(def, { when: predicate })
+      } else {
+        imageCtx.tools.register(def)
+      }
+    }
+    registerTool(
       defineTool({
         name: 'view_image',
         description:
@@ -235,7 +244,7 @@ export async function registerViewImageTool(ctx, regOptions = {}) {
           }
         },
       }),
-      regOptions.when ? { when: regOptions.when } : {},
+      regOptions.when,
     )
   })
 }

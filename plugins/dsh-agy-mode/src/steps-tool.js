@@ -102,7 +102,7 @@ function isToolAdmittedForSession(ctx, stepCtx, toolName, pluginConfig) {
  * Register Antigravity `1.5.16`'s native `update_steps` tool + durable `agySteps` session projection
  * (`plugin:agy-mode/steps` ignorable plugin record -> Web `conversation.input.dock` live checklist).
  */
-export async function registerAgyStepsTool(ctx, pluginConfig = {}) {
+export async function registerAgyStepsTool(ctx, pluginConfig = {}, toolHost = null) {
   const [{ z }, { appendPluginRecord }] = await Promise.all([
     importDshPackage('zod', ctx),
     importDshPackage('@deepseek-ai/dsh-session', ctx),
@@ -149,7 +149,15 @@ export async function registerAgyStepsTool(ctx, pluginConfig = {}) {
   const specMap = getAgyMainToolSpecMap()
   const updateStepsSpec = specMap.get('update_steps')
 
-  ctx.tools.register(
+  const registerTool = (def, predicate) => {
+    if (toolHost?.register) {
+      toolHost.register(def, predicate)
+    } else {
+      ctx.tools.register(def)
+    }
+  }
+
+  registerTool(
     {
       name: 'update_steps',
       description: updateStepsSpec.description,
@@ -188,8 +196,10 @@ export async function registerAgyStepsTool(ctx, pluginConfig = {}) {
         return { text: 'OK' }
       },
     },
-    {
-      when: (stepCtx) => isToolAdmittedForSession(ctx, stepCtx, 'update_steps', pluginConfig),
+    (agent, state) => {
+      const st = state ?? (agent ? ensureAgySessionState(ctx, agent, pluginConfig) : null)
+      if (!st || !st.allowedToolsSet) return true
+      return st.allowedToolsSet.has('update_steps')
     },
   )
 }

@@ -41,9 +41,21 @@ export async function importDshPackage(specifier, ctx) {
       const resolved = req.resolve(specifier)
       return await import(pathToFileURL(resolved).href)
     } catch {
-      const dshPkgDir = req.resolve('@deepseek-ai/dsh-app-boot/package.json')
-      const appBootReq = createRequire(dshPkgDir)
-      return await import(pathToFileURL(appBootReq.resolve(specifier)).href)
+      try {
+        const dshPkgDir = req.resolve('@deepseek-ai/dsh-app-boot/package.json')
+        const appBootReq = createRequire(dshPkgDir)
+        return await import(pathToFileURL(appBootReq.resolve(specifier)).href)
+      } catch {
+        let basePkgDir
+        try {
+          basePkgDir = req.resolve('@deepseek-ai/dsh-base/package.json')
+        } catch {
+          const dshPkgDir = req.resolve('@deepseek-ai/dsh-app-boot/package.json')
+          basePkgDir = createRequire(dshPkgDir).resolve('@deepseek-ai/dsh-base/package.json')
+        }
+        const baseReq = createRequire(basePkgDir)
+        return await import(pathToFileURL(baseReq.resolve(specifier)).href)
+      }
     }
   }
 }

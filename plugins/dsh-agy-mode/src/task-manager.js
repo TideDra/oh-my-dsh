@@ -268,11 +268,23 @@ export function validateFiveFieldCron(cronExpr) {
  * - `manage_task(Action: "list"|"kill"|"status"|"send_input", TaskId?, Input?)`
  * - `schedule(Prompt, DurationSeconds?, CronExpression?, TimerCondition?, IsDaemon?, ExactTiming?, MaxIterations?)`
  */
-export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}) {
+export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, toolHost = null) {
   const { createUserMessage } = await importDshPackage('@deepseek-ai/dsh-llm', ctx)
   const specMap = getAgyMainToolSpecMap()
   const bundledRgDir = resolveBundledRipgrepDir(ctx)
   const hostNodePty = resolveHostNodePty(ctx)
+  const registerTool = (def, predicate) => {
+    if (toolHost?.register) {
+      toolHost.register(def, predicate)
+    } else {
+      ctx.tools.register(def)
+    }
+  }
+  const allowIfAdmitted = (toolName) => (agent, state) => {
+    const st = state ?? (agent ? ensureAgySessionState(ctx, agent, pluginConfig) : null)
+    if (!st || !st.allowedToolsSet) return true
+    return st.allowedToolsSet.has(toolName)
+  }
 
   function buildChildEnv() {
     const env = { ...process.env }
@@ -288,7 +300,7 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}) {
 
   // 1. `run_command`
   const runCmdSpec = specMap.get('run_command')
-  ctx.tools.register(
+  registerTool(
     {
       name: 'run_command',
       description: runCmdSpec.description,
@@ -735,14 +747,12 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}) {
         }
       },
     },
-    {
-      when: (stepCtx) => isToolAdmittedForSession(ctx, stepCtx, 'run_command', pluginConfig),
-    },
+    allowIfAdmitted('run_command'),
   )
 
   // 2. `manage_task`
   const manageTaskSpec = specMap.get('manage_task')
-  ctx.tools.register(
+  registerTool(
     {
       name: 'manage_task',
       description: manageTaskSpec.description,
@@ -871,14 +881,12 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}) {
         }
       },
     },
-    {
-      when: (stepCtx) => isToolAdmittedForSession(ctx, stepCtx, 'manage_task', pluginConfig),
-    },
+    allowIfAdmitted('manage_task'),
   )
 
   // 3. `schedule`
   const scheduleSpec = specMap.get('schedule')
-  ctx.tools.register(
+  registerTool(
     {
       name: 'schedule',
       description: scheduleSpec.description,
@@ -1134,8 +1142,6 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}) {
         }
       },
     },
-    {
-      when: (stepCtx) => isToolAdmittedForSession(ctx, stepCtx, 'schedule', pluginConfig),
-    },
+    allowIfAdmitted('schedule'),
   )
 }

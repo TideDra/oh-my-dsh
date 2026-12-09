@@ -71,6 +71,11 @@ test('per-model image limits and output caps use the live model snapshot', () =>
   assert.equal(adapter.delegateFor(snapshot, carbon).config.profiles().get('github-copilot').maxRequestImages, 10);
   assert.equal(adapter.delegateFor(snapshot, gpt).config.profiles().get('github-copilot').maxRequestImages, 1);
   assert.equal(adapter.delegateFor(snapshot, carbon), adapter.delegateFor(snapshot, carbon));
+
+  const target = adapter.imageRequestTarget(LIVE_PROVIDER, 'gemini-4-carbon', { width: 1440, height: 900 });
+  assert.equal(Number.isSafeInteger(target.maxImageBytes) && target.maxImageBytes > 0, true);
+  assert.equal(Number.isSafeInteger(target.imageTargetBytes) && target.imageTargetBytes > 0, true);
+  assert.equal(target.imageTargetBytes <= target.maxImageBytes, true);
 });
 test('native route rebasing preserves opaque replay and does not mutate logged input', async () => {
   const replay = { response: { kind: 'pi-ai', version: 2, provider: LIVE_PROVIDER, model: 'gemini-4-carbon' }, blocks: [{ type: 'tool-call', thoughtSignature: 'opaque-signature' }] };

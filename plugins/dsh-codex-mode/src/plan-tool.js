@@ -17,7 +17,17 @@ export async function registerUpdatePlanTool(ctx, regOptions = {}) {
   const { defineTool } = await importDshPackage('@deepseek-ai/dsh-tools', ctx)
   const collaborationMode = regOptions.collaborationMode ?? 'default'
 
-  ctx.tools.register(
+  const registerTool = (def, predicate) => {
+    if (regOptions.toolHost?.register) {
+      regOptions.toolHost.register(def, predicate)
+    } else if (predicate) {
+      ctx.tools.register(def, { when: predicate })
+    } else {
+      ctx.tools.register(def)
+    }
+  }
+
+  registerTool(
     defineTool({
       name: 'update_plan',
       description:
@@ -116,6 +126,6 @@ export async function registerUpdatePlanTool(ctx, regOptions = {}) {
         }
       },
     }),
-    regOptions.when ? { when: regOptions.when } : {},
+    regOptions.when,
   )
 }

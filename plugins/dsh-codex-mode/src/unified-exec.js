@@ -730,7 +730,17 @@ export async function registerUnifiedExecTools(ctx, regOptions = {}) {
       }
     : {}
 
-  ctx.tools.register(
+  const registerTool = (def, predicate) => {
+    if (regOptions.toolHost?.register) {
+      regOptions.toolHost.register(def, predicate)
+    } else if (predicate) {
+      ctx.tools.register(def, { when: predicate })
+    } else {
+      ctx.tools.register(def)
+    }
+  }
+
+  registerTool(
     defineTool({
       name: 'exec_command',
       description: 'Runs a command in a PTY, returning output or a session ID for ongoing interaction.',
@@ -794,7 +804,9 @@ export async function registerUnifiedExecTools(ctx, regOptions = {}) {
           )
         }
         if (patchIntercept.kind === 'patch') {
-          const patchTool = ctx.tools.get('apply_patch', exec.agent)
+          const patchTool =
+            regOptions.toolHost?.getLocalTool?.('apply_patch') ??
+            ctx.tools.get('apply_patch', exec.agent)
           if (patchTool !== undefined) {
             const start = performance.now()
             const patchArgs = {
@@ -1047,10 +1059,10 @@ export async function registerUnifiedExecTools(ctx, regOptions = {}) {
         }
       },
     }),
-    regOptions.when ? { when: regOptions.when } : {},
+    regOptions.when,
   )
 
-  ctx.tools.register(
+  registerTool(
     defineTool({
       name: 'write_stdin',
       description: 'Writes characters to an existing unified exec session and returns recent output.',
@@ -1171,6 +1183,6 @@ export async function registerUnifiedExecTools(ctx, regOptions = {}) {
         }
       },
     }),
-    regOptions.when ? { when: regOptions.when } : {},
+    regOptions.when,
   )
 }

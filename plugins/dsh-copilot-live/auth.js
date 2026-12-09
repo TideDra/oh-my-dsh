@@ -1,11 +1,10 @@
 import { createHash } from 'node:crypto';
-import { credentialRef } from '@deepseek-ai/dsh-credentials';
-import { recordKeyFor } from '@deepseek-ai/dsh-llm-pi-ai';
+import { credentialKey, credentialRef } from '@deepseek-ai/dsh-credentials';
 import { createModels } from '@earendil-works/pi-ai/models';
 import { githubCopilotProvider } from '@earendil-works/pi-ai/providers/github-copilot';
 
 export const NATIVE_PROVIDER = 'github-copilot';
-export const COPILOT_RECORD = recordKeyFor(NATIVE_PROVIDER);
+export const COPILOT_RECORD = credentialKey('llm-pi-ai', NATIVE_PROVIDER);
 
 function fromRecord(record) {
   if (record?.kind === 'grant') return record.payload;

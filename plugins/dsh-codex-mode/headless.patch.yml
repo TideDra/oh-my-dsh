@@ -22,9 +22,6 @@
 - id: tool-fs-search
   disabled: true
 
-- id: tool-working-directory
-  disabled: true
-
 - id: skill-filesystem
   disabled: true
 

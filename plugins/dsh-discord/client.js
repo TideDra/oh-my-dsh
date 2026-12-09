@@ -2779,7 +2779,10 @@ function DiscordDmView({
       return;
     }
     setLoadError(null);
-    const acquired = ctx.sessions?.retain?.(sessionId, { source: PLUGIN_ID });
+    const acquired = ctx.sessions?.retain?.(sessionId, {
+      source: PLUGIN_ID,
+      facets: { conversation: true },
+    });
     setRetained({ sessionId, reference: acquired || null });
     let active = true;
     void acquired?.ready

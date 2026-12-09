@@ -786,7 +786,17 @@ export async function registerApplyPatchTool(ctx, regOptions = {}) {
       }
     : {}
 
-  ctx.tools.register(
+  const registerTool = (def, predicate) => {
+    if (regOptions.toolHost?.register) {
+      regOptions.toolHost.register(def, predicate)
+    } else if (predicate) {
+      ctx.tools.register(def, { when: predicate })
+    } else {
+      ctx.tools.register(def)
+    }
+  }
+
+  registerTool(
     defineTool({
       name: 'apply_patch',
       description:
@@ -848,6 +858,6 @@ export async function registerApplyPatchTool(ctx, regOptions = {}) {
       presentCall: (args) => presentPatchCall(args.input),
       presentResult: (_args, result) => presentPatchResult(result),
     }),
-    regOptions.when ? { when: regOptions.when } : {},
+    regOptions.when,
   )
 }

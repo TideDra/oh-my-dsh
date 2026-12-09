@@ -668,18 +668,83 @@ export function apply(ctx, _config, options = {}) {
     return { wokenNames, syncedNames, hitAutoLimit };
   }
 
-  // Relay durable store changes to all connected SSE clients
+  // =========================================================================
+  // Agent Tools (ONLY activated when the calling agent is in >= 1 group)
+  // Uses AgentToolRegistry-compatible ToolSource via ctx.tools.include()
+  // =========================================================================
+
+  const DISCORD_TOOL_NAMES = Object.freeze([
+    'discord_list_groups',
+    'discord_read_group',
+    'discord_send_message',
+    'discord_stay_silent',
+  ]);
+
+  class DiscordAgentToolRegistry {
+    constructor(definitions) {
+      this._definitions = Object.freeze([...definitions]);
+      this._byName = new Map(this._definitions.map((d) => [d.name, d]));
+      this._added = new WeakMap();
+    }
+
+    get(toolName, scope) {
+      if (scope !== undefined && this._added.get(scope)?.has(toolName) !== true) {
+        return undefined;
+      }
+      return this._byName.get(toolName);
+    }
+
+    getAll(scope) {
+      if (scope === undefined) return this._definitions;
+      const names = this._added.get(scope);
+      return names === undefined ? [] : this._definitions.filter((t) => names.has(t.name));
+    }
+
+    set(agent, names) {
+      if (!agent || typeof agent !== 'object') return;
+      for (const toolName of names) {
+        if (!this._byName.has(toolName)) {
+          throw new Error(`cannot add unregistered tool "${toolName}" to an Agent`);
+        }
+      }
+      this._added.set(agent, new Set(names));
+    }
+  }
+
+  /** @type {DiscordAgentToolRegistry | null} */
+  let activeToolRegistry = null;
+
+  function syncAgentTools(agent) {
+    if (!activeToolRegistry || !agent || typeof agent !== 'object' || !agent.id) return;
+    const sid = String(agent.id);
+    const inGroup = store.isMemberOfAnyGroup(sid);
+    activeToolRegistry.set(agent, inGroup ? DISCORD_TOOL_NAMES : []);
+  }
+
+  function syncAllAgentTools() {
+    if (!activeToolRegistry) return;
+    const agents = ctx.get('agents');
+    const list = typeof agents?.list === 'function' ? agents.list() : [];
+    for (const agent of list) {
+      syncAgentTools(agent);
+    }
+  }
+
+  // Relay durable store changes to all connected SSE clients and sync per-agent tool visibility
   const unsubStore = store.subscribe((ev) => {
+    syncAllAgentTools();
     broadcastSse(ev.type, ev);
   });
 
   const offAgentCreated = ctx.on?.('agent/created', ({ agent }) => {
     if (!agent?.id || disposed) return;
+    syncAgentTools(agent);
     const sid = String(agent.id);
     trackBackground(
       (async () => {
         await store.load();
         if (disposed) return;
+        syncAgentTools(agent);
         const myGroups = store.groupsForSession(sid);
         for (const g of myGroups) {
           const unread = store.unreadMessagesForAgent(g.id, sid);
@@ -695,6 +760,12 @@ export function apply(ctx, _config, options = {}) {
       })(),
       `agent-created:${sid}`
     );
+  });
+
+  const offPresetSelected = ctx.on?.('agent-preset/selected', (payload) => {
+    const agent = payload?.agent;
+    if (!agent?.id || disposed) return;
+    syncAgentTools(agent);
   });
 
   const offAgentStatus = ctx.on?.('agent/status', ({ agent, status }) => {
@@ -726,6 +797,7 @@ export function apply(ctx, _config, options = {}) {
       disposed = true;
       unsubStore();
       try { offAgentCreated?.(); } catch {}
+      try { offPresetSelected?.(); } catch {}
       try { offAgentStatus?.(); } catch {}
       try { offAgentDisposed?.(); } catch {}
       try { offSessionRemoved?.(); } catch {}
@@ -794,290 +866,265 @@ export function apply(ctx, _config, options = {}) {
 
   ctx.inject(['tools'], (injected) => {
     const tools = injected.get('tools');
-    if (!tools || typeof tools.register !== 'function') return;
-
-    const whenInGroup = async ({ agent }) => {
-      try {
-        await store.load();
-        return store.isMemberOfAnyGroup(String(agent?.id ?? ''));
-      } catch {
-        return false;
-      }
-    };
+    if (!tools || typeof tools.include !== 'function') return;
 
     const jsonRender = (_args, value) => [
       { type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value, null, 2) },
     ];
 
-    const disposers = [];
-
-    disposers.push(
-      tools.register(
-        {
-          name: 'discord_list_groups',
-          description: 'List the Discord groups you belong to, including group IDs, member persona names, your own persona name, and unread counts.',
-          parameters: {
-            type: 'object',
-            properties: {},
-            additionalProperties: false,
-          },
-          output: {
-            schema: { type: 'object', additionalProperties: true },
-            render: jsonRender,
-          },
-          isConcurrencySafe: () => true,
-          async execute(_args, exec) {
-            await store.load();
-            const sid = String(exec.agent?.id ?? '');
-            const self = store.getPersona(sid);
-            const groups = store.groupsForSession(sid).map((g) => ({
-              group_id: g.id,
-              name: g.name,
-              description: g.description,
-              wake_mode: g.settings?.wakeMode || 'hybrid',
-              unread_count: store.unreadMessagesForAgent(g.id, sid).length,
-              members: g.memberIds.map((mid) => {
-                const p = store.getPersona(mid);
-                const pName = p?.name || mid.slice(0, 8);
-                return {
-                  name: pName,
-                  handle: `@${pName}`,
-                  is_self: mid === sid,
-                  ...(p?.bio ? { bio: p.bio } : {}),
-                };
-              }),
-            }));
-            return {
-              your_name: self?.name || 'Agent',
-              your_handle: `@${self?.name || 'Agent'}`,
-              groups,
-            };
-          },
+    const definitions = [
+      {
+        name: 'discord_list_groups',
+        description: 'List the Discord groups you belong to, including group IDs, member persona names, your own persona name, and unread counts.',
+        parameters: {
+          type: 'object',
+          properties: {},
+          additionalProperties: false,
         },
-        { when: whenInGroup }
-      )
-    );
-
-    disposers.push(
-      tools.register(
-        {
-          name: 'discord_read_group',
-          description: 'Read recent messages and member roster of a Discord group you belong to.',
-          parameters: {
-            type: 'object',
-            properties: {
-              group_id: {
-                type: 'string',
-                description: 'Target group ID (from discord_list_groups or a group event).',
-              },
-              limit: {
-                type: 'integer',
-                description: 'Maximum messages to return (1–50, default 20).',
-              },
-              before_seq: {
-                type: 'integer',
-                description: 'Optional sequence number; return messages strictly older than this seq.',
-              },
+        output: {
+          schema: { type: 'object', additionalProperties: true },
+          render: jsonRender,
+        },
+        isConcurrencySafe: () => true,
+        async execute(_args, exec) {
+          await store.load();
+          const sid = String(exec.agent?.id ?? '');
+          const self = store.getPersona(sid);
+          const groups = store.groupsForSession(sid).map((g) => ({
+            group_id: g.id,
+            name: g.name,
+            description: g.description,
+            wake_mode: g.settings?.wakeMode || 'hybrid',
+            unread_count: store.unreadMessagesForAgent(g.id, sid).length,
+            members: g.memberIds.map((mid) => {
+              const p = store.getPersona(mid);
+              const pName = p?.name || mid.slice(0, 8);
+              return {
+                name: pName,
+                handle: `@${pName}`,
+                is_self: mid === sid,
+                ...(p?.bio ? { bio: p.bio } : {}),
+              };
+            }),
+          }));
+          return {
+            your_name: self?.name || 'Agent',
+            your_handle: `@${self?.name || 'Agent'}`,
+            groups,
+          };
+        },
+      },
+      {
+        name: 'discord_read_group',
+        description: 'Read recent messages and member roster of a Discord group you belong to.',
+        parameters: {
+          type: 'object',
+          properties: {
+            group_id: {
+              type: 'string',
+              description: 'Target group ID (from discord_list_groups or a group event).',
             },
-            required: ['group_id'],
-            additionalProperties: false,
-          },
-          output: {
-            schema: { type: 'object', additionalProperties: true },
-            render: jsonRender,
-          },
-          isConcurrencySafe: () => true,
-          async execute(args, exec) {
-            await store.load();
-            const sid = String(exec.agent?.id ?? '');
-            const groupId = String(args?.group_id || '').trim();
-            const group = store.getGroup(groupId);
-            if (!group) return { ok: false, error: `Group not found: ${groupId}` };
-            if (!group.memberIds.includes(sid)) {
-              return { ok: false, error: `You are not a member of group ${groupId}` };
-            }
-            const limit = Math.max(1, Math.min(50, Number(args?.limit) || 20));
-            const beforeSeq = typeof args?.before_seq === 'number' ? args.before_seq : Infinity;
-            const filtered = group.messages.filter((m) => m.seq < beforeSeq);
-            const slice = filtered.slice(-limit);
-            const latestSeq = group.messages.length > 0 ? group.messages[group.messages.length - 1].seq : 0;
-            if (!Number.isFinite(beforeSeq) && latestSeq > 0) {
-              await store.setCursor(group.id, sid, latestSeq);
-            }
-            return {
-              ok: true,
-              group_id: group.id,
-              name: group.name,
-              description: group.description,
-              has_more: filtered.length > slice.length,
-              members: group.memberIds.map((mid) => {
-                const p = store.getPersona(mid);
-                const pName = p?.name || mid.slice(0, 8);
-                return { name: pName, handle: `@${pName}`, is_self: mid === sid };
-              }),
-              messages: slice.map((m) => ({
-                seq: m.seq,
-                time: formatClock(m.createdAt),
-                sender_type: m.senderType,
-                sender: m.senderType === 'user' ? 'User' : m.senderName,
-                content: m.content,
-                ...(m.mentions?.length ? { mentions: m.mentions.map((x) => x.name) } : {}),
-                ...(m.replyTo ? { reply_to_seq: m.replyTo.seq } : {}),
-              })),
-            };
-          },
-        },
-        { when: whenInGroup }
-      )
-    );
-
-    disposers.push(
-      tools.register(
-        {
-          name: 'discord_send_message',
-          description: 'Post a message to a Discord group chat. Plain assistant text does not appear in groups; always use this tool to speak in a group.',
-          parameters: {
-            type: 'object',
-            properties: {
-              group_id: {
-                type: 'string',
-                description: 'Target group ID.',
-              },
-              content: {
-                type: 'string',
-                description: 'Message body to post in the group. You can include @Name inline to mention members.',
-              },
-              mentions: {
-                type: 'array',
-                items: { type: 'string' },
-                description: 'Optional list of persona names to mention (e.g. ["Atlas", "all", "User"]).',
-              },
-              reply_to_seq: {
-                type: 'integer',
-                description: 'Optional message seq number to reply to.',
-              },
+            limit: {
+              type: 'integer',
+              description: 'Maximum messages to return (1–50, default 20).',
             },
-            required: ['group_id', 'content'],
-            additionalProperties: false,
-          },
-          output: {
-            schema: { type: 'object', additionalProperties: true },
-            render: jsonRender,
-          },
-          isConcurrencySafe: () => false,
-          async execute(args, exec) {
-            await store.load();
-            const sid = String(exec.agent?.id ?? '');
-            const groupId = String(args?.group_id || '').trim();
-            const content = String(args?.content || '').trim();
-            const group = store.getGroup(groupId);
-            if (!group) return { ok: false, error: `Group not found: ${groupId}` };
-            if (!group.memberIds.includes(sid)) {
-              return { ok: false, error: `You are not a member of group ${groupId}` };
-            }
-            if (!content) return { ok: false, error: 'Message content cannot be empty' };
-
-            const selfPersona = store.getPersona(sid) || { sessionId: sid, name: sid.slice(0, 8) };
-            const memberPersonas = group.memberIds.map((mid) => store.getPersona(mid)).filter(Boolean);
-            const mentions = resolveMentions(content, args?.mentions, memberPersonas);
-
-            const { message, groupSnapshot } = await store.appendMessage({
-              groupId: group.id,
-              senderType: 'agent',
-              senderSessionId: sid,
-              senderName: selfPersona.name,
-              content,
-              mentions,
-              replyToSeq: typeof args?.reply_to_seq === 'number' ? args.reply_to_seq : undefined,
-            });
-
-            const delivery = dispatchGroupMessage(groupSnapshot, message);
-            return {
-              ok: true,
-              group_id: group.id,
-              seq: message.seq,
-              posted_as: `@${selfPersona.name}`,
-              mentioned: mentions.map((m) => (m.type === 'all' ? '@all' : `@${m.name}`)),
-              woken_members: delivery.wokenNames,
-              synced_members: delivery.syncedNames,
-              ...(delivery.hitAutoLimit ? { notice: 'Auto-chain limit reached; waiting for user input.' } : {}),
-            };
-          },
-        },
-        { when: whenInGroup }
-      )
-    );
-
-    disposers.push(
-      tools.register(
-        {
-          name: 'discord_stay_silent',
-          description: 'End this Discord group-event turn without posting any message when the group messages do not require your reply.',
-          parameters: {
-            type: 'object',
-            properties: {
-              group_id: {
-                type: 'string',
-                description: 'Group ID whose event you reviewed.',
-              },
-              reason: {
-                type: 'string',
-                description: 'Optional brief note for why no reply is needed.',
-              },
+            before_seq: {
+              type: 'integer',
+              description: 'Optional sequence number; return messages strictly older than this seq.',
             },
-            required: ['group_id'],
-            additionalProperties: false,
           },
-          output: {
-            schema: { type: 'object', additionalProperties: true },
-            render: jsonRender,
-          },
-          isConcurrencySafe: () => true,
-          async execute(args, exec) {
-            const sid = String(exec.agent?.id ?? '');
-            const groupId = String(args?.group_id || '').trim();
-            if (groupId && sid) {
-              setGroupAgentActive(groupId, sid, false);
-            }
-            // Only conclude the turn when this open turn is a pure Discord group-wake turn
-            // (never prematurely abort an ongoing human DM / work turn that received a steered group message!)
-            const concludedTurn = isCurrentOpenTurnPureDiscord(exec.agent);
-            if (concludedTurn && typeof exec.concludeTurn === 'function') {
-              exec.concludeTurn();
-            }
-            return {
-              ok: true,
-              silent: true,
-              concluded_turn: concludedTurn,
-              group_id: groupId,
-              ...(typeof args?.reason === 'string' && args.reason.trim() ? { reason: args.reason.trim() } : {}),
-            };
-          },
+          required: ['group_id'],
+          additionalProperties: false,
         },
-        { when: whenInGroup }
-      )
+        output: {
+          schema: { type: 'object', additionalProperties: true },
+          render: jsonRender,
+        },
+        isConcurrencySafe: () => true,
+        async execute(args, exec) {
+          await store.load();
+          const sid = String(exec.agent?.id ?? '');
+          const groupId = String(args?.group_id || '').trim();
+          const group = store.getGroup(groupId);
+          if (!group) return { ok: false, error: `Group not found: ${groupId}` };
+          if (!group.memberIds.includes(sid)) {
+            return { ok: false, error: `You are not a member of group ${groupId}` };
+          }
+          const limit = Math.max(1, Math.min(50, Number(args?.limit) || 20));
+          const beforeSeq = typeof args?.before_seq === 'number' ? args.before_seq : Infinity;
+          const filtered = group.messages.filter((m) => m.seq < beforeSeq);
+          const slice = filtered.slice(-limit);
+          const latestSeq = group.messages.length > 0 ? group.messages[group.messages.length - 1].seq : 0;
+          if (!Number.isFinite(beforeSeq) && latestSeq > 0) {
+            await store.setCursor(group.id, sid, latestSeq);
+          }
+          return {
+            ok: true,
+            group_id: group.id,
+            name: group.name,
+            description: group.description,
+            has_more: filtered.length > slice.length,
+            members: group.memberIds.map((mid) => {
+              const p = store.getPersona(mid);
+              const pName = p?.name || mid.slice(0, 8);
+              return { name: pName, handle: `@${pName}`, is_self: mid === sid };
+            }),
+            messages: slice.map((m) => ({
+              seq: m.seq,
+              time: formatClock(m.createdAt),
+              sender_type: m.senderType,
+              sender: m.senderType === 'user' ? 'User' : m.senderName,
+              content: m.content,
+              ...(m.mentions?.length ? { mentions: m.mentions.map((x) => x.name) } : {}),
+              ...(m.replyTo ? { reply_to_seq: m.replyTo.seq } : {}),
+            })),
+          };
+        },
+      },
+      {
+        name: 'discord_send_message',
+        description: 'Post a message to a Discord group chat. Plain assistant text does not appear in groups; always use this tool to speak in a group.',
+        parameters: {
+          type: 'object',
+          properties: {
+            group_id: {
+              type: 'string',
+              description: 'Target group ID.',
+            },
+            content: {
+              type: 'string',
+              description: 'Message body to post in the group. You can include @Name inline to mention members.',
+            },
+            mentions: {
+              type: 'array',
+              items: { type: 'string' },
+              description: 'Optional list of persona names to mention (e.g. ["Atlas", "all", "User"]).',
+            },
+            reply_to_seq: {
+              type: 'integer',
+              description: 'Optional message seq number to reply to.',
+            },
+          },
+          required: ['group_id', 'content'],
+          additionalProperties: false,
+        },
+        output: {
+          schema: { type: 'object', additionalProperties: true },
+          render: jsonRender,
+        },
+        isConcurrencySafe: () => false,
+        async execute(args, exec) {
+          await store.load();
+          const sid = String(exec.agent?.id ?? '');
+          const groupId = String(args?.group_id || '').trim();
+          const content = String(args?.content || '').trim();
+          const group = store.getGroup(groupId);
+          if (!group) return { ok: false, error: `Group not found: ${groupId}` };
+          if (!group.memberIds.includes(sid)) {
+            return { ok: false, error: `You are not a member of group ${groupId}` };
+          }
+          if (!content) return { ok: false, error: 'Message content cannot be empty' };
+
+          const selfPersona = store.getPersona(sid) || { sessionId: sid, name: sid.slice(0, 8) };
+          const memberPersonas = group.memberIds.map((mid) => store.getPersona(mid)).filter(Boolean);
+          const mentions = resolveMentions(content, args?.mentions, memberPersonas);
+
+          const { message, groupSnapshot } = await store.appendMessage({
+            groupId: group.id,
+            senderType: 'agent',
+            senderSessionId: sid,
+            senderName: selfPersona.name,
+            content,
+            mentions,
+            replyToSeq: typeof args?.reply_to_seq === 'number' ? args.reply_to_seq : undefined,
+          });
+
+          const delivery = dispatchGroupMessage(groupSnapshot, message);
+          return {
+            ok: true,
+            group_id: group.id,
+            seq: message.seq,
+            posted_as: `@${selfPersona.name}`,
+            mentioned: mentions.map((m) => (m.type === 'all' ? '@all' : `@${m.name}`)),
+            woken_members: delivery.wokenNames,
+            synced_members: delivery.syncedNames,
+            ...(delivery.hitAutoLimit ? { notice: 'Auto-chain limit reached; waiting for user input.' } : {}),
+          };
+        },
+      },
+      {
+        name: 'discord_stay_silent',
+        description: 'End this Discord group-event turn without posting any message when the group messages do not require your reply.',
+        parameters: {
+          type: 'object',
+          properties: {
+            group_id: {
+              type: 'string',
+              description: 'Group ID whose event you reviewed.',
+            },
+            reason: {
+              type: 'string',
+              description: 'Optional brief note for why no reply is needed.',
+            },
+          },
+          required: ['group_id'],
+          additionalProperties: false,
+        },
+        output: {
+          schema: { type: 'object', additionalProperties: true },
+          render: jsonRender,
+        },
+        isConcurrencySafe: () => true,
+        async execute(args, exec) {
+          const sid = String(exec.agent?.id ?? '');
+          const groupId = String(args?.group_id || '').trim();
+          if (groupId && sid) {
+            setGroupAgentActive(groupId, sid, false);
+          }
+          // Only conclude the turn when this open turn is a pure Discord group-wake turn
+          // (never prematurely abort an ongoing human DM / work turn that received a steered group message!)
+          const concludedTurn = isCurrentOpenTurnPureDiscord(exec.agent);
+          if (concludedTurn && typeof exec.concludeTurn === 'function') {
+            exec.concludeTurn();
+          }
+          return {
+            ok: true,
+            silent: true,
+            concluded_turn: concludedTurn,
+            group_id: groupId,
+            ...(typeof args?.reason === 'string' && args.reason.trim() ? { reason: args.reason.trim() } : {}),
+          };
+        },
+      },
+    ];
+
+    const registry = new DiscordAgentToolRegistry(definitions);
+    activeToolRegistry = registry;
+    const disposeInclude = tools.include(registry);
+
+    syncAllAgentTools();
+    trackBackground(
+      store.load().then(() => {
+        if (!disposed && activeToolRegistry === registry) {
+          syncAllAgentTools();
+        }
+      }),
+      'tools-initial-sync'
     );
 
     return () => {
-      for (const dispose of disposers) {
-        try { dispose(); } catch {}
-      }
+      if (activeToolRegistry === registry) activeToolRegistry = null;
+      try { disposeInclude?.(); } catch {}
     };
   });
 
   // =========================================================================
-  // HTTP & SSE API (/api/local/dsh-discord/*) — H07: require BOTH webServer & connection
+  // HTTP & SSE API (/api/local/dsh-discord/*) — DSH 0.2.3+ auth: 'required' + peer
   // =========================================================================
 
-  ctx.inject(['webServer', 'connection'], (injected) => {
+  ctx.inject(['webServer'], (injected) => {
     const webServer = injected.get('webServer');
-    const connection = injected.get('connection');
-    if (
-      !webServer ||
-      typeof webServer.register !== 'function' ||
-      !connection ||
-      typeof connection.requestRejection !== 'function'
-    ) {
+    if (!webServer || typeof webServer.register !== 'function') {
       return;
     }
 
@@ -1086,19 +1133,13 @@ export function apply(ctx, _config, options = {}) {
     return webServer.register({
       kind: 'prefix',
       path: API_PREFIX,
-      handler: async (req, res) => {
-        res.setHeader('x-dsh-discord-version', '1.0.6');
+      auth: 'required',
+      handler: async (req, res, peer) => {
+        res.setHeader('x-dsh-discord-version', '1.0.11');
 
-        // H07: Strict fail-closed authentication check
-        const liveConn = ctx.get('connection');
-        if (!liveConn || typeof liveConn.requestRejection !== 'function') {
-          sendJson(res, 503, { ok: false, error: 'auth-service-unavailable' });
-          return;
-        }
-        const rejection = liveConn.requestRejection(req);
-        if (rejection !== undefined) {
-          res.writeHead(rejection);
-          res.end();
+        // Fail-closed: require admitted peer from WebServer authentication layer
+        if (peer === undefined) {
+          sendJson(res, 401, { ok: false, error: 'unauthorized' });
           return;
         }
 

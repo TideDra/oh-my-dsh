@@ -68,20 +68,42 @@ function isRootAgent(agent) {
   return header.origin !== 'subagent' && (header.delegationDepth ?? 0) === 0
 }
 
-function hasMountedExaMcpTools(ctx) {
-  try {
-    return ctx.tools.schemas(undefined).some((s) => String(s?.name ?? '').startsWith('mcp__exa__'))
-  } catch {
-    return false
+function listMountedToolNames(ctx, scope) {
+  const toolsSvc = ctx?.tools
+  if (!toolsSvc) return []
+  if (typeof toolsSvc.getAll === 'function') {
+    try {
+      const list = toolsSvc.getAll(scope)
+      if (Array.isArray(list)) {
+        return list.map((t) => String(t?.name ?? '')).filter(Boolean)
+      }
+    } catch {}
   }
+  if (typeof toolsSvc.names === 'function') {
+    try {
+      const res = toolsSvc.names(scope)
+      if (res?.known && typeof res.known[Symbol.iterator] === 'function') {
+        return [...res.known].map((n) => String(n ?? '')).filter(Boolean)
+      }
+    } catch {}
+  }
+  if (typeof toolsSvc.schemas === 'function') {
+    try {
+      const list = toolsSvc.schemas(scope)
+      if (Array.isArray(list)) {
+        return list.map((s) => String(s?.name ?? '')).filter(Boolean)
+      }
+    } catch {}
+  }
+  return []
 }
 
-function hasMountedAgentTeamsTools(ctx) {
-  try {
-    return ctx.tools.schemas(undefined).some((s) => String(s?.name ?? '').startsWith('agent_teams_'))
-  } catch {
-    return false
-  }
+function hasMountedExaMcpTools(ctx, scope) {
+  return listMountedToolNames(ctx, scope).some((name) => name.startsWith('mcp__exa__'))
+}
+
+function hasMountedAgentTeamsTools(ctx, scope) {
+  return listMountedToolNames(ctx, scope).some((name) => name.startsWith('agent_teams_'))
 }
 
 function safeRealpath(filePath) {
@@ -187,12 +209,138 @@ export function mergeDshSkillsIntoAgySkillsSection(
   return text.slice(0, openIdx) + nextSection + text.slice(closeIdx + '</skills>'.length)
 }
 
+const PROMPT_VARIABLE_NAME_RE = /^[a-z][a-z0-9_]*$/
+const PROMPT_GROUP_AT_RE = /^\{\{([^{}]*)\}\}/
+
+function interpolateSectionText(section, variables = {}) {
+  const text = String(section?.text ?? '')
+  if (section?.interpolate === false) return text
+  let result = ''
+  let last = 0
+  for (let open = text.indexOf('{{'); open >= 0; open = text.indexOf('{{', last)) {
+    const group = PROMPT_GROUP_AT_RE.exec(text.slice(open))
+    if (group === null) {
+      if (text.indexOf('}}', open + 2) >= 0) {
+        throw new Error(
+          `malformed prompt variable reference at "${text.slice(open, open + 16)}…" in section "${section?.name ?? ''}" (references are complete simple {{name}} groups)`,
+        )
+      }
+      result += text.slice(last, open + 2)
+      last = open + 2
+      continue
+    }
+    const varName = group[0].slice(2, -2)
+    if (!PROMPT_VARIABLE_NAME_RE.test(varName)) {
+      throw new Error(
+        `malformed prompt variable reference "{{${varName}}}" in section "${section?.name ?? ''}" (variable names match ${String(PROMPT_VARIABLE_NAME_RE)})`,
+      )
+    }
+    if (!Object.hasOwn(variables, varName)) {
+      const known = Object.keys(variables)
+      throw new Error(
+        `unknown prompt variable "{{${varName}}}" in section "${section?.name ?? ''}"; registered variables: ${known.length > 0 ? known.join(', ') : '(none)'}`,
+      )
+    }
+    const value = variables[varName]
+    if (value === undefined) {
+      throw new Error(
+        `prompt variable "{{${varName}}}" has no value for this assembly (section "${section?.name ?? ''}")`,
+      )
+    }
+    result += text.slice(last, open) + value
+    last = open + group[0].length
+  }
+  return result + text.slice(last)
+}
+
+function renderSectionsForSystemUpdates(sections, variables = {}) {
+  const rendered = sections.map((section) => {
+    const text = interpolateSectionText(section, variables)
+    if (section.retire) {
+      return {
+        kind: 'retired',
+        name: section.name,
+        order: section.order,
+        notice: text.trim(),
+        complete: section.complete === true,
+      }
+    }
+    return {
+      kind: 'active',
+      name: section.name,
+      order: section.order,
+      text: text.trim(),
+      replacement: section.replacement?.trim(),
+      complete: section.complete === true,
+    }
+  })
+  const names = new Set()
+  for (const section of rendered) {
+    if (!section.name) throw new Error('assembled prompt section name must be nonempty')
+    if (names.has(section.name)) throw new Error(`duplicate assembled prompt section "${section.name}"`)
+    names.add(section.name)
+  }
+  return rendered
+}
+
+function rebuildAssemblyWithSections(systemPrompt, assembleCtx, res, nextSections) {
+  const nextRes = {
+    ...res,
+    sections: nextSections,
+  }
+  const session = assembleCtx?.session
+  if (session === undefined || typeof systemPrompt?.systemUpdates !== 'function') {
+    return nextRes
+  }
+  const renderedSections = renderSectionsForSystemUpdates(nextSections, nextRes.variables ?? {})
+  return {
+    ...nextRes,
+    systemUpdates: (retry) => systemPrompt.systemUpdates(session, renderedSections, retry),
+  }
+}
+
+function resolveEffectiveSectionDefinition(entry) {
+  if (!entry) return undefined
+  if (Array.isArray(entry)) {
+    for (let i = entry.length - 1; i >= 0; i--) {
+      const reg = entry[i]
+      if (!reg || reg.disposedAt !== undefined) continue
+      const def = reg.definition ?? reg
+      if (def && def.text !== undefined) return def
+    }
+    return undefined
+  }
+  const def = entry.definition ?? entry
+  return def && def.text !== undefined ? def : undefined
+}
+
+function collectVisibleHostSections(ctx, scope) {
+  const effective = new Map()
+  const layers = ctx.systemPrompt?.layers
+  if (!layers) return effective
+  const visibleLayers = []
+  if (layers.global) visibleLayers.push(layers.global)
+  if (scope !== undefined && typeof layers.chainLayers === 'function') {
+    try {
+      visibleLayers.push(...layers.chainLayers(scope))
+    } catch {}
+  }
+  for (const layer of visibleLayers) {
+    const sectionsMap = layer?.sections
+    if (typeof sectionsMap?.entries !== 'function') continue
+    for (const [key, entry] of sectionsMap.entries()) {
+      const def = resolveEffectiveSectionDefinition(entry)
+      if (def) effective.set(key, def)
+    }
+  }
+  return effective
+}
+
 function readForwardedHostSections(ctx, promptCtx, config, currentText) {
   let suffix = ''
   try {
-    const globalMap = ctx.systemPrompt?.layers?.global?.sections
-    const entries =
-      typeof globalMap?.entries === 'function' ? [...globalMap.entries()] : []
+    const scope = promptCtx?.scope ?? promptCtx?.agent
+    const entries = [...collectVisibleHostSections(ctx, scope).entries()]
     for (const [key, section] of entries) {
       if (!section) continue
       if (key === 'agent-teams:usage' && config.preferAgentTeams) {
@@ -243,10 +391,10 @@ export async function apply(ctx, rawConfig = {}) {
   const mountedSkillFsForks = new Map()
   const sessionDshSkillSnapshot = new Map()
 
-  const computeDesiredDenyList = () => {
+  const computeDesiredDenyList = (agent) => {
     const deny = []
-    if (config.preferExaMcp && hasMountedExaMcpTools(ctx)) deny.push('search_web')
-    if (config.preferAgentTeams && hasMountedAgentTeamsTools(ctx)) deny.push('swarm')
+    if (config.preferExaMcp && hasMountedExaMcpTools(ctx, agent)) deny.push('search_web')
+    if (config.preferAgentTeams && hasMountedAgentTeamsTools(ctx, agent)) deny.push('swarm')
     return deny
   }
 
@@ -318,7 +466,7 @@ export async function apply(ctx, rawConfig = {}) {
       }
       return
     }
-    const deny = computeDesiredDenyList()
+    const deny = computeDesiredDenyList(agent)
     const denyKey = deny.join(',')
     const existing = trackedAgents.get(id)
     if (existing && existing.denyKey === denyKey) return
@@ -343,7 +491,13 @@ export async function apply(ctx, rawConfig = {}) {
   }
 
   try {
-    for (const liveAgent of ctx.agents.roots()) syncAgent(liveAgent)
+    const liveAgents =
+      typeof ctx.agents?.list === 'function'
+        ? ctx.agents.list()
+        : typeof ctx.agents?.roots === 'function'
+          ? ctx.agents.roots()
+          : []
+    for (const liveAgent of liveAgents) syncAgent(liveAgent)
   } catch {}
 
   const offCreated = ctx.on('agent/created', ({ agent }) => syncAgent(agent))
@@ -397,8 +551,9 @@ export async function apply(ctx, rawConfig = {}) {
       if (!Array.isArray(res?.sections) || res.sections.length === 0) return res
 
       const first = res.sections[0]
-      let nextText = String(first?.text ?? '')
-      const agentTeamsActive = config.preferAgentTeams && hasMountedAgentTeamsTools(ctx)
+      const baseText = interpolateSectionText(first, res.variables ?? {})
+      let nextText = baseText
+      const agentTeamsActive = config.preferAgentTeams && hasMountedAgentTeamsTools(ctx, agent)
 
       if (agentTeamsActive) {
         nextText = stripBuiltinSwarmSkills(nextText)
@@ -443,11 +598,9 @@ export async function apply(ctx, rawConfig = {}) {
         nextText += `\n\n${DSH_SCHEDULE_GUIDANCE}`
       }
 
-      if (nextText === first?.text) return res
-      return {
-        ...res,
-        sections: [{ ...first, text: nextText }, ...res.sections.slice(1)],
-      }
+      if (nextText === baseText) return res
+      const nextSections = [{ ...first, text: nextText, interpolate: false }, ...res.sections.slice(1)]
+      return rebuildAssemblyWithSections(ctx.systemPrompt, assembleCtx, res, nextSections)
     }
 
     ctx.systemPrompt.assemble = wrappedAssemble

@@ -199,8 +199,17 @@ function extractTextFromBlocks(blocks) {
  */
 export async function registerClockSleepTool(ctx, options = {}) {
   const { defineTool } = await importDshPackage('@deepseek-ai/dsh-tools', ctx)
+  const registerTool = (def, predicate) => {
+    if (options.toolHost?.register) {
+      options.toolHost.register(def, predicate)
+    } else if (predicate) {
+      ctx.tools.register(def, { when: predicate })
+    } else {
+      ctx.tools.register(def)
+    }
+  }
 
-  ctx.tools.register(
+  registerTool(
     defineTool({
       name: 'sleep',
       description:
@@ -276,7 +285,7 @@ export async function registerClockSleepTool(ctx, options = {}) {
         }
       },
     }),
-    options.when ? { when: options.when } : {},
+    options.when,
   )
 }
 
@@ -286,8 +295,17 @@ export async function registerClockSleepTool(ctx, options = {}) {
  */
 export async function registerClockCurrTimeTool(ctx, options = {}) {
   const { defineTool } = await importDshPackage('@deepseek-ai/dsh-tools', ctx)
+  const registerTool = (def, predicate) => {
+    if (options.toolHost?.register) {
+      options.toolHost.register(def, predicate)
+    } else if (predicate) {
+      ctx.tools.register(def, { when: predicate })
+    } else {
+      ctx.tools.register(def)
+    }
+  }
 
-  ctx.tools.register(
+  registerTool(
     defineTool({
       name: 'curr_time',
       description: 'Return the current time in UTC.',
@@ -317,7 +335,7 @@ export async function registerClockCurrTimeTool(ctx, options = {}) {
         return Promise.resolve({ current_time: formatted })
       },
     }),
-    options.when ? { when: options.when } : {},
+    options.when,
   )
 }
 
@@ -328,9 +346,18 @@ export async function registerClockCurrTimeTool(ctx, options = {}) {
 export async function registerRequestUserInputTools(ctx, options = {}) {
   const { defineTool } = await importDshPackage('@deepseek-ai/dsh-tools', ctx)
   const collaborationMode = options.collaborationMode === 'plan' ? 'plan' : 'default'
+  const registerTool = (def, predicate) => {
+    if (options.toolHost?.register) {
+      options.toolHost.register(def, predicate)
+    } else if (predicate) {
+      ctx.tools.register(def, { when: predicate })
+    } else {
+      ctx.tools.register(def)
+    }
+  }
 
   // 1. `request_user_input` (Exposed in all modes; runtime-gated to Plan mode unless defaultModeAllowed)
-  ctx.tools.register(
+  registerTool(
     defineTool({
       name: 'request_user_input',
       description:
@@ -437,11 +464,11 @@ export async function registerRequestUserInputTools(ctx, options = {}) {
         return { json: JSON.stringify({ answers: answersMap }) }
       },
     }),
-    options.whenRequestUserInput ? { when: options.whenRequestUserInput } : {},
+    options.whenRequestUserInput,
   )
 
   // 2. `request_user_input_async` (`DirectModelOnly` on GPT-6 Root threads ONLY!)
-  ctx.tools.register(
+  registerTool(
     defineTool({
       name: 'request_user_input_async',
       description:
@@ -518,7 +545,7 @@ export async function registerRequestUserInputTools(ctx, options = {}) {
         return { accepted: true }
       },
     }),
-    options.whenRequestUserInputAsync ? { when: options.whenRequestUserInputAsync } : {},
+    options.whenRequestUserInputAsync,
   )
 }
 
@@ -1060,11 +1087,19 @@ function mountCollaborationTools(
     { global: true },
   )
 
-  const regOpts = options.when ? { when: options.when } : {}
+  const registerCollabTool = (def) => {
+    if (options.toolHost?.register) {
+      options.toolHost.register(def, options.when)
+    } else if (options.when) {
+      ctx.tools.register(def, { when: options.when })
+    } else {
+      ctx.tools.register(def)
+    }
+  }
 
   // 1.followup_task (registered in exact lexicographical `codex-rs` order: followup_task, interrupt_agent, list_agents, send_message, spawn_agent, wait_agent)
   const followupSpec = VERBATIM_COLLAB_SPECS.get('followup_task')
-  ctx.tools.register(
+  registerCollabTool(
     defineTool({
       name: 'followup_task',
       description: followupSpec.description,
@@ -1155,12 +1190,11 @@ function mountCollaborationTools(
         return { submission_id: String(msgId) }
       },
     }),
-    regOpts,
   )
 
   // 2. interrupt_agent
   const closeSpec = VERBATIM_COLLAB_SPECS.get('interrupt_agent')
-  ctx.tools.register(
+  registerCollabTool(
     defineTool({
       name: 'interrupt_agent',
       description: closeSpec.description,
@@ -1200,12 +1234,11 @@ function mountCollaborationTools(
         return { previous_status: prev }
       },
     }),
-    regOpts,
   )
 
   // 3. list_agents
   const listSpec = VERBATIM_COLLAB_SPECS.get('list_agents')
-  ctx.tools.register(
+  registerCollabTool(
     defineTool({
       name: 'list_agents',
       description: listSpec.description,
@@ -1283,12 +1316,11 @@ function mountCollaborationTools(
         return Promise.resolve({ agents })
       },
     }),
-    regOpts,
   )
 
   // 4. send_message (exact verbatim schema from `codex-rs` V2)
   const sendSpec = VERBATIM_COLLAB_SPECS.get('send_message')
-  ctx.tools.register(
+  registerCollabTool(
     defineTool({
       name: 'send_message',
       description: sendSpec.description,
@@ -1381,12 +1413,11 @@ function mountCollaborationTools(
         throw new Error(`send_message: target agent "${targetPath}" is not available`)
       },
     }),
-    regOpts,
   )
 
   // 5. spawn_agent (exact verbatim schema from `codex-rs` V2 `hide_spawn_agent_metadata = true`)
   const spawnSpec = VERBATIM_COLLAB_SPECS.get('spawn_agent')
-  ctx.tools.register(
+  registerCollabTool(
     defineTool({
       name: 'spawn_agent',
       description: spawnSpec.description,
@@ -1668,12 +1699,11 @@ function mountCollaborationTools(
         }
       },
     }),
-    regOpts,
   )
 
   // 6. wait_agent
   const waitAgentSpec = VERBATIM_COLLAB_SPECS.get('wait_agent')
-  ctx.tools.register(
+  registerCollabTool(
     defineTool({
       name: 'wait_agent',
       description: waitAgentSpec.description,
@@ -1804,6 +1834,5 @@ function mountCollaborationTools(
         }
       },
     }),
-    regOpts,
   )
 }

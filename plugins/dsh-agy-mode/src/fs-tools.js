@@ -564,10 +564,22 @@ const READ_FILE_OUTPUT_SCHEMA = {
  * plus the conditional structured-output `finish` tool (active ONLY when `jsonSchema` or a
  * workflow child's `finishToolSpec` is configured).
  */
-export async function registerAgyFilesystemTools(ctx, pluginConfig = {}) {
+export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHost = null) {
   const { AttachmentId } = await importDshPackage('@deepseek-ai/dsh-attachment', ctx)
   const hostSharp = resolveHostSharp(ctx)
   const specMap = getAgyMainToolSpecMap()
+  const registerTool = (def, predicate) => {
+    if (toolHost?.register) {
+      toolHost.register(def, predicate)
+    } else {
+      ctx.tools.register(def)
+    }
+  }
+  const allowIfAdmitted = (toolName) => (agent, state) => {
+    const st = state ?? (agent ? ensureAgySessionState(ctx, agent, pluginConfig) : null)
+    if (!st || !st.allowedToolsSet) return true
+    return st.allowedToolsSet.has(toolName)
+  }
 
   const renderReadFileBlocks = (val) => {
     const blocks = [{ type: 'text', text: val.text }]
@@ -592,7 +604,7 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}) {
 
   // 1. `read_file`
   const readSpec = specMap.get('read_file')
-  ctx.tools.register(
+  registerTool(
     {
       name: 'read_file',
       description: readSpec.description,
@@ -824,14 +836,12 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}) {
         }
       },
     },
-    {
-      when: (stepCtx) => isToolAdmittedForSession(ctx, stepCtx, 'read_file', pluginConfig),
-    },
+    allowIfAdmitted('read_file'),
   )
 
   // 2. `write_file`
   const writeSpec = specMap.get('write_file')
-  ctx.tools.register(
+  registerTool(
     {
       name: 'write_file',
       description: writeSpec.description,
@@ -913,14 +923,12 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}) {
         }
       },
     },
-    {
-      when: (stepCtx) => isToolAdmittedForSession(ctx, stepCtx, 'write_file', pluginConfig),
-    },
+    allowIfAdmitted('write_file'),
   )
 
   // 3. `edit_file`
   const editSpec = specMap.get('edit_file')
-  ctx.tools.register(
+  registerTool(
     {
       name: 'edit_file',
       description: editSpec.description,
@@ -1241,16 +1249,14 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}) {
         }
       },
     },
-    {
-      when: (stepCtx) => isToolAdmittedForSession(ctx, stepCtx, 'edit_file', pluginConfig),
-    },
+    allowIfAdmitted('edit_file'),
   )
 
   // 4. Conditional `finish` tool (ONLY admitted when `pluginConfig.jsonSchema` or a workflow agent's
   //    `state.finishToolSpec` is configured — NEVER shown on standard 14-tool conversations!)
   if (pluginConfig.jsonSchema) {
     const topFinishSpec = buildFinishToolSpec(pluginConfig.jsonSchema)
-    ctx.tools.register(
+    registerTool(
       {
         name: 'finish',
         description: topFinishSpec.description,
@@ -1274,11 +1280,9 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}) {
           }
         },
       },
-      {
-        when: (stepCtx) => {
-          const st = stepCtx?.agent ? ensureAgySessionState(ctx, stepCtx.agent, pluginConfig) : null
-          return Boolean(st?.finishToolSpec || (st?.subagentRoleKind === 'main' && pluginConfig.jsonSchema))
-        },
+      (agent, state) => {
+        const st = state ?? (agent ? ensureAgySessionState(ctx, agent, pluginConfig) : null)
+        return Boolean(st?.finishToolSpec || (st?.subagentRoleKind === 'main' && pluginConfig.jsonSchema))
       },
     )
   }

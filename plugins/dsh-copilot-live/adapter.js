@@ -109,14 +109,18 @@ export class CopilotLiveAdapter extends LlmAdapter {
       streamSimple: (model, context, options) => stream('streamSimple', model, context, options),
     };
     const maxRequestImages = detail.vision?.maxPromptImages ?? 10;
+    const maxImageBytes = Math.min(1024 * 1024, detail.vision?.maxImageBytes ?? 1024 * 1024);
     const profile = {
       provider: NATIVE_PROVIDER, displayName: LIVE_NAME, piProvider,
       modelErrors: new Map(), configuredMaxTokens: new Map([[detail.id, detail.maxTokens]]),
       streamIdleTimeoutMs: this.config.streamIdleTimeoutMs,
       maxRequestImageBytes: 20 * 1024 * 1024,
       maxRequestImages, imageOffloadCountQuantum: Math.min(10, maxRequestImages),
+      requestImageBudgetCount: 20,
       requestImagePixelBudget: 2000 * 2000,
-      requestImageMaxBytes: Math.min(1024 * 1024, detail.vision?.maxImageBytes ?? 1024 * 1024),
+      maxImageBytes,
+      // Backward compatibility for @deepseek-ai/dsh-llm-pi-ai < 0.2.3, which read requestImageMaxBytes from resolved profiles.
+      requestImageMaxBytes: maxImageBytes,
       retryPolicy: this.retryPolicy,
       headers: { 'X-GitHub-Api-Version': this.config.apiVersion },
     };

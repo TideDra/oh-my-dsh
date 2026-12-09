@@ -80,7 +80,11 @@ function readConfigValue(refOrValue, fallback) {
 
 function normalizeBaseDir(rawBaseDir) {
   const trimmed = typeof rawBaseDir === "string" ? rawBaseDir.trim() : "";
-  if (!trimmed) return join(homedir(), ".dsh", "temp-workspaces");
+  if (!trimmed) {
+    const dshHome = typeof process.env.DSH_HOME === "string" ? process.env.DSH_HOME.trim() : "";
+    if (dshHome) return join(resolve(dshHome), "temp-workspaces");
+    return join(homedir(), ".dsh", "temp-workspaces");
+  }
   if (trimmed === "~") return homedir();
   if (trimmed.startsWith("~/") || trimmed.startsWith("~\\")) {
     return join(homedir(), trimmed.slice(2));

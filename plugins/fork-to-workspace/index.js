@@ -7,7 +7,6 @@ export const inject = [
   'sessionQuery',
   'workspaceRegistry',
   'webServer',
-  'connection',
 ];
 
 const FORK_ROUTE = '/fork-to-workspace/fork';
@@ -177,24 +176,46 @@ export async function forkSessionToWorkspace(ctx, request) {
       };
     }
 
-    const seed = buildCompletedForkSeed(source.events, boundary);
     const childId = `session-${randomUUID()}`;
     const presetId = source.projections?.values?.agentPreset ?? source.header.agentPreset ?? undefined;
     const composition = await composeAgentForObservation(ctx, presetId);
     const { provider, model } = ctx.agentDefaultModel.currentSelection();
 
-    const handle = await ctx.agents.create({
-      sessionId: childId,
-      seed,
-      inheritedEventCount: boundary + 1,
-      meta: {
-        cwd: workspace.path,
-        isSeeded: true,
-        ...(composition.agentPreset === undefined ? {} : { agentPreset: composition.agentPreset }),
-      },
-      agentOptions: { provider, model },
-      setup: composition.setup,
-    });
+    let handle;
+    if (typeof source.data?.fork === 'function' && typeof ctx.agents.createFromData === 'function') {
+      const childData = await source.data.fork(childId, {
+        at: boundary,
+        meta: {
+          cwd: workspace.path,
+          ...(composition.agentPreset === undefined ? {} : { agentPreset: composition.agentPreset }),
+        },
+      });
+      handle = await ctx.agents.createFromData(childData, {
+        mode: 'create',
+        agentOptions: { provider, model },
+        setup: composition.setup,
+      });
+    } else {
+      const seed = buildCompletedForkSeed(source.events, boundary);
+      const persistedCount = typeof source.persistedEventCount === 'number' ? source.persistedEventCount : undefined;
+      const parentSource =
+        persistedCount === undefined || persistedCount >= boundary + 1
+          ? { sessionId: sourceSessionId, endSeq: boundary + 1 }
+          : undefined;
+      handle = await ctx.agents.create({
+        sessionId: childId,
+        seed,
+        inheritedEventCount: boundary + 1,
+        ...(parentSource === undefined ? {} : { parentSource }),
+        meta: {
+          cwd: workspace.path,
+          isSeeded: true,
+          ...(composition.agentPreset === undefined ? {} : { agentPreset: composition.agentPreset }),
+        },
+        agentOptions: { provider, model },
+        setup: composition.setup,
+      });
+    }
 
     const titles = ctx.get('sessionTitle');
     if (titles !== undefined && handle?.agent?.session !== undefined) {
@@ -224,11 +245,10 @@ export function apply(ctx) {
     return ctx.webServer.register({
       kind: 'exact',
       path: FORK_ROUTE,
-      handler: async (req, res) => {
-        const rejection = ctx.connection.requestRejection(req);
-        if (rejection !== undefined) {
-          res.statusCode = rejection;
-          res.end();
+      auth: 'required',
+      handler: async (req, res, peer) => {
+        if (peer === undefined) {
+          sendJson(res, 401, { code: 'unauthorized', message: 'Unauthorized' });
           return;
         }
         if (req.method !== 'POST') {

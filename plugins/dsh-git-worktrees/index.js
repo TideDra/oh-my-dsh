@@ -7,7 +7,7 @@ import {
 } from './worktree-service.js';
 
 export const name = 'dsh-git-worktrees';
-export const inject = ['workspaceRegistry', 'webServer', 'connection'];
+export const inject = ['workspaceRegistry', 'webServer'];
 
 const OVERVIEW_ROUTE = '/git-worktrees/overview';
 const CREATE_ROUTE = '/git-worktrees/create';
@@ -236,6 +236,8 @@ export async function createWorkspaceWorktree(ctx, body) {
 
 export async function removeWorkspaceWorktree(ctx, body) {
   const workspaceId = typeof body?.workspaceId === 'string' ? body.workspaceId.trim() : '';
+  const worktreeWorkspaceId =
+    typeof body?.worktreeWorkspaceId === 'string' ? body.worktreeWorkspaceId.trim() : '';
   const worktreePath = typeof body?.worktreePath === 'string' ? body.worktreePath.trim() : '';
   const force = body?.force === true;
   const removeRegistration = body?.removeWorkspaceRegistration !== false;
@@ -252,14 +254,45 @@ export async function removeWorkspaceWorktree(ctx, body) {
     return { ok: false, status: 400, error: 'worktreePath is required' };
   }
 
+  // Resolve target workspace registration BEFORE removing the directory on disk, because
+  // workspaceRegistry.resolveByPath() calls realpath() which fails with ENOENT after removal.
+  let targetWorkspaceId = worktreeWorkspaceId || null;
+  if (removeRegistration && !targetWorkspaceId) {
+    const resolvedWs = await ctx.workspaceRegistry
+      .resolveByPath(worktreePath)
+      .catch(() => undefined);
+    if (resolvedWs) {
+      targetWorkspaceId = resolvedWs.id;
+    }
+  }
+  const canonicalBeforeRemove = await realpath(worktreePath).catch(() => resolve(worktreePath));
+
   const result = await removeWorktree({ repoDir, worktreePath, force });
 
+  let removedWorkspaceId = null;
   if (removeRegistration) {
-    const targetWs = await ctx.workspaceRegistry
-      .resolveByPath(result.removedPath)
-      .catch(() => undefined);
-    if (targetWs) {
-      await ctx.workspaceRegistry.delete(targetWs.id).catch(() => {});
+    if (!targetWorkspaceId) {
+      const targetPaths = new Set([
+        resolve(worktreePath),
+        canonicalBeforeRemove,
+        resolve(result.removedPath),
+      ]);
+      for (const ws of ctx.workspaceRegistry.list()) {
+        if (ws.id === workspaceId) continue;
+        if (targetPaths.has(resolve(ws.path))) {
+          targetWorkspaceId = ws.id;
+          break;
+        }
+      }
+    }
+    if (targetWorkspaceId && targetWorkspaceId !== workspaceId) {
+      const deleted = await ctx.workspaceRegistry
+        .delete(targetWorkspaceId)
+        .then(() => true)
+        .catch(() => false);
+      if (deleted) {
+        removedWorkspaceId = targetWorkspaceId;
+      }
     }
   }
 
@@ -267,6 +300,7 @@ export async function removeWorkspaceWorktree(ctx, body) {
     ok: true,
     removedPath: result.removedPath,
     mainRoot: result.mainRoot,
+    removedWorkspaceId,
   };
 }
 
@@ -275,11 +309,10 @@ export function apply(ctx) {
     ctx.webServer.register({
       kind: 'exact',
       path: routePath,
-      handler: async (req, res) => {
-        const rejection = ctx.connection.requestRejection(req);
-        if (rejection !== undefined) {
-          res.statusCode = rejection;
-          res.end();
+      auth: 'required',
+      handler: async (req, res, peer) => {
+        if (peer === undefined) {
+          sendJson(res, 401, { ok: false, error: 'Unauthorized' });
           return;
         }
         if (req.method !== 'POST') {
@@ -312,11 +345,10 @@ export function apply(ctx) {
     return ctx.webServer.register({
       kind: 'exact',
       path: OVERVIEW_ROUTE,
-      handler: async (req, res) => {
-        const rejection = ctx.connection.requestRejection(req);
-        if (rejection !== undefined) {
-          res.statusCode = rejection;
-          res.end();
+      auth: 'required',
+      handler: async (req, res, peer) => {
+        if (peer === undefined) {
+          sendJson(res, 401, { ok: false, error: 'Unauthorized' });
           return;
         }
         if (req.method !== 'GET') {

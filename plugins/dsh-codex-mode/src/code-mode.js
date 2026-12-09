@@ -795,7 +795,8 @@ export async function registerCodeModeTools(ctx, options = {}) {
       } else {
         throw new Error('tool `apply_patch` expects a string input')
       }
-      const patchDef = ctx.tools.get('apply_patch', exec.agent)
+      const patchDef =
+        options.toolHost?.getLocalTool?.('apply_patch') ?? ctx.tools.get('apply_patch', exec.agent)
       if (patchDef === undefined) {
         throw new Error('nested tool `apply_patch` is unavailable')
       }
@@ -812,7 +813,9 @@ export async function registerCodeModeTools(ctx, options = {}) {
         if (typeof arg !== 'object' || arg === null || Array.isArray(arg)) {
           throw new Error('tool `exec_command` expects a JSON object for arguments')
         }
-        const execDef = ctx.tools.get('exec_command', exec.agent)
+        const execDef =
+          options.toolHost?.getLocalTool?.('exec_command') ??
+          ctx.tools.get('exec_command', exec.agent)
         if (execDef === undefined) {
           throw new Error('nested tool `exec_command` is unavailable')
         }
@@ -839,7 +842,8 @@ export async function registerCodeModeTools(ctx, options = {}) {
       if (typeof arg !== 'object' || arg === null || Array.isArray(arg)) {
         throw new Error('tool `write_stdin` expects a JSON object for arguments')
       }
-      const writeDef = ctx.tools.get('write_stdin', exec.agent)
+      const writeDef =
+        options.toolHost?.getLocalTool?.('write_stdin') ?? ctx.tools.get('write_stdin', exec.agent)
       if (writeDef === undefined) {
         throw new Error('nested tool `write_stdin` is unavailable')
       }
@@ -944,9 +948,17 @@ export async function registerCodeModeTools(ctx, options = {}) {
     },
   }
 
-  const registrationOptions = options.when ? { when: options.when } : {}
+  const registerTool = (def, predicate) => {
+    if (options.toolHost?.register) {
+      options.toolHost.register(def, predicate)
+    } else if (predicate) {
+      ctx.tools.register(def, { when: predicate })
+    } else {
+      ctx.tools.register(def)
+    }
+  }
 
-  ctx.tools.register(
+  registerTool(
     defineTool({
       name: 'exec',
       description: VERBATIM_EXEC_DESCRIPTION,
@@ -1036,10 +1048,10 @@ export async function registerCodeModeTools(ctx, options = {}) {
         }
       },
     }),
-    registrationOptions,
+    options.when,
   )
 
-  ctx.tools.register(
+  registerTool(
     defineTool({
       name: 'wait',
       description: VERBATIM_WAIT_DESCRIPTION,
@@ -1134,6 +1146,6 @@ export async function registerCodeModeTools(ctx, options = {}) {
         }
       },
     }),
-    registrationOptions,
+    options.when,
   )
 }

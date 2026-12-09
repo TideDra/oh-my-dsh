@@ -342,13 +342,25 @@ if __name__ == "__main__":
  * - `swarm(action: "status"|"models"|"add"|"model"|"kill"|"title", ...)`
  * - `ask_question(questions: [{question, options, is_multi_select?}])`
  */
-export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig = {}) {
+export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig = {}, toolHost = null) {
   const { createUserMessage } = await importDshPackage('@deepseek-ai/dsh-llm', ctx)
   const specMap = getAgyMainToolSpecMap()
+  const registerTool = (def, predicate) => {
+    if (toolHost?.register) {
+      toolHost.register(def, predicate)
+    } else {
+      ctx.tools.register(def)
+    }
+  }
+  const allowIfAdmitted = (toolName) => (agent, state) => {
+    const st = state ?? (agent ? ensureAgySessionState(ctx, agent, pluginConfig) : null)
+    if (!st || !st.allowedToolsSet) return true
+    return st.allowedToolsSet.has(toolName)
+  }
 
   // 1. `search_web`
   const searchSpec = specMap.get('search_web')
-  ctx.tools.register(
+  registerTool(
     {
       name: 'search_web',
       description: searchSpec.description,
@@ -403,14 +415,12 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
         }
       },
     },
-    {
-      when: (stepCtx) => isToolAdmittedForSession(ctx, stepCtx, 'search_web', pluginConfig),
-    },
+    allowIfAdmitted('search_web'),
   )
 
   // 2. `ask_question`
   const askSpec = specMap.get('ask_question')
-  ctx.tools.register(
+  registerTool(
     {
       name: 'ask_question',
       description: askSpec.description,
@@ -473,14 +483,12 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
         }
       },
     },
-    {
-      when: (stepCtx) => isToolAdmittedForSession(ctx, stepCtx, 'ask_question', pluginConfig),
-    },
+    allowIfAdmitted('ask_question'),
   )
 
   // 3. `run_workflow`
   const workflowSpec = specMap.get('run_workflow')
-  ctx.tools.register(
+  registerTool(
     {
       name: 'run_workflow',
       description: workflowSpec.description,
@@ -646,6 +654,7 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
                 initialPrompt: payload.prompt || '',
                 useUserRequestEnvelope: true,
                 workspaceMode: payload.workspace || 'inherit',
+                syncToolsForAgent: toolHost?.syncToolsForAgent ?? null,
                 modelTier: payload.model || 'inherit',
                 finishSchema: payload.schema,
               })
@@ -672,6 +681,7 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
                   initialPrompt: firstPrompt,
                   useUserRequestEnvelope: true,
                   workspaceMode: payload.workspace || 'inherit',
+                  syncToolsForAgent: toolHost?.syncToolsForAgent ?? null,
                   modelTier: payload.model || 'inherit',
                   finishSchema: payload.schema,
                 })
@@ -854,14 +864,12 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
         }
       },
     },
-    {
-      when: (stepCtx) => isToolAdmittedForSession(ctx, stepCtx, 'run_workflow', pluginConfig),
-    },
+    allowIfAdmitted('run_workflow'),
   )
 
   // 4. `swarm`
   const swarmSpec = specMap.get('swarm')
-  ctx.tools.register(
+  registerTool(
     {
       name: 'swarm',
       description: swarmSpec.description,
@@ -976,6 +984,7 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
 
             let seedEvents
             let inheritedEventCount
+            let parentSource
             if (typeof args.fork === 'string' && args.fork.trim()) {
               const forkSource =
                 args.fork.trim() === 'coordinator'
@@ -984,6 +993,12 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
               if (forkSource) {
                 seedEvents = forkSource.snapshotEvents()
                 inheritedEventCount = forkSource.seq
+                if (forkSource.id !== undefined && Array.isArray(seedEvents) && seedEvents.length > 0) {
+                  parentSource = {
+                    sessionId: forkSource.id,
+                    endSeq: seedEvents.length,
+                  }
+                }
               }
             }
 
@@ -1001,6 +1016,8 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
               modelTier: args.model ?? 'inherit',
               seedEvents,
               inheritedEventCount,
+              parentSource,
+              syncToolsForAgent: toolHost?.syncToolsForAgent ?? null,
             })
             state.directSubagents.set(childRec.conversationId, childRec)
             sw.members.set(memberName, {
@@ -1075,8 +1092,6 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
         }
       },
     },
-    {
-      when: (stepCtx) => isToolAdmittedForSession(ctx, stepCtx, 'swarm', pluginConfig),
-    },
+    allowIfAdmitted('swarm'),
   )
 }

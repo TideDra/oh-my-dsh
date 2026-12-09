@@ -250,29 +250,29 @@ window.__ModuleLoader__.load({
         let origGetSessionSnap = sessions?.list?.getSnapshot
           ? sessions.list.getSnapshot.bind(sessions.list)
           : null;
+        let origCreateSession = sessions && typeof sessions.create === "function"
+          ? sessions.create.bind(sessions)
+          : null;
 
-        async function createAndOpenNativeTempSession() {
-          const activeUiWorkspace = ctx.get("uiWorkspace") ?? uiWorkspace;
+        async function createBackendTempSession(options = {}) {
           const activeSessions = ctx.get("sessions") ?? sessions;
-          if (!activeUiWorkspace || typeof activeUiWorkspace.openSession !== "function") {
-            throw new Error("Workspace UI service is not ready");
-          }
-
           const payload = await postJson(CREATE_ENDPOINT, { reuseBlank: true });
           const sessionId = payload.sessionId;
           knownTempSessionIds.add(sessionId);
 
           const rawNow = origGetSessionSnap ? origGetSessionSnap() : activeSessions?.list?.getSnapshot?.();
           if (activeSessions && !rawNow?.byId?.[sessionId]) {
-            if (typeof activeSessions.create === "function" && typeof payload.cwd === "string") {
-              await activeSessions.create({ sessionId, cwd: payload.cwd }).catch(() => {});
+            if (origCreateSession && typeof payload.cwd === "string") {
+              const createReq = { sessionId, cwd: payload.cwd };
+              if (typeof options.agentPreset === "string" && options.agentPreset) {
+                createReq.agentPreset = options.agentPreset;
+              }
+              await origCreateSession(createReq).catch(() => {});
             } else if (typeof activeSessions.refresh === "function") {
               await activeSessions.refresh().catch(() => {});
             }
           }
 
-          notifyWorkspaceListeners();
-          activeUiWorkspace.openSession(sessionId);
           notifyWorkspaceListeners();
 
           watchBlankTempSession(
@@ -284,6 +284,37 @@ window.__ModuleLoader__.load({
             },
             activeWatchers
           );
+
+          return payload;
+        }
+
+        // 0. Intercept sessions.create for the virtual collection workspaceId (e.g. during
+        //    UiWorkspaceService.restoreSelection -> connectWorkspace -> createNamed) BEFORE
+        //    exposing `virtual:temp-sessions` in workspaces.list.getSnapshot().
+        if (sessions && origCreateSession !== null) {
+          sessions.create = async function patchedSessionsCreate(request) {
+            if (request && request.workspaceId === COLLECTION_WS_ID) {
+              const payload = await createBackendTempSession({
+                agentPreset: request.agentPreset,
+              });
+              return payload.sessionId;
+            }
+            return origCreateSession(request);
+          };
+          disposers.push(() => {
+            sessions.create = origCreateSession;
+          });
+        }
+
+        async function createAndOpenNativeTempSession() {
+          const activeUiWorkspace = ctx.get("uiWorkspace") ?? uiWorkspace;
+          if (!activeUiWorkspace || typeof activeUiWorkspace.openSession !== "function") {
+            throw new Error("Workspace UI service is not ready");
+          }
+
+          const payload = await createBackendTempSession();
+          activeUiWorkspace.openSession(payload.sessionId);
+          notifyWorkspaceListeners();
 
           return payload;
         }

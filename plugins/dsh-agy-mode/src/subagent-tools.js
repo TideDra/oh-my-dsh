@@ -157,9 +157,11 @@ export async function spawnAgyChildConversation(
     allowedToolsOverride = null,
     seedEvents = undefined,
     inheritedEventCount = undefined,
+    parentSource = undefined,
+    syncToolsForAgent = null,
   } = {},
 ) {
-  const [{ SessionId }, { installModelSelection }, { createUserMessage }] = await Promise.all([
+  const [{ SessionId, SessionLogOffset }, { installModelSelection }, { createUserMessage }] = await Promise.all([
     importDshPackage('@deepseek-ai/dsh-session', ctx),
     importDshPackage('@deepseek-ai/dsh-agent', ctx),
     importDshPackage('@deepseek-ai/dsh-llm', ctx),
@@ -239,16 +241,29 @@ export async function spawnAgyChildConversation(
 
   let childStateRef = null
 
+  const resolvedParentSource =
+    parentSource && parentSource.sessionId !== undefined && typeof parentSource.endSeq === 'number'
+      ? {
+          sessionId: parentSource.sessionId,
+          endSeq:
+            typeof SessionLogOffset === 'function'
+              ? SessionLogOffset(parentSource.endSeq)
+              : parentSource.endSeq,
+        }
+      : undefined
+
   const handle = await ctx.agents.create({
     sessionId: childSessionId,
     parentAgent,
     ...(seedEvents !== undefined ? { seed: seedEvents } : {}),
+    ...(resolvedParentSource !== undefined ? { parentSource: resolvedParentSource } : {}),
     ...(inheritedEventCount !== undefined ? { inheritedEventCount } : {}),
     meta: {
       cwd: wsInfo.cwd,
       parentSession: parentAgent.id,
       origin: 'subagent',
       delegationDepth: nextDepth,
+      ...(seedEvents !== undefined ? { isSeeded: true } : {}),
       ...(parentPreset ? { agentPreset: parentPreset } : {}),
     },
     agentOptions: childModelOpts,
@@ -270,6 +285,11 @@ export async function spawnAgyChildConversation(
         allowedTools,
         finishToolSpec: finishSpec,
       })
+      if (typeof syncToolsForAgent === 'function') {
+        try {
+          syncToolsForAgent(childAgent)
+        } catch {}
+      }
 
       // Register scoped `finish` tool directly on `childCtx` when `finishSchema` is requested
       if (finishSpec) {
@@ -377,13 +397,25 @@ export async function spawnAgyChildConversation(
  * - `define_subagent(Name, Description, SystemPrompt, EnableWriteTools?, EnableSubagentTools?, EnableMCPTools?)`
  * - `manage_subagents(Action: "list"|"kill"|"kill_all", ConversationIds?)`
  */
-export async function registerAgySubagentTools(ctx, pluginConfig = {}) {
+export async function registerAgySubagentTools(ctx, pluginConfig = {}, toolHost = null) {
   const { createUserMessage } = await importDshPackage('@deepseek-ai/dsh-llm', ctx)
   const specMap = getAgyMainToolSpecMap()
+  const registerTool = (def, predicate) => {
+    if (toolHost?.register) {
+      toolHost.register(def, predicate)
+    } else {
+      ctx.tools.register(def)
+    }
+  }
+  const allowIfAdmitted = (toolName) => (agent, state) => {
+    const st = state ?? (agent ? ensureAgySessionState(ctx, agent, pluginConfig) : null)
+    if (!st || !st.allowedToolsSet) return true
+    return st.allowedToolsSet.has(toolName)
+  }
 
   // 1. `send_message`
   const sendMsgSpec = specMap.get('send_message')
-  ctx.tools.register(
+  registerTool(
     {
       name: 'send_message',
       description: sendMsgSpec.description,
@@ -434,14 +466,12 @@ export async function registerAgySubagentTools(ctx, pluginConfig = {}) {
         }
       },
     },
-    {
-      when: (stepCtx) => isToolAdmittedForSession(ctx, stepCtx, 'send_message', pluginConfig),
-    },
+    allowIfAdmitted('send_message'),
   )
 
   // 2. `define_subagent`
   const defineSpec = specMap.get('define_subagent')
-  ctx.tools.register(
+  registerTool(
     {
       name: 'define_subagent',
       description: defineSpec.description,
@@ -494,14 +524,12 @@ export async function registerAgySubagentTools(ctx, pluginConfig = {}) {
         }
       },
     },
-    {
-      when: (stepCtx) => isToolAdmittedForSession(ctx, stepCtx, 'define_subagent', pluginConfig),
-    },
+    allowIfAdmitted('define_subagent'),
   )
 
   // 3. `invoke_subagent`
   const invokeSpec = specMap.get('invoke_subagent')
-  ctx.tools.register(
+  registerTool(
     {
       name: 'invoke_subagent',
       description: invokeSpec.description,
@@ -550,6 +578,7 @@ export async function registerAgySubagentTools(ctx, pluginConfig = {}) {
             initialPrompt: prompt,
             workspaceMode,
             modelTier: args.Model ?? 'inherit',
+            syncToolsForAgent: toolHost?.syncToolsForAgent ?? null,
           })
         } catch (err) {
           return {
@@ -577,14 +606,12 @@ export async function registerAgySubagentTools(ctx, pluginConfig = {}) {
         }
       },
     },
-    {
-      when: (stepCtx) => isToolAdmittedForSession(ctx, stepCtx, 'invoke_subagent', pluginConfig),
-    },
+    allowIfAdmitted('invoke_subagent'),
   )
 
   // 4. `manage_subagents`
   const manageSubSpec = specMap.get('manage_subagents')
-  ctx.tools.register(
+  registerTool(
     {
       name: 'manage_subagents',
       description: manageSubSpec.description,
@@ -662,8 +689,6 @@ export async function registerAgySubagentTools(ctx, pluginConfig = {}) {
         }
       },
     },
-    {
-      when: (stepCtx) => isToolAdmittedForSession(ctx, stepCtx, 'manage_subagents', pluginConfig),
-    },
+    allowIfAdmitted('manage_subagents'),
   )
 }

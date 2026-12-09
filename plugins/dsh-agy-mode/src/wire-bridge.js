@@ -173,7 +173,7 @@ function buildCapiAssistantReplayPlans(contextMessages = [], state) {
  *    supply `onPayload`, attaches public `pi-ai` `onPayload` + `onProviderStreamEvent` hooks preserving
  *    `reasoning_opaque` across all active tool & `<SYSTEM_MESSAGE>` wakeup steps (`FG-02`).
  */
-export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false) {
+export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToolsForAgent = null) {
   // 1. Scoped native tool declaration order + zero host `working-directory:current` leakage (`FG-06`)
   if (ctx.systemPrompt && typeof ctx.systemPrompt.assemble === 'function') {
     const origAssemble = ctx.systemPrompt.assemble.bind(ctx.systemPrompt)
@@ -183,8 +183,13 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false) {
         : null
 
     const wrappedAssemble = async function agyScopedSystemPromptAssemble(assembleCtx = {}) {
-      const res = await origAssemble(assembleCtx)
       const agent = assembleCtx?.agent ?? assembleCtx?.scope
+      if (agent && isOwnedAgyAgent(agent) && typeof syncToolsForAgent === 'function') {
+        try {
+          syncToolsForAgent(agent)
+        } catch {}
+      }
+      const res = await origAssemble(assembleCtx)
       if (!agent || !isOwnedAgyAgent(agent)) {
         return res
       }

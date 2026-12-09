@@ -33,6 +33,7 @@ export const inject = [
 function resolveModelIdFromStepContext(ctx, stepCtx) {
   return (
     stepCtx?.modelSelection?.model ??
+    stepCtx?.agent?.model?.current?.()?.model ??
     stepCtx?.agent?.session?.requestHeader()?.config?.model ??
     stepCtx?.agent?.options?.model ??
     ctx.get('agentDefaultModel')?.currentSelection?.()?.model ??
@@ -58,9 +59,10 @@ function resolveModelIdFromStepContext(ctx, stepCtx) {
  * @param {Record<string, any>} config
  */
 export async function apply(ctx, config = {}) {
-  const [{ scopeOf }, { PERSONA_PREFIX_SECTION }] = await Promise.all([
+  const [{ scopeOf }, { PERSONA_PREFIX_SECTION }, toolsPipeline] = await Promise.all([
     importDshPackage('@deepseek-ai/dsh-scope', ctx),
     importDshPackage('@deepseek-ai/dsh-system-prompt', ctx),
+    importDshPackage('@deepseek-ai/dsh-tools/pipeline', ctx).catch(() => null),
   ])
 
   const configuredToolMode = config.toolMode ?? 'auto'
@@ -97,9 +99,73 @@ export async function apply(ctx, config = {}) {
     return header.origin !== 'subagent' && (header.delegationDepth ?? 0) === 0
   }
 
+  // DSH 0.2.3+ `AgentToolRegistry` host + local Direct tool definitions map so `code-mode.js` and
+  // `unified-exec.js` can invoke hidden Direct tools (`apply_patch`, `exec_command`, `write_stdin`)
+  // even when they are not exposed on the agent's model-facing root registry.
+  const AgentToolRegistryCtor = toolsPipeline?.AgentToolRegistry ?? null
+  const useAgentToolRegistry =
+    typeof AgentToolRegistryCtor === 'function' && typeof ctx.tools.include === 'function'
+  const agentToolRegistry = useAgentToolRegistry ? new AgentToolRegistryCtor() : null
+  const conditionalToolEntries = new Map()
+  const localToolDefs = new Map()
+  let registryIncluded = false
+
+  const syncToolsForAgent = (agent, stepCtxOverride) => {
+    if (!agentToolRegistry || !agent || typeof agent !== 'object') return
+    const stepCtx = stepCtxOverride ?? {
+      agent,
+      modelSelection: agent.model?.current?.(),
+    }
+    const allowed = []
+    for (const [toolName, predicate] of conditionalToolEntries) {
+      try {
+        if (!predicate || predicate(stepCtx)) {
+          allowed.push(toolName)
+        }
+      } catch {}
+    }
+    agentToolRegistry.set(agent, allowed)
+  }
+
+  const syncAllAgents = () => {
+    if (!agentToolRegistry) return
+    const agentsSvc = ctx.get('agents')
+    if (!agentsSvc || typeof agentsSvc.list !== 'function') return
+    for (const agent of agentsSvc.list()) {
+      syncToolsForAgent(agent)
+    }
+  }
+
+  const toolHost = {
+    getLocalTool(toolName) {
+      return localToolDefs.get(toolName)
+    },
+    syncToolsForAgent,
+    syncAllAgents,
+    register(def, predicate, targetCtx = ctx) {
+      localToolDefs.set(def.name, def)
+      if (predicate && agentToolRegistry) {
+        targetCtx.effect(() => {
+          const dispose = agentToolRegistry.register(def)
+          conditionalToolEntries.set(def.name, predicate)
+          if (registryIncluded) syncAllAgents()
+          return () => {
+            conditionalToolEntries.delete(def.name)
+            dispose()
+          }
+        }, `codex-mode.tool.${def.name}`)
+      } else if (predicate) {
+        targetCtx.tools.register(def, { when: predicate })
+      } else {
+        targetCtx.tools.register(def)
+      }
+    },
+  }
+
   // 1. CodeModeOnly top-level tools (`exec` + `wait`)
   if (enableCodeMode && configuredToolMode !== 'direct') {
     await registerCodeModeTools(ctx, {
+      toolHost,
       when: configuredToolMode === 'code_mode_only' ? undefined : isCodeModeStep,
     })
   }
@@ -107,6 +173,7 @@ export async function apply(ctx, config = {}) {
   // 1b. `DirectModelOnly` interactive tools (`request_user_input` & GPT-6 root-only `request_user_input_async`)
   if (enableRequestUserInput) {
     await registerRequestUserInputTools(ctx, {
+      toolHost,
       collaborationMode,
       whenRequestUserInput: undefined,
       whenRequestUserInputAsync: (stepCtx) => isClockSupportedStep(stepCtx) && isRootStep(stepCtx),
@@ -117,27 +184,36 @@ export async function apply(ctx, config = {}) {
   //    Plus `curr_time` (`clock.curr_time`) — `Direct` on GPT-6 models when running in Direct mode.
   if (enableClockSleep) {
     await registerClockSleepTool(ctx, {
+      toolHost,
       when: isClockSupportedStep,
     })
     await registerClockCurrTimeTool(ctx, {
+      toolHost,
       when: (stepCtx) => isClockSupportedStep(stepCtx) && isDirectModeStep(stepCtx),
     })
   }
 
   // 3. Direct capabilities (`exec_command`, `write_stdin`, `apply_patch`, `update_plan`, `view_image`).
-  //    Hidden from top-level model schemas in `code_mode_only` while remaining callable inside `exec`'s `tools.*`!
+  //    Hidden from top-level model schemas in `code_mode_only` while remaining callable inside `exec`'s `tools.*`
+  //    via `toolHost.getLocalTool(...)`!
   const directWhenOption =
     configuredToolMode === 'direct'
-      ? {}
+      ? { toolHost }
       : configuredToolMode === 'code_mode_only'
-        ? { when: () => false }
-        : { when: isDirectModeStep }
+        ? { toolHost, when: () => false }
+        : { toolHost, when: isDirectModeStep }
 
   if (enableUnifiedExec) {
     await registerUnifiedExecTools(ctx, directWhenOption)
   }
 
-  if (enableApplyPatch && ctx.tools.get('apply_patch', scopeOf(ctx)) === undefined) {
+  let hasExistingApplyPatch = false
+  try {
+    hasExistingApplyPatch = ctx.tools.get('apply_patch', scopeOf(ctx)) !== undefined
+  } catch {
+    hasExistingApplyPatch = false
+  }
+  if (enableApplyPatch && !hasExistingApplyPatch) {
     await registerApplyPatchTool(ctx, directWhenOption)
   }
 
@@ -155,7 +231,45 @@ export async function apply(ctx, config = {}) {
   // 4. Multi-Agent V2 `collaboration` tools (`spawn_agent`, `send_message`, `followup_task`,
   //    `wait_agent`, `interrupt_agent`, `list_agents`)
   if (enableCollaboration) {
-    await registerCollaborationTools(ctx, { concurrencySlots })
+    await registerCollaborationTools(ctx, { toolHost, concurrencySlots })
+  }
+
+  if (agentToolRegistry) {
+    ctx.effect(() => ctx.tools.include(agentToolRegistry), 'codex-mode.agentToolRegistry()')
+    registryIncluded = true
+    syncAllAgents()
+    ctx.on('agent/created', ({ agent }) => {
+      syncToolsForAgent(agent)
+    })
+    ctx.on('session/event', (session, event) => {
+      if (
+        event?.type !== 'model/selection' &&
+        event?.type !== 'request/header' &&
+        event?.type !== 'agent-preset/selected'
+      ) {
+        return
+      }
+      const agent = ctx.get('agents')?.get?.(session.id)
+      if (agent) syncToolsForAgent(agent)
+    })
+    if (ctx.systemPrompt && typeof ctx.systemPrompt.assemble === 'function') {
+      const origAssemble = ctx.systemPrompt.assemble.bind(ctx.systemPrompt)
+      const wrappedAssemble = function codexSyncBeforeAssemble(assembleCtx = {}) {
+        const agent = assembleCtx?.agent ?? assembleCtx?.scope
+        if (agent && typeof agent === 'object' && 'id' in agent) {
+          try {
+            syncToolsForAgent(agent, assembleCtx)
+          } catch {}
+        }
+        return origAssemble(assembleCtx)
+      }
+      ctx.systemPrompt.assemble = wrappedAssemble
+      ctx.effect(() => () => {
+        if (ctx.systemPrompt.assemble === wrappedAssemble) {
+          ctx.systemPrompt.assemble = origAssemble
+        }
+      }, 'codex-mode.syncBeforeAssemble()')
+    }
   }
 
   // 5. Scoped Codex Ultra toggle (`codexUltra` projection + `/ultra` command, default OFF unless enabled)
@@ -179,11 +293,22 @@ export async function apply(ctx, config = {}) {
     await installCodexCompactionPromptHook(ctx)
   }
 
-  // 6. Hide host-level `working_directory` in scoped preset contexts
+  // 6. Hide legacy host-level `working_directory` in scoped preset contexts (no-op on DSH >=0.2.2-rc.3)
   if (hideWorkingDirectoryTool && scopeOf(ctx) !== undefined) {
+    const hasWorkingDirTool = () => {
+      try {
+        return ctx.tools.get('working_directory') !== undefined
+      } catch {
+        return false
+      }
+    }
     const applyRestriction = () => {
-      if (ctx.tools.get('working_directory') !== undefined) {
-        return ctx.tools.restrict({ deny: ['working_directory'] })
+      if (hasWorkingDirTool()) {
+        try {
+          return ctx.tools.restrict({ deny: ['working_directory'] })
+        } catch {
+          return undefined
+        }
       }
       return undefined
     }
@@ -192,7 +317,7 @@ export async function apply(ctx, config = {}) {
       activeDispose !== undefined
         ? undefined
         : ctx.on('tools/change', () => {
-            if (activeDispose === undefined && ctx.tools.get('working_directory') !== undefined) {
+            if (activeDispose === undefined && hasWorkingDirTool()) {
               activeDispose = applyRestriction()
               offChange?.()
             }

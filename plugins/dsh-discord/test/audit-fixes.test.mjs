@@ -168,31 +168,32 @@ test('H04, H05, H07, H08, M01, M02: Host dispatch, fail-closed auth, no passive 
   const dir = makeTempDir();
   try {
     const storePath = join(dir, 'state.json');
-    const handlers = new Map();
-    const toolsMap = new Map();
+    const routes = new Map();
+    let includedToolRegistry = null;
     const cleanups = [];
     const agentsMap = new Map();
     let flushShouldFail = false;
+    const fakePeer = { id: 'peer-1', principal: { kind: 'owner' } };
 
     const fakeCtx = {
       _services: {
         webServer: {
           register(route) {
-            handlers.set(route.path, route.handler);
-            return () => handlers.delete(route.path);
+            routes.set(route.path, route);
+            return () => routes.delete(route.path);
           },
         },
-        connection: {
-          requestRejection() { return undefined; },
-        },
         tools: {
-          register(def, opts) {
-            toolsMap.set(def.name, { def, opts });
-            return () => toolsMap.delete(def.name);
+          include(registry) {
+            includedToolRegistry = registry;
+            return () => {
+              if (includedToolRegistry === registry) includedToolRegistry = null;
+            };
           },
         },
         agents: {
           get: (id) => agentsMap.get(id),
+          list: () => [...agentsMap.values()],
         },
         sessions: {
           flush: async () => {
@@ -218,19 +219,14 @@ test('H04, H05, H07, H08, M01, M02: Host dispatch, fail-closed auth, no passive 
       },
     };
 
-    // H07: verify without connection, route is NOT registered (fail-closed)
-    const noConnCtx = { ...fakeCtx, _services: { ...fakeCtx._services, connection: undefined } };
-    const handlersNoConn = new Map();
-    noConnCtx._services.webServer = { register(r) { handlersNoConn.set(r.path, r.handler); return () => {}; } };
-    applyHost(noConnCtx, {}, { storePath, coalesceMs: 40 });
-    assert.equal(handlersNoConn.size, 0);
-
-    // Normal ctx with connection
+    // Normal ctx: route registers with auth: 'required' and rejects calls without an admitted peer
     applyHost(fakeCtx, {}, { storePath, coalesceMs: 40 });
-    const handler = handlers.get('/api/local/dsh-discord');
-    assert.ok(handler);
+    const route = routes.get('/api/local/dsh-discord');
+    assert.ok(route);
+    assert.equal(route.auth, 'required');
+    const handler = route.handler;
 
-    async function post(subPath, body) {
+    async function post(subPath, body, opts = { peer: fakePeer }) {
       const req = new EventEmitter();
       req.method = 'POST';
       req.url = `/api/local/dsh-discord${subPath}`;
@@ -244,9 +240,13 @@ test('H04, H05, H07, H08, M01, M02: Host dispatch, fail-closed auth, no passive 
         writeHead(s) { status = s; },
         end(chunk) { raw = chunk || ''; },
       };
-      await handler(req, res);
+      await handler(req, res, opts.peer);
       return { status, json: raw ? JSON.parse(raw) : {} };
     }
+
+    // H07: verify fail-closed when peer is undefined
+    const unauth = await post('/groups/create', { name: 'unauth' }, { peer: undefined });
+    assert.equal(unauth.status, 401);
 
     const followups = [];
     const injects = [];
@@ -264,14 +264,26 @@ test('H04, H05, H07, H08, M01, M02: Host dispatch, fail-closed auth, no passive 
       inject() {},
     });
 
+    const outsider = { id: 'outsider', session: { id: 'outsider' } };
+    agentsMap.set('outsider', outsider);
+
     const created = await post('/groups/create', { name: 'g', memberIds: ['a1', 'a2'], wakeMode: 'hybrid', maxAutoChain: 2 });
     assert.equal(created.status, 200);
     const groupId = created.json.group.id;
 
+    // Verify AgentToolRegistry per-agent visibility: members see 4 tools, outsider sees 0
+    assert.ok(includedToolRegistry);
+    assert.equal(includedToolRegistry.getAll().length, 4);
+    assert.equal(includedToolRegistry.getAll(agentsMap.get('a1')).length, 4);
+    assert.equal(includedToolRegistry.getAll(agentsMap.get('a2')).length, 4);
+    assert.equal(includedToolRegistry.getAll(outsider).length, 0);
+    assert.equal(includedToolRegistry.get('discord_send_message', outsider), undefined);
+
     // H05: User sends message (schedules wake for a1), then a2 posts non-mention message in 40ms window.
     // Passive sync MUST NOT preempt a1's wake!
     await post('/groups/send', { groupId, content: 'hello everyone' });
-    const sendTool = toolsMap.get('discord_send_message').def;
+    const sendTool = includedToolRegistry.get('discord_send_message', agentsMap.get('a2'));
+    assert.ok(sendTool);
     await sendTool.execute({ group_id: groupId, content: 'a2 comment without mention' }, { agent: { id: 'a2' } });
 
     await new Promise((r) => setTimeout(r, 140));
@@ -533,20 +545,20 @@ test('v1.0.5: steer wake delivery, pure-turn concludeTurn guard, and CJK-adjacen
   try {
     const storePath = join(dir, 'state.json');
     const handlers = new Map();
-    const toolsMap = new Map();
+    let includedRegistry = null;
     const cleanups = [];
     const agentsMap = new Map();
+    const fakePeer = { id: 'peer-2', principal: { kind: 'owner' } };
 
     const fakeCtx = {
       _services: {
         webServer: {
           register(route) { handlers.set(route.path, route.handler); return () => {}; },
         },
-        connection: { requestRejection() { return undefined; } },
         tools: {
-          register(def, opts) { toolsMap.set(def.name, { def, opts }); return () => {}; },
+          include(registry) { includedRegistry = registry; return () => {}; },
         },
-        agents: { get: (id) => agentsMap.get(id) },
+        agents: { get: (id) => agentsMap.get(id), list: () => [...agentsMap.values()] },
         sessions: { flush: async () => true },
         sessionController: { resolveAgent: async (id) => ({ agent: agentsMap.get(id) }) },
       },
@@ -582,7 +594,7 @@ test('v1.0.5: steer wake delivery, pure-turn concludeTurn guard, and CJK-adjacen
       req.url = `/api/local/dsh-discord${subPath}`;
       req[Symbol.asyncIterator] = async function* () { yield Buffer.from(JSON.stringify(body)); };
       let raw = '';
-      await handler(req, { setHeader() {}, writeHead() {}, end(c) { raw = c || ''; } });
+      await handler(req, { setHeader() {}, writeHead() {}, end(c) { raw = c || ''; } }, fakePeer);
       return JSON.parse(raw || '{}');
     }
 
@@ -594,7 +606,8 @@ test('v1.0.5: steer wake delivery, pure-turn concludeTurn guard, and CJK-adjacen
     assert.equal(steers.length, 1, 'wake must prefer agent.steer() for real-time mid-work steering');
     assert.equal(followups.length, 0);
 
-    const silentTool = toolsMap.get('discord_stay_silent').def;
+    const silentTool = includedRegistry.get('discord_stay_silent', agentsMap.get('a1'));
+    assert.ok(silentTool);
 
     // Case A: pure Discord wake turn -> MUST call concludeTurn()
     let concludedPure = 0;

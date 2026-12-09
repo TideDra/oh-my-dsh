@@ -177,7 +177,9 @@ export async function apply(ctx, rawConfig = {}) {
   }
 
   // Attach to any already-live `agy` root sessions (supporting live hot-install without restart!)
-  for (const liveAgent of ctx.agents.roots()) {
+  const existingAgents =
+    typeof ctx.agents.roots === 'function' ? ctx.agents.roots() : ctx.agents.list()
+  for (const liveAgent of existingAgents) {
     attachScopedCommandIfAgy(liveAgent)
   }
 
@@ -212,6 +214,7 @@ export async function apply(ctx, rawConfig = {}) {
     const presetId = resolveSessionPreset(ctx, agent?.session)
     const modelId =
       modelSelection?.model ??
+      agent?.model?.current?.()?.model ??
       agent?.session?.requestHeader()?.config?.model ??
       agent?.options?.model ??
       ctx.get('agentDefaultModel')?.currentSelection?.()?.model ??

@@ -12,7 +12,7 @@
   "bugs": {
     "url": "https://github.com/TideDra/dsh-copilot-live/issues"
   },
-  "engines": { "node": ">=24", "dsh": "0.2.2-rc.1" },
+  "engines": { "node": ">=24", "dsh": ">=0.2.2-rc.1 <0.3.0-0" },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -28,10 +28,10 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-llm": "0.2.2-rc.1",
-    "@deepseek-ai/dsh-llm-pi-ai": "0.2.2-rc.1",
-    "@deepseek-ai/dsh-credentials": "0.2.2-rc.1",
-    "@deepseek-ai/schemastery": "~3.19.0",
+    "@deepseek-ai/dsh-llm": ">=0.2.2-rc.1 <0.3.0-0",
+    "@deepseek-ai/dsh-llm-pi-ai": ">=0.2.2-rc.1 <0.3.0-0",
+    "@deepseek-ai/dsh-credentials": ">=0.2.2-rc.1 <0.3.0-0",
+    "@deepseek-ai/schemastery": ">=3.19.0 <4.0.0",
     "@earendil-works/pi-ai": "^1.5.2"
   },
   "scripts": {

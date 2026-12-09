@@ -7,7 +7,7 @@ import {
 } from './src/proxy.js';
 
 export const name = 'dsh-port-forward';
-export const inject = ['webServer', 'connection'];
+export const inject = ['webServer'];
 
 const API_PREFIX = '/api/local/dsh-port-forward';
 const MAX_BODY_BYTES = 16 * 1024;
@@ -88,20 +88,18 @@ function start(ctx) {
   };
 
   /**
-   * Enforce DSH native browser authentication (signed cookie + trustedHosts + Origin).
+   * Fail-closed guard for DSH WebServer auth: 'required' admitted peer.
    */
-  const admitHttp = (req, res, asJson = false) => {
-    const admission = ctx.connection.admit(req);
-    if ('rejection' in admission) {
-      const code = admission.rejection;
+  const requirePeerHttp = (peer, res, asJson = false) => {
+    if (peer === undefined) {
       if (asJson) {
-        sendJson(res, code, { ok: false, error: code === 401 ? 'unauthorized' : 'forbidden' });
+        sendJson(res, 401, { ok: false, error: 'unauthorized' });
       } else {
-        res.writeHead(code, {
+        res.writeHead(401, {
           'content-type': 'text/plain; charset=utf-8',
           'cache-control': 'no-store',
         });
-        res.end(code === 401 ? 'dsh web authentication required\n' : 'forbidden\n');
+        res.end('dsh web authentication required\n');
       }
       return false;
     }
@@ -116,12 +114,13 @@ function start(ctx) {
       ctx.webServer.register({
         kind: 'exact',
         path: `${API_PREFIX}/state`,
-        handler: (req, res) => {
+        auth: 'required',
+        handler: (req, res, peer) => {
           if (req.method !== 'GET') {
             sendJson(res, 405, { ok: false, error: 'method-not-allowed' });
             return;
           }
-          if (!admitHttp(req, res, true)) return;
+          if (!requirePeerHttp(peer, res, true)) return;
           sendJson(res, 200, {
             ok: true,
             selfPort: getSelfPort() ?? null,
@@ -137,12 +136,13 @@ function start(ctx) {
       ctx.webServer.register({
         kind: 'exact',
         path: `${API_PREFIX}/authorize`,
-        handler: async (req, res) => {
+        auth: 'required',
+        handler: async (req, res, peer) => {
           if (req.method !== 'POST') {
             sendJson(res, 405, { ok: false, error: 'method-not-allowed' });
             return;
           }
-          if (!admitHttp(req, res, true)) return;
+          if (!requirePeerHttp(peer, res, true)) return;
           try {
             const body = await readJsonBody(req);
             const port = Number(body?.port);
@@ -179,12 +179,13 @@ function start(ctx) {
       ctx.webServer.register({
         kind: 'exact',
         path: `${API_PREFIX}/revoke`,
-        handler: async (req, res) => {
+        auth: 'required',
+        handler: async (req, res, peer) => {
           if (req.method !== 'POST') {
             sendJson(res, 405, { ok: false, error: 'method-not-allowed' });
             return;
           }
-          if (!admitHttp(req, res, true)) return;
+          if (!requirePeerHttp(peer, res, true)) return;
           try {
             const body = await readJsonBody(req);
             const port = Number(body?.port);
@@ -207,8 +208,9 @@ function start(ctx) {
       ctx.webServer.register({
         kind: 'prefix',
         path: PREVIEW_PREFIX,
-        handler: async (req, res) => {
-          if (!admitHttp(req, res, false)) return;
+        auth: 'required',
+        handler: async (req, res, peer) => {
+          if (!requirePeerHttp(peer, res, false)) return;
           const parsed = parsePreviewRequest(req.url);
           if (!parsed || !authorizedPorts.has(parsed.port)) {
             sendForbiddenPage(
@@ -232,11 +234,10 @@ function start(ctx) {
     disposers.push(
       ctx.webServer.registerUpgrade({
         path: WS_UPGRADE_PATH,
-        handler: (req, socket, head) => {
-          const admission = ctx.connection.admit(req);
-          if ('rejection' in admission) {
-            const status = admission.rejection === 401 ? '401 Unauthorized' : '403 Forbidden';
-            socket.write(`HTTP/1.1 ${status}\r\nConnection: close\r\n\r\n`);
+        auth: 'required',
+        handler: (req, socket, head, peer) => {
+          if (peer === undefined) {
+            socket.write('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n');
             socket.destroy();
             return;
           }

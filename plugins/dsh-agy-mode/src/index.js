@@ -42,9 +42,10 @@ export const inject = [
  * @param {Record<string, any>} config
  */
 export async function apply(ctx, config = {}) {
-  const [{ scopeChainOf, scopeOf }, { PERSONA_PREFIX_SECTION }] = await Promise.all([
+  const [{ scopeChainOf, scopeOf }, { PERSONA_PREFIX_SECTION }, toolsPipeline] = await Promise.all([
     importDshPackage('@deepseek-ai/dsh-scope', ctx),
     importDshPackage('@deepseek-ai/dsh-system-prompt', ctx),
+    importDshPackage('@deepseek-ai/dsh-tools/pipeline', ctx).catch(() => null),
   ])
 
   const mountScope = scopeOf(ctx)
@@ -73,11 +74,74 @@ export async function apply(ctx, config = {}) {
   }
 
   // 1. Register all 15 verbatim `agy 1.5.16` tools (+ conditional `finish` when `jsonSchema` is set)
-  await registerAgyFilesystemTools(ctx, config)
-  await registerAgyTaskAndCommandTools(ctx, config)
-  await registerAgyStepsTool(ctx, config)
-  await registerAgySubagentTools(ctx, config)
-  await registerAgyWorkflowSwarmSearchAskTools(ctx, config)
+  //    using DSH 0.2.3+ `AgentToolRegistry` (with fallback to legacy `ctx.tools.register` if absent)
+  const AgentToolRegistryCtor = toolsPipeline?.AgentToolRegistry ?? null
+  const useAgentToolRegistry =
+    typeof AgentToolRegistryCtor === 'function' && typeof ctx.tools.include === 'function'
+  const agentToolRegistry = useAgentToolRegistry ? new AgentToolRegistryCtor() : null
+  const conditionalToolEntries = []
+
+  const syncToolsForAgent = (agent) => {
+    if (!agentToolRegistry || !agent || typeof agent !== 'object') return
+    if (!isOwnedAgyAgent(agent)) {
+      agentToolRegistry.set(agent, [])
+      return
+    }
+    const state = ensureAgySessionState(ctx, agent, config)
+    const allowed = []
+    for (const entry of conditionalToolEntries) {
+      try {
+        if (!entry.predicate || entry.predicate(agent, state)) {
+          allowed.push(entry.name)
+        }
+      } catch {}
+    }
+    agentToolRegistry.set(agent, allowed)
+  }
+
+  const toolHost = {
+    syncToolsForAgent,
+    register(def, predicate) {
+      if (agentToolRegistry) {
+        ctx.effect(() => agentToolRegistry.register(def), `agy-mode.tool.${def.name}`)
+        conditionalToolEntries.push({ name: def.name, predicate })
+      } else {
+        ctx.tools.register(
+          def,
+          predicate
+            ? {
+                when: (stepCtx) => {
+                  const agent = stepCtx?.agent
+                  const state = agent ? ensureAgySessionState(ctx, agent, config) : null
+                  return predicate(agent, state)
+                },
+              }
+            : undefined,
+        )
+      }
+    },
+  }
+
+  await registerAgyFilesystemTools(ctx, config, toolHost)
+  await registerAgyTaskAndCommandTools(ctx, config, toolHost)
+  await registerAgyStepsTool(ctx, config, toolHost)
+  await registerAgySubagentTools(ctx, config, toolHost)
+  await registerAgyWorkflowSwarmSearchAskTools(ctx, config, toolHost)
+
+  if (agentToolRegistry) {
+    ctx.effect(() => ctx.tools.include(agentToolRegistry), 'agy-mode.agentToolRegistry()')
+    for (const agent of ctx.agents.list()) {
+      if (isOwnedAgyAgent(agent)) syncToolsForAgent(agent)
+    }
+    ctx.on('agent/created', ({ agent }) => {
+      if (isOwnedAgyAgent(agent)) syncToolsForAgent(agent)
+    })
+    ctx.on('session/event', (session, event) => {
+      if (event?.type !== 'agent-preset/selected') return
+      const agent = ctx.agents.get(session.id)
+      if (agent && isOwnedAgyAgent(agent)) syncToolsForAgent(agent)
+    })
+  }
 
   // 2. Only when `config.restrictGlobalTools === true`, mask inherited Host global tools;
   //    in Web `preset-agy` (`restrictGlobalTools: false`), all Host-mounted global tools remain visible!
@@ -90,7 +154,10 @@ export async function apply(ctx, config = {}) {
       let restrictable = []
       try {
         // Compute restrictable global names visible above this preset scope
-        const globalSchemas = ctx.tools.schemas(undefined)
+        const globalSchemas =
+          typeof ctx.tools.getAll === 'function'
+            ? ctx.tools.getAll(undefined)
+            : ctx.tools.schemas(undefined)
         restrictable = globalSchemas
           .map((s) => s.name)
           .filter((n) => n !== 'run_code')
@@ -129,7 +196,7 @@ export async function apply(ctx, config = {}) {
   //     public `pi-ai` `onPayload`/`onProviderStreamEvent` CAPI hooks ONLY for raw `PiAiAdapter`,
   //     leaving `globalThis.fetch` and `dsh-copilot-live` 100% untouched!)
   if (config.enableWireBridge ?? true) {
-    installAgyWireBridge(ctx, isOwnedAgyAgent)
+    installAgyWireBridge(ctx, isOwnedAgyAgent, syncToolsForAgent)
   }
 
   // 5. Install byte-exact static XML `systemInstruction` (`complete: true` + `suppressRuntimeContext()`).

@@ -1027,6 +1027,7 @@ window.__ModuleLoader__.load({
                 headers: { 'content-type': 'application/json' },
                 body: JSON.stringify({
                   workspaceId: repo.mainWorkspaceId,
+                  worktreeWorkspaceId: wt.workspaceId,
                   repoPath: repo.mainRoot,
                   worktreePath: wt.path,
                   force: false,
@@ -1042,6 +1043,7 @@ window.__ModuleLoader__.load({
                     headers: { 'content-type': 'application/json' },
                     body: JSON.stringify({
                       workspaceId: repo.mainWorkspaceId,
+                      worktreeWorkspaceId: wt.workspaceId,
                       repoPath: repo.mainRoot,
                       worktreePath: wt.path,
                       force: true,

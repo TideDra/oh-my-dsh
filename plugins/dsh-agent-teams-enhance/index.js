@@ -231,6 +231,7 @@ function buildShadowDefinition(origDef, patchedParameters, executeFn) {
   }
   if (origDef.deferLoading !== undefined) def.deferLoading = origDef.deferLoading
   if (origDef.timeoutMs !== undefined) def.timeoutMs = origDef.timeoutMs
+  if (origDef.environment !== undefined) def.environment = origDef.environment
   if (typeof origDef.isConcurrencySafe === 'function') def.isConcurrencySafe = origDef.isConcurrencySafe
   if (typeof origDef.presentCall === 'function') def.presentCall = origDef.presentCall
   if (typeof origDef.presentResult === 'function') def.presentResult = origDef.presentResult
@@ -239,13 +240,119 @@ function buildShadowDefinition(origDef, patchedParameters, executeFn) {
   return def
 }
 
+const PROMPT_VARIABLE_NAME_RE = /^[a-z][a-z0-9_]*$/
+const PROMPT_GROUP_AT_RE = /^\{\{([^{}]*)\}\}/
+
+function interpolateSectionText(section, variables = {}) {
+  const text = String(section?.text ?? '')
+  if (section?.interpolate === false) return text
+  let result = ''
+  let last = 0
+  for (let open = text.indexOf('{{'); open >= 0; open = text.indexOf('{{', last)) {
+    const group = PROMPT_GROUP_AT_RE.exec(text.slice(open))
+    if (group === null) {
+      if (text.indexOf('}}', open + 2) >= 0) {
+        throw new Error(
+          `malformed prompt variable reference at "${text.slice(open, open + 16)}…" in section "${section?.name ?? ''}" (references are complete simple {{name}} groups)`,
+        )
+      }
+      result += text.slice(last, open + 2)
+      last = open + 2
+      continue
+    }
+    const varName = group[0].slice(2, -2)
+    if (!PROMPT_VARIABLE_NAME_RE.test(varName)) {
+      throw new Error(
+        `malformed prompt variable reference "{{${varName}}}" in section "${section?.name ?? ''}" (variable names match ${String(PROMPT_VARIABLE_NAME_RE)})`,
+      )
+    }
+    if (!Object.hasOwn(variables, varName)) {
+      const known = Object.keys(variables)
+      throw new Error(
+        `unknown prompt variable "{{${varName}}}" in section "${section?.name ?? ''}"; registered variables: ${known.length > 0 ? known.join(', ') : '(none)'}`,
+      )
+    }
+    const value = variables[varName]
+    if (value === undefined) {
+      throw new Error(
+        `prompt variable "{{${varName}}}" has no value for this assembly (section "${section?.name ?? ''}")`,
+      )
+    }
+    result += text.slice(last, open) + value
+    last = open + group[0].length
+  }
+  return result + text.slice(last)
+}
+
+function renderSectionsForSystemUpdates(sections, variables = {}) {
+  const rendered = sections.map((section) => {
+    const text = interpolateSectionText(section, variables)
+    if (section.retire) {
+      return {
+        kind: 'retired',
+        name: section.name,
+        order: section.order,
+        notice: text.trim(),
+        complete: section.complete === true,
+      }
+    }
+    return {
+      kind: 'active',
+      name: section.name,
+      order: section.order,
+      text: text.trim(),
+      replacement: section.replacement?.trim(),
+      complete: section.complete === true,
+    }
+  })
+  const names = new Set()
+  for (const section of rendered) {
+    if (!section.name) throw new Error('assembled prompt section name must be nonempty')
+    if (names.has(section.name)) throw new Error(`duplicate assembled prompt section "${section.name}"`)
+    names.add(section.name)
+  }
+  return rendered
+}
+
+function rebuildAssemblyWithSections(systemPrompt, assembleCtx, res, nextSections) {
+  const nextRes = {
+    ...res,
+    sections: nextSections,
+  }
+  const session = assembleCtx?.session
+  if (session === undefined || typeof systemPrompt?.systemUpdates !== 'function') {
+    return nextRes
+  }
+  const renderedSections = renderSectionsForSystemUpdates(nextSections, nextRes.variables ?? {})
+  return {
+    ...nextRes,
+    systemUpdates: (retry) => systemPrompt.systemUpdates(session, renderedSections, retry),
+  }
+}
+
+function resolveEffectiveSectionDefinition(entry) {
+  if (!entry) return undefined
+  if (Array.isArray(entry)) {
+    for (let i = entry.length - 1; i >= 0; i--) {
+      const reg = entry[i]
+      if (!reg || reg.disposedAt !== undefined) continue
+      const def = reg.definition ?? reg
+      if (def && def.text !== undefined) return def
+    }
+    return undefined
+  }
+  const def = entry.definition ?? entry
+  return def && def.text !== undefined ? def : undefined
+}
+
 function readGlobalMemberPrompt(ctx, agent) {
   try {
-    const section = ctx.systemPrompt?.layers?.global?.sections?.get('agent-teams:usage')
+    const entry = ctx.systemPrompt?.layers?.global?.sections?.get('agent-teams:usage')
+    const section = resolveEffectiveSectionDefinition(entry)
     if (section && section.text !== undefined) {
       const text = typeof section.text === 'function' ? section.text({ agent }) : section.text
       const trimmed = String(text ?? '').trim()
-      if (trimmed) return trimmed
+      if (trimmed && trimmed.includes('You are an AgentTeams member.')) return trimmed
     }
   } catch {}
   return FALLBACK_TEAM_MEMBER_PROMPT
@@ -631,19 +738,18 @@ export function apply(ctx, rawConfig = {}) {
 
         const memberPrompt = readGlobalMemberPrompt(ctx, agent)
         if (res.sections.length === 0) {
-          return {
-            ...res,
-            sections: [{ name: 'agent-teams:member-auto', order: 117, text: memberPrompt }],
-          }
+          const nextSections = [
+            { name: 'agent-teams:member-auto', order: 117, text: memberPrompt, interpolate: false },
+          ]
+          return rebuildAssemblyWithSections(ctx.systemPrompt, assembleCtx, res, nextSections)
         }
         const first = res.sections[0]
-        return {
-          ...res,
-          sections: [
-            { ...first, text: `${String(first?.text ?? '')}\n\n${memberPrompt}` },
-            ...res.sections.slice(1),
-          ],
-        }
+        const baseText = interpolateSectionText(first, res.variables ?? {})
+        const nextSections = [
+          { ...first, text: `${baseText}\n\n${memberPrompt}`, interpolate: false },
+          ...res.sections.slice(1),
+        ]
+        return rebuildAssemblyWithSections(ctx.systemPrompt, assembleCtx, res, nextSections)
       }
 
       // Captain prompt tip
@@ -652,11 +758,15 @@ export function apply(ctx, rawConfig = {}) {
       )
       if (idx >= 0) {
         const targetSection = res.sections[idx]
-        const text = String(targetSection?.text ?? '')
-        if (!text.includes(CAPTAIN_PRESET_TIP)) {
+        const baseText = interpolateSectionText(targetSection, res.variables ?? {})
+        if (!baseText.includes(CAPTAIN_PRESET_TIP)) {
           const nextSections = [...res.sections]
-          nextSections[idx] = { ...targetSection, text: `${text}\n${CAPTAIN_PRESET_TIP}` }
-          return { ...res, sections: nextSections }
+          nextSections[idx] = {
+            ...targetSection,
+            text: `${baseText}\n${CAPTAIN_PRESET_TIP}`,
+            interpolate: false,
+          }
+          return rebuildAssemblyWithSections(ctx.systemPrompt, assembleCtx, res, nextSections)
         }
       }
       return res
