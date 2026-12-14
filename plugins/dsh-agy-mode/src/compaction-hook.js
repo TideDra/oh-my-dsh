@@ -8,6 +8,16 @@ import {
 import { getAgySessionByAgentId } from './session-state.js'
 import { formatAgyTimestamp } from './truncation.js'
 
+// 1.5.30 direct Gemini API. Both automatic and on-demand summaries use
+// the same per-model output budget. Unknown providers keep the DSH policy.
+const NATIVE_SUMMARY_LIMITS = new Map([
+  ['gemini-4-hydrogen', 16384],
+  ['gemini-4-argon', 16384],
+  ['gemini-3.8-flash', 16384],
+  ['gemini-4-carbon', 32768],
+  ['gemini-4-neon', 32768],
+])
+
 export function resolveCompactOverride(input, capacity) {
   if (!Number.isSafeInteger(capacity) || capacity <= 0) return null
   const match = /^([0-9]+(?:\.[0-9]+)?)\s*([KM%]?)$/i.exec(String(input ?? '').trim())
@@ -24,14 +34,18 @@ export function resolveCompactOverride(input, capacity) {
 // modifying shared configuration or retaining one model's window on a switch.
 function installPressureOverride(service, input) {
   const original = service.compactPressure
-  if (!input || typeof original !== 'function') return () => {}
+  if (typeof original !== 'function') return () => {}
   const wrapper = async function (agent, header, signal, requireBelow) {
     const args = [agent, header, signal, requireBelow]
     if (!getAgySessionByAgentId(agent.id)) return original.apply(this, args)
     const { provider, model } = header.config
-    const info = await this.ctx.llm.resolveModelInfo(provider, model, signal)
-    const capacity = info.context?.contextWindow
-    const tokens = resolveCompactOverride(input, capacity)
+    if (!input && !NATIVE_SUMMARY_LIMITS.has(model)) return original.apply(this, args)
+    const current = agent.session.requestContext?.()
+    const capacity = current?.provider === provider && current.model === model && current.contextWindow
+      ? current.contextWindow
+      : (await this.ctx.llm.resolveModelInfo(provider, model, signal)).context?.contextWindow
+    const native = NATIVE_SUMMARY_LIMITS.has(model) && capacity >= 512000 ? 512000 : null
+    const tokens = resolveCompactOverride(input, capacity) ?? native
     if (tokens == null) return original.apply(this, args)
     // The native checkpointer consumes the last completed step too. A
     // single large response can exceed the override on its own. Retaining
@@ -118,7 +132,8 @@ export async function installAgyCompactionHook(ctx) {
           content: [{ type: 'text', text: summarizerPrompt }],
         }),
       ]
-      const maxTokens = Math.min(cfg.maxTokens ?? 16384, 16384)
+      const modelLimit = NATIVE_SUMMARY_LIMITS.get(target.model) ?? (isManualCompact ? 16384 : 32768)
+      const maxTokens = Math.min(cfg.maxTokens ?? 32768, modelLimit)
       const options = {
         provider: target.provider,
         model: target.model,

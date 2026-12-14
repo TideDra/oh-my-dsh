@@ -98,7 +98,7 @@ export async function startScriptedOpenAIServer(responderFn) {
                 finish_reason: 'tool_calls',
               },
             ],
-            usage: {
+            usage: plan.usage ?? {
               prompt_tokens: 1200,
               completion_tokens: 80,
               total_tokens: 1280,
@@ -124,7 +124,7 @@ export async function startScriptedOpenAIServer(responderFn) {
                 finish_reason: plan.finishReason ?? 'stop',
               },
             ],
-            usage: {
+            usage: plan.usage ?? {
               prompt_tokens: 1400,
               completion_tokens: 40,
               total_tokens: 1440,

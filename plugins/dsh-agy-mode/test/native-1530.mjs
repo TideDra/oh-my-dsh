@@ -5,7 +5,6 @@ import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { call, pair, normalized, hasNative } from './pair-harness.mjs'
 import { AGY_MAIN_15_TOOL_NAMES, buildFinishToolSpec } from '../src/schemas.js'
-import { loadWorkflowFiles } from '../src/workflow-files.js'
 
 console.log(hasNative ? 'Comparing native 1.5.30 and isolated DSH' : 'DSH only. Native 1.5.30 unavailable.')
 const check = (native, candidate) => {
@@ -314,3 +313,42 @@ test('background workflow log preview and completion on the last tool response',
   const actual = status(candidate)
   if (native) assert.equal(actual, status(native))
 })
+
+for (const [model, effort, cap] of [
+  ['gemini-4-hydrogen', 'xhigh', 16384],
+  ['gemini-4-neon', 'xhigh', 32768],
+  ['gemini-4-carbon', 'high', 32768],
+  ['gemini-4-argon', 'high', 16384],
+  ['gemini-3.8-flash', 'high', 16384],
+]) {
+  test('automatic summary budget ' + model, async () => {
+    const probe = prompt_tokens => ({
+      model, effort,
+      prepare({ cwd }) {
+        // DSH rejects checkpoints that do not reduce real message size.
+        writeFileSync(join(cwd, 'notes.txt'), 'Notes on the sample.\n'.repeat(100))
+      },
+      respond(body, step, { cwd }) {
+        if (step === 0) {
+          return { ...call('read_file', { Path: join(cwd, 'notes.txt') }, 'inspect'),
+            usage: { prompt_tokens, completion_tokens: 10, total_tokens: prompt_tokens + 10 } }
+        }
+        if (String(body.messages.at(-1).content).includes('Wrap your response in <summary>')) {
+          return { content: '<summary>Inspection complete.</summary>' }
+        }
+        return { content: 'Done' }
+      },
+    })
+    // Fixed tool result, matching native probes below and above 512K.
+    const lower = await pair(probe(510000))
+    assert.equal(lower.candidate.bodies.length, 2)
+    check(lower.native, lower.candidate)
+    const { native, candidate } = await pair(probe(520000))
+    assert.equal(candidate.bodies.length, 3)
+    const summary = candidate.bodies[1]
+    assert.equal(summary.max_completion_tokens ?? summary.max_tokens, cap)
+    assert.match(summary.messages.at(-1).content, /Wrap your response in <summary><\/summary> tags\.\n$/)
+    assert.match(candidate.bodies[2].messages.at(-1).content, /^<CONTEXT_SUMMARY>/)
+    check(native, candidate)
+  })
+}
