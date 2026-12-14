@@ -29,7 +29,36 @@ let booted
 let mockServer
 let responseServer
 try {
-  responseServer = await startMockResponsesServer()
+  // The child is deliberately held past the first parent turn. Web must
+  // keep its mailbox, then allow a follow-up on the same path.
+  let webScenario = false
+  const childStarted = Promise.withResolvers()
+  const releaseChild = Promise.withResolvers()
+  const childTurns = []
+  responseServer = await startMockResponsesServer(async body => {
+    const answer = text => ({kind: 'final_text', text})
+    if (!webScenario) return answer('Done.')
+    if (body.client_metadata?.parent_turn_id) {
+      childTurns.push(body.client_metadata.thread_id)
+      if (childTurns.length === 1) {
+        childStarted.resolve()
+        await releaseChild.promise
+      }
+      return answer('WEB_CHILD_' + childTurns.length)
+    }
+    const calls = body.input.filter(i => i.type === 'function_call')
+    const tool = (name, args) => ({kind: 'tool_calls', calls: [
+      {name, args, namespace: 'collaboration', encrypted: false},
+    ]})
+    if (!calls.some(i => i.name === 'spawn_agent')) {
+      return tool('spawn_agent', {task_name: 'background', fork_turns: 'none', message: 'first'})
+    }
+    if (!body.input.some(i => i.content?.[0]?.text === 'resume background')) return answer('Parent done.')
+    if (!calls.some(i => i.name === 'followup_task')) {
+      return tool('followup_task', {target: '/root/background', message: 'second'})
+    }
+    return answer('Parent done.')
+  })
   const capturedWireBodies = []
   mockServer = createServer((req, res) => {
     let raw = ''
@@ -351,6 +380,31 @@ try {
       assert.equal((await command('persistent on')).kind, 'error')
       assert.equal(state().persistent, false)
       console.log('Web Persistent mode, budget, model gate and mutual exclusion verified')
+      agent.model.select({provider: 'codex-local-proxy', model: 'gpt-6.3-astra', reasoningEffort: ReasoningEffortId('high')})
+      webScenario = true
+      let timer
+      try {
+        await turn('start background', 'high')
+        await Promise.race([childStarted.promise, new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error('Web child never started')), 7000)
+        })])
+        assert.equal(agent.status, 'idle')
+        assert.equal(ctx.subagents.capacityOf(agent).running, 1)
+        releaseChild.resolve()
+        await ctx.subagents.waitForTreeWork(agent)
+        await turn('resume background', 'high')
+        await ctx.subagents.waitForTreeWork(agent)
+        assert.equal(childTurns.length, 2)
+        assert.equal(childTurns[0], childTurns[1])
+        await turn('collect background', 'high')
+        const history = JSON.stringify(responseServer.capturedRequests.at(-1).body.input)
+        assert.ok(history.includes('WEB_CHILD_1') && history.includes('WEB_CHILD_2'))
+        console.log('Web child survived root idle and accepted a follow-up on its original thread')
+      } finally {
+        clearTimeout(timer)
+        releaseChild.resolve()
+        webScenario = false
+      }
     } finally {
       await handle.dispose()
     }

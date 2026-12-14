@@ -52,10 +52,11 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node test/unit-test.mjs && node test/verify-web-preset.mjs && node test/qa-verification-suite.mjs && node test/wire-payload-diff.mjs && node test/responses-wire-adapter.test.mjs",
+    "test": "node test/unit-test.mjs && node test/verify-web-preset.mjs && node test/qa-verification-suite.mjs && node test/wire-payload-diff.mjs && node test/responses-wire-adapter.test.mjs && node test/headless-shutdown.mjs",
     "test:unit": "node test/unit-test.mjs",
     "test:web": "node test/verify-web-preset.mjs",
     "test:qa": "node test/qa-verification-suite.mjs",
+    "test:shutdown": "node test/headless-shutdown.mjs",
     "test:wire": "node test/wire-payload-diff.mjs && node test/responses-wire-adapter.test.mjs"
   },
   "dsh": {

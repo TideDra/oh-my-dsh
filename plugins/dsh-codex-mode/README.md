@@ -74,6 +74,8 @@ dsh --profile headless --patch ./headless.patch.yml "Fix failing tests and verif
 DSH_REASONING_EFFORT=ultra dsh --profile headless --patch ./headless.patch.yml "Audit and refactor concurrency bugs"
 ```
 
+When a one-shot headless root finishes, the driver cancels unfinished descendants and waits up to 10 seconds for their cleanup. If the answer depends on a child, use `wait_agent` before submitting it. Web sessions still allow work and follow-ups across turns.
+
 ---
 
 ## Repository Structure
@@ -109,6 +111,8 @@ DSH_REASONING_EFFORT=ultra dsh --profile headless --patch ./headless.patch.yml "
 ---
 
 ## Verification
+
+Run `npm run test:shutdown` for the isolated one-shot driver checks. Optionally set `CODEX_BINARY_PATH` to the native CLI executable and `DSH_SHUTDOWN_BASELINE` to an older plugin directory for the delayed-child comparison.
 
 With `dsh` available on your `PATH` (or `DSH_RUNTIME_ROOT` pointing to a DSH installation):
 

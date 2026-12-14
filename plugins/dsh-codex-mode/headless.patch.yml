@@ -6,6 +6,15 @@
 # - Auto-routes non-CodeMode models to `Direct` tools and verbatim `prompt.md`;
 # - Dynamically activates proactive multi-agent delegation when `DSH_REASONING_EFFORT=ultra`.
 
+# Only replace the runner's final join. DSH still owns the entire agent tree.
+- id: headless-runner
+  name: '@deepseek-ai/dsh-headless'
+  disabled: true
+
+- insert:
+    - id: codex-headless-runner
+      name: './src/headless-runner.js'
+
 # 1. Disable DSH's non-Codex built-in tools (while keeping Host `subagents`, `fork`, and `spawn` active!)
 - id: tool-bash
   disabled: true

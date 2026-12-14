@@ -56,6 +56,7 @@ const GLOBAL_PATH_BY_SESSION = new Map()
  *   status: string,
  *   lastTurnSummary: string | null,
  *   currentEpochId: number,
+ *   closing?: boolean,
  *   lastSettledTurnNumber: number | null,
  *   settledEpochIds: Set<number>,
  *   settledRunIds: Set<string>,
@@ -70,6 +71,14 @@ function rememberChild(rec) {
   let tree = CHILDREN_BY_ROOT.get(rec.rootSessionId)
   if (!tree) CHILDREN_BY_ROOT.set(rec.rootSessionId, tree = new Map())
   tree.set(rec.taskName, rec)
+}
+
+// Shutdown is not a completed assignment. Never enqueue a synthetic
+// FINAL_ANSWER for a child cancelled by the one-shot host.
+export function markTreeClosing(root) {
+  for (const rec of CHILDREN_BY_ROOT.get(String(root.id))?.values() ?? []) {
+    rec.closing = true
+  }
 }
 
 function childrenOf(agent) {
@@ -1062,6 +1071,7 @@ function mountCollaborationTools(
     if (turnSeq !== undefined) rec.settledTurnSeqs.add(Number(turnSeq))
 
     rec.status = normalizeStopReasonStatus(stopReason)
+    if (rec.closing) return
     const summaryText =
       typeof finalText === 'string' && finalText.length > 0
         ? finalText

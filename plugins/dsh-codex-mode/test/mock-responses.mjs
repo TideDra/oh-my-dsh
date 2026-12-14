@@ -28,9 +28,15 @@ export async function startMockResponsesServer(scriptedResponder) {
 
       const responseIndex = capturedRequests.length
       const scripted = scriptedResponder
-        ? await scriptedResponder(body, responseIndex - 1)
+        ? await scriptedResponder(body, responseIndex - 1, res)
         : { kind: 'final_text', text: 'Done.' }
 
+      if (res.destroyed || res.writableEnded) return
+      if (scripted.kind === 'failure') {
+        res.writeHead(400, { 'Content-Type': 'application/json' })
+        res.end(JSON.stringify({ error: { type: 'invalid_request_error', message: scripted.text } }))
+        return
+      }
       res.writeHead(200, {
         'Content-Type': 'text/event-stream',
         'Cache-Control': 'no-cache',

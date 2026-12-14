@@ -72,6 +72,8 @@ dsh --profile headless --patch ./headless.patch.yml "定位并修复测试失败
 DSH_REASONING_EFFORT=ultra dsh --profile headless --patch ./headless.patch.yml "全面审计并修复并发隐患"
 ```
 
+Headless 单次任务的主代理结束后，驱动会停止该任务仍在运行的子代理，并最多等待 10 秒回收后代。若答案依赖某个子任务，应在提交最终答复前用 `wait_agent` 等到它返回。Web 会话仍允许子代理跨轮次完成和接收追加任务。
+
 ---
 
 ## 运行自动化测试套件
@@ -83,6 +85,7 @@ npm test
 ```
 
 包含 4 套完整验证：
+- `test/headless-shutdown.mjs`：隔离命令行退出、子进程组回收、嵌套代理与显式等待。设置 `CODEX_BINARY_PATH` 可同时对照原版 CLI，设置 `DSH_SHUTDOWN_BASELINE` 可对照旧插件目录。
 - `test/unit-test.mjs`：对称截断、补丁拦截与原版模板字节级一致性校验
 - `test/verify-web-preset.mjs`：隔离 Web Profile 安装、预设隔离性与 `Ultra` 开关切换测试
 - `test/qa-verification-suite.mjs`：沙箱拦截、反孤儿 `killpg` 清理与 Multi-Agent V2 多轮冷恢复双向邮箱仿真
