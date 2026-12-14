@@ -5,6 +5,7 @@ import argparse
 from collections import Counter
 from datetime import datetime
 from hashlib import sha256
+import os
 import json
 import math
 from pathlib import Path
@@ -88,7 +89,7 @@ def check_step(previous, current):
     return len(calls)
 
 
-def load_job(path, names, partial):
+def load_job(path, names, partial, dataset=None):
     data = json.loads((path / 'result.json').read_text())
     if not partial:
         require(data.get('finished_at') and data['n_total_trials'] == len(names), 'unfinished or wrong size')
@@ -102,6 +103,7 @@ def load_job(path, names, partial):
                 and cfg['max_timeout_sec'] == 1800, name + ' wrong runner settings')
         results[name] = {
             'checksum': trial['task_checksum'], 'trial': trial['trial_name'],
+            'peak_tokens': 0, 'checkpoint_calls': 0, 'main_http_errors': 0,
             'reward': ((trial.get('verifier_result') or {}).get('rewards') or {}).get('reward'),
             'exception': (trial.get('exception_info') or {}).get('exception_type'),
             'agent_s': seconds(trial['agent_execution']), 'total_s': seconds(trial),
@@ -137,6 +139,8 @@ def load_job(path, names, partial):
                 trial['done_frames'] += 1
             usage = row.get('usage') or row.get('finalUsageMetadata')
             if usage:
+                total = usage.get('total_tokens', usage.get('totalTokenCount', 0))
+                trial['peak_tokens'] = max(trial['peak_tokens'], total)
                 trial['prompt'] += usage.get('prompt_tokens', usage.get('promptTokenCount', 0))
                 trial['cached'] += (usage.get('prompt_tokens_details') or {}).get('cached_tokens',
                                     usage.get('cachedContentTokenCount', 0))
@@ -147,11 +151,21 @@ def load_job(path, names, partial):
             if req['model'] != MODEL:
                 trial['auxiliary'] += 1
                 continue
+            if row.get('errorStatus'):
+                trial['main_http_errors'] += 1
+            if req.get('max_tokens', req.get('max_completion_tokens')) in (16384, 32768):
+                trial['checkpoint_calls'] += 1
             session = UUID.search(req['messages'][0]['content']).group(1)
             if session not in conversations:
                 require(name not in seen, name + ' unexpected extra main-model thread')
                 seen.add(name)
                 first = normalize(req)
+                task_text = req['messages'][1]['content'].split('\n</USER_REQUEST>\n', 1)[0].removeprefix('<USER_REQUEST>\n')
+                require(task_text, 'empty task input ' + name)
+                if dataset is not None:
+                    expected = (dataset / name / 'instruction.md').read_text()
+                    require(expected == task_text, 'task text differs from instruction.md for ' + name)
+                trial['instruction_sha256'] = sha256(task_text.encode()).hexdigest()
                 trial['first_sha256'] = digest(first)
                 trial['tools_sha256'] = digest(first['tools'])
             else:
@@ -165,6 +179,8 @@ def load_job(path, names, partial):
     for name, trial in results.items():
         require(trial.get('first_sha256'), name + ' lacks requests')
         trial['unreplayed_at_exit'] = trial['tool_calls'] - trial['replayed_calls']
+        if not trial['exception']:
+            require(trial['unreplayed_at_exit'] == 0, name + ' has unsettled tool calls')
         trial.pop('trial')
     return results
 
@@ -176,8 +192,10 @@ def passed(t):
 def summarize(rows):
     times = [t['agent_s'] for t in rows]
     totals = {k: sum(t[k] for t in rows) for k in ('requests', 'steps_checked', 'tool_calls',
-        'replayed_calls', 'prompt', 'cached', 'output', 'sse_incomplete', 'flags_after_finish', 'done_frames', 'missing_usage', 'auxiliary')}
+        'replayed_calls', 'prompt', 'cached', 'output', 'sse_incomplete', 'flags_after_finish',
+        'done_frames', 'missing_usage', 'auxiliary', 'checkpoint_calls', 'main_http_errors')}
     return dict(totals, clean=sum(passed(t) for t in rows), score=sum(t['reward'] or 0 for t in rows),
+                peak_tokens=max(t['peak_tokens'] for t in rows),
                 mean_s=round(mean(times), 2), median_s=round(median(times), 2),
                 cache_pct=round(100 * totals['cached'] / max(1, totals['prompt']), 2))
 
@@ -189,9 +207,10 @@ def main():
     p.add_argument('--tasks', type=Path, default=HERE / 'tasks-10.txt')
     p.add_argument('--out', type=Path)
     p.add_argument('--partial', action='store_true')
+    p.add_argument('--dataset', type=Path, default=os.environ.get('FRONTIER_DATASET_PATH'))
     args = p.parse_args()
     names = args.tasks.read_text().split()
-    jobs = {k: load_job(folder, names, args.partial) for k, folder in
+    jobs = {k: load_job(folder, names, args.partial, args.dataset) for k, folder in
             [('native', args.native), ('candidate', args.candidate)]}
     matched = [n for n in names if all(n in job for job in jobs.values())]
     require(matched, 'no completed pairs')
@@ -208,7 +227,8 @@ def main():
         geomean_time_ratio=round(math.exp(mean(map(math.log, ratios))), 4) if ratios else None)
     print(json.dumps(summary, indent=2))
     if args.out:
-        report = {'model': MODEL, 'effort': EFFORT, 'summary': summary,
+        report = {'model': MODEL, 'effort': EFFORT, 'dataset_checked': args.dataset is not None,
+                  'summary': summary,
                   'tasks': {n: {k: job[n] for k, job in jobs.items()} for n in matched}}
         args.out.write_text(json.dumps(report, indent=2) + '\n')
 
