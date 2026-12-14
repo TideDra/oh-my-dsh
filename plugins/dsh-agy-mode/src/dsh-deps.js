@@ -148,3 +148,16 @@ export function resolveBundledRipgrepDir(ctx) {
     }
   }
 }
+
+// Cordis returns a fresh tracing proxy each time a service method is read.
+// Compare the stored descriptor for ownership, then restore the exact
+// previous slot (including inherited methods) when this fiber unloads.
+export function overrideMethod(service, key, wrapper) {
+  const previous = Object.getOwnPropertyDescriptor(service, key)
+  service[key] = wrapper
+  return () => {
+    if (Object.getOwnPropertyDescriptor(service, key)?.value !== wrapper) return
+    if (previous) Object.defineProperty(service, key, previous)
+    else delete service[key]
+  }
+}

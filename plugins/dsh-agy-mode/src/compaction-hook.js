@@ -1,4 +1,4 @@
-import { importDshPackage } from './dsh-deps.js'
+import { importDshPackage, overrideMethod } from './dsh-deps.js'
 import {
   AGY_COMPACTION_ON_DEMAND_SUFFIX,
   AGY_COMPACTION_SUMMARIZER_PROMPT_BASE,
@@ -58,10 +58,7 @@ function installPressureOverride(service, input) {
     })
     return original.apply(scoped, args)
   }
-  service.compactPressure = wrapper
-  return () => {
-    if (service.compactPressure === wrapper) service.compactPressure = original
-  }
+  return overrideMethod(service, 'compactPressure', wrapper)
 }
 
 /**
@@ -84,7 +81,7 @@ export async function installAgyCompactionHook(ctx) {
     const restorePressure = installPressureOverride(compactionSvc, process.env.AGY_CLI_AUTO_COMPACT_OVERRIDE)
     const originalSummarize = compactionSvc.summarize
 
-    compactionSvc.summarize = async function agyCheckpointerSummarize(input, agent, signal) {
+    const summarize = async function agyCheckpointerSummarize(input, agent, signal) {
       const state = getAgySessionByAgentId(agent?.id)
       if (!state) {
         return originalSummarize.call(compactionSvc, input, agent, signal)
@@ -196,9 +193,10 @@ export async function installAgyCompactionHook(ctx) {
       }
     }
 
+    const restoreSummary = overrideMethod(compactionSvc, 'summarize', summarize)
     return () => {
       restorePressure()
-      compactionSvc.summarize = originalSummarize
+      restoreSummary()
     }
   }
 

@@ -761,6 +761,16 @@ console.log('=== [QA-4/4] Cordis Bundle Hot-Disable / Re-Enable Lifecycle Idempo
     const { ctx } = bootedWeb
     const pm = ctx.get('pluginManager')
     const ap = ctx.get('agentPresets')
+    const adapters = [...ctx.llm.adapters.values()].map(item => item.adapter)
+    // Method access returns a fresh Cordis tracing proxy. Check stored
+    // slots rather than the identity of these temporary proxies.
+    const slot = (obj, name) => Object.getOwnPropertyDescriptor(obj, name)?.value
+    const originals = adapters.map(adapter => slot(adapter, 'current'))
+    const projection = slot(ctx.llm, 'forAdapter')
+    const originalAssemble = slot(ctx.systemPrompt, 'assemble')
+    const originalRefresh = slot(ctx.systemPrompt, 'refreshContext')
+    const signals = ['SIGINT', 'SIGHUP', 'SIGTERM', 'exit']
+    const listeners = signals.map(s => process.listenerCount(s))
 
     await pm.installBundle(WORKSPACE_ROOT)
     assert.strictEqual(globalThis.fetch, fetchRef)
@@ -786,6 +796,8 @@ console.log('=== [QA-4/4] Cordis Bundle Hot-Disable / Re-Enable Lifecycle Idempo
       },
     })
     try {
+      assert.notEqual(slot(ctx.llm, 'forAdapter'), projection)
+      assert.notEqual(slot(ctx.systemPrompt, 'assemble'), originalAssemble)
       const comps = ap.inspectCompositions()
       const agyComp = comps.find((c) => c.id === 'agy')
       assert.ok(agyComp)
@@ -794,7 +806,16 @@ console.log('=== [QA-4/4] Cordis Bundle Hot-Disable / Re-Enable Lifecycle Idempo
     } finally {
       await remountHandle.dispose()
     }
-    console.log('  -> Bundle install -> disable -> re-enable lifecycle idempotency & leakedServices=[] VERIFIED!')
+    const remove = await pm.setBundleEnabled('@local/dsh-agy-mode', false)
+    assert.equal(remove.application, 'applied')
+    assert.strictEqual(slot(ctx.llm, 'forAdapter'), projection)
+    assert.strictEqual(slot(ctx.systemPrompt, 'assemble'), originalAssemble)
+    assert.strictEqual(slot(ctx.systemPrompt, 'refreshContext'), originalRefresh)
+    adapters.forEach((adapter, i) => assert.strictEqual(slot(adapter, 'current'), originals[i]))
+    assert.deepEqual(signals.map(s => process.listenerCount(s)), listeners)
+    assert.strictEqual(globalThis.fetch, fetchRef)
+    console.log('  -> Live preset removed. Restored adapter, assembly and process hooks verified.')
+
   } finally {
     if (bootedWeb) await bootedWeb.ctx.fiber.dispose()
     rmSync(tempWebRoot, { recursive: true, force: true })

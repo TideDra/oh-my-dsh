@@ -1,3 +1,4 @@
+import { overrideMethod } from './dsh-deps.js'
 import childWire from './agy-child.json' with { type: 'json' }
 import { formatUserRequestEnvelope } from './prompts.js'
 import { classifyAgyProviderFinish } from './envelopes.js'
@@ -230,16 +231,10 @@ export function installEnvelopeProjection(ctx) {
   const llm = ctx.get('llm')
   if (typeof llm?.forAdapter !== 'function') return false
   const original = llm.forAdapter
-  const own = Object.hasOwn(llm, 'forAdapter')
   const project = function (options, adapter) {
     return shapeRequest(original.call(this, options, adapter))
   }
-  llm.forAdapter = project
-  ctx.effect(() => () => {
-    if (llm.forAdapter !== project) return
-    if (own) llm.forAdapter = original
-    else delete llm.forAdapter
-  }, 'agy-mode.envelopeProjection()')
+  ctx.effect(() => overrideMethod(llm, 'forAdapter', project), 'agy-mode.envelopeProjection()')
   return true
 }
 
@@ -297,19 +292,10 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
         }
       : null
 
-    ctx.systemPrompt.assemble = wrappedAssemble
+    ctx.effect(() => overrideMethod(ctx.systemPrompt, 'assemble', wrappedAssemble), 'agy-mode.toolOrder()')
     if (wrappedRefreshContext) {
-      ctx.systemPrompt.refreshContext = wrappedRefreshContext
+      ctx.effect(() => overrideMethod(ctx.systemPrompt, 'refreshContext', wrappedRefreshContext), 'agy-mode.context()')
     }
-
-    ctx.effect(() => () => {
-      if (ctx.systemPrompt.assemble === wrappedAssemble) {
-        ctx.systemPrompt.assemble = origAssemble
-      }
-      if (wrappedRefreshContext && ctx.systemPrompt.refreshContext === wrappedRefreshContext) {
-        ctx.systemPrompt.refreshContext = origRefreshContext
-      }
-    }, 'agy-mode.nativeToolOrderAndCleanContextAssemble()')
   }
 
   // 2. Public `pi-ai` `onPayload` + `onProviderStreamEvent` hooks ONLY on raw `PiAiAdapter` routes
@@ -483,12 +469,7 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
         return captureReplay(source, () => incomingOpaque, state)
       }
 
-      models.streamSimple = wrappedStreamSimple
-      cleanups.push(() => {
-        if (models.streamSimple === wrappedStreamSimple) {
-          models.streamSimple = rawStreamSimple
-        }
-      })
+      cleanups.push(overrideMethod(models, 'streamSimple', wrappedStreamSimple))
     }
 
     const scanRegisteredAdapters = () => {
@@ -515,12 +496,7 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
           }
           return snapshot
         }
-        adapter.current = wrappedCurrent
-        cleanups.push(() => {
-          if (adapter.current === wrappedCurrent) {
-            adapter.current = rawCurrent
-          }
-        })
+        cleanups.push(overrideMethod(adapter, 'current', wrappedCurrent))
         try {
           const existingSnap = origCurrent()
           if (existingSnap?.models) wrapModelsCollection(existingSnap.models)
