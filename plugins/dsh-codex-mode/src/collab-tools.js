@@ -619,7 +619,7 @@ export async function registerRequestUserInputTools(ctx, options = {}) {
           },
         },
         render: () => [{ type: 'text', text: '{"accepted":true}' }],
-        presentationMeta: args => ({ codexAsyncMessage: asyncMessageText(args), questions: args.questions }),
+        presentationMeta: args => ({ codexAsyncQuestions: args.questions }),
       },
       presentResult: presentAsyncMessage,
       async execute(args, exec) {

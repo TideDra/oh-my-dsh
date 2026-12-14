@@ -32,11 +32,19 @@ try {
   // The child is deliberately held past the first parent turn. Web must
   // keep its mailbox, then allow a follow-up on the same path.
   let webScenario = false
+  let pendingQuestion = false
   const childStarted = Promise.withResolvers()
   const releaseChild = Promise.withResolvers()
   const childTurns = []
   responseServer = await startMockResponsesServer(async body => {
     const answer = text => ({kind: 'final_text', text})
+    if (pendingQuestion && body.input?.some(item => item.content?.[0]?.text === 'cold question')) {
+      pendingQuestion = false
+      return { kind: 'tool_calls', calls: [{
+        name: 'request_user_input_async', namespace: 'functions',
+        args: { questions: [{ title: 'Resume after teardown?', options: ['Yes', 'No'] }] },
+      }] }
+    }
     if (!webScenario) return answer('Done.')
     if (body.client_metadata?.parent_turn_id) {
       childTurns.push(body.client_metadata.thread_id)
@@ -408,6 +416,40 @@ try {
     } finally {
       await handle.dispose()
     }
+
+    // No browser is connected. The request belongs only to this root and
+    // must be reissued exactly once when its persisted session is resumed.
+    const questionId = SessionId('session-web-questions-restore')
+    const questionOptions = {
+      agentOptions: { provider: 'codex-local-proxy', model: 'gpt-6.1-terra' },
+      setup: async agentCtx => { await agentPresets.mount(agentCtx, 'codex') },
+    }
+    const pendingRequests = () => ctx.typertGateway.getPendingRemoteEvents()
+      .filter(event => event.event === 'user-questions/request').map(event => event.agentId)
+    const asking = await ctx.agents.create({
+      sessionId: questionId, meta: { cwd: process.cwd(), agentPreset: 'codex' }, ...questionOptions,
+    })
+    try {
+      pendingQuestion = true
+      asking.agent.followup(createUserMessage({
+        source: { kind: 'user' }, content: [{ type: 'text', text: 'cold question' }],
+      }))
+      await asking.agent.whenIdle()
+      assert.deepEqual(pendingRequests(), [questionId])
+    } finally {
+      pendingQuestion = false
+      await asking.dispose()
+    }
+    assert.deepEqual(pendingRequests(), [])
+    const resumed = await ctx.agents.resume({ resumeSessionId: questionId, ...questionOptions })
+    try {
+      assert.deepEqual(pendingRequests(), [questionId])
+      assert.equal(resumed.agent.status, 'idle')
+    } finally {
+      await resumed.dispose()
+    }
+    assert.deepEqual(pendingRequests(), [])
+    console.log('Native async question survives a cold Web session resume without blocking the agent')
 
     // Verify `codex` preset agent starts with Ultra OFF by default, exposes `/ultra`, and toggles cleanly!
     const ultraTestSession = await ctx.agents.create({

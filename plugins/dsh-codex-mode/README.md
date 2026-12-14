@@ -62,6 +62,8 @@ Once installed:
 2. Notice the **`⚡ Ultra`** switch at the bottom-left of the composer bar (disabled by default). Click it—or run `/ultra on` / `/ultra off`—anytime to toggle proactive multi-agent delegation.
 3. With GPT-6.3 Astra in a root session, click **Persistent** or run `/persistent on`. Use `/persistent status` to inspect the mode and `/persistent off` to disable it. Persistent is off by default, applies to one session and cannot be active alongside Ultra. Switching to an unsupported model turns it off.
 
+Async questions use the native DSH composer. Choose an option or type a custom answer while Codex keeps working. A reply reaches the next step or starts a new turn if the agent is idle. Collapse the card to answer later. Dismissing it drops the entire batch.
+
 ### 2. Run One-Shot CLI / Headless Tasks
 
 You can mount the exact same Codex harness in `dsh headless` without modifying any profile:
@@ -85,12 +87,13 @@ When a one-shot headless root finishes, the driver cancels unfinished descendant
 ├── package.json            # DSH bundle & Web client module manifest
 ├── cordis.patch.yml        # Web/Desktop patch declaring `preset-codex` + scoped UI entry
 ├── headless.patch.yml      # Isomorphic CLI overlay for `dsh --profile headless --patch`
-├── client.js               # Browser slot (`conversation.input.left`) `Ultra` toggle switch
+├── client.js               # Mode switches and native transcript views
 ├── icon.svg                # Bundle & preset SVG artwork
 ├── locale/                 # English & Simplified Chinese bundle metadata (`en.json`, `zh.json`)
 ├── src/
 │   ├── index.js            # Shared Cordis preset composition plugin
 │   ├── ui-entry.js         # No-op Host roster anchor for the Web client bundle
+│   ├── async-questions.js  # Native Web question queue and reply delivery
 │   ├── ultra-control.js    # Durable `codexUltra` session projection & scoped `/ultra` command
 │   ├── prompts.js          # Verbatim Codex `rust-v0.177.4` instruction & tool templates
 │   ├── env-context.js      # Incremental hash-diffed Codex `WorldState` injector
@@ -111,6 +114,8 @@ When a one-shot headless root finishes, the driver cancels unfinished descendant
 ---
 
 ## Verification
+
+Run `npm run test:questions` with Playwright Core and Chromium for the isolated browser checks. Set `PLAYWRIGHT_CORE_PATH` and `CHROMIUM_PATH` to their entry files if installed outside the default locations.
 
 Run `npm run test:shutdown` for the isolated one-shot driver checks. Optionally set `CODEX_BINARY_PATH` to the native CLI executable and `DSH_SHUTDOWN_BASELINE` to an older plugin directory for the delayed-child comparison.
 

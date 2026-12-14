@@ -14,6 +14,7 @@ import {
   registerSendMessageToUserAsyncTool,
 } from './collab-tools.js'
 import { registerEnvironmentContext, registerEnvironmentInfoTool } from './env-context.js'
+import { registerAsyncQuestions } from './async-questions.js'
 import { registerCodexUltraControl } from './ultra-control.js'
 import { installCodexCompactionPromptHook } from './compaction-hook.js'
 import { installCodexResponsesWireAdapter } from './responses-wire-adapter.js'
@@ -187,6 +188,7 @@ export async function apply(ctx, config = {}) {
   // 1b. `DirectModelOnly` interactive tools (`request_user_input`, GPT-6 root-only `request_user_input_async`,
   //     and GPT-6.3 root-only `send_message_to_user_async`)
   if (enableRequestUserInput) {
+    if (config.interactive !== false && ctx.get('userQuestions')) await registerAsyncQuestions(ctx)
     const isAsyncUserInputSupportedStep = (stepCtx) =>
       isClockSupportedStep(stepCtx) && isRootStep(stepCtx)
     await registerRequestUserInputTools(ctx, {

@@ -60,6 +60,8 @@ dsh plugin --profile web add /path/to/dsh-codex-mode
 2. 输入框左下角工具栏会显示默认关闭的 **`⚡ Ultra`** 开关，点击即可随时开启或关闭主动多智能体协作（也可输入 `/ultra on`、`/ultra off`、`/ultra status`）。
 3. 在 GPT‑6.3 Astra 主会话中，点击 **Persistent** 或输入 `/persistent on`。用 `/persistent status` 查询状态，`/persistent off` 关闭。开关按会话保存，默认关闭，与 Ultra 互斥。切换到不支持的模型会关闭 Persistent。
 
+Codex 异步提问使用 DSH 原生询问卡片。可以直接提交预选项、改选或自行输入。模型会继续工作，答复在下一步送达。若任务已经结束，答复会开启新一轮。收起卡片可稍后继续，关闭会放弃整组问题。[查看实测截图与验证步骤](docs/native-questions.md)
+
 ### 2. CLI Headless 无头模式单次执行
 
 无需修改全局 Profile，直接通过 `--patch` 挂载同构补丁：
@@ -84,7 +86,9 @@ Headless 单次任务的主代理结束后，驱动会停止该任务仍在运�
 npm test
 ```
 
-包含 4 套完整验证：
+另可运行 `npm run test:questions`，用 Chromium 在隔离 Web 环境操作原生询问卡片。依赖和参数见[验证步骤](docs/native-questions.md)。
+
+常规测试覆盖以下项目。
 - `test/headless-shutdown.mjs`：隔离命令行退出、子进程组回收、嵌套代理与显式等待。设置 `CODEX_BINARY_PATH` 可同时对照原版 CLI，设置 `DSH_SHUTDOWN_BASELINE` 可对照旧插件目录。
 - `test/unit-test.mjs`：对称截断、补丁拦截与原版模板字节级一致性校验
 - `test/verify-web-preset.mjs`：隔离 Web Profile 安装、预设隔离性与 `Ultra` 开关切换测试

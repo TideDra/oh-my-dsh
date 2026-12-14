@@ -71,29 +71,6 @@ export async function registerCodexUltraControl(ctx, pluginConfig = {}) {
   const env = (process.env.DSH_REASONING_EFFORT ?? process.env.DSH_EVAL_REASONING_EFFORT ?? '').toLowerCase()
   const defaultMode = (pluginConfig.persistentMode ?? (env === 'persistent'))
     ? 'persistent' : resolveDefaultUltraActive(pluginConfig) ? 'ultra' : 'off'
-  const noticeSchema = z.object({
-    id: z.string(),
-    text: z.string(),
-    questions: z.array(z.object({ title: z.string(), options: z.array(z.string()).optional() })).optional(),
-  }).nullable()
-  await ctx.sessionProjections.register({
-    key: 'codexAsyncNotice',
-    stateVersion: 2,
-    stateSchema: noticeSchema,
-    init: () => null,
-    apply(state, event) {
-      if (event.type === 'user/message' && event.data?.source?.kind === 'user') return null
-      if (event.type !== 'tool/result' || event.data.message.isError) return state
-      const text = event.data.meta?.codexAsyncMessage
-      if (typeof text !== 'string') return state
-      const result = noticeSchema.safeParse({
-        id: String(event.data.message.toolCallId) + ':' + event.seq, text,
-        ...(event.data.meta.questions ? { questions: event.data.meta.questions } : {}),
-      })
-      return result.success ? result.data : state
-    },
-    wire: { viewSchema: noticeSchema, summary: false, view: state => state },
-  })
 
   // Keep a single choice so switching modes commits as one command. A null
   // choice still follows the profile/CLI defaults. Replay existing /ultra logs.
