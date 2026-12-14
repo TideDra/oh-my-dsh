@@ -167,6 +167,7 @@ try {
     `Expected dsh headless exit 0, got ${res1.code}\nSTDOUT:\n${res1.stdout}\nSTDERR:\n${res1.stderr}`,
   )
   // f1(3) = 3*2+10 = 16, f2(4) = 4*2+10 = 18 => 34
+  assert.equal(readFileSync(join(ws1, 'math_mod.py'), 'utf8').match(/\+ 10\b/g)?.length, 2)
   assert.ok(res1.stdout.includes('34'), `Expected final answer to contain 34, got: ${res1.stdout}`)
 
   // Inspect captured wire requests sent to `gemini-4-hydrogen`
@@ -182,6 +183,7 @@ try {
       'read_file',
       'run_command',
       'manage_task',
+      'update_steps',
       'send_message',
       'schedule',
       'invoke_subagent',
@@ -194,7 +196,7 @@ try {
       'swarm',
       'ask_question',
     ],
-    'Must send exact 14 Antigravity tools in exact native agy 1.5.9 order on the wire!',
+    'Must send all 15 Antigravity tools in native agy 1.5.30 order on the wire!',
   )
   assert.ok(firstWire.messages[0].content.startsWith('<identity>\nYou are Antigravity'))
   // Verify multi-turn `reasoning_text` / `reasoning_opaque` preservation on Turn 2+
@@ -273,7 +275,9 @@ try {
 
   console.log('\nALL LIVE gemini-4-hydrogen (xhigh) END-TO-END SMOKE TESTS PASSED!')
 } finally {
-  if (daemonPidToClean) {
+  const pidPath = join(tempRoot, 'ws2', 'server.pid')
+  if (existsSync(pidPath)) daemonPidToClean = Number(readFileSync(pidPath, 'utf8').trim())
+  if (Number.isSafeInteger(daemonPidToClean) && daemonPidToClean > 1) {
     try {
       process.kill(-daemonPidToClean, 'SIGKILL')
     } catch {

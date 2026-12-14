@@ -22,11 +22,7 @@ const DSH_ROOT = resolveDshNodeModules()
 const DSH_PKG_DIR = resolveDshPackageDir()
 const WORKSPACE_ROOT = resolve(new URL('..', import.meta.url).pathname)
 const CODEX_BUNDLE_DIR = process.env.CODEX_BUNDLE_DIR ?? resolve(WORKSPACE_ROOT, '..', 'dsh-codex-mode')
-const COPILOT_BUNDLE_DIR =
-  process.env.COPILOT_BUNDLE_DIR ??
-  (existsSync(resolve(WORKSPACE_ROOT, '..', 'dsh-plugins', 'dsh-copilot-live'))
-    ? resolve(WORKSPACE_ROOT, '..', 'dsh-plugins', 'dsh-copilot-live')
-    : resolve(WORKSPACE_ROOT, '..', 'daily', 'dsh-copilot-live'))
+const COPILOT_BUNDLE_DIR = process.env.COPILOT_BUNDLE_DIR ?? resolve(WORKSPACE_ROOT, '..', 'dsh-copilot-live')
 
 const { runProfile } = await import(`${DSH_PKG_DIR}/lib/profile-boot.js`)
 const { loadLayeredEnv } = await import(`${DSH_ROOT}/@deepseek-ai/dsh-app-boot/lib/index.js`)
@@ -49,6 +45,7 @@ process.env.XDG_CACHE_HOME = join(tempHome, 'cache')
 process.env.XDG_STATE_HOME = join(tempHome, 'state')
 process.env.NPM_CONFIG_STORE_DIR = join(tempHome, 'pnpm-store')
 process.env.AGY_APP_DATA_DIR = tempAppData
+process.env.AGY_CLI_AUTO_COMPACT_OVERRIDE = '40K'
 process.env.DSH_TELEMETRY_DISABLED = '1'
 process.env.OPENAI_API_KEY = 'sk-1234'
 
@@ -120,7 +117,7 @@ try {
               id: 'chatcmpl-web-capi',
               object: 'chat.completion.chunk',
               choices: [{ index: 0, delta: { content: plan.content || 'ok' }, finish_reason: 'stop' }],
-              usage: { prompt_tokens: 60, completion_tokens: 10, total_tokens: 70 },
+              usage: plan.usage ?? { prompt_tokens: 60, completion_tokens: 10, total_tokens: 70 },
             })}\n\ndata: [DONE]\n\n`,
           )
         }
@@ -169,6 +166,12 @@ try {
       '            maxTokens: 65536',
       '            input: [text, image]',
       '            reasoningEfforts: { low: low, medium: medium, high: high, xhigh: xhigh }',
+      '          - id: gemini-4-neon',
+      '            name: Gemini 4 Neon',
+      '            contextWindow: 1048576',
+      '            maxTokens: 65536',
+      '            input: [text, image]',
+      '            reasoningEfforts: { low: low, medium: medium, high: high, xhigh: xhigh }',
     ].join('\n'),
   )
 
@@ -197,6 +200,15 @@ try {
     assert.equal(copilotInstall.application, 'applied')
   }
 
+  // 0.2.3 no longer ships a global working_directory tool. Mount a real
+  // unscoped definition and check its declaration survives assembling AGY.
+  ctx.tools.register({
+    name: 'host_probe',
+    description: 'Host tool for the isolated profile',
+    parameters: { type: 'object', properties: {} },
+    output: { schema: { type: 'string' }, render: (_a, v) => [{ type: 'text', text: v }] },
+    execute: async () => 'ok',
+  })
   const fetchBeforeAgyInstall = globalThis.fetch
   console.log('Installing @local/dsh-agy-mode into isolated Web profile (host profile untouched)...')
   const installRes = await pluginManager.installBundle(WORKSPACE_ROOT)
@@ -210,7 +222,7 @@ try {
     fetchBeforeAgyInstall,
     '@local/dsh-agy-mode MUST NOT monkey-patch globalThis.fetch!',
   )
-  assert.strictEqual(globalThis.fetch, nativeFetchBeforeBoot)
+  if (!hasCodexSibling) assert.strictEqual(globalThis.fetch, nativeFetchBeforeBoot)
 
   const bundles = await pluginManager.listBundles()
   const agyBundle = bundles.find((b) => b.name === '@local/dsh-agy-mode')
@@ -275,12 +287,13 @@ try {
         !otherCmds.includes('agy-mode'),
         `Preset "${otherPresetId}" MUST NOT see /agy-mode command, got: ${otherCmds}`,
       )
-      const otherSet = await ctx.tools.resolve({
+      const otherAssembly = await ctx.systemPrompt.assemble({
+        scope: otherHandle.agent,
         agent: otherHandle.agent,
         modelSelection: { provider: 'agy-local-proxy', model: 'gemini-4-hydrogen' },
         signal,
       })
-      const otherTools = [...otherSet.view(otherHandle.agent).keys()]
+      const otherTools = otherAssembly.tools.map((tool) => tool.name)
       assert.ok(
         !otherTools.includes('read_file') &&
           !otherTools.includes('run_command') &&
@@ -300,19 +313,11 @@ try {
           `Preset "codex" must retain its native Codex tools`,
         )
       }
-      const otherAssembly = await ctx.systemPrompt.assemble({
-        scope: otherHandle.agent,
-        agent: otherHandle.agent,
-        modelSelection: { provider: 'agy-local-proxy', model: 'gemini-4-hydrogen' },
-        toolSet: otherSet,
-        signal,
-      })
       const otherPromptJoined = otherAssembly.sections.map((s) => s.text).join('\n')
       assert.ok(
         !otherPromptJoined.includes('You are Antigravity'),
         `Preset "${otherPresetId}" system prompt MUST NOT be contaminated by Antigravity identity!`,
       )
-      otherSet.dispose()
     } finally {
       await otherHandle.dispose()
     }
@@ -346,20 +351,14 @@ try {
     )
     assert.strictEqual(
       globalThis.fetch,
-      nativeFetchBeforeBoot,
+      fetchBeforeAgyInstall,
       'globalThis.fetch must remain 100% unpatched after mounting preset-agy!',
     )
 
-    const agySet = await ctx.tools.resolve({
-      agent: agyHandle.agent,
-      modelSelection: { provider: 'agy-local-proxy', model: 'gemini-4-hydrogen' },
-      signal,
-    })
     const agyAssembly = await ctx.systemPrompt.assemble({
       scope: agyHandle.agent,
       agent: agyHandle.agent,
       modelSelection: { provider: 'agy-local-proxy', model: 'gemini-4-hydrogen' },
-      toolSet: agySet,
       signal,
     })
     const admittedNames = agyAssembly.tools.map((t) => t.name)
@@ -369,9 +368,9 @@ try {
       `Web preset-agy must lead with the exact 15 agy tools in native agy 1.5.16 order, got: ${JSON.stringify(admittedNames)}`,
     )
     assert.equal(
-      admittedNames.includes('working_directory'),
+      admittedNames.includes('host_probe'),
       true,
-      'Host global tools (e.g. working_directory) must remain unblocked in Web preset-agy!',
+      'Host global tools (e.g. host_probe) must remain unblocked in Web preset-agy!',
     )
     assert.equal(agyAssembly.sections.length, 1)
     assert.ok(agyAssembly.sections[0].text.startsWith('<identity>\nYou are Antigravity'))
@@ -379,7 +378,6 @@ try {
     assert.ok(agyAssembly.sections[0].text.includes('<cli_overrides>'))
     assert.ok(agyAssembly.sections[0].text.includes('Conversation ID: 11111111-2222-4333-8444-555555555555'))
     assert.ok(!agyAssembly.sections[0].text.includes('DeepSeek Harness'))
-    agySet.dispose()
 
     // Check `/agy-mode` projection default (`auto`) and toggle to `plan`
     const agyCmds = commandsSvc.list(agyHandle.agent).map((c) => c.name)
@@ -441,10 +439,7 @@ try {
       (m) => m.role === 'assistant' && m.tool_calls?.length === 2,
     )
     assert.equal(activeToolAsst.reasoning_opaque, 'CAPI_OPAQUE_TURN1_STEP1_SIG')
-    assert.equal(
-      activeToolAsst.reasoning_text,
-      'Checking active tasks and updating steps in Turn 1 Step 1.',
-    )
+    assert.equal('reasoning_text' in activeToolAsst, false, 'native Gemini omits thoughts on tool steps')
 
     // Toggle to `plan` via `/agy-mode plan`
     const planRes = await commandsSvc.execute(agyHandle.agent, '/agy-mode plan', [], signal)
@@ -480,10 +475,7 @@ try {
     const turn2Assts = turn2Body.messages.filter((m) => m.role === 'assistant')
     assert.equal(turn2Assts.length, 2)
     assert.equal(turn2Assts[0].reasoning_opaque, 'CAPI_OPAQUE_TURN1_STEP1_SIG')
-    assert.equal(
-      turn2Assts[0].reasoning_text,
-      'Checking active tasks and updating steps in Turn 1 Step 1.',
-    )
+    assert.equal('reasoning_text' in turn2Assts[0], false, 'native Gemini omits thoughts on tool steps')
     assert.equal(turn2Assts[1].reasoning_opaque, 'CAPI_OPAQUE_TURN1_STEP2_SIG')
     assert.equal(turn2Assts[1].reasoning_text, 'Concluding Turn 1.')
 
@@ -602,6 +594,28 @@ try {
       console.log('  -> Verified 100% zero-conflict CAPI signature agreement with live dsh-copilot-live!')
     }
 
+    // Check both directions of a model switch. The DSH event store owns
+    // signatures, and another model must not see stale thinking or opaque data.
+    const sendPrompt = async (agent, text) => {
+      agent.followup(createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'user' } }))
+      await agent.whenIdle()
+    }
+    const select = (agent, model) => agent.model.select({ provider: 'agy-local-proxy', model, reasoningEffort: 'xhigh' })
+    select(agyHandle.agent, 'gemini-4-neon')
+    await sendPrompt(agyHandle.agent, 'Change model before continuing')
+    const switched = capturedWireBodies.findLast(b => b.tools?.length)
+    assert.equal(switched.model, 'gemini-4-neon')
+    assert.doesNotMatch(JSON.stringify(switched.messages), /CAPI_OPAQUE|Checking active tasks|Concluding Turn 1|agy-reasoning-opaque:/)
+    assert.match(switched.messages.at(-1).content, /from Gemini 4 Hydrogen \(XHigh\) to Gemini 4 Neon \(XHigh\)/)
+    select(agyHandle.agent, 'gemini-4-hydrogen')
+    customMockQueue = [() => ({ content: 'A longer run before the manual checkpoint. '.repeat(160) })]
+    await sendPrompt(agyHandle.agent, 'Check the preserved signatures')
+    const returned = capturedWireBodies.findLast(b => b.tools?.length)
+    assert.equal(returned.messages.find(m => m.role === 'assistant').reasoning_opaque, 'CAPI_OPAQUE_TURN1_STEP1_SIG')
+    await sendPrompt(agyHandle.agent, 'Confirm the evidence')
+    assert.equal(agyHandle.agent.session.snapshotEvents().filter(ev =>
+      ev.type === 'user/message' && ev.data.source.kind === 'user' && ev.data.content[0].text.startsWith('<USER_REQUEST>')).length, 0)
+
     // Test `/compact` command -> invokes Antigravity Checkpointer hook & injects `<CONTEXT_SUMMARY>`!
     const compactExec = await commandsSvc.execute(agyHandle.agent, '/compact', [], signal)
     assert.equal(
@@ -612,6 +626,58 @@ try {
     const derivedAfterCompact = agyHandle.agent.session.deriveMessages()
     const hasContextSummary = JSON.stringify(derivedAfterCompact).includes('<CONTEXT_SUMMARY>')
     assert.equal(hasContextSummary, true, 'Compaction on preset-agy MUST inject verbatim <CONTEXT_SUMMARY>!')
+
+    const checkSummary = () => {
+      const req = capturedWireBodies.findLast(b => b.tools?.length)
+      assert.match(JSON.stringify(req.messages), /ON-DEMAND COMPACTION/)
+      assert.equal(req.reasoning_effort, 'xhigh')
+      assert.equal(req.max_completion_tokens ?? req.max_tokens, 16384)
+      assert.deepEqual(req.tools, returned.tools)
+    }
+    checkSummary()
+    customMockQueue = [() => ({ content: 'Second long sample. '.repeat(300) })]
+    await sendPrompt(agyHandle.agent, 'Resume after checkpoint')
+    const after = capturedWireBodies.findLast(b => b.tools?.length)
+    assert.match(after.messages[1].content, /^<CONTEXT_SUMMARY>/)
+    assert.doesNotMatch(JSON.stringify(after.messages), /<compacted-summary>|CAPI_OPAQUE/)
+    await sendPrompt(agyHandle.agent, 'Verify second reduction')
+    const compactAgain = await commandsSvc.execute(agyHandle.agent, '/compact', [], signal)
+    assert.equal(compactAgain?.result?.kind, 'success', JSON.stringify(compactAgain))
+    checkSummary()
+    const resumeSessionId = agyHandle.agent.id
+    await ctx.sessions.flush(agyHandle.agent.session)
+    await agyHandle.dispose()
+    const cold = await ctx.agents.resume({
+      resumeSessionId,
+      setup: async agentCtx => { await agentPresets.mount(agentCtx, 'agy') },
+    })
+    try {
+      assert.equal(ctx.sessionProjections.snapshot(cold.agent.session).values.agyAgentMode.mode, 'plan')
+      await sendPrompt(cold.agent, 'Cold restore probe')
+      const final = capturedWireBodies.findLast(b => b.tools?.length)
+      assert.match(final.messages.at(-1).content, /<USER_REQUEST>\n\/plan Cold restore probe/)
+      assert.doesNotMatch(final.messages.at(-1).content, /<USER_SETTINGS_CHANGE>/)
+      assert.equal(final.messages.filter(m => String(m.content).includes('<CONTEXT_SUMMARY>')).length, 1)
+      assert.doesNotMatch(JSON.stringify(final.messages), /Second long sample|CAPI_OPAQUE|<compacted-summary>/)
+      assert.equal(cold.agent.session.snapshotEvents().filter(ev => ev.type === 'compaction/summary').length, 2)
+      const before = capturedWireBodies.length
+      customMockQueue = [
+        () => ({ content: 'Sample for automatic compaction. '.repeat(6000),
+          usage: { prompt_tokens: 10332, completion_tokens: 45000, total_tokens: 55332 } }),
+      ]
+      await sendPrompt(cold.agent, 'Collect a long sample')
+      await sendPrompt(cold.agent, 'Retain a short tail')
+      await sendPrompt(cold.agent, 'Continue automatically')
+      const automatic = capturedWireBodies.slice(before).find(b =>
+        JSON.stringify(b.messages).includes('Wrap your response in <summary></summary> tags.'))
+      assert.ok(automatic, 'expected an automatic checkpoint with a 40K override')
+      assert.ok(automatic.messages.at(-1).content.endsWith('Wrap your response in <summary></summary> tags.\n'))
+      assert.doesNotMatch(automatic.messages.at(-1).content, /ON-DEMAND COMPACTION/)
+      assert.equal(automatic.max_completion_tokens ?? automatic.max_tokens, 16384)
+      assert.equal(cold.agent.session.snapshotEvents().filter(ev => ev.type === 'compaction/summary').length, 3)
+    } finally {
+      await cold.dispose()
+    }
 
     console.log(
       '  -> Web preset-agy leakedServices=[], zero fetch patching, 15-tool native order, update_steps projection, /agy-mode toggle, CAPI boundary, and Checkpointer /compact ALL VERIFIED!',

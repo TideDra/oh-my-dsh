@@ -133,7 +133,7 @@ console.log('=== [QA-1/4] Multi-Byte UTF-8 (CJK & 4-Byte Emoji) Truncation & Los
     for (let i = 1; i <= 5; i++) {
       writeFileSync(
         join(tmpRulesWs, '.agents', 'rules', `r${i}.md`),
-        `# Rule ${i}\n` + `${'A'.repeat(119)}\n`.repeat(190),
+        `---\ntrigger: always_on\n---\n# Rule ${i}\n` + `${'A'.repeat(119)}\n`.repeat(190),
         'utf8',
       )
     }
@@ -296,7 +296,8 @@ console.log('=== [QA-2/4] Boot Isolated Headless Engine: UTF-8 Pagination, Error
     })
     const agent = handle.agent
     const signal = new AbortController().signal
-    const toolSet = await ctx.tools.resolve({
+    await ctx.systemPrompt.assemble({
+      scope: agent,
       agent,
       modelSelection: { provider: 'agy-local-proxy', model: 'gemini-4-hydrogen' },
       signal,
@@ -312,7 +313,6 @@ console.log('=== [QA-2/4] Boot Isolated Headless Engine: UTF-8 Pagination, Error
             arguments: JSON.stringify(argsObj),
           },
         ],
-        toolSet,
         signal,
         agent,
       })
@@ -697,7 +697,6 @@ http.server.HTTPServer(("127.0.0.1", ${qaDaemonPort}), H).serve_forever()'`,
     const disposeDaemonPid = Number(readFileSync(disposeDaemonPidFile, 'utf8').trim())
     extraPidsToReap.push(disposeNonDaemonPid, disposeDaemonPid)
 
-    toolSet.dispose()
     await handle.dispose()
     // Wait for async `-pgid` 500ms SIGKILL escalation to finish
     await new Promise((r) => setTimeout(r, 750))

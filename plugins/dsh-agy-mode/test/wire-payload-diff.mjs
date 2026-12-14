@@ -2,34 +2,34 @@
 /**
  * Automated Wire-Level Differential & Zero-Contamination Audit (`test/wire-payload-diff.mjs`)
  *
- * Compares the real closed-source Google Antigravity CLI binary (`.re-artifacts/agy-cli/agy` v1.5.26,
+ * Compares the real closed-source Google Antigravity CLI binary (`.re-artifacts/agy-cli/agy` v1.5.30,
  * bridged via `eval/gemini-bridge-proxy.mjs`) SIDE-BY-SIDE against `@local/dsh-agy-mode` under
  * identical workspace state, identical prompts, and identical scripted multi-turn SSE responses:
  *
- *   [1/4] Live Dual-Binary Wire Capture Diff (`agy 1.5.26` ELF vs `@local/dsh-agy-mode`):
+ *   [1/4] Live Dual-Binary Wire Capture Diff (`agy 1.5.30` ELF vs `@local/dsh-agy-mode`):
  *         - `systemInstruction` (`messages[0].content`): 0-byte diff across 17,000+ chars (including
  *           `<identity>`..`<user_information>`, 5 builtin + 1 workspace skill, `AGENTS.md` + `GEMINI.md`),
  *           plus 0-byte static prefix drift across all 4 multi-step turns;
  *         - `<USER_REQUEST>` + `<ADDITIONAL_METADATA>` + `<USER_SETTINGS_CHANGE>` (`Gemini 4 Hydrogen (XHigh)`):
  *           0-byte diff;
- *         - 14 Tool Declarations (`tools[]`): 0-diff on exact order, names, descriptions, and recursive
+ *         - 15 Tool Declarations (`tools[]`): 0-diff on exact order, names, descriptions, and recursive
  *           JSON Schema (`properties`, `required`, `additionalProperties`, `enum`, `minLength`, `minItems`,
  *           `minimum`, mixed PascalCase / camelCase `toolSummary` / snake_case `query`, `action`, `questions`);
- *         - 19 Tool Execution Wire Responses & Errors (`read_file` text/empty/46,080B pagination/not-found/
+ *         - 29 Tool Execution Wire Responses & Errors (`read_file` text/empty/46,080B pagination/not-found/
  *           relative-path/directory/PNG multimodal `image_url` hoisting, `write_file` create/overwrite-guard/
  *           Overwrite+Append mutex, `edit_file` not-found & multi-occurrence replace-all, `ask_question`,
  *           `swarm` status & models, `define_subagent`, `manage_subagents`, `manage_task`, `schedule`),
  *           `assistant.reasoning_text` + `assistant.reasoning_opaque` (`thoughtSignature`) round-trip,
  *           and Reactive Wakeup `<SYSTEM_MESSAGE>` delivery!
  *   [2/4] Docker-Captured PTY `run_command` / `manage_task` / 10,240B Middle Truncation / `research` 6-Tool
- *         Subagent / `--json-schema` 15th `finish` Tool / Checkpointer `/compact` Wire Parity Against MITM Corpus;
+ *         Subagent / `--json-schema` 16th `finish` Tool / Checkpointer `/compact` Wire Parity Against MITM Corpus;
  *   [3/4] Web `preset-agy` vs Headless `headless.patch.yml` Outbound Wire Payload Isomorphism Check;
  *   [4/4] Strict Zero-Private-Additions ("零私货") Source, Builtin Skills & 30-Benchmark-Task Anti-Cheat Scan.
  */
 
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
-import { createServer } from 'node:http'
+import { normalized } from './pair-harness.mjs'
+import { runProcess, startScriptedOpenAIServer } from './scripted-chat.mjs'
 import {
   existsSync,
   mkdirSync,
@@ -95,8 +95,6 @@ function normalizeWireString(str, { wsDir, appDataDir }) {
     .replaceAll(appDataDir, '<APP_DATA_DIR>')
     .replaceAll(wsDir, '<WORKSPACE_DIR>')
     .replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})/g, '<RFC3339_TS>')
-    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/task-\d+/gi, '<CONV_UUID>/task-<N>')
-    .replace(/\.system_generated\/tasks\/task-\d+\.log/g, '.system_generated/tasks/task-<N>.log')
     .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '<CONV_UUID>')
 }
 
@@ -168,7 +166,7 @@ function seedIdenticalWorkspace(wsDir) {
 
 /**
  * Build the 4-step deterministic scripted LLM responder used identically for BOTH
- * real `agy 1.5.26` and `@local/dsh-agy-mode`.
+ * real `agy 1.5.30` and `@local/dsh-agy-mode`.
  */
 function createDeterministic4StepResponder(wsDir) {
   let stepCount = 0
@@ -306,181 +304,7 @@ function createDeterministic4StepResponder(wsDir) {
   }
 }
 
-/**
- * Start a mock OpenAI `/v1/chat/completions` SSE server that records every inbound JSON wire request
- * and streams deterministic `reasoning_text` + `reasoning_opaque` + `tool_calls` / `content`.
- */
-async function startScriptedOpenAIServer(responderFn) {
-  const captured = []
-  const server = createServer((req, res) => {
-    let raw = ''
-    req.setEncoding('utf8')
-    req.on('data', (c) => {
-      raw += c
-    })
-    req.on('end', () => {
-      if (req.method !== 'POST' || !req.url?.includes('/chat/completions')) {
-        res.writeHead(404)
-        res.end('not found')
-        return
-      }
-      const parsed = JSON.parse(raw)
-      captured.push({
-        headers: { ...req.headers },
-        body: parsed,
-      })
-
-      const plan = responderFn(parsed)
-      res.writeHead(200, { 'Content-Type': 'text/event-stream' })
-
-      if (plan.emptyStreamDrop) {
-        // Simulate Copilot / Gemini safety gate returning `choices: []` with 0 tokens and closing stream without finish_reason!
-        res.write(
-          `data: ${JSON.stringify({
-            id: `chatcmpl-empty-${captured.length}`,
-            object: 'chat.completion.chunk',
-            choices: [],
-            usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
-          })}\n\ndata: [DONE]\n\n`,
-        )
-        res.end()
-        return
-      }
-
-      const opaqueFull = typeof plan.reasoningOpaque === 'string' ? plan.reasoningOpaque : ''
-      const opaqueMid = Math.floor(opaqueFull.length / 2)
-      const opaqueHalf1 = opaqueFull.slice(0, opaqueMid)
-      const opaqueHalf2 = opaqueFull.slice(opaqueMid)
-
-      if (plan.reasoningText) {
-        res.write(
-          `data: ${JSON.stringify({
-            id: `chatcmpl-wire-${captured.length}`,
-            object: 'chat.completion.chunk',
-            choices: [
-              {
-                index: 0,
-                delta: {
-                  role: 'assistant',
-                  reasoning_text: plan.reasoningText,
-                  ...(opaqueHalf1 ? { reasoning_opaque: opaqueHalf1 } : {}),
-                },
-                finish_reason: null,
-              },
-            ],
-          })}\n\n`,
-        )
-      }
-
-      if (Array.isArray(plan.toolCalls) && plan.toolCalls.length > 0) {
-        const tcDeltas = plan.toolCalls.map((tc, idx) => ({
-          index: idx,
-          id: tc.id,
-          type: 'function',
-          function: {
-            name: tc.name,
-            arguments: JSON.stringify(tc.args),
-          },
-        }))
-        res.write(
-          `data: ${JSON.stringify({
-            id: `chatcmpl-wire-${captured.length}`,
-            object: 'chat.completion.chunk',
-            choices: [
-              {
-                index: 0,
-                delta: {
-                  tool_calls: tcDeltas,
-                  ...((plan.reasoningText ? opaqueHalf2 : opaqueFull)
-                    ? { reasoning_opaque: plan.reasoningText ? opaqueHalf2 : opaqueFull }
-                    : {}),
-                },
-                finish_reason: 'tool_calls',
-              },
-            ],
-            usage: {
-              prompt_tokens: 1200,
-              completion_tokens: 80,
-              total_tokens: 1280,
-              prompt_tokens_details: { cached_tokens: 900 },
-              completion_tokens_details: { reasoning_tokens: 30 },
-            },
-          })}\n\ndata: [DONE]\n\n`,
-        )
-      } else {
-        res.write(
-          `data: ${JSON.stringify({
-            id: `chatcmpl-wire-${captured.length}`,
-            object: 'chat.completion.chunk',
-            choices: [
-              {
-                index: 0,
-                delta: {
-                  content: plan.content ?? 'OK',
-                  ...((plan.reasoningText ? opaqueHalf2 : opaqueFull)
-                    ? { reasoning_opaque: plan.reasoningText ? opaqueHalf2 : opaqueFull }
-                    : {}),
-                },
-                finish_reason: plan.finishReason ?? 'stop',
-              },
-            ],
-            usage: {
-              prompt_tokens: 1400,
-              completion_tokens: 40,
-              total_tokens: 1440,
-              prompt_tokens_details: { cached_tokens: 1100 },
-              completion_tokens_details: { reasoning_tokens: 15 },
-            },
-          })}\n\ndata: [DONE]\n\n`,
-        )
-      }
-      res.end()
-    })
-  })
-
-  await new Promise((r) => server.listen(0, '127.0.0.1', r))
-  return {
-    server,
-    port: server.address().port,
-    baseUrl: `http://127.0.0.1:${server.address().port}/v1`,
-    captured,
-    close: () => new Promise((r) => server.close(r)),
-  }
-}
-
-function runProcess(cmd, args, { cwd, env, timeoutMs = 120_000 }) {
-  return new Promise((resolvePromise, rejectPromise) => {
-    const child = spawn(cmd, args, {
-      cwd,
-      env,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    })
-    let stdout = ''
-    let stderr = ''
-    const timer = setTimeout(() => {
-      child.kill('SIGKILL')
-      rejectPromise(new Error(`${cmd} timed out after ${timeoutMs}ms.\nSTDOUT:\n${stdout}\nSTDERR:\n${stderr}`))
-    }, timeoutMs)
-    child.stdout.setEncoding('utf8')
-    child.stderr.setEncoding('utf8')
-    child.stdout.on('data', (c) => {
-      stdout += c
-    })
-    child.stderr.on('data', (c) => {
-      stderr += c
-    })
-    child.on('error', (err) => {
-      clearTimeout(timer)
-      rejectPromise(err)
-    })
-    child.on('close', (code) => {
-      clearTimeout(timer)
-      resolvePromise({ code, stdout, stderr })
-    })
-  })
-}
-
-console.log('=== [1/4] Live Side-by-Side Wire Payload Diff: Closed-Source `agy 1.5.26` vs `@local/dsh-agy-mode` ===')
+console.log('=== [1/4] Live Side-by-Side Wire Payload Diff: Closed-Source `agy 1.5.30` vs `@local/dsh-agy-mode` ===')
 if (!AGY_BIN) {
   console.log('  -> (agy binary not installed locally; skipping live dual-binary comparison, continuing with Web/CLI isomorphism & static wire audits)')
 } else {
@@ -499,7 +323,7 @@ if (!AGY_BIN) {
   mkdirSync(dshRuntime, { recursive: true })
   mkdirSync(dshAppData, { recursive: true })
 
-  // Configure official `agy 1.5.26` `settings.json` + builtin skills identical to first-run install
+  // Configure official `agy 1.5.30` `settings.json` + builtin skills identical to first-run install
   writeFileSync(
     join(agyAppData, 'settings.json'),
     JSON.stringify(
@@ -537,7 +361,7 @@ if (!AGY_BIN) {
   const mockForDsh = await startScriptedOpenAIServer(createDeterministic4StepResponder(dshWs))
 
   try {
-    // 1. Run official closed-source Google `agy 1.5.26` ELF binary!
+    // 1. Run official closed-source Google `agy 1.5.30` ELF binary!
     const agyRun = await runProcess(
       AGY_BIN,
       [
@@ -564,7 +388,7 @@ if (!AGY_BIN) {
     assert.equal(
       agyRun.code,
       0,
-      `Expected official agy 1.5.26 exit 0, got ${agyRun.code}\nSTDOUT:\n${agyRun.stdout}\nSTDERR:\n${agyRun.stderr}`,
+      `Expected official agy 1.5.30 exit 0, got ${agyRun.code}\nSTDOUT:\n${agyRun.stdout}\nSTDERR:\n${agyRun.stderr}`,
     )
     assert.ok(agyRun.stdout.includes('WIRE_DIFF_COMPLETE_OK'))
 
@@ -610,8 +434,31 @@ if (!AGY_BIN) {
     assert.ok(dshRun.stdout.includes('WIRE_DIFF_COMPLETE_OK'))
 
     // Both must have executed the exact same 4 LLM turns!
-    assert.equal(mockForAgy.captured.length, 4, 'Official agy 1.5.26 must emit 4 wire requests')
+    assert.equal(mockForAgy.captured.length, 4, 'Official agy 1.5.30 must emit 4 wire requests')
     assert.equal(mockForDsh.captured.length, 4, '@local/dsh-agy-mode must emit 4 wire requests')
+
+    const allRequests = (mock, ws, app) => normalized({
+      bodies: JSON.parse(JSON.stringify(mock.captured.map(r => r.body))
+        .replaceAll(app, '<app>').replaceAll(ws, '<workspace>')),
+      dir: tempRoot,
+    })
+    // Include every historical message, transport option, role and ID.
+    // In particular, task ordinals must match without a wildcard.
+    const reference = allRequests(mockForAgy, agyWs, agyAppData)
+    const actual = allRequests(mockForDsh, dshWs, dshAppData)
+    assert.deepEqual(actual, reference, 'four complete normalized requests')
+    for (const mutate of [
+      p => p[0].tools.pop(),
+      p => p[0].messages.splice(1, 1),
+      p => { p[0].reasoning_effort = 'low' },
+      p => { p[1].messages[3].tool_call_id = 'unmatched' },
+      p => { delete p[1].messages[2].reasoning_opaque },
+      p => { p[3].messages.at(-1).content = 'wrong wakeup' },
+    ]) {
+      const corrupted = structuredClone(actual)
+      mutate(corrupted)
+      assert.notDeepEqual(corrupted, reference)
+    }
 
     // Verify internal `x-dsh-agy-session` tag header was stripped before hitting the wire!
     for (const req of mockForDsh.captured) {
@@ -622,6 +469,11 @@ if (!AGY_BIN) {
       )
     }
 
+    if (process.env.AGY_AUDIT_DIR) {
+      for (const [tag, capture] of [['native', mockForAgy], ['plugin', mockForDsh]]) {
+        writeFileSync(join(process.env.AGY_AUDIT_DIR, tag + '.json'), JSON.stringify(capture.captured.map(r => r.body)), { mode: 0o600 })
+      }
+    }
     const agyStep1 = mockForAgy.captured[0].body
     const dshStep1 = mockForDsh.captured[0].body
 
@@ -640,7 +492,7 @@ if (!AGY_BIN) {
     assert.equal(
       dshStep1.messages.length,
       agyStep1.messages.length,
-      'Step 1 messages.length MUST match native agy 1.5.26 (no leaked Current runtime context message)!',
+      'Step 1 messages.length MUST match native agy 1.5.30 (no leaked Current runtime context message)!',
     )
     assert.equal(dshStep1.messages.length, 2)
     assert.equal(dshStep1.messages[0].role, 'system')
@@ -656,7 +508,7 @@ if (!AGY_BIN) {
     assert.equal(
       normDshSys,
       normAgySys,
-      'Byte-level mismatch in systemInstruction between live agy 1.5.26 and @local/dsh-agy-mode!',
+      'Byte-level mismatch in systemInstruction between live agy 1.5.30 and @local/dsh-agy-mode!',
     )
 
     // [1c] Zero static-prefix drift across all 4 steps (95.6% Prompt Cache invariant!)
@@ -686,7 +538,7 @@ if (!AGY_BIN) {
     // [1e] Exact 15-tool array order, descriptions, and deep canonical JSON Schema parity (0 DIFF!)
     const agyToolNames = agyStep1.tools.map((t) => t.function.name)
     const dshToolNames = dshStep1.tools.map((t) => t.function.name)
-    assert.deepEqual(dshToolNames, agyToolNames, '15-tool wire declaration order must match agy 1.5.26!')
+    assert.deepEqual(dshToolNames, agyToolNames, '15-tool wire declaration order must match agy 1.5.30!')
     assert.deepEqual(dshToolNames, AGY_MAIN_15_TOOL_NAMES)
 
     for (let i = 0; i < agyStep1.tools.length; i++) {
@@ -712,10 +564,8 @@ if (!AGY_BIN) {
     const agyAsst1 = agyStep2.messages.find((m) => m.role === 'assistant' && m.tool_calls?.length === 20)
     const dshAsst1 = dshStep2.messages.find((m) => m.role === 'assistant' && m.tool_calls?.length === 20)
     assert.ok(agyAsst1 && dshAsst1, 'Both harnesses must replay the 20-call assistant message on Step 2')
-    assert.equal(dshAsst1.reasoning_text, 'Executing Step 1 comprehensive 20-call filesystem & multimodal batch.')
-    if (agyAsst1.reasoning_text !== undefined) {
-      assert.equal(dshAsst1.reasoning_text, agyAsst1.reasoning_text)
-    }
+    assert.equal('reasoning_text' in dshAsst1, 'reasoning_text' in agyAsst1)
+    assert.equal(dshAsst1.reasoning_text, agyAsst1.reasoning_text)
     assert.equal(dshAsst1.reasoning_opaque, 'OPAQUE_THOUGHT_SIG_STEP_1_VERBATIM_998877')
     assert.equal(dshAsst1.reasoning_opaque, agyAsst1.reasoning_opaque)
 
@@ -774,11 +624,11 @@ if (!AGY_BIN) {
     }
     assert.deepEqual(toolOutputDiffs, [], 'All filesystem/P0/orchestration tool outputs must match official wire bytes')
 
-    // Verify `FG-02` parity with native `agy 1.5.26` on Step 4 (after Step 3's pure-text reactive-wait
+    // Verify `FG-02` parity with native `agy 1.5.30` on Step 4 (after Step 3's pure-text reactive-wait
     // reply followed by Step 4's `<SYSTEM_MESSAGE>` wakeup):
     // `<SYSTEM_MESSAGE>` continues the SAME task (`continuesCurrentTask === true`), so ALL 3 prior
     // assistant turns (Steps 1, 2, AND Step 3's pure-text wait turn!) MUST retain their exact
-    // `reasoning_opaque` and `reasoning_text` 100% matching official `agy 1.5.26` (`agyStep4`)!
+    // `reasoning_opaque` and `reasoning_text` 100% matching official `agy 1.5.30` (`agyStep4`)!
     const agyStep4Assts = agyStep4.messages.filter((m) => m.role === 'assistant')
     const dshStep4Assts = dshStep4.messages.filter((m) => m.role === 'assistant')
     assert.equal(dshStep4Assts.length, agyStep4Assts.length)
@@ -787,17 +637,14 @@ if (!AGY_BIN) {
       assert.equal(
         dshStep4Assts[ai].reasoning_opaque,
         agyStep4Assts[ai].reasoning_opaque,
-        `Step 4 assistant[${ai}] reasoning_opaque MUST match native agy 1.5.26 across <SYSTEM_MESSAGE> wakeup!`,
+        `Step 4 assistant[${ai}] reasoning_opaque MUST match native agy 1.5.30 across <SYSTEM_MESSAGE> wakeup!`,
       )
-      assert.ok(
-        typeof dshStep4Assts[ai].reasoning_text === 'string' && dshStep4Assts[ai].reasoning_text.length > 0,
-        `Step 4 assistant[${ai}] reasoning_text must be preserved across <SYSTEM_MESSAGE> wakeup!`,
-      )
+      assert.equal('reasoning_text' in dshStep4Assts[ai], 'reasoning_text' in agyStep4Assts[ai])
       if (agyStep4Assts[ai].reasoning_text !== undefined) {
         assert.equal(
           dshStep4Assts[ai].reasoning_text,
           agyStep4Assts[ai].reasoning_text,
-          `Step 4 assistant[${ai}] reasoning_text MUST match native agy 1.5.26 across <SYSTEM_MESSAGE> wakeup!`,
+          `Step 4 assistant[${ai}] reasoning_text MUST match native agy 1.5.30 across <SYSTEM_MESSAGE> wakeup!`,
         )
       }
     }
@@ -811,7 +658,7 @@ if (!AGY_BIN) {
     assert.equal(
       normalizeWireString(dshWakeStr, { wsDir: dshWs, appDataDir: dshAppData }),
       normalizeWireString(agyWakeStr, { wsDir: agyWs, appDataDir: agyAppData }),
-      'Reactive Wakeup <SYSTEM_MESSAGE> envelope mismatch between live agy 1.5.26 and @local/dsh-agy-mode!',
+      'Reactive Wakeup <SYSTEM_MESSAGE> envelope mismatch between live agy 1.5.30 and @local/dsh-agy-mode!',
     )
 
     // Verify identical workspace mutations on disk!
@@ -825,7 +672,7 @@ if (!AGY_BIN) {
     )
 
     console.log(
-      '  -> 0-BYTE DIFF verified across live `agy 1.5.26` vs `@local/dsh-agy-mode`: systemInstruction, envelopes, 15 tool schemas, 29 tool outputs/errors, PNG hoisting, reasoning_opaque, and <SYSTEM_MESSAGE> wakeup!',
+      '  -> Four normalized request bodies match across live `agy 1.5.30` vs `@local/dsh-agy-mode`: systemInstruction, envelopes, 15 tool schemas, 29 tool outputs/errors, PNG hoisting, reasoning_opaque, and <SYSTEM_MESSAGE> wakeup!',
     )
   } finally {
     await new Promise((r) => bridge.server.close(r))
@@ -848,25 +695,8 @@ console.log('=== [2/4] Historical MITM Corpus Parity (`run_command`, 10,240B Tru
     )
   }
 
-  // 2b. Verify `--json-schema` (`AGY_JSON_SCHEMA`) 15th `finish` tool wire parity against `p08_subdir_rules_and_xhigh/req_0007.json`
-  const finishGoldenPath = join(WORKSPACE_ROOT, '.re-artifacts', 'extracted', 'schemas', 'agy_1.5.9_finish_tool_example.json')
-  const finishGolden = existsSync(finishGoldenPath)
-    ? JSON.parse(readFileSync(finishGoldenPath, 'utf8'))
-    : {
-        description:
-          'Return the final structured output matching the required JSON schema and conclude your response.',
-        name: 'finish',
-        parametersJsonSchema: {
-          $schema: 'https://json-schema.org/draft/2020-12/schema',
-          type: 'object',
-          additionalProperties: false,
-          required: ['mod_val', 'rules_seen'],
-          properties: {
-            mod_val: { type: 'integer' },
-            rules_seen: { type: 'array', items: { type: 'string' } },
-          },
-        },
-      }
+  // Captured from the 1.5.30 CLI with --output-format json --json-schema.
+  const finishGolden = JSON.parse(readFileSync(join(WORKSPACE_ROOT, 'test', 'fixtures', 'finish-1.5.30.json'), 'utf8'))
   const tempSchemaRoot = mkdtempSync(join(tmpdir(), 'agy-finish-wire-'))
   const userJsonSchema = JSON.stringify(finishGolden.parametersJsonSchema)
   let stepIdx = 0
@@ -942,7 +772,7 @@ console.log('=== [2/4] Historical MITM Corpus Parity (`run_command`, 10,240B Tru
     rmSync(tempSchemaRoot, { recursive: true, force: true })
   }
 
-  // 2c. Live Dual-Binary `FinishReason: MAX_TOKENS` (`FG-03`) 3-retry continuation Wire Diff (`agy 1.5.26` vs `@local/dsh-agy-mode`)
+  // 2c. Live Dual-Binary `FinishReason: MAX_TOKENS` (`FG-03`) 4-retry continuation Wire Diff (`agy 1.5.30` vs `@local/dsh-agy-mode`)
   if (AGY_BIN) {
   const tempMaxTokRoot = mkdtempSync(join(tmpdir(), 'agy-maxtok-diff-'))
   const mkMaxTokResponder = () => {
@@ -1023,7 +853,7 @@ console.log('=== [2/4] Historical MITM Corpus Parity (`run_command`, 10,240B Tru
         },
       },
     )
-    assert.equal(agyMtRes.code, 0, `Official agy 1.5.26 must exit 0 after MAX_TOKENS recovery, got ${agyMtRes.code}`)
+    assert.equal(agyMtRes.code, 0, `Official agy 1.5.30 must exit 0 after MAX_TOKENS recovery, got ${agyMtRes.code}`)
 
     const dshMtRes = await runProcess(
       process.execPath,
@@ -1065,6 +895,8 @@ console.log('=== [2/4] Historical MITM Corpus Parity (`run_command`, 10,240B Tru
 
     // Compare the exact `Retries remaining: 3` and `Retries remaining: 2` continuation prompts byte-for-byte!
     for (const reqIdx of [1, 2, 3, 4]) {
+      assert.deepEqual(mockDshMaxTok.captured[reqIdx].body.messages.slice(2),
+        mockAgyMaxTok.captured[reqIdx].body.messages.slice(2), 'discard partial assistant text and signature')
       const agyUserCont = mockAgyMaxTok.captured[reqIdx].body.messages.at(-1)
       const dshUserCont = mockDshMaxTok.captured[reqIdx].body.messages.at(-1)
       const agyContText = Array.isArray(agyUserCont.content)
@@ -1087,7 +919,7 @@ console.log('=== [2/4] Historical MITM Corpus Parity (`run_command`, 10,240B Tru
     rmSync(tempMaxTokRoot, { recursive: true, force: true })
   }
 
-  // 2d. Live Dual-Binary Empty-Output (`ERROR_MESSAGE`: `Error: model output error: ...`) Recovery Wire Diff (`agy 1.5.26` vs `@local/dsh-agy-mode`)
+  // 2d. Live Dual-Binary Empty-Output (`ERROR_MESSAGE`: `Error: model output error: ...`) Recovery Wire Diff (`agy 1.5.30` vs `@local/dsh-agy-mode`)
   const tempEmptyRoot = mkdtempSync(join(tmpdir(), 'agy-empty-out-diff-'))
   const mkEmptyOutResponder = () => {
     let attempt = 0
@@ -1154,7 +986,7 @@ console.log('=== [2/4] Historical MITM Corpus Parity (`run_command`, 10,240B Tru
         },
       },
     )
-    assert.equal(agyEmpRes.code, 0, `Official agy 1.5.26 must exit 0 after empty-output recovery, got ${agyEmpRes.code}`)
+    assert.equal(agyEmpRes.code, 0, `Official agy 1.5.30 must exit 0 after empty-output recovery, got ${agyEmpRes.code}`)
 
     const dshEmpRes = await runProcess(
       process.execPath,
@@ -1372,7 +1204,7 @@ console.log('=== [3/4] Web `preset-agy` (`cordis.patch.yml`) vs CLI `headless.pa
       canonicalizeJson(cliWire.tools),
       'Web preset-agy and CLI headless.patch.yml MUST emit 100% identical 14-tool schemas!',
     )
-    console.log('  -> Web `preset-agy` and CLI `headless.patch.yml` verified 100% wire-isomorphic!')
+    console.log('  -> Web and CLI normalized prompt and tool contract verified.')
   } finally {
     if (bootedWeb) await bootedWeb.ctx.fiber.dispose()
     await mockWeb.close()
@@ -1439,7 +1271,7 @@ console.log('=== [4/4] Strict Zero-Private-Additions ("零私货") & Anti-Cheat 
     }
   }
 
-  // 4b. Verify `src/agy-main-15-tools.json` has exact 15 agy 1.5.26 tools and `src/agy-research-6-tools.json`
+  // 4b. Verify `src/agy-main-15-tools.json` has exact 15 agy 1.5.30 tools and `src/agy-research-6-tools.json`
   // matches `.re-artifacts/` when staged locally!
   const main15Json = JSON.parse(
     readFileSync(join(WORKSPACE_ROOT, 'src', 'agy-main-15-tools.json'), 'utf8'),
@@ -1449,20 +1281,8 @@ console.log('=== [4/4] Strict Zero-Private-Additions ("零私货") & Anti-Cheat 
     main15Json.map((t) => t.name),
     AGY_MAIN_15_TOOL_NAMES,
   )
-  const extractedResearchPath = join(
-    WORKSPACE_ROOT,
-    '.re-artifacts',
-    'extracted',
-    'schemas',
-    'agy_1.5.9_research_subagent_tools.json',
-  )
-  if (existsSync(extractedResearchPath)) {
-    assert.equal(
-      readFileSync(join(WORKSPACE_ROOT, 'src', 'agy-research-6-tools.json'), 'utf8'),
-      readFileSync(extractedResearchPath, 'utf8'),
-    )
-  }
-
+  const research = JSON.parse(readFileSync(join(WORKSPACE_ROOT, 'src', 'agy-research-6-tools.json'), 'utf8'))
+  assert.deepEqual(research, AGY_RESEARCH_6_TOOL_NAMES.map(name => main15Json.find(t => t.name === name)))
   console.log(
     `  -> Scanned ${srcFiles.length} package files against ${prohibitedTokens.length} prohibited legacy/foreign tokens and all ${benchmarkTaskNames.length} FrontierHarness task IDs: ZERO violations!`,
   )

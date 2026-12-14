@@ -1,0 +1,23 @@
+{
+  "description": "End your task and return its result. Only call this once you are confident the task is complete and correct.",
+  "name": "finish",
+  "parametersJsonSchema": {
+    "additionalProperties": false,
+    "properties": {
+      "mod_val": {
+        "type": "integer"
+      },
+      "rules_seen": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "mod_val",
+      "rules_seen"
+    ],
+    "type": "object"
+  }
+}

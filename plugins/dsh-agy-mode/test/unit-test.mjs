@@ -474,12 +474,13 @@ console.log('=== [4/8] Boot Isolated Headless DSH Engine & Test All 15 Tools End
     const signal = new AbortController().signal
 
     // Verify ONLY the exact 15 `agy 1.5.16` tools are registered & visible!
-    const toolSet = await ctx.tools.resolve({
+    const assembly = await ctx.systemPrompt.assemble({
+      scope: agent,
       agent,
       modelSelection: { provider: 'agy-local-proxy', model: 'gemini-4-hydrogen' },
       signal,
     })
-    const visibleToolNames = [...toolSet.view(agent).keys()].sort()
+    const visibleToolNames = assembly.tools.map((tool) => tool.name).sort()
     assert.deepEqual(
       visibleToolNames,
       [...AGY_MAIN_15_TOOL_NAMES].sort(),
@@ -496,7 +497,6 @@ console.log('=== [4/8] Boot Isolated Headless DSH Engine & Test All 15 Tools End
             arguments: JSON.stringify(argsObj),
           },
         ],
-        toolSet,
         signal,
         agent,
       })
@@ -1048,7 +1048,6 @@ console.log('=== [4/8] Boot Isolated Headless DSH Engine & Test All 15 Tools End
     // Now dispose the session and verify:
     // - `nonDaemonPid` (`IsDaemon: false`) WAS REAPED cleanly!
     // - `daemonPid` (`IsDaemon: true`) SURVIVED disposal!
-    toolSet.dispose()
     await handle.dispose()
     await new Promise((r) => setTimeout(r, 300))
 

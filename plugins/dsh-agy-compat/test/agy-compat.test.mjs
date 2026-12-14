@@ -155,16 +155,10 @@ test('2. Exa MCP & AgentTeams compatibility in isolated Web profile with pure ds
       },
     })
     try {
-      const baseSet = await ctx.tools.resolve({
-        agent: agyBaseHandle.agent,
-        modelSelection: { provider: 'agy-local-proxy', model: 'gemini-4-hydrogen' },
-        signal,
-      })
       const baseAssembly = await ctx.systemPrompt.assemble({
         scope: agyBaseHandle.agent,
         agent: agyBaseHandle.agent,
         modelSelection: { provider: 'agy-local-proxy', model: 'gemini-4-hydrogen' },
-        toolSet: baseSet,
         signal,
       })
       const baseNames = baseAssembly.tools.map((t) => t.name)
@@ -181,7 +175,6 @@ test('2. Exa MCP & AgentTeams compatibility in isolated Web profile with pure ds
       assert.equal(baseAssembly.sections[0].text.includes('native_swarm/SKILL.md'), false, 'agy 1.5.16 native_swarm has disable-model-invocation: true')
       assert.equal(baseAssembly.sections[0].text.includes('test-dsh-skill'), true, 'DSH global skill must be merged into agy <skills>')
       assert.equal(baseAssembly.sections[0].text.includes(join(dshTestSkillDir, 'SKILL.md')), true, 'DSH global skill SKILL.md path must appear in agy <skills>')
-      baseSet.dispose()
     } finally {
       await agyBaseHandle.dispose()
     }
@@ -247,16 +240,10 @@ test('2. Exa MCP & AgentTeams compatibility in isolated Web profile with pure ds
     })
 
     try {
-      const agySet = await ctx.tools.resolve({
-        agent: agyCompatHandle.agent,
-        modelSelection: { provider: 'agy-local-proxy', model: 'gemini-4-hydrogen' },
-        signal,
-      })
       const agyAssembly = await ctx.systemPrompt.assemble({
         scope: agyCompatHandle.agent,
         agent: agyCompatHandle.agent,
         modelSelection: { provider: 'agy-local-proxy', model: 'gemini-4-hydrogen' },
-        toolSet: agySet,
         signal,
       })
       const agyNames = agyAssembly.tools.map((t) => t.name)
@@ -296,25 +283,17 @@ test('2. Exa MCP & AgentTeams compatibility in isolated Web profile with pure ds
         true,
         'DSH global skill must remain visible when AgentTeams is mounted',
       )
-      agySet.dispose()
 
       // Verify standard preset is 100% unaffected
-      const stdSet = await ctx.tools.resolve({
-        agent: stdHandle.agent,
-        modelSelection: { provider: 'agy-local-proxy', model: 'gemini-4-hydrogen' },
-        signal,
-      })
       const stdAssembly = await ctx.systemPrompt.assemble({
         scope: stdHandle.agent,
         agent: stdHandle.agent,
         modelSelection: { provider: 'agy-local-proxy', model: 'gemini-4-hydrogen' },
-        toolSet: stdSet,
         signal,
       })
       const stdPrompt = stdAssembly.sections.map((s) => s.text).join('\n')
       assert.equal(stdPrompt.includes('<antigravity_system>'), false)
       assert.ok(stdPrompt.includes('AgentTeams captain protocol:'))
-      stdSet.dispose()
     } finally {
       await stdHandle.dispose()
       await agyCompatHandle.dispose()
