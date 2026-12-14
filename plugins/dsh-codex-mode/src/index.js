@@ -5,17 +5,24 @@ import { registerUpdatePlanTool } from './plan-tool.js'
 import { registerViewImageTool } from './view-image.js'
 import { registerCodeModeTools } from './code-mode.js'
 import {
+  decorateCodexWireToolSchemas,
+  getPendingEnvelopesSnapshot,
   registerClockCurrTimeTool,
   registerClockSleepTool,
   registerCollaborationTools,
   registerRequestUserInputTools,
+  registerSendMessageToUserAsyncTool,
 } from './collab-tools.js'
-import { registerEnvironmentContext } from './env-context.js'
+import { registerEnvironmentContext, registerEnvironmentInfoTool } from './env-context.js'
 import { registerCodexUltraControl } from './ultra-control.js'
 import { installCodexCompactionPromptHook } from './compaction-hook.js'
+import { installCodexResponsesWireAdapter } from './responses-wire-adapter.js'
 import {
   CODEX_SYSTEM_PROMPT,
   modelSupportsClockTools,
+  modelSupportsListAgentModels,
+  modelSupportsMultiAgentInCodeMode,
+  resolveAsyncUserMessageTool,
   resolveCodexToolMode,
   selectCodexBaseInstructions,
 } from './prompts.js'
@@ -42,7 +49,7 @@ function resolveModelIdFromStepContext(ctx, stepCtx) {
 }
 
 /**
- * Mount the 100% verbatim OpenAI Codex CLI (`0.164.0`) Harness composition into either
+ * Mount the 100% verbatim OpenAI Codex CLI (`rust-v0.177.4`) Harness composition into either
  * a Web Agent Preset scope (`preset-codex`) or a Headless Host plane (`headless.patch.yml`).
  *
  * Mirrors Codex CLI's exact `spec_plan.rs` & `models.json` routing:
@@ -167,17 +174,34 @@ export async function apply(ctx, config = {}) {
     await registerCodeModeTools(ctx, {
       toolHost,
       when: configuredToolMode === 'code_mode_only' ? undefined : isCodeModeStep,
+      catalogFormat: config.catalogFormat,
+      codeModeAllToolsSchema: config.codeModeAllToolsSchema,
+      deferCurrentTimeTool: config.deferCurrentTimeTool,
+      multiAgentToolsInCodeMode: config.multiAgentToolsInCodeMode ?? false,
+      unifiedImageBudget: config.unifiedImageBudget ?? true,
+      incrementalExecEnabled: config.incrementalExecEnabled,
     })
   }
 
-  // 1b. `DirectModelOnly` interactive tools (`request_user_input` & GPT-6 root-only `request_user_input_async`)
+  // 1b. `DirectModelOnly` interactive tools (`request_user_input`, GPT-6 root-only `request_user_input_async`,
+  //     and GPT-6.2/6.3 root-only `send_message_to_user_async`)
   if (enableRequestUserInput) {
+    const isAsyncUserInputSupportedStep = (stepCtx) =>
+      isClockSupportedStep(stepCtx) && isRootStep(stepCtx)
     await registerRequestUserInputTools(ctx, {
       toolHost,
       collaborationMode,
-      whenRequestUserInput: undefined,
-      whenRequestUserInputAsync: (stepCtx) => isClockSupportedStep(stepCtx) && isRootStep(stepCtx),
+      whenRequestUserInput: (stepCtx) => !isAsyncUserInputSupportedStep(stepCtx),
+      whenRequestUserInputAsync: isAsyncUserInputSupportedStep,
     })
+    if (config.enableSendMessageToUserAsync ?? true) {
+      await registerSendMessageToUserAsyncTool(ctx, {
+        toolHost,
+        when: (stepCtx) =>
+          resolveAsyncUserMessageTool(resolveModelIdFromStepContext(ctx, stepCtx)) ===
+            'functions.send_message_to_user_async' && isRootStep(stepCtx),
+      })
+    }
   }
 
   // 2. Top-level `sleep` (`clock.sleep`) — `DirectModelOnly` on GPT-6 models (`experimental_supported_tools` includes `"clock"`)
@@ -225,21 +249,57 @@ export async function apply(ctx, config = {}) {
   }
 
   if (enableViewImage) {
-    await registerViewImageTool(ctx, directWhenOption)
+    await registerViewImageTool(ctx, {
+      ...directWhenOption,
+      canRequestOriginalImageDetail: config.canRequestOriginalImageDetail,
+      unifiedImageBudget: config.unifiedImageBudget,
+    })
+  }
+
+  if (config.enableEnvironmentInfoTool === true) {
+    await registerEnvironmentInfoTool(ctx, {
+      environmentId: config.environmentId,
+      networkAccess: config.networkAccess,
+    })
   }
 
   // 4. Multi-Agent V2 `collaboration` tools (`spawn_agent`, `send_message`, `followup_task`,
-  //    `wait_agent`, `interrupt_agent`, `list_agents`)
+  //    `wait_agent`, `interrupt_agent`, `list_agents`, plus optional `list_agent_models` and V3 `stop_agent`)
   if (enableCollaboration) {
-    await registerCollaborationTools(ctx, { toolHost, concurrencySlots })
+    await registerCollaborationTools(ctx, {
+      toolHost,
+      concurrencySlots,
+      enableListAgentModels: config.enableListAgentModels === true,
+      whenListAgentModels:
+        config.enableListAgentModels === false
+          ? undefined
+          : (stepCtx) =>
+              config.enableListAgentModels === true ||
+              modelSupportsListAgentModels(resolveModelIdFromStepContext(ctx, stepCtx)),
+      exposeServiceTier: config.exposeServiceTier ?? false,
+      exposeEnvironmentIds: config.exposeEnvironmentIds ?? false,
+      hideModelCatalogInContext: config.hideModelCatalogInContext ?? false,
+      multiAgentVersion: config.multiAgentVersion ?? 'v2',
+      enableStopAgent: config.enableStopAgent ?? false,
+      availableModels: config.availableModels,
+    })
   }
 
   if (agentToolRegistry) {
     ctx.effect(() => ctx.tools.include(agentToolRegistry), 'codex-mode.agentToolRegistry()')
     registryIncluded = true
     syncAllAgents()
+    const ownedAgentIds = new Set()
     ctx.on('agent/created', ({ agent }) => {
+      if (agent && typeof agent === 'object' && agent.id !== undefined) {
+        ownedAgentIds.add(String(agent.id))
+      }
       syncToolsForAgent(agent)
+    })
+    ctx.on('agent/disposed', ({ agent }) => {
+      if (agent && typeof agent === 'object' && agent.id !== undefined) {
+        ownedAgentIds.delete(String(agent.id))
+      }
     })
     ctx.on('session/event', (session, event) => {
       if (
@@ -253,15 +313,39 @@ export async function apply(ctx, config = {}) {
       if (agent) syncToolsForAgent(agent)
     })
     if (ctx.systemPrompt && typeof ctx.systemPrompt.assemble === 'function') {
+      const myScope = scopeOf(ctx)
+      const isOwnedCodexAssemble = (assembleCtx) => {
+        if (myScope === undefined) return true
+        const candidate = assembleCtx?.agent ?? assembleCtx?.scope
+        if (!candidate) return false
+        if (candidate === myScope) return true
+        if (typeof candidate === 'object' && candidate.id !== undefined && ownedAgentIds.has(String(candidate.id))) {
+          return true
+        }
+        try {
+          if (scopeOf(candidate) === myScope) return true
+        } catch {}
+        return false
+      }
       const origAssemble = ctx.systemPrompt.assemble.bind(ctx.systemPrompt)
-      const wrappedAssemble = function codexSyncBeforeAssemble(assembleCtx = {}) {
+      const wrappedAssemble = async function codexSyncBeforeAssemble(assembleCtx = {}) {
+        if (!isOwnedCodexAssemble(assembleCtx)) {
+          return origAssemble(assembleCtx)
+        }
         const agent = assembleCtx?.agent ?? assembleCtx?.scope
         if (agent && typeof agent === 'object' && 'id' in agent) {
           try {
             syncToolsForAgent(agent, assembleCtx)
           } catch {}
         }
-        return origAssemble(assembleCtx)
+        const res = await origAssemble(assembleCtx)
+        if (res && Array.isArray(res.tools)) {
+          return {
+            ...res,
+            tools: decorateCodexWireToolSchemas(res.tools),
+          }
+        }
+        return res
       }
       ctx.systemPrompt.assemble = wrappedAssemble
       ctx.effect(() => () => {
@@ -288,9 +372,29 @@ export async function apply(ctx, config = {}) {
     })
   }
 
-  // 5c. Verbatim Codex Context Compaction prompt hook (`SUMMARIZATION_PROMPT` + `SUMMARY_PREFIX`)
+  // 5c. Verbatim Codex Context Compaction prompt hook (`SUMMARIZATION_PROMPT` + `SUMMARY_PREFIX` + `compact_pending_input`)
   if (config.enableCodexCompactionPrompt ?? true) {
-    await installCodexCompactionPromptHook(ctx)
+    await installCodexCompactionPromptHook(ctx, {
+      getPendingMailboxItems: (agent) => {
+        if (!agent?.id) return []
+        return getPendingEnvelopesSnapshot(agent.id).map((env) => ({
+          role: 'user',
+          source: { kind: 'codex-subagent-mail' },
+          content: [
+            {
+              type: 'text',
+              text: `Message Type: ${env.messageType}\nTask name: ${env.recipientPath}\nSender: ${env.senderPath}\nPayload:\n${env.payload}`,
+            },
+          ],
+        }))
+      },
+    })
+  }
+
+  // 5d. Scoped OpenAI Responses wire adapter (P0 custom exec Lark grammar & additional_tools,
+  //     P1 top-level params / developer-role WorldState / lossless PNG, P2 immediate abort)
+  if (config.enableResponsesWireAdapter ?? true) {
+    await installCodexResponsesWireAdapter(ctx, config)
   }
 
   // 6. Hide legacy host-level `working_directory` in scoped preset contexts (no-op on DSH >=0.2.2-rc.3)
@@ -361,4 +465,4 @@ export async function apply(ctx, config = {}) {
   }
 }
 
-export { CODEX_SYSTEM_PROMPT, resolveCodexToolMode, selectCodexBaseInstructions }
+export { CODEX_SYSTEM_PROMPT, modelSupportsMultiAgentInCodeMode, resolveCodexToolMode, selectCodexBaseInstructions }

@@ -1,0 +1,947 @@
+{
+  "generated_at": "2026-12-14T07:13:56.233102Z",
+  "dataset": "frontier-harness-eval/frontier-harness-eval@v1.1.0",
+  "task_count": 30,
+  "protocol": {
+    "base_url_host": "http://localhost:4141/v1",
+    "base_url_container": "http://host.docker.internal:4141/v1",
+    "api_protocol": "openai-responses",
+    "api_key": "sk-1234",
+    "model": "gpt-6-luna",
+    "reasoning_effort": "high",
+    "temperature": "model-default (responses API high reasoning)",
+    "sandbox_and_approvals": "disabled inside isolated Docker task container (--dangerously-bypass-approvals-and-sandbox / --permission-mode danger-full-access --approval-policy never)",
+    "max_agent_timeout_sec": 1800,
+    "attempts_per_task": 1
+  },
+  "runs": {
+    "codex": {
+      "job_dir": "eval/results/codex-01774-10",
+      "aggregate": {
+        "completed_trials": 10,
+        "valid_trials": 10,
+        "passes": 9,
+        "pass_rate": 0.9,
+        "timeouts": 0,
+        "timeout_rate": 0.0,
+        "median_agent_sec": 66.8,
+        "mean_agent_sec": 88.5,
+        "total_input_tokens": 2326726,
+        "total_cached_tokens": 2215340,
+        "total_output_tokens": 36231,
+        "overall_cache_hit_rate": 0.9521,
+        "total_agent_steps": 142,
+        "total_tool_calls": 132,
+        "tool_usage_breakdown": {
+          "exec": 132
+        }
+      }
+    },
+    "dsh-codex": {
+      "job_dir": "eval/results/dsh-codex-01774-10",
+      "aggregate": {
+        "completed_trials": 10,
+        "valid_trials": 10,
+        "passes": 8,
+        "pass_rate": 0.8,
+        "timeouts": 1,
+        "timeout_rate": 0.1,
+        "median_agent_sec": 89.3,
+        "mean_agent_sec": 308.1,
+        "total_input_tokens": 3377846,
+        "total_cached_tokens": 3168638,
+        "total_output_tokens": 132414,
+        "overall_cache_hit_rate": 0.9381,
+        "total_agent_steps": 133,
+        "total_tool_calls": 124,
+        "tool_usage_breakdown": {
+          "exec": 124
+        }
+      }
+    }
+  },
+  "by_dimension": {
+    "daemon_and_interactive_pty": {
+      "task_count": 4,
+      "runs": {
+        "codex": {
+          "passes": 2,
+          "total": 2,
+          "pass_rate": 1.0
+        },
+        "dsh-codex": {
+          "passes": 2,
+          "total": 2,
+          "pass_rate": 1.0
+        }
+      }
+    },
+    "multi_file_build_and_cli": {
+      "task_count": 5,
+      "runs": {
+        "codex": {
+          "passes": 1,
+          "total": 2,
+          "pass_rate": 0.5
+        },
+        "dsh-codex": {
+          "passes": 1,
+          "total": 2,
+          "pass_rate": 0.5
+        }
+      }
+    },
+    "test_repair_and_algorithmic_loop": {
+      "task_count": 5,
+      "runs": {
+        "codex": {
+          "passes": 1,
+          "total": 1,
+          "pass_rate": 1.0
+        },
+        "dsh-codex": {
+          "passes": 1,
+          "total": 1,
+          "pass_rate": 1.0
+        }
+      }
+    },
+    "large_file_and_patch_efficiency": {
+      "task_count": 3,
+      "runs": {
+        "codex": {
+          "passes": 1,
+          "total": 1,
+          "pass_rate": 1.0
+        },
+        "dsh-codex": {
+          "passes": 0,
+          "total": 1,
+          "pass_rate": 0.0
+        }
+      }
+    },
+    "complex_patch_and_multi_file_debug": {
+      "task_count": 5,
+      "runs": {
+        "codex": {
+          "passes": 1,
+          "total": 1,
+          "pass_rate": 1.0
+        },
+        "dsh-codex": {
+          "passes": 1,
+          "total": 1,
+          "pass_rate": 1.0
+        }
+      }
+    },
+    "scientific_and_data_pipeline": {
+      "task_count": 3,
+      "runs": {
+        "codex": {
+          "passes": 1,
+          "total": 1,
+          "pass_rate": 1.0
+        },
+        "dsh-codex": {
+          "passes": 1,
+          "total": 1,
+          "pass_rate": 1.0
+        }
+      }
+    },
+    "multimodal_and_reasoning": {
+      "task_count": 2,
+      "runs": {
+        "codex": {
+          "passes": 1,
+          "total": 1,
+          "pass_rate": 1.0
+        },
+        "dsh-codex": {
+          "passes": 1,
+          "total": 1,
+          "pass_rate": 1.0
+        }
+      }
+    },
+    "regression_guard_and_storage_cpp": {
+      "task_count": 3,
+      "runs": {
+        "codex": {
+          "passes": 1,
+          "total": 1,
+          "pass_rate": 1.0
+        },
+        "dsh-codex": {
+          "passes": 1,
+          "total": 1,
+          "pass_rate": 1.0
+        }
+      }
+    }
+  },
+  "per_task": [
+    {
+      "rank": 1,
+      "task_name": "hf-model-inference",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "codex": {
+          "trial_name": "hf-model-inference__Sy2dJsu",
+          "trial_dir": "eval/results/codex-01774-10/hf-model-inference__Sy2dJsu",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 54.2,
+          "verifier_sec": 10.06,
+          "input_tokens": 113744,
+          "cached_tokens": 108424,
+          "output_tokens": 2275,
+          "cache_hit_rate": 0.9532,
+          "has_trajectory": true,
+          "agent_steps": 10,
+          "total_tool_calls": 9,
+          "tool_counts": {
+            "exec": 9
+          }
+        },
+        "dsh-codex": {
+          "trial_name": "hf-model-inference__W6GcR8f",
+          "trial_dir": "eval/results/dsh-codex-01774-10/hf-model-inference__W6GcR8f",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 55.7,
+          "verifier_sec": 9.45,
+          "input_tokens": 119380,
+          "cached_tokens": 112726,
+          "output_tokens": 2777,
+          "cache_hit_rate": 0.9443,
+          "has_trajectory": true,
+          "agent_steps": 10,
+          "total_tool_calls": 9,
+          "tool_counts": {
+            "exec": 9
+          }
+        }
+      }
+    },
+    {
+      "rank": 2,
+      "task_name": "kv-store-grpc",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "codex": null,
+        "dsh-codex": null
+      }
+    },
+    {
+      "rank": 3,
+      "task_name": "pypi-server",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "codex": {
+          "trial_name": "pypi-server__p8YZg8H",
+          "trial_dir": "eval/results/codex-01774-10/pypi-server__p8YZg8H",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 44.81,
+          "verifier_sec": 6.91,
+          "input_tokens": 140350,
+          "cached_tokens": 134206,
+          "output_tokens": 1768,
+          "cache_hit_rate": 0.9562,
+          "has_trajectory": true,
+          "agent_steps": 12,
+          "total_tool_calls": 11,
+          "tool_counts": {
+            "exec": 11
+          }
+        },
+        "dsh-codex": {
+          "trial_name": "pypi-server__kwwZVsw",
+          "trial_dir": "eval/results/dsh-codex-01774-10/pypi-server__kwwZVsw",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 47.84,
+          "verifier_sec": 6.73,
+          "input_tokens": 94347,
+          "cached_tokens": 87358,
+          "output_tokens": 2048,
+          "cache_hit_rate": 0.9259,
+          "has_trajectory": true,
+          "agent_steps": 8,
+          "total_tool_calls": 7,
+          "tool_counts": {
+            "exec": 7
+          }
+        }
+      }
+    },
+    {
+      "rank": 4,
+      "task_name": "pytorch-model-cli",
+      "subset": "tb21",
+      "category": "model-training",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "codex": {
+          "trial_name": "pytorch-model-cli__AdWv5Zj",
+          "trial_dir": "eval/results/codex-01774-10/pytorch-model-cli__AdWv5Zj",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 72.88,
+          "verifier_sec": 75.06,
+          "input_tokens": 227982,
+          "cached_tokens": 216528,
+          "output_tokens": 3278,
+          "cache_hit_rate": 0.9498,
+          "has_trajectory": true,
+          "agent_steps": 15,
+          "total_tool_calls": 14,
+          "tool_counts": {
+            "exec": 14
+          }
+        },
+        "dsh-codex": {
+          "trial_name": "pytorch-model-cli__bzAeKcL",
+          "trial_dir": "eval/results/dsh-codex-01774-10/pytorch-model-cli__bzAeKcL",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "fail",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 72.4,
+          "verifier_sec": 72.79,
+          "input_tokens": 172840,
+          "cached_tokens": 160381,
+          "output_tokens": 3769,
+          "cache_hit_rate": 0.9279,
+          "has_trajectory": true,
+          "agent_steps": 11,
+          "total_tool_calls": 10,
+          "tool_counts": {
+            "exec": 10
+          }
+        }
+      }
+    },
+    {
+      "rank": 5,
+      "task_name": "adaptive-rejection-sampler",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "codex": {
+          "trial_name": "adaptive-rejection-sampler__QuTrm6s",
+          "trial_dir": "eval/results/codex-01774-10/adaptive-rejection-sampler__QuTrm6s",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 286.68,
+          "verifier_sec": 10.28,
+          "input_tokens": 546919,
+          "cached_tokens": 519521,
+          "output_tokens": 16126,
+          "cache_hit_rate": 0.9499,
+          "has_trajectory": true,
+          "agent_steps": 25,
+          "total_tool_calls": 24,
+          "tool_counts": {
+            "exec": 24
+          }
+        },
+        "dsh-codex": {
+          "trial_name": "adaptive-rejection-sampler__ZVEfFfe",
+          "trial_dir": "eval/results/dsh-codex-01774-10/adaptive-rejection-sampler__ZVEfFfe",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 353.4,
+          "verifier_sec": 9.88,
+          "input_tokens": 775919,
+          "cached_tokens": 742378,
+          "output_tokens": 18942,
+          "cache_hit_rate": 0.9568,
+          "has_trajectory": true,
+          "agent_steps": 30,
+          "total_tool_calls": 29,
+          "tool_counts": {
+            "exec": 29
+          }
+        }
+      }
+    },
+    {
+      "rank": 6,
+      "task_name": "gcode-to-text",
+      "subset": "tb21",
+      "category": "file-operations",
+      "dimension": "large_file_and_patch_efficiency",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "codex": null,
+        "dsh-codex": null
+      }
+    },
+    {
+      "rank": 7,
+      "task_name": "wal-recovery-ordering",
+      "subset": "tb4",
+      "category": "Software",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "codex": null,
+        "dsh-codex": null
+      }
+    },
+    {
+      "rank": 8,
+      "task_name": "tune-mjcf",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "codex": null,
+        "dsh-codex": null
+      }
+    },
+    {
+      "rank": 9,
+      "task_name": "mailman",
+      "subset": "tb21",
+      "category": "system-administration",
+      "dimension": "daemon_and_interactive_pty",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "codex": null,
+        "dsh-codex": null
+      }
+    },
+    {
+      "rank": 10,
+      "task_name": "model-extraction-relu-logits",
+      "subset": "tb21",
+      "category": "mathematics",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "codex": null,
+        "dsh-codex": null
+      }
+    },
+    {
+      "rank": 11,
+      "task_name": "roy-polymorph-cn",
+      "subset": "tb4",
+      "category": "Science",
+      "dimension": "scientific_and_data_pipeline",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "codex": null,
+        "dsh-codex": null
+      }
+    },
+    {
+      "rank": 12,
+      "task_name": "batched-eval-parity",
+      "subset": "tb4",
+      "category": "ML",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "codex": null,
+        "dsh-codex": null
+      }
+    },
+    {
+      "rank": 13,
+      "task_name": "large-scale-text-editing",
+      "subset": "tb21",
+      "category": "file-operations",
+      "dimension": "large_file_and_patch_efficiency",
+      "effective_eval_timeout_sec": 1200,
+      "runs": {
+        "codex": {
+          "trial_name": "large-scale-text-editing__2HF9fnk",
+          "trial_dir": "eval/results/codex-01774-10/large-scale-text-editing__2HF9fnk",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 120.3,
+          "verifier_sec": 46.03,
+          "input_tokens": 168307,
+          "cached_tokens": 162841,
+          "output_tokens": 2526,
+          "cache_hit_rate": 0.9675,
+          "has_trajectory": true,
+          "agent_steps": 14,
+          "total_tool_calls": 13,
+          "tool_counts": {
+            "exec": 13
+          }
+        },
+        "dsh-codex": {
+          "trial_name": "large-scale-text-editing__TxvSfBm",
+          "trial_dir": "eval/results/dsh-codex-01774-10/large-scale-text-editing__TxvSfBm",
+          "reward": 0.0,
+          "passed": false,
+          "outcome": "timeout",
+          "exception_type": "AgentTimeoutError",
+          "exception_message": "Agent execution timed out after 1200.0 seconds",
+          "agent_sec": 1200.18,
+          "verifier_sec": 572.23,
+          "input_tokens": 65994,
+          "cached_tokens": 62182,
+          "output_tokens": 1110,
+          "cache_hit_rate": 0.9422,
+          "has_trajectory": true,
+          "agent_steps": 6,
+          "total_tool_calls": 6,
+          "tool_counts": {
+            "exec": 6
+          }
+        }
+      }
+    },
+    {
+      "rank": 14,
+      "task_name": "rstan-to-pystan",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "codex": null,
+        "dsh-codex": null
+      }
+    },
+    {
+      "rank": 15,
+      "task_name": "cancel-async-tasks",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "codex": {
+          "trial_name": "cancel-async-tasks__2BzjmaA",
+          "trial_dir": "eval/results/codex-01774-10/cancel-async-tasks__2BzjmaA",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 30.59,
+          "verifier_sec": 21.13,
+          "input_tokens": 48976,
+          "cached_tokens": 46079,
+          "output_tokens": 1658,
+          "cache_hit_rate": 0.9408,
+          "has_trajectory": true,
+          "agent_steps": 5,
+          "total_tool_calls": 4,
+          "tool_counts": {
+            "exec": 4
+          }
+        },
+        "dsh-codex": {
+          "trial_name": "cancel-async-tasks__o2uQVGG",
+          "trial_dir": "eval/results/dsh-codex-01774-10/cancel-async-tasks__o2uQVGG",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 39.24,
+          "verifier_sec": 21.64,
+          "input_tokens": 50381,
+          "cached_tokens": 47464,
+          "output_tokens": 1823,
+          "cache_hit_rate": 0.9421,
+          "has_trajectory": true,
+          "agent_steps": 5,
+          "total_tool_calls": 4,
+          "tool_counts": {
+            "exec": 4
+          }
+        }
+      }
+    },
+    {
+      "rank": 16,
+      "task_name": "sqlite-with-gcov",
+      "subset": "tb21",
+      "category": "system-administration",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "codex": {
+          "trial_name": "sqlite-with-gcov__ow39Ggh",
+          "trial_dir": "eval/results/codex-01774-10/sqlite-with-gcov__ow39Ggh",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 60.78,
+          "verifier_sec": 14.76,
+          "input_tokens": 164981,
+          "cached_tokens": 156864,
+          "output_tokens": 1310,
+          "cache_hit_rate": 0.9508,
+          "has_trajectory": true,
+          "agent_steps": 13,
+          "total_tool_calls": 12,
+          "tool_counts": {
+            "exec": 12
+          }
+        },
+        "dsh-codex": {
+          "trial_name": "sqlite-with-gcov__4DJxG63",
+          "trial_dir": "eval/results/dsh-codex-01774-10/sqlite-with-gcov__4DJxG63",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 867.98,
+          "verifier_sec": 12.93,
+          "input_tokens": 954276,
+          "cached_tokens": 873475,
+          "output_tokens": 74667,
+          "cache_hit_rate": 0.9153,
+          "has_trajectory": true,
+          "agent_steps": 12,
+          "total_tool_calls": 11,
+          "tool_counts": {
+            "exec": 11
+          }
+        }
+      }
+    },
+    {
+      "rank": 17,
+      "task_name": "mteb-leaderboard",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "scientific_and_data_pipeline",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "codex": {
+          "trial_name": "mteb-leaderboard__j6zqeyL",
+          "trial_dir": "eval/results/codex-01774-10/mteb-leaderboard__j6zqeyL",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 109.72,
+          "verifier_sec": 6.81,
+          "input_tokens": 600411,
+          "cached_tokens": 569181,
+          "output_tokens": 3603,
+          "cache_hit_rate": 0.948,
+          "has_trajectory": true,
+          "agent_steps": 25,
+          "total_tool_calls": 24,
+          "tool_counts": {
+            "exec": 24
+          }
+        },
+        "dsh-codex": {
+          "trial_name": "mteb-leaderboard__VXccVsd",
+          "trial_dir": "eval/results/dsh-codex-01774-10/mteb-leaderboard__VXccVsd",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 325.7,
+          "verifier_sec": 7.49,
+          "input_tokens": 811280,
+          "cached_tokens": 765141,
+          "output_tokens": 23014,
+          "cache_hit_rate": 0.9431,
+          "has_trajectory": true,
+          "agent_steps": 28,
+          "total_tool_calls": 27,
+          "tool_counts": {
+            "exec": 27
+          }
+        }
+      }
+    },
+    {
+      "rank": 18,
+      "task_name": "caffe-cifar-10",
+      "subset": "tb21",
+      "category": "machine-learning",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "codex": null,
+        "dsh-codex": null
+      }
+    },
+    {
+      "rank": 19,
+      "task_name": "sam-cell-seg",
+      "subset": "tb21",
+      "category": "data-science",
+      "dimension": "scientific_and_data_pipeline",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "codex": null,
+        "dsh-codex": null
+      }
+    },
+    {
+      "rank": 20,
+      "task_name": "schemelike-metacircular-eval",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "codex": null,
+        "dsh-codex": null
+      }
+    },
+    {
+      "rank": 21,
+      "task_name": "regex-log",
+      "subset": "tb21",
+      "category": "data-processing",
+      "dimension": "large_file_and_patch_efficiency",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "codex": null,
+        "dsh-codex": null
+      }
+    },
+    {
+      "rank": 22,
+      "task_name": "path-tracing-reverse",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "multi_file_build_and_cli",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "codex": null,
+        "dsh-codex": null
+      }
+    },
+    {
+      "rank": 23,
+      "task_name": "dna-assembly",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "codex": null,
+        "dsh-codex": null
+      }
+    },
+    {
+      "rank": 24,
+      "task_name": "pytorch-model-recovery",
+      "subset": "tb21",
+      "category": "model-training",
+      "dimension": "test_repair_and_algorithmic_loop",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "codex": null,
+        "dsh-codex": null
+      }
+    },
+    {
+      "rank": 25,
+      "task_name": "chess-best-move",
+      "subset": "tb21",
+      "category": "games",
+      "dimension": "multimodal_and_reasoning",
+      "effective_eval_timeout_sec": 900,
+      "runs": {
+        "codex": null,
+        "dsh-codex": null
+      }
+    },
+    {
+      "rank": 26,
+      "task_name": "embedding-drift-monitor",
+      "subset": "tb4",
+      "category": "ML",
+      "dimension": "complex_patch_and_multi_file_debug",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "codex": null,
+        "dsh-codex": null
+      }
+    },
+    {
+      "rank": 27,
+      "task_name": "code-from-image",
+      "subset": "tb21",
+      "category": "software-engineering",
+      "dimension": "multimodal_and_reasoning",
+      "effective_eval_timeout_sec": 1200,
+      "runs": {
+        "codex": {
+          "trial_name": "code-from-image__HSgobNG",
+          "trial_dir": "eval/results/codex-01774-10/code-from-image__HSgobNG",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 10.8,
+          "verifier_sec": 7.19,
+          "input_tokens": 47815,
+          "cached_tokens": 45859,
+          "output_tokens": 342,
+          "cache_hit_rate": 0.9591,
+          "has_trajectory": true,
+          "agent_steps": 5,
+          "total_tool_calls": 4,
+          "tool_counts": {
+            "exec": 4
+          }
+        },
+        "dsh-codex": {
+          "trial_name": "code-from-image__No6AfKu",
+          "trial_dir": "eval/results/dsh-codex-01774-10/code-from-image__No6AfKu",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 12.42,
+          "verifier_sec": 7.44,
+          "input_tokens": 42243,
+          "cached_tokens": 39382,
+          "output_tokens": 431,
+          "cache_hit_rate": 0.9323,
+          "has_trajectory": true,
+          "agent_steps": 4,
+          "total_tool_calls": 3,
+          "tool_counts": {
+            "exec": 3
+          }
+        }
+      }
+    },
+    {
+      "rank": 28,
+      "task_name": "mvcc-lsm-compaction",
+      "subset": "tb4",
+      "category": "Software",
+      "dimension": "regression_guard_and_storage_cpp",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "codex": null,
+        "dsh-codex": null
+      }
+    },
+    {
+      "rank": 29,
+      "task_name": "dna-insert",
+      "subset": "tb21",
+      "category": "scientific-computing",
+      "dimension": "regression_guard_and_storage_cpp",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "codex": {
+          "trial_name": "dna-insert__AFkGxSs",
+          "trial_dir": "eval/results/codex-01774-10/dna-insert__AFkGxSs",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 94.5,
+          "verifier_sec": 12.82,
+          "input_tokens": 267241,
+          "cached_tokens": 255837,
+          "output_tokens": 3345,
+          "cache_hit_rate": 0.9573,
+          "has_trajectory": true,
+          "agent_steps": 18,
+          "total_tool_calls": 17,
+          "tool_counts": {
+            "exec": 17
+          }
+        },
+        "dsh-codex": {
+          "trial_name": "dna-insert__W7hSjLx",
+          "trial_dir": "eval/results/dsh-codex-01774-10/dna-insert__W7hSjLx",
+          "reward": 1.0,
+          "passed": true,
+          "outcome": "pass",
+          "exception_type": null,
+          "exception_message": null,
+          "agent_sec": 106.2,
+          "verifier_sec": 17.56,
+          "input_tokens": 291186,
+          "cached_tokens": 278151,
+          "output_tokens": 3833,
+          "cache_hit_rate": 0.9552,
+          "has_trajectory": true,
+          "agent_steps": 19,
+          "total_tool_calls": 18,
+          "tool_counts": {
+            "exec": 18
+          }
+        }
+      }
+    },
+    {
+      "rank": 30,
+      "task_name": "video-processing",
+      "subset": "tb21",
+      "category": "video-processing",
+      "dimension": "regression_guard_and_storage_cpp",
+      "effective_eval_timeout_sec": 1800,
+      "runs": {
+        "codex": null,
+        "dsh-codex": null
+      }
+    }
+  ]
+}

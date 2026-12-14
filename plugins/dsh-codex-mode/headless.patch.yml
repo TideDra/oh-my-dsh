@@ -1,6 +1,6 @@
 # Headless / CLI overlay patch for @local/dsh-codex-mode:
 # Mount directly via `dsh --profile headless --patch /path/to/headless.patch.yml ...`
-# 100% isomorphic replica of OpenAI Codex CLI 0.164.0 matching Web `preset-codex`:
+# 100% isomorphic replica of OpenAI Codex CLI rust-v0.177.4 matching Web `preset-codex`:
 # - Auto-routes `gpt-6*` / `gpt-5.6*` to `CodeModeOnly` (`exec` + `wait` + `collaboration` tools)
 #   and verbatim `GPT_6_BASE_INSTRUCTIONS`;
 # - Auto-routes non-CodeMode models to `Direct` tools and verbatim `prompt.md`;

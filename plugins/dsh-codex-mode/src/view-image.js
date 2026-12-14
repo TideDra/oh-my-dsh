@@ -1,5 +1,30 @@
 import { basename, extname } from 'node:path'
+import { Buffer } from 'node:buffer'
 import { importDshPackage } from './dsh-deps.js'
+
+const WIRE_IMAGE_REGISTRY_SYMBOL = Symbol.for('dsh.codexMode.wireImageRegistry')
+const MAX_WIRE_IMAGE_ENTRIES = 256
+
+/**
+ * Record original lossless image bytes & requested detail level keyed by DSH's normalized
+ * `attachmentId` so the Responses API wire adapter can send exact lossless PNG/original bytes
+ * and `detail` instead of DSH's lossy WebP preview and hardcoded `detail: "auto"`.
+ */
+export function registerWireImagePayload(attachmentId, payload) {
+  if (!attachmentId || !payload?.dataUrl) return
+  let registry = globalThis[WIRE_IMAGE_REGISTRY_SYMBOL]
+  if (!(registry instanceof Map)) {
+    registry = new Map()
+    globalThis[WIRE_IMAGE_REGISTRY_SYMBOL] = registry
+  }
+  const key = String(attachmentId)
+  if (registry.has(key)) registry.delete(key)
+  registry.set(key, payload)
+  while (registry.size > MAX_WIRE_IMAGE_ENTRIES) {
+    const oldestKey = registry.keys().next().value
+    registry.delete(oldestKey)
+  }
+}
 
 const IMAGE_EXTENSIONS = {
   '.png': 'image/png',
@@ -100,6 +125,20 @@ export async function registerViewImageTool(ctx, regOptions = {}) {
     importDshPackage('@deepseek-ai/dsh-attachment', ctx),
   ])
 
+  const canRequestOriginalImageDetail = regOptions.canRequestOriginalImageDetail ?? true
+  const unifiedImageBudget = regOptions.unifiedImageBudget ?? true
+  const detailParameter =
+    canRequestOriginalImageDetail && !unifiedImageBudget
+      ? {
+          detail: {
+            type: 'string',
+            enum: ['high', 'original'],
+            description:
+              'Image detail level. Defaults to `high`; use `original` to preserve exact resolution.',
+          },
+        }
+      : {}
+
   ctx.inject(['attachments'], (imageCtx) => {
     const registerTool = (def, predicate) => {
       if (regOptions.toolHost?.register) {
@@ -121,12 +160,7 @@ export async function registerViewImageTool(ctx, regOptions = {}) {
             required: true,
             description: 'Local filesystem path to an image file.',
           },
-          detail: {
-            type: 'string',
-            enum: ['high', 'original'],
-            description:
-              'Image detail level. Defaults to `high`; use `original` to preserve exact resolution.',
-          },
+          ...detailParameter,
         },
         output: {
           schema: {
@@ -219,6 +253,17 @@ export async function registerViewImageTool(ctx, regOptions = {}) {
             }
             throw error
           }
+
+          const requestedDetail =
+            args.detail === 'original' || args.detail === 'high' || args.detail === 'low'
+              ? args.detail
+              : null
+          registerWireImagePayload(ref.attachmentId, {
+            dataUrl: `data:${mediaType};base64,${Buffer.from(data).toString('base64')}`,
+            mimeType: mediaType,
+            detail: requestedDetail,
+            bytes: data.byteLength,
+          })
 
           imageCtx.emit('fs/observed', target, { kind: 'present', version: info.version }, exec)
 

@@ -1,9 +1,9 @@
 {
   "name": "@local/dsh-codex-mode",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "1:1 OpenAI Codex CLI agent preset for DeepSeek Harness — GPT-6 CodeMode, Direct tools, V4A fuzzy patch editing, unified PTY execution, and Multi-Agent V2 with an Ultra toggle.",
+  "description": "1:1 OpenAI Codex CLI (rust-v0.177.4) agent preset for DeepSeek Harness — GPT-6.3/6.2/6.1 CodeMode, Direct tools, V4A fuzzy patch editing, unified PTY execution, and Multi-Agent V2 with an Ultra toggle.",
   "license": "MIT",
   "author": "TideDra",
   "repository": {
@@ -52,11 +52,11 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node test/unit-test.mjs && node test/verify-web-preset.mjs && node test/qa-verification-suite.mjs && node test/wire-payload-diff.mjs",
+    "test": "node test/unit-test.mjs && node test/verify-web-preset.mjs && node test/qa-verification-suite.mjs && node test/wire-payload-diff.mjs && node test/responses-wire-adapter.test.mjs",
     "test:unit": "node test/unit-test.mjs",
     "test:web": "node test/verify-web-preset.mjs",
     "test:qa": "node test/qa-verification-suite.mjs",
-    "test:wire": "node test/wire-payload-diff.mjs"
+    "test:wire": "node test/wire-payload-diff.mjs && node test/responses-wire-adapter.test.mjs"
   },
   "dsh": {
     "bundle": {

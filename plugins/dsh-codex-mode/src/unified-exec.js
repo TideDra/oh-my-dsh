@@ -10,7 +10,7 @@ import {
   DEFAULT_MAX_OUTPUT_TOKENS,
   HeadTailBuffer,
   UNIFIED_EXEC_OUTPUT_MAX_BYTES,
-  truncateMiddleByTokens,
+  renderCapturedStream,
 } from './truncation.js'
 
 const MAX_UNIFIED_EXEC_PROCESSES = 64
@@ -293,6 +293,7 @@ class UnifiedExecProcess {
     return {
       wallSeconds,
       rawOutput: this.tty ? normalizePtyOutput(drained.text) : drained.text,
+      omittedBytes: drained.omittedBytes,
       exited: this.exited,
       exitCode: this.exitCode,
       exitSignal: this.exitSignal,
@@ -444,10 +445,15 @@ export function formatUnifiedExecResponse({
   exitSignal,
   sessionId,
   rawOutput,
+  omittedBytes = 0,
   maxOutputTokens,
   sandboxNotes = [],
 }) {
-  const truncated = truncateMiddleByTokens(rawOutput, maxOutputTokens)
+  const truncated = renderCapturedStream({
+    text: rawOutput,
+    omittedBytes,
+    maxOutputTokens,
+  })
   const lines = [
     `Chunk ID: ${chunkId}`,
     `Wall time: ${wallSeconds.toFixed(4)} seconds`,
@@ -482,10 +488,15 @@ export function buildUnifiedExecStruct({
   exitSignal,
   sessionId,
   rawOutput,
+  omittedBytes = 0,
   maxOutputTokens,
   sandboxNotes = [],
 }) {
-  const truncated = truncateMiddleByTokens(rawOutput, maxOutputTokens)
+  const truncated = renderCapturedStream({
+    text: rawOutput,
+    omittedBytes,
+    maxOutputTokens,
+  })
   const outputBody =
     sandboxNotes.length > 0
       ? `${sandboxNotes.join('\n')}${truncated.text.length > 0 ? `\n${truncated.text}` : ''}`
@@ -498,6 +509,7 @@ export function buildUnifiedExecStruct({
     exitSignal,
     sessionId,
     rawOutput,
+    omittedBytes,
     maxOutputTokens,
     sandboxNotes,
   })
@@ -521,10 +533,11 @@ async function resolveWorkdir(ctx, exec, rawWorkdir) {
     exec.agent !== undefined
       ? await ctx.workingDirectory.ensure(exec.agent, exec.signal)
       : process.cwd()
-  if (rawWorkdir === undefined || rawWorkdir.trim() === '') {
+  if (typeof rawWorkdir !== 'string' || rawWorkdir.trim() === '') {
     return baseCwd
   }
-  const candidate = isAbsolute(rawWorkdir) ? rawWorkdir : resolvePath(baseCwd, rawWorkdir)
+  const trimmedWorkdir = rawWorkdir.trim()
+  const candidate = isAbsolute(trimmedWorkdir) ? trimmedWorkdir : resolvePath(baseCwd, trimmedWorkdir)
   let info
   try {
     info = await stat(candidate)
@@ -1038,6 +1051,7 @@ export async function registerUnifiedExecTools(ctx, regOptions = {}) {
           exitSignal: slice.exitSignal,
           sessionId: slice.exited ? null : sessionId,
           rawOutput: slice.rawOutput,
+          omittedBytes: slice.omittedBytes,
           maxOutputTokens,
           sandboxNotes,
         })
@@ -1093,11 +1107,16 @@ export async function registerUnifiedExecTools(ctx, regOptions = {}) {
       },
       isConcurrencySafe: (args) => (args.chars ?? '') === '',
       async execute(args, exec) {
+        if (typeof args.session_id !== 'number' || !Number.isInteger(args.session_id) || args.session_id < 1) {
+          throw new Error(
+            `write_stdin failed: invalid session_id ${JSON.stringify(args.session_id)}. Start a new command with exec_command.`,
+          )
+        }
         const pool = poolFor(exec)
         const proc = pool.get(args.session_id)
         if (proc === undefined) {
           throw new Error(
-            `write_stdin: unknown or already closed session_id ${args.session_id}. Start a new command with exec_command.`,
+            `write_stdin failed: unknown or already closed session_id ${args.session_id}. Start a new command with exec_command.`,
           )
         }
 
@@ -1160,6 +1179,7 @@ export async function registerUnifiedExecTools(ctx, regOptions = {}) {
           exitSignal: slice.exitSignal,
           sessionId: slice.exited ? null : args.session_id,
           rawOutput: slice.rawOutput,
+          omittedBytes: slice.omittedBytes,
           maxOutputTokens,
         })
       },

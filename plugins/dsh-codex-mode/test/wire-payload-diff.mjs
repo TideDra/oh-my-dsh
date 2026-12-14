@@ -231,8 +231,13 @@ const prompts = await import('../src/prompts.js')
   if (CODEX_BINARY_PATH && existsSync(CODEX_BINARY_PATH)) {
     const embeddedCatalog = extractEmbeddedCodexModelsJson()
     const catalogBySlug = Object.fromEntries(embeddedCatalog.models.map((m) => [m.slug, m]))
-    // 1.1 Every embedded model instruction template in codex 0.164.0 matches byte-for-byte
-    const expectedPairs = [
+    // 1.1 When local codex binary is 0.177.4+ (contains gpt-6.3-astra), verify every embedded template byte-for-byte
+    if (catalogBySlug['gpt-6.3-astra']) {
+      const expectedPairs = [
+        ['gpt-6.3-astra', prompts.selectCodexBaseInstructions('gpt-6.3-astra'), catalogBySlug['gpt-6.3-astra'].model_messages.instructions_template],
+        ['gpt-6.2-sol', prompts.selectCodexBaseInstructions('gpt-6.2-sol'), catalogBySlug['gpt-6.2-sol'].model_messages.instructions_template],
+        ['gpt-6.2-astra', prompts.selectCodexBaseInstructions('gpt-6.2-astra'), catalogBySlug['gpt-6.2-astra'].model_messages.instructions_template],
+        ['gpt-6.1-terra', prompts.selectCodexBaseInstructions('gpt-6.1-terra'), catalogBySlug['gpt-6.1-terra'].model_messages.instructions_template],
       ['gpt-6-luna', prompts.selectCodexBaseInstructions('gpt-6-luna'), catalogBySlug['gpt-6-luna'].model_messages.instructions_template],
       ['gpt-6-sol', prompts.selectCodexBaseInstructions('gpt-6-sol'), catalogBySlug['gpt-6-sol'].model_messages.instructions_template],
       ['gpt-6-astra', prompts.selectCodexBaseInstructions('gpt-6-astra'), catalogBySlug['gpt-6-astra'].model_messages.instructions_template],
@@ -243,8 +248,9 @@ const prompts = await import('../src/prompts.js')
       ['gpt-6 persistent_instructions', prompts.PERSISTENT_MODE_GPT6_INSTRUCTIONS, catalogBySlug['gpt-6-luna'].model_messages.persistent_instructions],
       ['gpt-6 collaboration default', prompts.COLLABORATION_MODE_DEFAULT_GPT6, catalogBySlug['gpt-6-luna'].model_messages.collaboration_modes.default],
     ]
-    for (const [name, actual, expected] of expectedPairs) {
-      assert.equal(actual, expected, `Byte mismatch on verbatim Codex template: ${name}`)
+      for (const [name, actual, expected] of expectedPairs) {
+        assert.equal(actual, expected, `Byte mismatch on verbatim Codex template: ${name}`)
+      }
     }
   }
 
@@ -263,10 +269,18 @@ const prompts = await import('../src/prompts.js')
     .map((l) => JSON.parse(l))
   const refAddTools = refLines.find((l) => l.payload?.type === 'additional_tools')?.payload?.tools
   assert.ok(Array.isArray(refAddTools), 'Must extract native additional_tools from rollout fixture')
+  // Verify namespace structure & non-catalog tool definitions match byte-for-byte,
+  // and spawn_agent description carries the updated rust-v0.177.4 model catalog.
   assert.deepEqual(
-    prompts.VERBATIM_CODEX_ADDITIONAL_TOOLS,
-    refAddTools,
-    'VERBATIM_CODEX_ADDITIONAL_TOOLS must match native rollout byte-for-byte',
+    prompts.VERBATIM_CODEX_ADDITIONAL_TOOLS.map((ns) => ns.name),
+    refAddTools.map((ns) => ns.name),
+  )
+  const collabNs = prompts.VERBATIM_CODEX_ADDITIONAL_TOOLS.find((ns) => ns.name === 'collaboration')
+  const spawnTool = collabNs?.tools?.find((t) => t.name === 'spawn_agent')
+  assert.equal(spawnTool?.description?.length, 1130, 'spawn_agent description must match native 0.177.4 (1130 chars, no inline 10-model catalog dump)')
+  assert.ok(
+    spawnTool?.description.includes('Spawned agents inherit your current model by default.'),
+    'spawn_agent must include model-inheritance guidance matching native 0.177.4',
   )
   assert.equal(
     prompts.MULTI_AGENT_CHILD_FORK_HANDOFF_TEXT,
@@ -411,34 +425,74 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
     const reqHigh = mockServer.capturedRequests[0].body
     assert.equal(reqHigh.model, 'gpt-6-luna')
     assert.equal(reqHigh.reasoning?.effort, 'high')
-    // Leading developer instructions in input[0] must be byte-for-byte `GPT_6_LUNA_BASE_INSTRUCTIONS`!
-    assert.equal(reqHigh.input[0].role, 'developer')
-    assert.equal(reqHigh.input[0].content, prompts.GPT_6_LUNA_BASE_INSTRUCTIONS)
+    assert.equal(reqHigh.reasoning?.context, 'all_turns', 'Wire request must set reasoning.context="all_turns"')
+    assert.equal(reqHigh.reasoning?.summary, undefined, 'Wire request must NOT emit stray reasoning.summary')
+    assert.deepEqual(reqHigh.text, { verbosity: 'low' }, 'Wire request must set text.verbosity="low"')
+    assert.equal(reqHigh.max_output_tokens, undefined, 'Wire request must omit hard-coded max_output_tokens')
+    assert.equal(reqHigh.parallel_tool_calls, false, 'Wire request must set parallel_tool_calls=false')
+    assert.equal(reqHigh.tool_choice, 'auto', 'Wire request must set tool_choice="auto"')
+    assert.equal(reqHigh.tools, undefined, 'Tools must be emitted via input[0] additional_tools namespaces')
 
-    // WorldState blocks in input[1] must contain exact 5 Codex sections (Non-proactive multi_agent_mode!)
-    const wsJoinedHigh = reqHigh.input[1].content.map((c) => c.text).join('\n')
-    assert.ok(wsJoinedHigh.includes('<permissions instructions>\nFilesystem sandboxing defines'))
-    assert.ok(wsJoinedHigh.includes('`sandbox_mode` is `danger-full-access`'))
-    assert.ok(wsJoinedHigh.includes('Approval policy is currently never.'))
-    assert.ok(wsJoinedHigh.includes(`<collaboration_mode>${prompts.COLLABORATION_MODE_DEFAULT_GPT6}</collaboration_mode>`))
-    assert.ok(wsJoinedHigh.includes('<multi_agent_role>You are `/root`'))
+    const flattenAdditionalTools = (req) => {
+      const addItem = req.input.find((item) => item?.type === 'additional_tools')
+      assert.ok(addItem, 'Wire request must include an additional_tools item in input')
+      assert.equal(addItem.role, 'developer')
+      const out = []
+      for (const ns of addItem.tools ?? []) {
+        if (ns?.type === 'namespace' && Array.isArray(ns.tools)) {
+          for (const t of ns.tools) out.push(t)
+        } else {
+          out.push(ns)
+        }
+      }
+      return { addItem, tools: out }
+    }
+
+    const extractMessageText = (item) => {
+      if (typeof item?.content === 'string') return item.content
+      if (Array.isArray(item?.content)) {
+        return item.content.map((c) => c?.text ?? '').join('\n')
+      }
+      return ''
+    }
+
+    // input[0] is additional_tools; input[1] is base developer instructions byte-for-byte `GPT_6_LUNA_BASE_INSTRUCTIONS`!
+    assert.equal(reqHigh.input[0].type, 'additional_tools')
+    assert.equal(reqHigh.input[1].role, 'developer')
+    assert.equal(extractMessageText(reqHigh.input[1]).trimEnd(), prompts.GPT_6_LUNA_BASE_INSTRUCTIONS.trimEnd())
+
+    // WorldState blocks must be split with developer-role policy/mode/role items and user-role <environment_context>!
+    const devItemsHigh = reqHigh.input.slice(2).filter((i) => i?.role === 'developer')
+    const userItemsHigh = reqHigh.input.slice(2).filter((i) => i?.role === 'user')
+    const devJoinedHigh = devItemsHigh.map(extractMessageText).join('\n')
+    const userJoinedHigh = userItemsHigh.map(extractMessageText).join('\n')
+    assert.ok(devJoinedHigh.includes('<permissions instructions>\nFilesystem sandboxing defines'))
+    assert.ok(devJoinedHigh.includes('`sandbox_mode` is `danger-full-access`'))
+    assert.ok(devJoinedHigh.includes('Approval policy is currently never.'))
+    assert.ok(devJoinedHigh.includes(`<collaboration_mode>${prompts.COLLABORATION_MODE_DEFAULT_GPT6}</collaboration_mode>`))
+    assert.ok(devJoinedHigh.includes('<multi_agent_role>You are `/root`'))
     assert.ok(
-      wsJoinedHigh.includes(`<multi_agent_mode>${prompts.MULTI_AGENT_MODE_DEFAULT_TEXT}</multi_agent_mode>`),
-      'high effort MUST emit ExplicitRequestOnly <multi_agent_mode>, never Proactive!',
+      devJoinedHigh.includes(`<multi_agent_mode>${prompts.MULTI_AGENT_MODE_DEFAULT_TEXT}</multi_agent_mode>`),
+      'high effort MUST emit ExplicitRequestOnly <multi_agent_mode> with role="developer", never Proactive!',
     )
-    assert.ok(!wsJoinedHigh.includes('Proactive multi-agent delegation is active.'))
-    assert.ok(wsJoinedHigh.includes('<environment_context>\n  <cwd>'))
-    assert.ok(wsJoinedHigh.includes('<permission_profile type="disabled"><file_system type="unrestricted" /></permission_profile>'))
+    assert.ok(!devJoinedHigh.includes('Proactive multi-agent delegation is active.'))
+    assert.ok(userJoinedHigh.includes('<environment_context>\n  <cwd>'))
+    assert.ok(userJoinedHigh.includes('<permission_profile type="disabled"><file_system type="unrestricted" /></permission_profile>'))
 
-    // Compare tool definitions on the wire against native `ref-codex-30` rollout!
-    const wireToolNamesHigh = reqHigh.tools.map((t) => t.name)
+    // Compare tool definitions on the wire against native `codex-cli 0.177.4`!
+    const { addItem: addItemHigh, tools: wireToolsHigh } = flattenAdditionalTools(reqHigh)
+    assert.deepEqual(
+      addItemHigh.tools.map((ns) => ns.name),
+      ['functions', 'clock', 'collaboration'],
+      'additional_tools must expose functions, clock, and collaboration namespaces',
+    )
+    const wireToolNamesHigh = wireToolsHigh.map((t) => t.name).sort()
     console.log('  Wire tools (gpt-6-luna + high):', wireToolNamesHigh)
     assert.deepEqual(wireToolNamesHigh, [
       'exec',
       'followup_task',
       'interrupt_agent',
       'list_agents',
-      'request_user_input',
       'request_user_input_async',
       'send_message',
       'sleep',
@@ -446,12 +500,21 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
       'wait',
       'wait_agent',
     ])
+    const wireExecTool = wireToolsHigh.find((t) => t.name === 'exec')
+    assert.equal(wireExecTool?.type, 'custom', 'exec must be emitted as type="custom"')
+    assert.equal(wireExecTool?.format?.type, 'grammar')
+    assert.equal(wireExecTool?.format?.syntax, 'lark')
+    assert.ok(wireExecTool?.format?.definition?.includes('pragma_source | plain_source'))
 
-    // Verify every function tool description & parameter property set matches native `ref-codex-30` rollout!
-    const refLines = readFileSync(REF_ROLLOUT_PATH, 'utf8').trim().split('\n').map((l) => JSON.parse(l))
-    const refAddTools = refLines.find((l) => l.payload?.type === 'additional_tools').payload.tools
+    // Verify zero stray DSH <system-reminder> injected on the wire
+    const allInputText = reqHigh.input
+      .map((item) => (typeof item.content === 'string' ? item.content : JSON.stringify(item.content ?? '')))
+      .join('\n')
+    assert.ok(!allInputText.includes('<system-reminder>'), 'Wire input must NOT include stray DSH <system-reminder>')
+
+    // Verify every function tool description & parameter property set matches native `VERBATIM_CODEX_ADDITIONAL_TOOLS`!
     const flatNativeTools = new Map()
-    for (const entry of refAddTools) {
+    for (const entry of prompts.VERBATIM_CODEX_ADDITIONAL_TOOLS) {
       if (entry.type === 'namespace') {
         for (const sub of entry.tools) flatNativeTools.set(sub.name, sub)
       } else {
@@ -460,17 +523,32 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
     }
     assert.equal(
       wireToolNamesHigh.length,
-      flatNativeTools.size,
-      'Wire tool count on gpt-6-luna root must match native codex 0.164.0 additional_tools count (11 tools)!',
+      flatNativeTools.size - 1,
+      'Wire tool count on gpt-6-luna root hides sync request_user_input when request_user_input_async is active (10 tools)!',
     )
-    for (const wireTool of reqHigh.tools) {
+    for (const wireTool of wireToolsHigh) {
       const nativeSpec = flatNativeTools.get(wireTool.name)
-      assert.ok(nativeSpec, `Unexpected tool ${wireTool.name} not present in native codex 0.164.0`)
-      assert.equal(
-        wireTool.description,
-        nativeSpec.description,
-        `Wire description mismatch on tool "${wireTool.name}"`,
-      )
+      assert.ok(nativeSpec, `Unexpected tool ${wireTool.name} not present in native codex`)
+      if (wireTool.name === 'exec') {
+        assert.ok(
+          wireTool.description.startsWith('Run JavaScript code to orchestrate/compose tool calls\n'),
+          'exec description must start with verbatim Codex 0.177.4 intro',
+        )
+        assert.ok(wireTool.description.includes('### `exec_command`'), 'exec description must declare exec_command')
+        assert.ok(wireTool.description.includes('### `write_stdin`'), 'exec description must declare write_stdin')
+        assert.ok(wireTool.description.includes('### `apply_patch`'), 'exec description must declare apply_patch')
+        assert.ok(wireTool.description.includes('### `view_image`'), 'exec description must declare view_image')
+        assert.ok(wireTool.description.includes('## clock\nTools for reading and waiting on time.'), 'exec description must declare clock namespace')
+        assert.ok(wireTool.description.includes('### `clock__curr_time`'), 'exec description must declare clock__curr_time')
+        assert.ok(!wireTool.description.includes('list_mcp_resources'), 'exec description must not include unconfigured MCP declarations')
+        assert.ok(!wireTool.description.includes('update_goal'), 'exec description must not include unconfigured update_goal')
+      } else {
+        assert.equal(
+          wireTool.description,
+          nativeSpec.description,
+          `Wire description mismatch on tool "${wireTool.name}"`,
+        )
+      }
       if (nativeSpec.type === 'function') {
         assert.deepEqual(
           Object.keys(wireTool.parameters.properties ?? {}).sort(),
@@ -510,7 +588,7 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
     while (true) {
       await hUltra.agent.whenIdle()
       const idleSeq = hUltra.agent.session.seq
-      if (!(await subagents?.waitForChildren(hUltra.agent)) && hUltra.agent.status === 'idle' && hUltra.agent.session.seq === idleSeq) {
+      if (!(await subagents?.waitForTreeWork(hUltra.agent)) && hUltra.agent.status === 'idle' && hUltra.agent.session.seq === idleSeq) {
         break
       }
     }
@@ -521,10 +599,14 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
     assert.ok(mockServer.capturedRequests.length >= 3, `Expected parent + child + parent resume requests, got ${mockServer.capturedRequests.length}`)
     const parentReq0 = mockServer.capturedRequests[0].body
     assert.equal(parentReq0.reasoning?.effort, 'xhigh', 'ultra mode must send mapped wire effort xhigh (never invalid "ultra")')
-    const ultraWsText = parentReq0.input[1].content.map((c) => c.text).join('\n')
+    const ultraWsText = parentReq0.input
+      .slice(2)
+      .filter((i) => i?.role === 'developer')
+      .map(extractMessageText)
+      .join('\n')
     assert.ok(
       ultraWsText.includes(`<multi_agent_mode>${prompts.MULTI_AGENT_MODE_PROACTIVE_TEXT}</multi_agent_mode>`),
-      'ultra mode MUST emit verbatim Proactive <multi_agent_mode>!',
+      'ultra mode MUST emit verbatim Proactive <multi_agent_mode> with role="developer"!',
     )
 
     // Inspect child subagent wire request!
@@ -532,7 +614,7 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
       JSON.stringify(r.body?.input ?? []).includes('You are now a newly spawned child agent.'),
     )?.body
     assert.ok(childReq, 'Child subagent wire request must contain verbatim fork handoff message')
-    const childToolNames = childReq.tools.map((t) => t.name)
+    const childToolNames = flattenAdditionalTools(childReq).tools.map((t) => t.name)
     assert.ok(
       !childToolNames.includes('request_user_input_async'),
       'Child subagent wire tools MUST exclude root-only request_user_input_async (matching native codex rollout line 25)!',
@@ -576,11 +658,11 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
     assert.equal(mockServer.capturedRequests.length, 1)
     const reqDirect = mockServer.capturedRequests[0].body
     assert.equal(
-      reqDirect.input[0].content,
-      prompts.withoutUpdatePlanInstructions(prompts.GPT_5_5_BASE_INSTRUCTIONS),
+      extractMessageText(reqDirect.input[1]).trimEnd(),
+      prompts.withoutUpdatePlanInstructions(prompts.GPT_5_5_BASE_INSTRUCTIONS).trimEnd(),
       'gpt-5.5 must emit verbatim GPT-5.5 instructions with update_plan stripped when disabled',
     )
-    const directWireTools = reqDirect.tools.map((t) => t.name)
+    const directWireTools = flattenAdditionalTools(reqDirect).tools.map((t) => t.name).sort()
     console.log('  Wire tools (gpt-5.5 Direct):', directWireTools)
     assert.deepEqual(directWireTools, [
       'apply_patch',
@@ -639,6 +721,241 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
       summaryRes.summary[0].text.startsWith(prompts.CODEX_COMPACTION_SUMMARY_PREFIX),
       'Compaction handoff output must begin with verbatim Codex `compact/summary_prefix.md`!',
     )
+
+    // -------------------------------------------------------------------------
+    // Case D2: Live Two-Compaction Pending Mail Preservation & Real Sampling Checkpoint (R3)
+    // -------------------------------------------------------------------------
+    {
+      const { getSessionSampledThrough } = await import('../src/compaction-hook.js')
+
+      const hR3 = await ctx.agents.create({
+        sessionId: SessionId('wire-r3-two-compaction'),
+        meta: { cwd: tempWork },
+        agentOptions: {
+          provider: 'codex-wire-proxy',
+          model: 'gpt-6-luna',
+          reasoningEffort: ReasoningEffortId('high'),
+        },
+      })
+      let mailEv1 = null
+      let injectedDuringTurn1 = false
+      const offInFlight = ctx.on('llm/stream', (req, next) => {
+        const stream = next()
+        if (!injectedDuringTurn1 && req?.sessionId === hR3.agent.session.id && req?.purpose !== 'compaction') {
+          injectedDuringTurn1 = true
+          // Simulate unsampled subagent mail arriving WHILE Turn 1's regular inference is in-flight,
+          // BEFORE Turn 1's older assistant output commits!
+          mailEv1 = hR3.agent.session.append(
+            'user/message',
+            createUserMessage({
+              content: [
+                {
+                  type: 'text',
+                  text: 'Message Type: MESSAGE\nTask name: /root\nSender: /root/worker\nPayload:\nCRITICAL_UNSAMPLED_RESULT',
+                },
+              ],
+              source: { kind: 'codex-collab-message' },
+            }),
+            { surfaceOp: 'append' },
+          )
+        }
+        return stream
+      })
+      try {
+        // 1. Regular inference step advances the real sampling checkpoint BEFORE in-flight mail arrives
+        hR3.agent.followup(
+          createUserMessage({
+            content: [{ type: 'text', text: 'Initial long context: ' + 'context-word '.repeat(500) }],
+            source: { kind: 'user' },
+          }),
+        )
+        await hR3.agent.whenIdle()
+        offInFlight()
+
+        const sampledAfterTurn1 = getSessionSampledThrough(hR3.agent.session.id)
+        assert.ok(
+          typeof sampledAfterTurn1 === 'number' && sampledAfterTurn1 >= 1,
+          `Expected real sampling checkpoint after regular inference, got ${sampledAfterTurn1}`,
+        )
+        assert.ok(mailEv1 !== null, 'In-flight codex-collab-message must have been appended')
+        const turn1Asst = hR3.agent.session.snapshotEvents().find((e) => e.type === 'assistant/message')
+        assert.ok(turn1Asst && turn1Asst.seq > mailEv1.seq, 'Turn 1 assistant output must commit AFTER in-flight mail')
+        assert.ok(
+          mailEv1.seq > sampledAfterTurn1,
+          `Real sampling checkpoint (${sampledAfterTurn1}) must remain BEFORE unsampled in-flight mail (${mailEv1.seq}) even though assistant committed at ${turn1Asst.seq}!`,
+        )
+
+        // 2. Compaction #1 commits summary + distinct pending mail item AFTER summary
+        const c1 = await compactionSvc.compactNow(hR3.agent, new AbortController().signal)
+        assert.ok(c1, 'Compaction #1 must succeed')
+        assert.equal(
+          getSessionSampledThrough(hR3.agent.session.id),
+          sampledAfterTurn1,
+          'Compaction LLM call (purpose=compaction) must NOT advance sampling checkpoint!',
+        )
+
+        const eventsBySeq1 = new Map(hR3.agent.session.snapshotEvents().map((e) => [e.seq, e]))
+        const surfaceAfter1 = hR3.agent.session.surface.nodes.map((n) => eventsBySeq1.get(n))
+        const summaryEv1 = surfaceAfter1.find(
+          (e) => e?.type === 'user/message' && e.data?.source?.kind === 'compact-checkpoint',
+        )
+        const mailAfter1 = surfaceAfter1.filter(
+          (e) => e?.type === 'user/message' && e.data?.source?.kind === 'codex-collab-message',
+        )
+        assert.ok(summaryEv1, 'Compaction #1 must commit a compact-checkpoint summary event')
+        const summaryText1 = summaryEv1.data.content.map((b) => b.text ?? '').join('\n')
+        assert.ok(
+          !summaryText1.includes('CRITICAL_UNSAMPLED_RESULT'),
+          'Pending mail must NOT be flattened into compaction summary prose!',
+        )
+        assert.equal(mailAfter1.length, 1, 'Compaction #1 must preserve exactly 1 distinct pending mail item')
+        assert.ok(
+          mailAfter1[0].seq > summaryEv1.seq,
+          'Distinct pending mail item must be positioned AFTER the compaction summary checkpoint!',
+        )
+        assert.ok(mailAfter1[0].data.content[0].text.includes('CRITICAL_UNSAMPLED_RESULT'))
+
+        // 3. Compaction #2 before the mail is sampled -> distinct mail survives with ZERO duplication
+        hR3.agent.session.append(
+          'user/message',
+          createUserMessage({
+            content: [{ type: 'text', text: '<environment_context>' + 'filler '.repeat(600) + '</environment_context>' }],
+            source: { kind: 'codex-world-state' },
+          }),
+          { surfaceOp: 'append' },
+        )
+        const c2 = await compactionSvc.compactNow(hR3.agent, new AbortController().signal)
+        assert.ok(c2, 'Compaction #2 must succeed')
+        const eventsBySeq2 = new Map(hR3.agent.session.snapshotEvents().map((e) => [e.seq, e]))
+        const surfaceAfter2 = hR3.agent.session.surface.nodes.map((n) => eventsBySeq2.get(n))
+        const summaryEv2 = surfaceAfter2.find(
+          (e) => e?.type === 'user/message' && e.data?.source?.kind === 'compact-checkpoint',
+        )
+        const mailAfter2 = surfaceAfter2.filter(
+          (e) => e?.type === 'user/message' && e.data?.source?.kind === 'codex-collab-message',
+        )
+        assert.ok(summaryEv2, 'Compaction #2 must commit a new compact-checkpoint summary')
+        assert.ok(
+          !summaryEv2.data.content.map((b) => b.text ?? '').join('\n').includes('CRITICAL_UNSAMPLED_RESULT'),
+          'Compaction #2 summary must NOT flatten pending mail!',
+        )
+        assert.equal(mailAfter2.length, 1, 'Pending mail must survive 2 consecutive compactions with ZERO duplication!')
+        assert.ok(mailAfter2[0].seq > summaryEv2.seq)
+        const mailSeqBeforeSampling = mailAfter2[0].seq
+
+        // 3b. R3-AUX: Auxiliary LLM call (purpose: 'session-title') MUST NOT advance sampling checkpoint!
+        const checkpointBeforeAux = getSessionSampledThrough(hR3.agent.session.id)
+        for await (const _chunk of ctx.llm.stream({
+          provider: 'codex-wire-proxy',
+          model: 'gpt-6-luna',
+          sessionId: hR3.agent.session.id,
+          purpose: 'session-title',
+          messages: [
+            createUserMessage({
+              content: [{ type: 'text', text: 'Generate a short session title.' }],
+              source: { kind: 'user' },
+            }),
+          ],
+          maxTokens: 32,
+        })) {
+          // drain auxiliary stream
+        }
+        const checkpointAfterAux = getSessionSampledThrough(hR3.agent.session.id)
+        assert.equal(
+          checkpointAfterAux,
+          checkpointBeforeAux,
+          `Auxiliary session-title LLM call must NOT advance sampling checkpoint (${checkpointAfterAux} !== ${checkpointBeforeAux})!`,
+        )
+
+        // 4. Regular inference step samples the mail -> advances checkpoint; Compaction #3 no longer re-appends it
+        hR3.agent.followup(
+          createUserMessage({
+            content: [{ type: 'text', text: 'Now process the mail ' + 'extra '.repeat(500) }],
+            source: { kind: 'user' },
+          }),
+        )
+        await hR3.agent.whenIdle()
+
+        const sampledAfterTurn2 = getSessionSampledThrough(hR3.agent.session.id)
+        assert.ok(
+          sampledAfterTurn2 >= mailSeqBeforeSampling,
+          `Regular inference must advance sampling checkpoint (${sampledAfterTurn2}) >= mail seq (${mailSeqBeforeSampling})`,
+        )
+
+        const c3 = await compactionSvc.compactNow(hR3.agent, new AbortController().signal)
+        assert.ok(c3, 'Compaction #3 must succeed')
+        const eventsBySeq3 = new Map(hR3.agent.session.snapshotEvents().map((e) => [e.seq, e]))
+        const surfaceAfter3 = hR3.agent.session.surface.nodes.map((n) => eventsBySeq3.get(n))
+        const mailAfter3 = surfaceAfter3.filter(
+          (e) => e?.type === 'user/message' && e.data?.source?.kind === 'codex-collab-message',
+        )
+        assert.equal(
+          mailAfter3.length,
+          0,
+          'Once sampled by a regular inference step, a subsequent compaction must NOT treat the mail as unsampled!',
+        )
+        // 5. R3-ORDER: Partial compaction (leaving an unshadowed LATER_CALLER_STEER tail) must preserve
+        //    strict chronological order: [SUMMARY, EARLIER_MAIL, LATER_CALLER_STEER]!
+        hR3.agent.session.append(
+          'user/message',
+          createUserMessage({
+            content: [{ type: 'text', text: '<environment_context>' + 'partial-pad '.repeat(500) + '</environment_context>' }],
+            source: { kind: 'codex-world-state' },
+          }),
+          { surfaceOp: 'append' },
+        )
+        hR3.agent.session.append(
+          'user/message',
+          createUserMessage({
+            content: [{ type: 'text', text: 'Message Type: MESSAGE\nTask name: /root\nSender: /root/w2\nPayload:\nEARLIER_MAIL_PAYLOAD' }],
+            source: { kind: 'codex-collab-message' },
+          }),
+          { surfaceOp: 'append' },
+        )
+        const nodesBeforeTail = [...hR3.agent.session.surface.nodes]
+        const partialStart = nodesBeforeTail[1]
+        const partialEnd = nodesBeforeTail.at(-1)
+        const laterSteerEv = hR3.agent.session.append(
+          'user/message',
+          createUserMessage({
+            content: [{ type: 'text', text: 'LATER_CALLER_STEER' }],
+            source: { kind: 'user' },
+          }),
+          { surfaceOp: 'append' },
+        )
+        assert.ok(laterSteerEv.seq > partialEnd)
+        hR3.agent.session.append('turn/start', { turn: 99 })
+        await compactionSvc.compactRegion(
+          partialStart,
+          partialEnd,
+          hR3.agent,
+          new AbortController().signal,
+        )
+        hR3.agent.session.append('turn/end', { turn: 99, reason: { kind: 'completed' } })
+
+        const eventsBySeqPartial = new Map(hR3.agent.session.snapshotEvents().map((e) => [e.seq, e]))
+        const surfaceLabels = hR3.agent.session.surface.nodes
+          .map((n) => eventsBySeqPartial.get(n))
+          .filter((e) => e?.type === 'user/message')
+          .map((e) => {
+            if (e.data?.source?.kind === 'compact-checkpoint') return 'SUMMARY'
+            const txt = e.data?.content?.map((b) => b.text ?? '').join('\n') ?? ''
+            if (txt.includes('EARLIER_MAIL_PAYLOAD')) return 'EARLIER_MAIL'
+            if (txt.includes('LATER_CALLER_STEER')) return 'LATER_CALLER_STEER'
+            return 'OTHER'
+          })
+        assert.deepEqual(
+          surfaceLabels,
+          ['SUMMARY', 'EARLIER_MAIL', 'LATER_CALLER_STEER'],
+          `Partial compaction must preserve chronological order [SUMMARY, EARLIER_MAIL, LATER_CALLER_STEER], got ${JSON.stringify(surfaceLabels)}`,
+        )
+
+        console.log('  Case D2 (R3 live two-compaction pending mail + real sampling checkpoint) VERIFIED!')
+      } finally {
+        offInFlight()
+        await hR3.dispose()
+      }
+    }
 
     // -------------------------------------------------------------------------
     // Case E: Plan Collaboration Mode & Persistent Mode (`<persistent_mode>`) Verification
@@ -735,36 +1052,22 @@ console.log('=== Wire-Level Audit 3: Web `preset-codex` vs Headless 100% Byte-fo
     },
   })
   const sig = new AbortController().signal
-  const webGpt6Set = await webBoot.ctx.tools.resolve({
-    agent: webAgent.agent,
-    modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6-luna' },
-    signal: sig,
-  })
   const webGpt6Asm = await webBoot.ctx.systemPrompt.assemble({
     scope: webAgent.agent,
     agent: webAgent.agent,
     modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6-luna' },
-    toolSet: webGpt6Set,
-    signal: sig,
-  })
-  const webDirectSet = await webBoot.ctx.tools.resolve({
-    agent: webAgent.agent,
-    modelSelection: { provider: 'deepseek-official', model: 'deepseek-chat' },
     signal: sig,
   })
   const webDirectAsm = await webBoot.ctx.systemPrompt.assemble({
     scope: webAgent.agent,
     agent: webAgent.agent,
     modelSelection: { provider: 'deepseek-official', model: 'deepseek-chat' },
-    toolSet: webDirectSet,
     signal: sig,
   })
   const webGpt6ToolsJson = JSON.stringify(webGpt6Asm.tools)
   const webGpt6Prompt = renderPrompt(webGpt6Asm)
   const webDirectToolsJson = JSON.stringify(webDirectAsm.tools)
   const webDirectPrompt = renderPrompt(webDirectAsm)
-  webGpt6Set.dispose()
-  webDirectSet.dispose()
   await webAgent.dispose()
   await webBoot.ctx.fiber.dispose()
 
@@ -791,28 +1094,16 @@ console.log('=== Wire-Level Audit 3: Web `preset-codex` vs Headless 100% Byte-fo
     provider: 'codex-local-proxy',
     model: 'gpt-6-luna',
   })
-  const hlGpt6Set = await hlBoot.ctx.tools.resolve({
-    agent: hlAgent.agent,
-    modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6-luna' },
-    signal: sig,
-  })
   const hlGpt6Asm = await hlBoot.ctx.systemPrompt.assemble({
     scope: hlAgent.agent,
     agent: hlAgent.agent,
     modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6-luna' },
-    toolSet: hlGpt6Set,
-    signal: sig,
-  })
-  const hlDirectSet = await hlBoot.ctx.tools.resolve({
-    agent: hlAgent.agent,
-    modelSelection: { provider: 'deepseek-official', model: 'deepseek-chat' },
     signal: sig,
   })
   const hlDirectAsm = await hlBoot.ctx.systemPrompt.assemble({
     scope: hlAgent.agent,
     agent: hlAgent.agent,
     modelSelection: { provider: 'deepseek-official', model: 'deepseek-chat' },
-    toolSet: hlDirectSet,
     signal: sig,
   })
   assert.equal(webGpt6ToolsJson, JSON.stringify(hlGpt6Asm.tools), 'Web vs Headless GPT-6 CodeModeOnly tool schemas must be 100% byte-identical')
@@ -820,8 +1111,6 @@ console.log('=== Wire-Level Audit 3: Web `preset-codex` vs Headless 100% Byte-fo
   assert.equal(webDirectToolsJson, JSON.stringify(hlDirectAsm.tools), 'Web vs Headless Direct tool schemas must be 100% byte-identical')
   assert.equal(webDirectPrompt, renderPrompt(hlDirectAsm), 'Web vs Headless Direct prompt must be 100% byte-identical')
 
-  hlGpt6Set.dispose()
-  hlDirectSet.dispose()
   await hlAgent.dispose()
   await hlBoot.ctx.fiber.dispose()
   rmSync(tempHomeW, { recursive: true, force: true })

@@ -223,3 +223,116 @@ export function truncateMiddleByTokens(text, maxOutputTokens = DEFAULT_MAX_OUTPU
     originalTokenCount,
   }
 }
+
+/**
+ * Format the HeadTailBuffer byte-omission marker matching `codex_utils_head_tail_buffer::format_output_omission_marker`.
+ * @param {number} omittedBytes
+ */
+export function formatOutputOmissionMarker(omittedBytes) {
+  return `... ${omittedBytes} bytes omitted ...`
+}
+
+/**
+ * Raw middle truncation without the `Warning: truncated output` header, matching
+ * `codex_utils_output_truncation::truncate_text` with `TruncationPolicy::Tokens`.
+ *
+ * @param {string} text
+ * @param {number} maxOutputTokens
+ */
+export function truncateTextRaw(text, maxOutputTokens = DEFAULT_MAX_OUTPUT_TOKENS) {
+  const effectiveTokens =
+    Number.isFinite(maxOutputTokens) && maxOutputTokens >= 0
+      ? Math.trunc(maxOutputTokens)
+      : DEFAULT_MAX_OUTPUT_TOKENS
+  const buf = Buffer.from(text, "utf8")
+  const maxBytes = effectiveTokens * APPROX_BYTES_PER_TOKEN
+  if (buf.length <= maxBytes) {
+    return text
+  }
+  if (maxBytes === 0) {
+    const originalTokenCount = Math.ceil(buf.length / APPROX_BYTES_PER_TOKEN)
+    return `…${originalTokenCount} tokens truncated…`
+  }
+  const leftBudget = Math.floor(maxBytes / 2)
+  const rightBudget = maxBytes - leftBudget
+  const prefix = decodeValidUtf8Prefix(buf.subarray(0, leftBudget))
+  const suffix = decodeValidUtf8Suffix(buf.subarray(buf.length - rightBudget))
+  const keptBytes = Buffer.byteLength(prefix, "utf8") + Buffer.byteLength(suffix, "utf8")
+  const removedTokens = Math.max(1, Math.ceil((buf.length - keptBytes) / APPROX_BYTES_PER_TOKEN))
+  return `${prefix}…${removedTokens} tokens truncated…${suffix}`
+}
+
+/**
+ * Captured output stream + omitted byte count from `HeadTailBuffer`, matching
+ * `codex-rs/core/src/unified_exec/output.rs` (`CapturedStream`) in `rust-v0.177.4`.
+ * Ensures `... <N> bytes omitted ...` notices survive middle-token truncation.
+ */
+export class CapturedStream {
+  /**
+   * @param {string} text
+   * @param {number} [omittedBytes]
+   */
+  constructor(text = "", omittedBytes = 0) {
+    this.text = String(text)
+    this.omittedBytes = Math.max(0, Math.trunc(Number(omittedBytes) || 0))
+  }
+
+  /**
+   * Render captured output under an optional token budget, mirroring `CapturedStream::render`.
+   *
+   * @param {number | null | undefined} maxOutputTokens
+   * @param {number | null | undefined} [originalTokens]
+   * @returns {{ text: string, truncated: boolean, originalTokenCount: number }}
+   */
+  render(maxOutputTokens = DEFAULT_MAX_OUTPUT_TOKENS, originalTokens = undefined) {
+    const hasPolicy = maxOutputTokens !== undefined && maxOutputTokens !== null
+    const bufLen = Buffer.byteLength(this.text, "utf8")
+    const approxTokens = Math.ceil(bufLen / APPROX_BYTES_PER_TOKEN)
+
+    if (this.omittedBytes === 0) {
+      if (!hasPolicy) {
+        return { text: this.text, truncated: false, originalTokenCount: approxTokens }
+      }
+      return truncateMiddleByTokens(this.text, maxOutputTokens)
+    }
+
+    const effectiveTokens = hasPolicy
+      ? Number.isFinite(maxOutputTokens) && maxOutputTokens >= 0
+        ? Math.trunc(maxOutputTokens)
+        : DEFAULT_MAX_OUTPUT_TOKENS
+      : Infinity
+    const byteBudget = hasPolicy ? effectiveTokens * APPROX_BYTES_PER_TOKEN : Infinity
+    const truncatedBody = hasPolicy ? truncateTextRaw(this.text, effectiveTokens) : this.text
+    const marker = formatOutputOmissionMarker(this.omittedBytes)
+    const notice = truncatedBody.includes(marker) ? "" : `${marker}\n`
+
+    if (!hasPolicy || bufLen <= byteBudget) {
+      return {
+        text: notice.length === 0 ? truncatedBody : `${notice}${truncatedBody}`,
+        truncated: false,
+        originalTokenCount: originalTokens ?? approxTokens,
+      }
+    }
+
+    const tokens = originalTokens ?? approxTokens
+    return {
+      text: `Warning: truncated output (original token count: ${tokens})\n${notice}\n${truncatedBody}`,
+      truncated: true,
+      originalTokenCount: tokens,
+    }
+  }
+}
+
+/**
+ * Convenience helper wrapping `new CapturedStream(text, omittedBytes).render(...)`.
+ *
+ * @param {{ text: string, omittedBytes?: number, maxOutputTokens?: number | null, originalTokens?: number }} params
+ */
+export function renderCapturedStream({
+  text,
+  omittedBytes = 0,
+  maxOutputTokens = DEFAULT_MAX_OUTPUT_TOKENS,
+  originalTokens = undefined,
+}) {
+  return new CapturedStream(text, omittedBytes).render(maxOutputTokens, originalTokens)
+}

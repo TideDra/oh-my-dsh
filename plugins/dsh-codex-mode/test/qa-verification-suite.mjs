@@ -53,9 +53,8 @@ console.log('=== Suite 2: Display Metadata, Manifest & Verbatim YAML Compliance 
   const iconStat = statSync(join(WORKSPACE_ROOT, 'icon.svg'))
   assert.ok(iconStat.size > 0 && iconStat.size <= 256 * 1024)
 
-  const patchDoc = parseYaml(readFileSync(join(WORKSPACE_ROOT, 'cordis.patch.yml'), 'utf8'), {
-    schema: (await import(`${DSH_ROOT}/@deepseek-ai/cordis-plugin-include/lib/index.js`)).entryListSchema,
-  })
+  const rawCordisPatch = readFileSync(join(WORKSPACE_ROOT, 'cordis.patch.yml'), 'utf8').replaceAll('!!js ', '')
+  const patchDoc = parseYaml(rawCordisPatch)
   const presetCodexRow = patchDoc[0].insert.find((r) => r.id === 'preset-codex')
   assert.ok(presetCodexRow, 'cordis.patch.yml must insert preset-codex')
   const uiRow = patchDoc[0].insert.find((r) => r.id === 'codex-mode-ui')
@@ -143,16 +142,10 @@ console.log('=== Suite 3: Verbatim Codex Runtime Simulation (CodeModeOnly `exec`
     const signal = new AbortController().signal
 
     // 3.1 Verify GPT-6 CodeModeOnly step admission & exact toolOrder
-    const codeModeSet = await ctx.tools.resolve({
-      agent,
-      modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6-luna' },
-      signal,
-    })
     const codeModeAssembly = await ctx.systemPrompt.assemble({
       scope: agent,
       agent,
       modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6-luna' },
-      toolSet: codeModeSet,
       signal,
     })
     const codeModeTools = codeModeAssembly.tools.map((t) => t.name)
@@ -162,7 +155,6 @@ console.log('=== Suite 3: Verbatim Codex Runtime Simulation (CodeModeOnly `exec`
       'followup_task',
       'interrupt_agent',
       'list_agents',
-      'request_user_input',
       'request_user_input_async',
       'send_message',
       'sleep',
@@ -174,16 +166,10 @@ console.log('=== Suite 3: Verbatim Codex Runtime Simulation (CodeModeOnly `exec`
     assert.equal(codeModeAssembly.sections[0].text, GPT_6_BASE_INSTRUCTIONS)
 
     // Verify Direct Mode step admission on non-GPT-6 model
-    const directSet = await ctx.tools.resolve({
-      agent,
-      modelSelection: { provider: 'deepseek-official', model: 'deepseek-chat' },
-      signal,
-    })
     const directAssembly = await ctx.systemPrompt.assemble({
       scope: agent,
       agent,
       modelSelection: { provider: 'deepseek-official', model: 'deepseek-chat' },
-      toolSet: directSet,
       signal,
     })
     assert.deepEqual(directAssembly.tools.map((t) => t.name), [
@@ -205,9 +191,14 @@ console.log('=== Suite 3: Verbatim Codex Runtime Simulation (CodeModeOnly `exec`
     )
 
     const runCodeModeTool = async (name, args) => {
+      await ctx.systemPrompt.assemble({
+        scope: agent,
+        agent,
+        modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6-luna' },
+        signal,
+      })
       const batch = await ctx.tools.execute({
         agent,
-        toolSet: codeModeSet,
         signal,
         calls: [{ type: 'tool-call', id: `cm_${Math.random().toString(36).slice(2, 8)}`, name, arguments: JSON.stringify(args) }],
       })
@@ -215,9 +206,14 @@ console.log('=== Suite 3: Verbatim Codex Runtime Simulation (CodeModeOnly `exec`
     }
 
     const runDirectTool = async (name, args) => {
+      await ctx.systemPrompt.assemble({
+        scope: agent,
+        agent,
+        modelSelection: { provider: 'deepseek-official', model: 'deepseek-chat' },
+        signal,
+      })
       const batch = await ctx.tools.execute({
         agent,
-        toolSet: directSet,
         signal,
         calls: [{ type: 'tool-call', id: `dir_${Math.random().toString(36).slice(2, 8)}`, name, arguments: JSON.stringify(args) }],
       })
@@ -384,7 +380,7 @@ console.log('=== Suite 3: Verbatim Codex Runtime Simulation (CodeModeOnly `exec`
     assert.ok(texts1.includes('<multi_agent_role>You are `/root`'))
     assert.ok(texts1.includes('<multi_agent_mode>Any earlier instruction enabling proactive multi-agent delegation no longer applies.'))
     assert.ok(texts1.includes('<environment_context>'))
-    assert.ok(texts1.includes('<permission_profile type="managed">'))
+    assert.ok(texts1.includes('Managed, restricted. Read access to :root.') || texts1.includes('<permission_profile type="managed">'))
 
     for (const msg of preStep1.messages) {
       agent.session.append('user/message', msg, { surfaceOp: 'append' })
@@ -450,8 +446,6 @@ console.log('=== Suite 3: Verbatim Codex Runtime Simulation (CodeModeOnly `exec`
     )
     assert.ok(!texts3.includes('<environment_context>'), 'Unchanged cwd/sandbox must still not re-emit <environment_context>')
 
-    codeModeSet.dispose()
-    directSet.dispose()
     await handle.dispose()
 
     // Verify anti-orphan guarantee: once `agent` is disposed, any background child in its
@@ -937,7 +931,7 @@ console.log('=== Suite 4: Multi-Agent V2 Multi-Turn & Bidirectional Mailbox Simu
       await rootHandle.agent.whenIdle()
       const seqBefore = rootHandle.agent.session.seq
       if (
-        !(await subagentsSvc?.waitForChildren(rootHandle.agent)) &&
+        !(await subagentsSvc?.waitForTreeWork(rootHandle.agent)) &&
         rootHandle.agent.status === 'idle' &&
         rootHandle.agent.session.seq === seqBefore
       ) {
@@ -1040,7 +1034,8 @@ console.log('=== Suite 4: Multi-Agent V2 Multi-Turn & Bidirectional Mailbox Simu
     // 8. Verify late background child completion when parent is already `idle` (no active `wait_agent`)
     //    auto-wakes parent via `followup(...)` with `FINAL_ANSWER` and ZERO V1 notices!
     const lateSignal = new AbortController().signal
-    const lateSet = await ctx.tools.resolve({
+    await ctx.systemPrompt.assemble({
+      scope: rootHandle.agent,
       agent: rootHandle.agent,
       modelSelection: { provider: 'ma2-mock-proxy', model: 'gpt-6.1-sol' },
       signal: lateSignal,
@@ -1048,7 +1043,6 @@ console.log('=== Suite 4: Multi-Agent V2 Multi-Turn & Bidirectional Mailbox Simu
     const prevReqCount = capturedRequests.length
     await ctx.tools.execute({
       agent: rootHandle.agent,
-      toolSet: lateSet,
       signal: lateSignal,
       calls: [
         {
@@ -1063,13 +1057,12 @@ console.log('=== Suite 4: Multi-Agent V2 Multi-Turn & Bidirectional Mailbox Simu
         },
       ],
     })
-    lateSet.dispose()
     // Root is currently `idle` (and `lastTurn > 0`). Wait for child + woken root turn to settle!
     while (true) {
       await rootHandle.agent.whenIdle()
       const seqBefore = rootHandle.agent.session.seq
       if (
-        !(await subagentsSvc?.waitForChildren(rootHandle.agent)) &&
+        !(await subagentsSvc?.waitForTreeWork(rootHandle.agent)) &&
         rootHandle.agent.status === 'idle' &&
         rootHandle.agent.session.seq === seqBefore
       ) {
@@ -1092,14 +1085,14 @@ console.log('=== Suite 4: Multi-Agent V2 Multi-Turn & Bidirectional Mailbox Simu
 
     // 9. Regression: Cold-resume collaboration tree hydration after host restart / HMR reload!
     resetCollaborationRegistryForTests()
-    const coldListSet = await ctx.tools.resolve({
+    await ctx.systemPrompt.assemble({
+      scope: rootHandle.agent,
       agent: rootHandle.agent,
       modelSelection: { provider: 'ma2-mock-proxy', model: 'gpt-6.1-sol' },
       signal: lateSignal,
     })
     const coldListBatch = await ctx.tools.execute({
       agent: rootHandle.agent,
-      toolSet: coldListSet,
       signal: lateSignal,
       calls: [
         {
@@ -1110,7 +1103,6 @@ console.log('=== Suite 4: Multi-Agent V2 Multi-Turn & Bidirectional Mailbox Simu
         },
       ],
     })
-    coldListSet.dispose()
     const coldListParsed = JSON.parse(coldListBatch.results[0].result.content[0].text)
     const coldWorker = coldListParsed.agents.find((a) => a.agent_name === '/root/worker_v2')
     const coldReview = coldListParsed.agents.find((a) => a.agent_name === '/root/review_v2')

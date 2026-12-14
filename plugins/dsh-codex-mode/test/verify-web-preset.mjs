@@ -11,7 +11,7 @@ const { runProfile } = await import(`${DSH_ROOT}/@deepseek-ai/dsh/lib/profile-bo
 const { loadLayeredEnv } = await import(`${DSH_ROOT}/@deepseek-ai/dsh-app-boot/lib/index.js`)
 const { SessionId } = await import(`${DSH_ROOT}/@deepseek-ai/dsh-session/lib/index.js`)
 const { createUserMessage, ReasoningEffortId } = await import(`${DSH_ROOT}/@deepseek-ai/dsh-llm/lib/index.js`)
-const { FALLBACK_BASE_INSTRUCTIONS, GPT_6_BASE_INSTRUCTIONS, withoutUpdatePlanInstructions } =
+const { FALLBACK_BASE_INSTRUCTIONS, GPT_6_3_ASTRA_BASE_INSTRUCTIONS, GPT_6_BASE_INSTRUCTIONS, withoutUpdatePlanInstructions } =
   await import('../src/prompts.js')
 
 const tempHome = mkdtempSync(join(tmpdir(), 'dsh-web-preset-test-'))
@@ -140,16 +140,10 @@ try {
 
   try {
     // (A) GPT-6 route -> CodeModeOnly (`exec`, `wait`, + 6 collaboration tools) + verbatim GPT_6_BASE_INSTRUCTIONS
-    const gpt6Set = await ctx.tools.resolve({
-      agent: agentHandle.agent,
-      modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6-luna' },
-      signal,
-    })
     const gpt6Assembly = await ctx.systemPrompt.assemble({
       scope: agentHandle.agent,
       agent: agentHandle.agent,
       modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6-luna' },
-      toolSet: gpt6Set,
       signal,
     })
     const gpt6Tools = gpt6Assembly.tools.map((t) => t.name)
@@ -161,7 +155,6 @@ try {
         'followup_task',
         'interrupt_agent',
         'list_agents',
-        'request_user_input',
         'request_user_input_async',
         'send_message',
         'sleep',
@@ -174,21 +167,71 @@ try {
     assert.equal(
       gpt6Assembly.sections[0].text,
       GPT_6_BASE_INSTRUCTIONS,
-      'GPT-6 route must assemble exact 18,043-byte verbatim GPT_6_BASE_INSTRUCTIONS',
+      'GPT-6 route must assemble exact verbatim 0.177.4 GPT_6_BASE_INSTRUCTIONS',
     )
-    gpt6Set.dispose()
 
-    // (B) Non-GPT-6 route -> Direct Mode (`exec_command`, `write_stdin`, `apply_patch`, `update_plan`, `view_image`, + 6 collab tools) + verbatim `prompt.md`
-    const directSet = await ctx.tools.resolve({
+    // (A2) GPT-6.3-Astra route -> CodeModeOnly + send_message_to_user_async + GPT_6_3_ASTRA_BASE_INSTRUCTIONS
+    const gpt63Assembly = await ctx.systemPrompt.assemble({
+      scope: agentHandle.agent,
       agent: agentHandle.agent,
-      modelSelection: { provider: 'deepseek-official', model: 'deepseek-chat' },
+      modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6.3-astra' },
       signal,
     })
+    const gpt63Tools = gpt63Assembly.tools.map((t) => t.name)
+    console.log('Web preset-codex admitted tools on gpt-6.3-astra:', gpt63Tools)
+    assert.deepEqual(gpt63Tools, [
+      'exec',
+      'followup_task',
+      'interrupt_agent',
+      'list_agent_models',
+      'list_agents',
+      'request_user_input_async',
+      'send_message',
+      'send_message_to_user_async',
+      'sleep',
+      'spawn_agent',
+      'wait',
+      'wait_agent',
+    ])
+    assert.equal(gpt63Assembly.sections[0].text, GPT_6_3_ASTRA_BASE_INSTRUCTIONS)
+    const gpt63Exec = gpt63Assembly.tools.find((t) => t.name === 'exec')
+    assert.ok(!gpt63Exec?.description.includes('### `spawn_agent`'), 'gpt-6.3-astra exec must exclude collab tools by default (matching native 0.177.4)')
+    assert.ok(!gpt63Exec?.description.includes('### `list_agent_models`'), 'gpt-6.3-astra exec must omit list_agent_models')
+    assert.ok(gpt63Exec?.description.includes('apply_patch(input: string): Promise<unknown>;'), 'exec must align apply_patch signature')
+    assert.ok(gpt63Exec?.description.includes('sandbox_permissions?: "use_default" | "require_escalated";'), 'exec must include exec_command sandbox_permissions')
+    assert.ok(gpt63Exec?.description.endsWith('current_time: string;\n}>; };\n```'), 'exec must place ## clock at the end')
+    const reqAsyncTool = gpt63Assembly.tools.find((t) => t.name === 'request_user_input_async')
+    assert.equal(reqAsyncTool?.parameters?.properties?.questions?.minItems, 1, 'request_user_input_async.questions must have minItems: 1')
+    assert.equal(reqAsyncTool?.parameters?.properties?.questions?.items?.properties?.options?.minItems, 1, 'request_user_input_async.options must have minItems: 1')
+    const spawnTool = gpt63Assembly.tools.find((t) => t.name === 'spawn_agent')
+    assert.equal(spawnTool?.parameters?.properties?.message?.encrypted, true, 'spawn_agent.message must have encrypted: true')
+    assert.equal(spawnTool?.description?.length, 1130, 'spawn_agent description must match native 0.177.4 1130-char text')
+    // Verify <system-reminder> working-directory:current is shadowed to empty in preset-codex
+    const wdCtx = gpt63Assembly.contexts?.find((c) => c.name === 'working-directory:current')
+    assert.ok(!wdCtx || wdCtx.text === '', 'preset-codex must suppress working-directory:current <system-reminder>')
+    const probe63 = await ctx.tools.execute({
+      agent: agentHandle.agent,
+      signal,
+      calls: [{
+        type: 'tool-call',
+        id: 'web_r1_probe',
+        name: 'exec',
+        arguments: JSON.stringify({
+          code: 'const r = ALL_TOOLS.map((t) => ({ name: t.name, type: typeof tools[t.name] })); text(JSON.stringify(r)); const ct = await tools.clock__curr_time({}); text("OK:" + typeof ct.current_time);',
+        }),
+      }],
+    })
+    const probe63Text = probe63.results[0].result.content[0].text
+    assert.ok(probe63Text.includes('Script completed'), 'gpt-6.3-astra CodeMode discovery probe must succeed')
+    assert.ok(!probe63Text.includes('"type":"undefined"'), 'every ALL_TOOLS entry must be callable on tools.*')
+    assert.ok(!probe63Text.includes('spawn_agent'), 'collab tools must be absent from ALL_TOOLS by default')
+    assert.ok(probe63Text.includes('OK:string'))
+
+    // (B) Non-GPT-6 route -> Direct Mode (`exec_command`, `write_stdin`, `apply_patch`, `update_plan`, `view_image`, + 6 collab tools) + verbatim `prompt.md`
     const directAssembly = await ctx.systemPrompt.assemble({
       scope: agentHandle.agent,
       agent: agentHandle.agent,
       modelSelection: { provider: 'deepseek-official', model: 'deepseek-chat' },
-      toolSet: directSet,
       signal,
     })
     const directTools = directAssembly.tools.map((t) => t.name)
@@ -215,7 +258,6 @@ try {
       withoutUpdatePlanInstructions(FALLBACK_BASE_INSTRUCTIONS),
       'Non-GPT-6 route must assemble exact verbatim Codex prompt.md (with update_plan stripped when disabled)',
     )
-    directSet.dispose()
 
     // (C) Verify strict preset isolation + Codex-only Ultra switch (default OFF!):
     //     1. Global model reasoning efforts dropdown MUST remain 100% untouched (no `"ultra"` injected globally!);
@@ -331,6 +373,54 @@ try {
       assert.deepEqual(projSnap3.values.codexUltra, { active: false, pending: false })
 
       console.log('Codex-only Ultra switch (default OFF, toggle ON/OFF, zero global dropdown mutation) ALL VERIFIED!')
+      // T6-R1 regression: Non-Codex preset tool schemas (e.g. unrelated send_message) must NEVER be mutated
+      const nonCodexHandle = await ctx.agentLoop.createAgent(ctx, {
+        sessionId: SessionId('session-web-non-codex-isolation-check'),
+        cwd: process.cwd(),
+        provider: 'codex-local-proxy',
+        model: 'gpt-6.3-astra',
+        setup: async (otherCtx) => {
+          otherCtx.tools.register({
+            name: 'send_message',
+            description: 'Non-Codex unrelated provider tool',
+            parameters: {
+              type: 'object',
+              properties: { message: { type: 'string' } },
+              required: ['message'],
+            },
+            output: { schema: { type: 'string' }, render: (_a, v) => [{ type: 'text', text: String(v) }] },
+            execute: async () => 'ok',
+          })
+        },
+      })
+      try {
+        const nonCodexAssembly = await ctx.systemPrompt.assemble({
+          scope: nonCodexHandle.agent,
+          agent: nonCodexHandle.agent,
+          modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6.3-astra' },
+          signal,
+        })
+        const otherSendMsg = nonCodexAssembly.tools.find((t) => t.name === 'send_message')
+        assert.ok(otherSendMsg, 'Non-Codex agent must see its own send_message tool')
+        assert.equal(
+          otherSendMsg.parameters?.properties?.message?.encrypted,
+          undefined,
+          'T6-R1: Non-Codex send_message.message.encrypted must NOT be mutated by preset-codex',
+        )
+        assert.equal(
+          otherSendMsg.parameters?.additionalProperties,
+          undefined,
+          'T6-R1: Non-Codex send_message.additionalProperties must NOT be mutated by preset-codex',
+        )
+        // Meanwhile preset-codex send_message MUST still be decorated
+        const codexSendMsg = gpt63Assembly.tools.find((t) => t.name === 'send_message')
+        assert.equal(codexSendMsg?.parameters?.properties?.message?.encrypted, true)
+        assert.equal(codexSendMsg?.parameters?.additionalProperties, false)
+        console.log('T6-R1 non-Codex preset schema isolation VERIFIED!')
+      } finally {
+        await nonCodexHandle.dispose()
+      }
+
     } finally {
       await ultraTestSession.dispose()
     }

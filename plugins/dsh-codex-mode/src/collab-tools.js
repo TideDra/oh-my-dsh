@@ -105,6 +105,152 @@ function getPendingEnvelopes(sessionId) {
   return queue
 }
 
+/**
+ * Read-only snapshot of pending unsampled subagent mailbox envelopes for `sessionId`,
+ * used by `src/compaction-hook.js` (`compact_pending_input.rs` parity).
+ *
+ * @param {string} sessionId
+ * @returns {CodexMailboxEnvelope[]}
+ */
+export function getPendingEnvelopesSnapshot(sessionId) {
+  const queue = GLOBAL_PENDING_ENVELOPES_BY_SESSION.get(String(sessionId))
+  return queue ? queue.map((env) => ({ ...env })) : []
+}
+
+const MAX_SPAWN_AGENT_MODEL_OVERRIDES = 20
+const MAX_REASONING_EFFORT_CHARS_IN_SPAWN_AGENT_DESCRIPTION = 64
+
+/**
+ * Verbatim `rust-v0.177.4` picker-visible GPT-6 model catalog extracted from
+ * `codex-rs/models-manager/models.json`, used by `list_agent_models`.
+ */
+export const DEFAULT_SPAWN_AGENT_MODELS_0177 = Object.freeze([
+  Object.freeze({
+    model: 'gpt-6.3-astra',
+    description: 'Our most capable and intuitive model.',
+    defaultReasoningEffort: 'low',
+    supportedReasoningEfforts: Object.freeze(['low', 'medium', 'high', 'xhigh', 'max', 'ultra', 'persistent']),
+    serviceTiers: Object.freeze(['priority']),
+    showInPicker: true,
+    multiAgentVersion: 'v2',
+  }),
+  Object.freeze({
+    model: 'gpt-6.2-sol',
+    description: 'Fast, go-to model for coding and everyday work.',
+    defaultReasoningEffort: 'low',
+    supportedReasoningEfforts: Object.freeze(['low', 'medium', 'high', 'xhigh', 'max', 'ultra']),
+    serviceTiers: Object.freeze(['priority']),
+    showInPicker: true,
+    multiAgentVersion: 'v2',
+  }),
+  Object.freeze({
+    model: 'gpt-6.2-astra',
+    description: 'Previous generation model for complex coding and professional work.',
+    defaultReasoningEffort: 'low',
+    supportedReasoningEfforts: Object.freeze(['low', 'medium', 'high', 'xhigh', 'max', 'ultra']),
+    serviceTiers: Object.freeze(['priority']),
+    showInPicker: true,
+    multiAgentVersion: 'v2',
+  }),
+  Object.freeze({
+    model: 'gpt-6.1-terra',
+    description: 'Efficient model that excels at visual understanding and computer use.',
+    defaultReasoningEffort: 'low',
+    supportedReasoningEfforts: Object.freeze(['low', 'medium', 'high', 'xhigh', 'max', 'ultra']),
+    serviceTiers: Object.freeze(['priority']),
+    showInPicker: true,
+    multiAgentVersion: 'v2',
+  }),
+  Object.freeze({
+    model: 'gpt-6.1-sol',
+    description: 'Previous generation model for coding and everyday work.',
+    defaultReasoningEffort: 'low',
+    supportedReasoningEfforts: Object.freeze(['low', 'medium', 'high', 'xhigh', 'max', 'ultra']),
+    serviceTiers: Object.freeze(['priority']),
+    showInPicker: true,
+    multiAgentVersion: 'v2',
+  }),
+  Object.freeze({
+    model: 'gpt-6-astra',
+    description: 'Previous generation model for complex coding and professional work.',
+    defaultReasoningEffort: 'low',
+    supportedReasoningEfforts: Object.freeze(['low', 'medium', 'high', 'xhigh', 'max', 'ultra']),
+    serviceTiers: Object.freeze(['priority']),
+    showInPicker: true,
+    multiAgentVersion: 'v2',
+  }),
+  Object.freeze({
+    model: 'gpt-6-sol',
+    description: 'Legacy model for coding and everyday work.',
+    defaultReasoningEffort: 'medium',
+    supportedReasoningEfforts: Object.freeze(['low', 'medium', 'high', 'xhigh', 'max', 'ultra']),
+    serviceTiers: Object.freeze(['priority']),
+    showInPicker: true,
+    multiAgentVersion: 'v2',
+  }),
+  Object.freeze({
+    model: 'gpt-6-luna',
+    description: 'Fast and affordable model for easier tasks.',
+    defaultReasoningEffort: 'medium',
+    supportedReasoningEfforts: Object.freeze(['low', 'medium', 'high', 'xhigh', 'max']),
+    serviceTiers: Object.freeze(['priority']),
+    showInPicker: true,
+    multiAgentVersion: 'v2',
+  }),
+])
+
+/**
+ * Format available `spawn_agent` model overrides matching
+ * `codex-rs/core/src/tools/handlers/multi_agents_spec.rs:spawn_agent_models_description`
+ * (`rust-v0.177.4`).
+ *
+ * @param {Array<any>} [models]
+ * @param {{ multiAgentVersion?: string, exposeServiceTier?: boolean }} [opts]
+ */
+export function formatSpawnAgentModelsDescription(
+  models = DEFAULT_SPAWN_AGENT_MODELS_0177,
+  { multiAgentVersion = 'v2', exposeServiceTier = false } = {},
+) {
+  const visible = (Array.isArray(models) ? models : [])
+    .filter((m) => m && m.showInPicker !== false)
+    .filter((m) => !m.multiAgentVersion || m.multiAgentVersion === multiAgentVersion)
+    .slice(0, MAX_SPAWN_AGENT_MODEL_OVERRIDES)
+
+  if (visible.length === 0) {
+    return 'No picker-visible model overrides are currently loaded.'
+  }
+
+  const lines = visible.map((m) => {
+    const defaultEffort = m.defaultReasoningEffort ?? m.default_reasoning_effort ?? ''
+    const rawEfforts = m.supportedReasoningEfforts ?? m.supported_reasoning_efforts ?? []
+    const efforts = rawEfforts
+      .map((entry) => {
+        const raw = typeof entry === 'string' ? entry : String(entry?.effort ?? '')
+        const clipped = raw.slice(0, MAX_REASONING_EFFORT_CHARS_IN_SPAWN_AGENT_DESCRIPTION)
+        return clipped === defaultEffort ? clipped + ' (default)' : clipped
+      })
+      .filter((s) => s.length > 0)
+      .join(', ')
+    const reasoningSuffix = efforts.length === 0 ? '' : ' Reasoning efforts: ' + efforts + '.'
+
+    const rawTiers = exposeServiceTier ? (m.serviceTiers ?? m.service_tiers ?? []) : []
+    const tiers = rawTiers
+      .map((t) => (typeof t === 'string' ? t : String(t?.id ?? '')))
+      .filter((s) => s.length > 0)
+      .join(', ')
+    const tiersSuffix = tiers.length === 0 ? '' : ' Service tiers: ' + tiers + '.'
+
+    const slug = m.model ?? m.slug ?? ''
+    const desc = m.description ?? ''
+    return '- `' + slug + '`: ' + desc + reasoningSuffix + tiersSuffix
+  })
+
+  return (
+    'Available model overrides (optional; inherited parent model is preferred):\n' +
+    lines.join('\n')
+  )
+}
+
 function hasActiveWaitAgent(sessionId) {
   return (GLOBAL_ACTIVE_WAIT_AGENT_COUNT.get(String(sessionId)) ?? 0) > 0
 }
@@ -550,8 +696,106 @@ export async function registerRequestUserInputTools(ctx, options = {}) {
 }
 
 /**
- * Register Codex CLI `0.164.0` Multi-Agent V2 `collaboration` tools (`spawn_agent`,
- * `followup_task`, `send_message`, `wait_agent`, `interrupt_agent`, `list_agents`)
+ * Register Codex CLI `rust-v0.177.4` `send_message_to_user_async` tool
+ * (`codex-rs/core/src/tools/handlers/send_message_to_user_async.rs`).
+ */
+export async function registerSendMessageToUserAsyncTool(ctx, options = {}) {
+  const { defineTool } = await importDshPackage('@deepseek-ai/dsh-tools', ctx)
+  const registerTool = (def, predicate) => {
+    if (options.toolHost?.register) {
+      options.toolHost.register(def, predicate)
+    } else if (predicate) {
+      ctx.tools.register(def, { when: predicate })
+    } else {
+      ctx.tools.register(def)
+    }
+  }
+
+  registerTool(
+    defineTool({
+      name: 'send_message_to_user_async',
+      description:
+        "Send a concise message that needs the user's attention during ongoing work. The tool returns immediately without ending the turn or waiting for a reply; any reply arrives asynchronously as a new user message. Use this tool to report a critical blocker or a finding that may change the task's direction, or to answer a user question or status request received while work is still in progress. Use this tool when a message needs the user's immediate attention; use commentary for routine progress and intermediate context. Use clear formatting, such as bolding questions, to make requests easy to notice and answer.",
+      parameters: {
+        message: {
+          type: 'string',
+          required: true,
+          description: 'The concise question or update to send to the user.',
+        },
+      },
+      output: {
+        schema: {
+          type: 'object',
+          additionalProperties: false,
+          properties: {
+            accepted: { type: 'boolean', required: true },
+          },
+        },
+        render: () => [{ type: 'text', text: '{"accepted":true}' }],
+      },
+      isConcurrencySafe: () => true,
+      async execute(args) {
+        const message = typeof args.message === 'string' ? args.message.trim() : ''
+        if (message.length === 0) {
+          throw new Error('message must not be empty')
+        }
+        return { accepted: true }
+      },
+    }),
+    options.when,
+  )
+}
+
+/**
+ * Register Codex CLI `rust-v0.177.4` `list_agent_models` tool
+ * (`codex-rs/core/src/tools/handlers/list_agent_models.rs`).
+ */
+export async function registerListAgentModelsTool(ctx, options = {}) {
+  const { defineTool } = await importDshPackage('@deepseek-ai/dsh-tools', ctx)
+  const registerTool = (def, predicate) => {
+    if (options.toolHost?.register) {
+      options.toolHost.register(def, predicate)
+    } else if (predicate) {
+      ctx.tools.register(def, { when: predicate })
+    } else {
+      ctx.tools.register(def)
+    }
+  }
+
+  registerTool(
+    defineTool({
+      name: 'list_agent_models',
+      description:
+        'List currently available spawn_agent models, descriptions, supported reasoning efforts, defaults, and any selectable service tiers. No arguments.',
+      parameters: {},
+      output: {
+        schema: {
+          type: 'object',
+          additionalProperties: false,
+          properties: {
+            text: { type: 'string', required: true },
+          },
+        },
+        render: (_args, val) => [{ type: 'text', text: val.text }],
+      },
+      isConcurrencySafe: () => true,
+      execute() {
+        const models = options.availableModels ?? DEFAULT_SPAWN_AGENT_MODELS_0177
+        const listing = formatSpawnAgentModelsDescription(models, {
+          multiAgentVersion: options.multiAgentVersion ?? 'v2',
+          exposeServiceTier: options.exposeServiceTier === true,
+        })
+        return Promise.resolve({ text: listing })
+      },
+    }),
+    options.when,
+  )
+}
+
+/**
+ * Register Codex CLI `0.177.4` Multi-Agent V2 `collaboration` tools (`spawn_agent`,
+ * `followup_task`, `send_message`, `wait_agent`, `interrupt_agent`, `list_agents`,
+ * plus optional `list_agent_models` and V3 `stop_agent`)
  * bridged onto DSH's `ctx.subagents` (`fork` and `spawn` in-process providers).
  */
 export async function registerCollaborationTools(ctx, options = {}) {
@@ -1087,11 +1331,15 @@ function mountCollaborationTools(
     { global: true },
   )
 
-  const registerCollabTool = (def) => {
+  const registerCollabTool = (def, extraPredicate) => {
+    const combined =
+      options.when && extraPredicate
+        ? (stepCtx) => Boolean(options.when(stepCtx)) && Boolean(extraPredicate(stepCtx))
+        : (extraPredicate ?? options.when)
     if (options.toolHost?.register) {
-      options.toolHost.register(def, options.when)
-    } else if (options.when) {
-      ctx.tools.register(def, { when: options.when })
+      options.toolHost.register(def, combined)
+    } else if (combined) {
+      ctx.tools.register(def, { when: combined })
     } else {
       ctx.tools.register(def)
     }
@@ -1235,6 +1483,38 @@ function mountCollaborationTools(
       },
     }),
   )
+
+  // 2b. list_agent_models (rust-v0.177.4 ModelCatalogLookup)
+  if (options.enableListAgentModels === true || typeof options.whenListAgentModels === 'function') {
+    registerCollabTool(
+      defineTool({
+        name: 'list_agent_models',
+        description:
+          'List currently available spawn_agent models, descriptions, supported reasoning efforts, defaults, and any selectable service tiers. No arguments.',
+        parameters: {},
+        output: {
+          schema: {
+            type: 'object',
+            additionalProperties: false,
+            properties: {
+              text: { type: 'string', required: true },
+            },
+          },
+          render: (_args, val) => [{ type: 'text', text: val.text }],
+        },
+        isConcurrencySafe: () => true,
+        execute() {
+          const models = options.availableModels ?? DEFAULT_SPAWN_AGENT_MODELS_0177
+          const listing = formatSpawnAgentModelsDescription(models, {
+            multiAgentVersion: options.multiAgentVersion ?? 'v2',
+            exposeServiceTier: options.exposeServiceTier === true,
+          })
+          return Promise.resolve({ text: listing })
+        },
+      }),
+      options.enableListAgentModels === true ? undefined : options.whenListAgentModels,
+    )
+  }
 
   // 3. list_agents
   const listSpec = VERBATIM_COLLAB_SPECS.get('list_agents')
@@ -1415,13 +1695,42 @@ function mountCollaborationTools(
     }),
   )
 
-  // 5. spawn_agent (exact verbatim schema from `codex-rs` V2 `hide_spawn_agent_metadata = true`)
+  // 5. spawn_agent (exact verbatim schema from `codex-rs` V2 `rust-v0.177.4`)
   const spawnSpec = VERBATIM_COLLAB_SPECS.get('spawn_agent')
+  const spawnExtraParams = {
+    ...(options.exposeEnvironmentIds === true
+      ? {
+          environment_ids: {
+            type: 'array',
+            items: { type: 'string' },
+            description:
+              'Limit the child and its descendants to these ready, inheritable environment IDs. Omit to inherit as usual. An empty list grants no execution environments.',
+          },
+        }
+      : {}),
+    ...(options.exposeServiceTier === true
+      ? {
+          service_tier: {
+            type: 'string',
+            description:
+              'Service tier override for this agent. Use `default` or a tier supported by its model. Omit unless explicitly requested.',
+          },
+        }
+      : {}),
+  }
+  const spawnDescription =
+    options.hideModelCatalogInContext === true
+      ? spawnSpec.description.replace(
+          /\s*Pick model overrides from the latest <model_catalog> listing\./u,
+          '',
+        )
+      : spawnSpec.description
   registerCollabTool(
     defineTool({
       name: 'spawn_agent',
-      description: spawnSpec.description,
+      description: spawnDescription,
       parameters: {
+        ...spawnExtraParams,
         fork_turns: {
           type: 'string',
           description:
@@ -1524,6 +1833,16 @@ function mountCollaborationTools(
 
         const wantFork = forkMode !== 'none'
         const parentCfg = parent.session.requestHeader()?.config ?? parent.options ?? {}
+        const rawServiceTier =
+          typeof args.service_tier === 'string' ? args.service_tier.trim().toLowerCase() : ''
+        if (args.environment_ids !== undefined) {
+          if (
+            !Array.isArray(args.environment_ids) ||
+            args.environment_ids.some((id) => typeof id !== 'string' || id.trim().length === 0)
+          ) {
+            throw new Error('spawn_agent: `environment_ids` must be an array of non-empty strings')
+          }
+        }
         const effortMap = {
           none: 'off',
           minimal: 'low',
@@ -1533,6 +1852,7 @@ function mountCollaborationTools(
           xhigh: 'xhigh',
           max: 'max',
           ultra: 'ultra',
+          persistent: 'persistent',
         }
         let mappedRequestedEffort = rawEffort ? (effortMap[rawEffort] ?? rawEffort) : ''
         // If `codex-ultra-effort` host adapter wrapper is mounted, `"ultra"` is directly advertised
@@ -1570,6 +1890,12 @@ function mountCollaborationTools(
         }
         if (!wantFork && mappedRequestedEffort.length > 0) {
           childOptions.reasoningEffort = ReasoningEffortId(mappedRequestedEffort)
+        }
+        if (rawServiceTier.length > 0 && rawServiceTier !== 'default') {
+          childOptions.serviceTier = rawServiceTier
+        }
+        if (Array.isArray(args.environment_ids)) {
+          childOptions.environmentIds = args.environment_ids.map((id) => id.trim())
         }
 
         const taskEnvelope = formatEnvelope({
@@ -1629,12 +1955,10 @@ function mountCollaborationTools(
             provider: providerName,
             ...(reservedChildId !== undefined ? { childId: reservedChildId } : {}),
             label: rawSegment,
-            request: {
-              prompt: childPromptBlocks,
-              parent,
-              ...(Object.keys(childOptions).length > 0 ? { agentOptions: childOptions } : {}),
-              ...(maxDepth !== undefined ? { maxDepth } : {}),
-            },
+            parent,
+            prompt: childPromptBlocks,
+            ...(Object.keys(childOptions).length > 0 ? { agentOptions: childOptions } : {}),
+            ...(maxDepth !== undefined ? { maxDepth } : {}),
             signal: exec.signal,
             // Use `delivery: 'caller'` so `dsh-subagent` (`lib/index.js:1401,1471`) still persists
             // `subagent/descriptor` and `subagent/catalog` for local continuable `coldResume`, while
@@ -1835,4 +2159,141 @@ function mountCollaborationTools(
       },
     }),
   )
+
+  // 7. stop_agent (rust-v0.177.4 V3 / opt-in Handler::Stop with worker self-stop support)
+  if (options.multiAgentVersion === 'v3' || options.enableStopAgent === true) {
+    registerCollabTool(
+      defineTool({
+        name: 'stop_agent',
+        description:
+          "Stop a worker's current turn and release its slot. A message resumes the worker. If one is already queued, the worker can reclaim the slot immediately. Target your own path to finish after this batch unless new input is waiting or a send failed.",
+        parameters: {
+          target: {
+            type: 'string',
+            required: true,
+            description: 'Relative or canonical task name of the worker to stop.',
+          },
+        },
+        output: {
+          schema: {
+            type: 'object',
+            additionalProperties: false,
+            properties: {
+              text: { type: 'string', required: true },
+            },
+          },
+          render: (_args, value) => [{ type: 'text', text: value.text }],
+        },
+        async execute(args, exec) {
+          const caller = exec.agent
+          if (!caller) throw new Error('stop_agent requires a calling agent')
+          await ensureCollaborationTreeHydrated(caller, exec.signal)
+          const callerPath = pathOfAgent(caller)
+          const targetPath = resolveCanonicalTaskPath(callerPath, args.target)
+          if (targetPath === '/root') {
+            throw new Error('stop_agent: cannot stop `/root`')
+          }
+          const rec = GLOBAL_RECORD_BY_PATH.get(targetPath)
+          if (!rec) {
+            throw new Error(`stop_agent: unknown target agent "${targetPath}"`)
+          }
+          if (targetPath === callerPath) {
+            rec.status = 'completed'
+            return { text: '' }
+          }
+          ctx.subagents.interrupt(brandString(rec.sessionId), {
+            kind: 'ancestor',
+            agent: caller,
+          })
+          rec.status = 'interrupted'
+          return { text: '' }
+        },
+      }),
+    )
+  }
+}
+
+const CODEX_CLOSED_OBJECT_SCHEMA_TOOLS = new Set([
+  'apply_patch',
+  'exec_command',
+  'followup_task',
+  'interrupt_agent',
+  'list_agent_models',
+  'list_agents',
+  'request_user_input',
+  'request_user_input_async',
+  'send_message',
+  'send_message_to_user_async',
+  'sleep',
+  'spawn_agent',
+  'view_image',
+  'wait',
+  'wait_agent',
+  'write_stdin',
+])
+
+const CODEX_ENCRYPTED_MESSAGE_TOOLS = new Set([
+  'followup_task',
+  'send_message',
+  'spawn_agent',
+])
+
+/**
+ * Decorate assembled Codex tool JSON schemas with wire-level constraints that
+ * `@deepseek-ai/dsh-tools` author-time `defineTool` DSL disallows (`minItems: 1`,
+ * `encrypted: true`, and top-level `additionalProperties: false`) so `/v1/responses`
+ * schemas match native `codex-cli 0.177.4` 1:1.
+ *
+ * @param {Array<any>} tools
+ * @returns {Array<any>}
+ */
+export function decorateCodexWireToolSchemas(tools) {
+  if (!Array.isArray(tools) || tools.length === 0) return tools
+  return tools.map((tool) => {
+    if (!tool || typeof tool !== 'object' || !CODEX_CLOSED_OBJECT_SCHEMA_TOOLS.has(tool.name)) {
+      return tool
+    }
+    const params = tool.parameters
+    if (!params || typeof params !== 'object') return tool
+    const nextProps = params.properties && typeof params.properties === 'object'
+      ? { ...params.properties }
+      : {}
+    let changed = params.additionalProperties !== false
+
+    if (tool.name === 'request_user_input_async' && nextProps.questions && typeof nextProps.questions === 'object') {
+      const q = { ...nextProps.questions, minItems: 1 }
+      if (q.items && typeof q.items === 'object' && q.items.properties?.options) {
+        q.items = {
+          ...q.items,
+          properties: {
+            ...q.items.properties,
+            options: {
+              ...q.items.properties.options,
+              minItems: 1,
+            },
+          },
+        }
+      }
+      nextProps.questions = q
+      changed = true
+    }
+
+    if (CODEX_ENCRYPTED_MESSAGE_TOOLS.has(tool.name) && nextProps.message && typeof nextProps.message === 'object') {
+      nextProps.message = {
+        ...nextProps.message,
+        encrypted: true,
+      }
+      changed = true
+    }
+
+    if (!changed) return tool
+    return {
+      ...tool,
+      parameters: {
+        ...params,
+        properties: nextProps,
+        additionalProperties: false,
+      },
+    }
+  })
 }

@@ -16,6 +16,7 @@ from __future__ import annotations
 import asyncio
 import json
 import shlex
+import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any, override
@@ -143,6 +144,29 @@ def _iso_from_ms(ts: Any) -> str | None:
     return None
 
 
+
+
+def _task_slug_from_logs_dir(logs_dir: Path) -> str:
+    trial_dir_name = logs_dir.parent.name if logs_dir.parent else logs_dir.name
+    if "__" in trial_dir_name:
+        return trial_dir_name.split("__", 1)[0]
+    return trial_dir_name or "default"
+
+
+def _with_trial_prefix(base_url: str, task_slug: str) -> str:
+    parsed = urllib.parse.urlsplit(base_url)
+    path = parsed.path or ""
+    if path.startswith("/trial/"):
+        return base_url
+    safe_slug = urllib.parse.quote(task_slug, safe="._-")
+    if not path.startswith("/"):
+        path = "/" + path
+    new_path = f"/trial/{safe_slug}{path}"
+    return urllib.parse.urlunsplit(
+        (parsed.scheme, parsed.netloc, new_path, parsed.query, parsed.fragment)
+    )
+
+
 class _BaseDshHarborAgent(BaseInstalledAgent):
     SUPPORTS_ATIF: bool = True
     MODEL_CONNECTION = ModelConnectionSpec(default_provider="openai")
@@ -170,7 +194,7 @@ class _BaseDshHarborAgent(BaseInstalledAgent):
         return (
             "LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-} "
             "PATH=/opt/node/bin:$PATH "
-            "node /opt/dsh-runtime/node_modules/.bin/dsh --version"
+            "node /opt/dsh-runtime/node_modules/@deepseek-ai/dsh/lib/bin.js --version"
         )
 
     @override
@@ -212,7 +236,7 @@ class _BaseDshHarborAgent(BaseInstalledAgent):
         context: AgentContext,
     ) -> None:
         escaped_instruction = shlex.quote(instruction)
-        model_id = (self.model_name or "gpt-6-luna").split("/")[-1]
+        model_id = (self.model_name or "gpt-6.3-astra").split("/")[-1]
         access = self.model_connection
 
         remote_dsh_home = "/tmp/dsh-eval-home"
@@ -226,6 +250,14 @@ class _BaseDshHarborAgent(BaseInstalledAgent):
             "DSH_REASONING_EFFORT": self._reasoning_effort,
             "DSH_CODEX_TOOL_MODE": self._tool_mode,
             "OPENAI_API_KEY": access.api_key or self._get_env("OPENAI_API_KEY") or "sk-1234",
+            "DSH_TRIAL_BASE_URL": _with_trial_prefix(
+                (
+                    access.configured_base_url
+                    or self._get_env("OPENAI_BASE_URL")
+                    or "http://host.docker.internal:4141/v1"
+                ),
+                _task_slug_from_logs_dir(self.logs_dir),
+            ),
             "OPENAI_BASE_URL": (
                 access.configured_base_url
                 or self._get_env("OPENAI_BASE_URL")
@@ -246,7 +278,7 @@ class _BaseDshHarborAgent(BaseInstalledAgent):
                     "export PATH=/opt/node/bin:$PATH; "
                     f"mkdir -p {shlex.quote(agent_dir)} {shlex.quote(remote_dsh_home)}; "
                     f"printf %s {escaped_instruction} > /tmp/dsh-instruction.txt; "
-                    "node /opt/dsh-runtime/node_modules/.bin/dsh "
+                    "node /opt/dsh-runtime/node_modules/@deepseek-ai/dsh/lib/bin.js "
                     "--profile headless "
                     f"--patch {shlex.quote(self._patch_path)} "
                     f"--patch {shlex.quote(self._PROXY_PATCH_PATH)} "
@@ -265,6 +297,21 @@ class _BaseDshHarborAgent(BaseInstalledAgent):
                         command=(
                             "export LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-}; "
                             "export PATH=/opt/node/bin:$PATH; "
+                            "_dsh_pat='@deepseek-ai/[d]sh/lib/bin\\.js'; "
+                            "for _p in $(pgrep -f \"$_dsh_pat\" 2>/dev/null || true); do "
+                            "  [ \"$_p\" = \"$$\" ] || kill -TERM \"$_p\" 2>/dev/null || true; "
+                            "done; "
+                            "for _i in 1 2 3 4 5 6 7 8 9 10; do "
+                            "  _alive=0; "
+                            "  for _p in $(pgrep -f \"$_dsh_pat\" 2>/dev/null || true); do "
+                            "    [ \"$_p\" = \"$$\" ] || { _alive=1; break; }; "
+                            "  done; "
+                            "  [ \"$_alive\" = 0 ] && break; "
+                            "  sleep 0.2; "
+                            "done; "
+                            "for _p in $(pgrep -f \"$_dsh_pat\" 2>/dev/null || true); do "
+                            "  [ \"$_p\" = \"$$\" ] || kill -KILL \"$_p\" 2>/dev/null || true; "
+                            "done; "
                             f"mkdir -p {shlex.quote(agent_dir)}; "
                             f"node -e {export_script_quoted}; "
                             f"rm -rf {shlex.quote(remote_dsh_home)}"
@@ -588,7 +635,20 @@ class DshCodexAgent(_BaseDshHarborAgent):
 
 
 class CodexReferenceAgent(_HarborCodexAgent):
-    """Reference: Official OpenAI Codex CLI 0.164.0 with timeout-safe session recovery."""
+    """Reference: Official OpenAI Codex CLI 0.177.4 with per-trial wire capture and timeout-safe session recovery."""
+
+    @override
+    def _build_effective_config(self) -> dict[str, Any]:
+        cfg = super()._build_effective_config()
+        provider = cfg.get("model_provider")
+        providers = cfg.get("model_providers")
+        if isinstance(provider, str) and isinstance(providers, dict):
+            entry = providers.get(provider)
+            if isinstance(entry, dict) and isinstance(entry.get("base_url"), str):
+                entry["base_url"] = _with_trial_prefix(
+                    entry["base_url"], _task_slug_from_logs_dir(self.logs_dir)
+                )
+        return cfg
 
     @override
     async def run(

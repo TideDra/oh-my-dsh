@@ -1,5 +1,39 @@
 import { importDshPackage } from './dsh-deps.js'
 
+/**
+ * Return `[sourcePath, destinationPath | null]` for a parsed patch hunk/operation,
+ * matching `Hunk::paths(&self) -> (&Path, Option<&Path>)` in
+ * `codex-rs/apply-patch/src/parser.rs` (`rust-v0.177.4`).
+ *
+ * - `add` / `delete` -> `[path, null]`
+ * - `update` (with optional `moveTo` / `move_path`) -> `[path, destination ?? null]`
+ *
+ * @param {{ kind?: string, path: string, moveTo?: string, move_path?: string, destination?: string }} hunk
+ * @returns {[string, string | null]}
+ */
+export function hunkPaths(hunk) {
+  if (!hunk || typeof hunk.path !== 'string') {
+    throw new TypeError('hunkPaths expects a hunk with a string `path`')
+  }
+  if (hunk.kind === 'update' || hunk.kind === 'UpdateFile' || hunk.kind === 'move') {
+    const dest = hunk.moveTo ?? hunk.move_path ?? hunk.destination ?? null
+    return [hunk.path, typeof dest === 'string' && dest.length > 0 ? dest : null]
+  }
+  return [hunk.path, null]
+}
+
+/**
+ * Return the primary affected path for a hunk (move destination when renamed, otherwise source),
+ * matching `Hunk::path(&self)` in `codex-rs/apply-patch/src/parser.rs` (`rust-v0.177.4`).
+ *
+ * @param {{ kind?: string, path: string, moveTo?: string, move_path?: string, destination?: string }} hunk
+ * @returns {string}
+ */
+export function hunkDestinationPath(hunk) {
+  const [source, destination] = hunkPaths(hunk)
+  return destination ?? source
+}
+
 const MODE_RANK = {
   'read-only': 0,
   'workspace-write': 1,
@@ -352,19 +386,20 @@ export async function registerApplyPatchTool(ctx, regOptions = {}) {
     }
     const result = { operations: [], refusals: [] }
     for (const [index, operation] of parsed.entries()) {
-      const moveTo = operation.kind === 'update' ? operation.moveTo : undefined
+      const [sourcePath, destinationPath] = hunkPaths(operation)
+      const moveTo = destinationPath ?? undefined
       const record = {
         index,
         kind: moveTo === undefined ? operation.kind : 'move',
-        path: operation.path,
+        path: sourcePath,
         patchLine: operation.lineNumber,
         ...(moveTo === undefined ? {} : { destination: moveTo }),
       }
-      let failurePath = operation.path
+      let failurePath = sourcePath
       try {
-        const target = await resolveTarget(operation.path)
+        const target = await resolveTarget(sourcePath)
         record.path = target.displayPath
-        const base = { target, rawPath: operation.path, record }
+        const base = { target, rawPath: sourcePath, record }
         switch (operation.kind) {
           case 'add':
             result.operations.push({ ...base, kind: 'add', content: operation.content })
@@ -373,11 +408,11 @@ export async function registerApplyPatchTool(ctx, regOptions = {}) {
             result.operations.push({ ...base, kind: 'delete' })
             break
           case 'update':
-            if (operation.moveTo === undefined) {
+            if (moveTo === undefined) {
               result.operations.push({ ...base, kind: 'update', hunks: operation.hunks })
             } else {
-              failurePath = operation.moveTo
-              const destination = await resolveTarget(operation.moveTo)
+              failurePath = moveTo
+              const destination = await resolveTarget(moveTo)
               record.destination = destination.displayPath
               result.operations.push({
                 ...base,
@@ -730,9 +765,10 @@ export async function registerApplyPatchTool(ctx, regOptions = {}) {
       }
     })
     const paths = new Set(
-      operations.flatMap((op) =>
-        op.kind === 'update' && op.moveTo !== undefined ? [op.path, op.moveTo] : [op.path],
-      ),
+      operations.flatMap((op) => {
+        const [source, destination] = hunkPaths(op)
+        return destination !== null ? [source, destination] : [source]
+      }),
     )
     return {
       card: 'diff',

@@ -5,6 +5,7 @@ import { importDshPackage } from './dsh-deps.js'
 import { DEFAULT_MAX_OUTPUT_TOKENS, truncateMiddleByTokens } from './truncation.js'
 import { VERBATIM_CODEX_ADDITIONAL_TOOLS } from './prompts.js'
 import { killUnifiedExecSession } from './unified-exec.js'
+import { registerWireImagePayload } from './view-image.js'
 
 const DEFAULT_EXEC_CELL_YIELD_MS = 30_000
 const DEFAULT_WAIT_CELL_YIELD_MS = 10_000
@@ -61,30 +62,676 @@ const { execDescription: VERBATIM_EXEC_DESCRIPTION, waitDescription: VERBATIM_WA
  * Verbatim `ALL_TOOLS` metadata inside the `exec` JavaScript sandbox, matching
  * `codex-rs/code-mode` nested tool metadata.
  */
-const VERBATIM_ALL_TOOLS = Object.freeze([
+export const ToolCatalogFormat = Object.freeze({
+  Legacy: 'legacy',
+  Structured: 'structured',
+})
+
+export const MAX_MIXED_MODE_DECLARATION_BYTES = 64_000
+export const OMITTED_EXEC_TOOLS_GUIDANCE =
+  'Check `ALL_TOOLS` for the signatures and instructions of exec-only tools omitted here.'
+export const DEFERRED_NESTED_TOOLS_GUIDANCE = [
+  'Some deferred nested tools may be omitted from this description. They are still available on the global `tools` object and listed in `ALL_TOOLS`.',
+  'To find one, filter `ALL_TOOLS` by `name` and `description`.',
+  '',
+  'Tool availability can change between calls.',
+].join('\n')
+export const TOOL_SEARCH_GUIDANCE =
+  'Use `await tools.tool_search({query: "...", limit: 8})` for BM25-ranked discovery of deferred tools (up to `limit` matches; 8 by default). It returns `{tools: [{name, description}]}` with callable names and full TypeScript declarations. Print results with `text()` and inspect unfamiliar declarations before calling `tools[result.name](arguments)` in a later execution.'
+const LEGACY_IMAGE_HELPER_DESCRIPTION =
+  '`image(imageUrlOrItem: string | { image_url: string; detail?: "auto" | "low" | "high" | "original" | null } | ImageContent, detail?: "auto" | "low" | "high" | "original" | null)`: Appends an image item. `image_url` should be a base64-encoded `data:` URL. To forward an MCP tool image, pass an individual `ImageContent` block from `result.content`, for example `image(result.content[0])`. MCP image blocks may request detail with `_meta: { "codex/imageDetail": "original" }`. When provided, the second `detail` argument overrides any detail embedded in the first argument.'
+const UNIFIED_IMAGE_HELPER_DESCRIPTION =
+  '`image(imageUrlOrItem: string | { image_url: string } | ImageContent)`: Appends an image item. `image_url` should be a base64-encoded `data:` URL. To forward an MCP tool image, pass an individual `ImageContent` block from `result.content`, for example `image(result.content[0])`.'
+const EXEC_DESCRIPTION_INTRO = [
+  'Run JavaScript code to orchestrate/compose tool calls',
+  '- Evaluates the provided JavaScript code in a fresh V8 isolate as an async module.',
+  '- All nested tools are available on the global `tools` object, for example `await tools.exec_command(...)`. Tool names are exposed as normalized JavaScript identifiers, for example `await tools.mcp__ologs__get_profile(...)`.',
+].join('\n')
+export const LEGACY_NESTED_TOOL_TYPES = `- Nested tool methods take either a string or an object as their input argument.
+- Nested tools return either an object or a string, based on the description.`
+export const SIGNATURE_NESTED_TOOL_TYPES =
+  '- Nested tools take a string or an object. Each tool’s signature shows its argument and return types.'
+const EXEC_DESCRIPTION_BODY_TEMPLATE = [
+  '- Runs raw JavaScript -- no Node, no file system, no network access, no console.',
+  '- Accepts raw JavaScript source text, not JSON, quoted strings, or markdown code fences.',
+  '- You may optionally start the tool input with a first-line pragma like `// @exec: {"yield_time_ms": 10000, "max_output_tokens": 1000}`.',
+  '- `yield_time_ms` asks `exec` to yield early if the script is still running. Defaults to {{ default_exec_yield_time_ms }} ms.',
+  '- `max_output_tokens` sets the token budget for direct `exec` results. Defaults to 10000 tokens.',
+  "- When the JS code is fully evaluated, the isolate's lifetime ends and unawaited promises are silently discarded.",
+].join('\n')
+const EXEC_HELPERS_TEMPLATE = [
+  '- Global helpers:',
+  '- `exit()`: Immediately ends the current script successfully (like an early return from the top level).',
+  '- `text(value: string | number | boolean | undefined | null)`: Appends a text item. Non-string values are stringified with `JSON.stringify(...)` when possible.',
+  '- {{ image_helper }}',
+  '- `audio(audioUrlOrItem: string | { audio_url: string } | AudioContent)`: Appends an audio item. `audio_url` should be a base64-encoded `data:` URL. To forward an MCP tool audio block, pass an individual `AudioContent` block from `result.content`, for example `audio(result.content[0])`.',
+  '- `generatedImage(result: { image_url: string; output_hint?: string })`: Appends an image-generation result and its optional output hint. HTTP(S) URLs are not supported.',
+  '- `store(key: string, value: any)`: stores a serializable value under a string key for later `exec` calls in the same session.',
+  '- `load(key: string)`: returns the stored value for a string key, or `undefined` if it is missing.',
+  '- `notify(value: string | number | boolean | undefined | null)`: immediately injects an extra `custom_tool_call_output` for the current `exec` call. Values are stringified like `text(...)`.',
+  '- `setTimeout(callback: () => void, delayMs?: number)`: schedules a callback to run later and returns a timeout id. Pending timeouts do not keep `exec` alive by themselves; await an explicit promise if you need to wait for one.',
+  '- `clearTimeout(timeoutId?: number)`: cancels a timeout created by `setTimeout`.',
+].join('\n')
+export const LEGACY_ALL_TOOLS =
+  '- `ALL_TOOLS`: metadata for the enabled nested tools as `{ name, description }` entries.'
+export const SIGNATURE_ALL_TOOLS =
+  '- `ALL_TOOLS`: metadata for the enabled nested tools as `{ name, description, signature }` entries.'
+const EXEC_YIELD_CONTROL_GUIDANCE =
+  '- `yield_control()`: yields the accumulated output to the model immediately while the script keeps running.'
+const MCP_TYPESCRIPT_PREAMBLE = `type Role = "user" | "assistant";
+type MetaObject = Record<string, unknown>;
+type Annotations = {
+  audience?: Role[];
+  priority?: number;
+  lastModified?: string;
+};
+type Icon = {
+  src: string;
+  mimeType?: string;
+  sizes?: string[];
+  theme?: "light" | "dark";
+};
+type TextResourceContents = {
+  uri: string;
+  mimeType?: string;
+  _meta?: MetaObject;
+  text: string;
+};
+type BlobResourceContents = {
+  uri: string;
+  mimeType?: string;
+  _meta?: MetaObject;
+  blob: string;
+};
+type TextContent = {
+  type: "text";
+  text: string;
+  annotations?: Annotations;
+  _meta?: MetaObject;
+};
+type ImageContent = {
+  type: "image";
+  data: string;
+  mimeType: string;
+  annotations?: Annotations;
+  _meta?: MetaObject;
+};
+type AudioContent = {
+  type: "audio";
+  data: string;
+  mimeType: string;
+  annotations?: Annotations;
+  _meta?: MetaObject;
+};
+type ResourceLink = {
+  icons?: Icon[];
+  name: string;
+  title?: string;
+  uri: string;
+  description?: string;
+  mimeType?: string;
+  annotations?: Annotations;
+  size?: number;
+  _meta?: MetaObject;
+  type: "resource_link";
+};
+type EmbeddedResource = {
+  type: "resource";
+  resource: TextResourceContents | BlobResourceContents;
+  annotations?: Annotations;
+  _meta?: MetaObject;
+};
+type ContentBlock =
+  | TextContent
+  | ImageContent
+  | AudioContent
+  | ResourceLink
+  | EmbeddedResource;
+type CallToolResult<TStructured = { [key: string]: unknown }> = {
+  _meta?: MetaObject;
+  content: ContentBlock[];
+  isError?: boolean;
+  structuredContent?: TStructured;
+  [key: string]: unknown;
+};`
+
+/**
+ * Normalize a tool key into a valid JavaScript identifier matching
+ * `codex-rs/code-mode-protocol/src/description.rs:normalize_code_mode_identifier`.
+ *
+ * @param {string} toolKey
+ */
+export function normalizeCodeModeIdentifier(toolKey) {
+  let identifier = ''
+  for (let i = 0; i < toolKey.length; i++) {
+    const ch = toolKey[i]
+    const isValid = i === 0 ? /^[A-Za-z_$]$/u.test(ch) : /^[A-Za-z0-9_$]$/u.test(ch)
+    identifier += isValid ? ch : '_'
+  }
+  return identifier.length === 0 ? '_' : identifier
+}
+
+function extractHelperSignature(helper) {
+  if (!helper.startsWith('`')) return null
+  const idx = helper.indexOf('`:')
+  if (idx === -1) return null
+  return helper.slice(1, idx)
+}
+
+function renderToolHeading(globalName, rawName) {
+  return globalName === rawName
+    ? '### `' + globalName + '`'
+    : '### `' + globalName + '` (`' + rawName + '`)'
+}
+
+export function renderCodeModeSignature(definition) {
+  if (typeof definition.signature === 'string' && definition.signature.length > 0) {
+    return definition.signature
+  }
+  const globalName = normalizeCodeModeIdentifier(definition.name)
+  const inputName = definition.kind === 'freeform' ? 'input' : 'args'
+  const inputType =
+    definition.kind === 'freeform'
+      ? 'string'
+      : typeof definition.inputType === 'string'
+        ? definition.inputType
+        : 'unknown'
+  const outputType = typeof definition.outputType === 'string' ? definition.outputType : 'unknown'
+  return globalName + '(' + inputName + ': ' + inputType + '): Promise<' + outputType + '>;'
+}
+
+function renderDescriptionWithSignature(description, signature) {
+  return (
+    description +
+    '\n\nexec tool declaration:\n```ts\ndeclare const tools: { ' +
+    signature +
+    ' };\n```'
+  )
+}
+
+/**
+ * Build the `exec` tool description and stable `ExecDefinitions` matching
+ * `codex-rs/code-mode-protocol/src/description.rs:build_exec_tool_description_and_definitions`
+ * (`rust-v0.177.4`).
+ */
+export function buildExecToolDescriptionAndDefinitions({
+  enabledTools = [],
+  deferredTools = [],
+  namespaceDescriptions = {},
+  defaultExecYieldTimeMs = DEFAULT_EXEC_CELL_YIELD_MS,
+  codeModeOnly = true,
+  imageDetailVisibility = 'visible',
+  deferredToolDiscovery = 'catalog',
+  incrementalExecEnabled = false,
+  catalogFormat = ToolCatalogFormat.Legacy,
+  messages = null,
+} = {}) {
+  void deferredTools
+  const sections = []
+  const imageHelper =
+    imageDetailVisibility === 'hidden'
+      ? UNIFIED_IMAGE_HELPER_DESCRIPTION
+      : LEGACY_IMAGE_HELPER_DESCRIPTION
+  const [nestedToolTypes, allTools] =
+    catalogFormat === ToolCatalogFormat.Structured
+      ? [SIGNATURE_NESTED_TOOL_TYPES, SIGNATURE_ALL_TOOLS]
+      : [LEGACY_NESTED_TOOL_TYPES, LEGACY_ALL_TOOLS]
+  const yieldTime = String(defaultExecYieldTimeMs)
+  const render = (template) =>
+    template
+      .replaceAll('{{ default_exec_yield_time_ms }}', yieldTime)
+      .replaceAll('{{ image_helper }}', imageHelper)
+
+  const definitions = {
+    entries: [],
+    helperSignatures: '',
+  }
+
+  const descriptionOverride = messages?.exec?.description
+  if (typeof descriptionOverride === 'string') {
+    const rendered = render(descriptionOverride)
+    if (rendered.length > 0) sections.push(rendered)
+    if (catalogFormat === ToolCatalogFormat.Structured) {
+      sections.push(allTools)
+    }
+    if (incrementalExecEnabled && descriptionOverride.includes('{{ image_helper }}')) {
+      definitions.helperSignatures = extractHelperSignature(imageHelper) ?? ''
+    }
+  } else {
+    const body = render(EXEC_DESCRIPTION_BODY_TEMPLATE)
+    sections.push(EXEC_DESCRIPTION_INTRO + '\n' + nestedToolTypes + '\n' + body)
+    const helpers = render(EXEC_HELPERS_TEMPLATE) + '\n' + allTools + '\n' + EXEC_YIELD_CONTROL_GUIDANCE
+    if (incrementalExecEnabled) {
+      definitions.helperSignatures = helpers
+        .split('\n')
+        .map((line) => (line.startsWith('- ') ? extractHelperSignature(line.slice(2)) : null))
+        .filter((sig) => sig !== null)
+        .join('\n')
+    }
+    sections.push(helpers)
+  }
+
+  if (incrementalExecEnabled && catalogFormat === ToolCatalogFormat.Structured) {
+    if (definitions.helperSignatures.length > 0) {
+      definitions.helperSignatures += '\n'
+    }
+    definitions.helperSignatures += 'ALL_TOOLS:signature'
+  }
+
+  const defaultGuidance =
+    deferredToolDiscovery === 'ranked_search' && !codeModeOnly
+      ? DEFERRED_NESTED_TOOLS_GUIDANCE + '\n\n' + TOOL_SEARCH_GUIDANCE
+      : DEFERRED_NESTED_TOOLS_GUIDANCE
+  const guidance =
+    typeof messages?.deferredNestedToolsGuidance === 'string'
+      ? messages.deferredNestedToolsGuidance
+      : defaultGuidance
+  if (guidance.length > 0) {
+    sections.push(guidance)
+  }
+
+  if (!codeModeOnly && enabledTools.length === 0) {
+    return { description: sections.join('\n\n'), definitions }
+  }
+
+  const preamble =
+    typeof messages?.mcpTypescriptPreamble === 'string'
+      ? messages.mcpTypescriptPreamble
+      : MCP_TYPESCRIPT_PREAMBLE
+  const sharedTypes =
+    preamble.length > 0 ? 'Shared MCP Types:\n```ts\n' + preamble + '\n```' : null
+
+  const nsMap =
+    namespaceDescriptions instanceof Map
+      ? namespaceDescriptions
+      : new Map(Object.entries(namespaceDescriptions ?? {}))
+
+  let remainingBytes = Math.max(
+    0,
+    MAX_MIXED_MODE_DECLARATION_BYTES -
+      (Buffer.byteLength(OMITTED_EXEC_TOOLS_GUIDANCE, 'utf8') + 2) -
+      (sharedTypes ? Buffer.byteLength(sharedTypes, 'utf8') + 2 : 0),
+  )
+  let omittedTools = false
+  const nestedToolSections = []
+
+  if (enabledTools.length > 0) {
+    let currentNamespace = null
+    const seenNamespaces = new Set()
+
+    for (const tool of enabledTools) {
+      const rawName = tool.name
+      const signature = renderCodeModeSignature(tool)
+      const nestedDesc = renderDescriptionWithSignature(tool.description ?? '', signature).trim()
+      const nsKey = tool.namespace ?? tool.toolName?.namespace ?? null
+      const nsDescObj = nsKey ? nsMap.get(nsKey) : undefined
+      const nextNamespace = nsDescObj?.name ?? null
+
+      let header = null
+      if (nsDescObj) {
+        const nsText = String(nsDescObj.description ?? '').trim()
+        if (nsText.length > 0) {
+          const newEntry = incrementalExecEnabled && !seenNamespaces.has(nsDescObj.name)
+          if (newEntry) seenNamespaces.add(nsDescObj.name)
+          const newGroup = nextNamespace !== currentNamespace
+          if (newEntry || newGroup) {
+            const desc = '## ' + nsDescObj.name + '\n' + nsText
+            if (newEntry) {
+              definitions.entries.push({
+                key: 'Namespace instructions: ' + nsDescObj.name,
+                description: desc,
+              })
+            }
+            if (newGroup) {
+              header = desc
+            }
+          }
+        }
+      }
+
+      const globalName = normalizeCodeModeIdentifier(rawName)
+      const heading = renderToolHeading(globalName, rawName)
+      const renderedEntry = nestedDesc.length === 0 ? heading : heading + '\n' + nestedDesc
+
+      if (!codeModeOnly) {
+        const bytes =
+          (header ? Buffer.byteLength(header, 'utf8') + 2 : 0) +
+          Buffer.byteLength(renderedEntry, 'utf8') +
+          2
+        if (bytes > remainingBytes) {
+          omittedTools = true
+          continue
+        }
+        remainingBytes -= bytes
+      }
+
+      currentNamespace = nextNamespace
+      if (header !== null) nestedToolSections.push(header)
+      if (incrementalExecEnabled) {
+        definitions.entries.push({
+          key: 'Tool: tools.' + globalName,
+          description: renderedEntry,
+        })
+      }
+      nestedToolSections.push(renderedEntry)
+    }
+  }
+
+  if (omittedTools) {
+    sections.push(OMITTED_EXEC_TOOLS_GUIDANCE)
+  }
+  if (codeModeOnly || nestedToolSections.length > 0) {
+    if (sharedTypes !== null) sections.push(sharedTypes)
+    sections.push(...nestedToolSections)
+  }
+
+  return {
+    description: sections.join('\n\n'),
+    definitions,
+  }
+}
+
+/**
+ * Default nested tool definitions for Codex CLI `rust-v0.177.4` CodeMode.
+ */
+const VIEW_IMAGE_UNIFIED_SIGNATURE = `view_image(args: {
+  // Local filesystem path to an image file.
+  path: string;
+}): Promise<{
+  // Data URL for the loaded image.
+  image_url: string;
+}>;`
+
+const VIEW_IMAGE_LEGACY_SIGNATURE =
+  'view_image(args: { path: string; detail?: "high" | "original" }): Promise<{ detail: "high" | "original"; image_url: string }>;'
+
+const BASE_CODE_MODE_TOOLS = Object.freeze([
   Object.freeze({
     name: 'apply_patch',
+    kind: 'freeform',
     description:
       'The `apply_patch` tool can be used to edit files. This is a FREEFORM tool, so do not wrap the patch in JSON.',
-  }),
-  Object.freeze({
-    name: 'clock__curr_time',
-    description: 'Return the current time in UTC.',
+    signature: 'apply_patch(input: string): Promise<unknown>;',
   }),
   Object.freeze({
     name: 'exec_command',
+    kind: 'function',
     description: 'Runs a command in a PTY, returning output or a session ID for ongoing interaction.',
+    signature: `exec_command(args: {
+  // Shell command to execute.
+  cmd: string;
+  // User-facing approval question for \`require_escalated\`; omit otherwise.
+  justification?: string;
+  // Request login-shell startup. Omit to inherit.
+  login?: boolean;
+  // Output token budget. Defaults to 10000 tokens; larger requests may be capped by policy.
+  max_output_tokens?: number;
+  // Reusable approval prefix for \`cmd\`, only with \`sandbox_permissions: "require_escalated"\`; for example ["git", "pull"].
+  prefix_rule?: Array<string>;
+  // Per-command sandbox override. Defaults to \`use_default\`; use \`require_escalated\` for unsandboxed execution.
+  sandbox_permissions?: "use_default" | "require_escalated";
+  // Shell binary to launch. Defaults to the user's default shell.
+  shell?: string;
+  // True allocates a PTY for the command; false or omitted uses plain pipes.
+  tty?: boolean;
+  // Working directory for the command. Defaults to the turn cwd.
+  workdir?: string;
+  // Wait before yielding output. Defaults to 10000 ms; effective range is 250-30000 ms.
+  yield_time_ms?: number;
+}): Promise<{
+  // Chunk identifier included when the response reports one.
+  chunk_id?: string;
+  // Process exit code when the command finished during this call.
+  exit_code?: number;
+  // Approximate token count before output truncation.
+  original_token_count?: number;
+  // Command output text, possibly truncated.
+  output: string;
+  // Session identifier to pass to write_stdin when the process is still running.
+  session_id?: number;
+  // Elapsed wall time spent waiting for output in seconds.
+  wall_time_seconds: number;
+}>;`,
   }),
   Object.freeze({
     name: 'view_image',
+    kind: 'function',
     description:
       'View a local image file from the filesystem when visual inspection is needed. Use this for images already available on disk.',
+    signature: VIEW_IMAGE_UNIFIED_SIGNATURE,
   }),
   Object.freeze({
     name: 'write_stdin',
+    kind: 'function',
     description: 'Writes characters to an existing unified exec session and returns recent output.',
+    signature: `write_stdin(args: {
+  // Bytes to write to stdin. Defaults to empty, which polls without writing.
+  chars?: string;
+  // Output token budget. Defaults to 10000 tokens; larger requests may be capped by policy.
+  max_output_tokens?: number;
+  // Identifier of the running unified exec session.
+  session_id: number;
+  // Wait before yielding output. Non-empty writes default to 250 ms and cap at 30000 ms; empty polls wait 5000-300000 ms by default.
+  yield_time_ms?: number;
+}): Promise<{
+  // Chunk identifier included when the response reports one.
+  chunk_id?: string;
+  // Process exit code when the command finished during this call.
+  exit_code?: number;
+  // Approximate token count before output truncation.
+  original_token_count?: number;
+  // Command output text, possibly truncated.
+  output: string;
+  // Session identifier to pass to write_stdin when the process is still running.
+  session_id?: number;
+  // Elapsed wall time spent waiting for output in seconds.
+  wall_time_seconds: number;
+}>;`,
+  }),
+  Object.freeze({
+    name: 'clock__curr_time',
+    namespace: 'clock',
+    kind: 'function',
+    description: 'Return the current time in UTC.',
+    signature: `clock__curr_time(args: {}): Promise<{
+  // Current UTC time formatted as YYYY-MM-DD HH:MM:SS UTC.
+  current_time: string;
+}>;`,
   }),
 ])
+
+function buildSpawnAgentSignature({ exposeServiceTier = false, exposeEnvironmentIds = false } = {}) {
+  const fields = [
+    'task_name: string',
+    'message: string',
+    'fork_turns?: string',
+    'model?: string',
+    'reasoning_effort?: string',
+  ]
+  if (exposeServiceTier) fields.push('service_tier?: string')
+  if (exposeEnvironmentIds) fields.push('environment_ids?: string[]')
+  return 'spawn_agent(args: { ' + fields.join('; ') + ' }): Promise<{ task_name: string }>;'
+}
+
+const MULTI_AGENT_V2_CODE_MODE_TOOLS = Object.freeze([
+  Object.freeze({
+    name: 'followup_task',
+    kind: 'function',
+    description:
+      'Send a follow-up task to an existing non-root target agent and trigger a turn if it is idle. If the target is already running, deliver the task promptly at message boundaries while sampling, or after the pending tool call completes.',
+    signature: 'followup_task(args: { target: string; message: string }): Promise<{ submission_id: string }>;',
+  }),
+  Object.freeze({
+    name: 'interrupt_agent',
+    kind: 'function',
+    description:
+      "Interrupt an agent's current turn, if any, and return its previous status. The agent remains available for messages and follow-up tasks.",
+    signature: 'interrupt_agent(args: { target: string }): Promise<{ previous_status: string }>;',
+  }),
+  Object.freeze({
+    name: 'list_agents',
+    kind: 'function',
+    description:
+      'List live agents in the current root thread tree. Optionally filter by task-path prefix.',
+    signature:
+      'list_agents(args?: { path_prefix?: string }): Promise<{ agents: Array<{ agent_name: string; agent_status: string; last_task_message: string | null }> }>;',
+  }),
+  Object.freeze({
+    name: 'send_message',
+    kind: 'function',
+    description:
+      'Send a message to an existing agent. The message will be delivered promptly. Does not trigger a new turn.',
+    signature: 'send_message(args: { target: string; message: string }): Promise<{ submission_id: string }>;',
+  }),
+  Object.freeze({
+    name: 'spawn_agent',
+    kind: 'function',
+    description: 'Spawn a sub-agent for a well-scoped task.',
+    signature: buildSpawnAgentSignature({ exposeServiceTier: false, exposeEnvironmentIds: false }),
+  }),
+  Object.freeze({
+    name: 'wait_agent',
+    kind: 'function',
+    description:
+      'Wait for a mailbox update from any live agent, including queued messages and final-status notifications.',
+    signature: 'wait_agent(args?: { timeout_ms?: number }): Promise<{ message: string; timed_out: boolean }>;',
+  }),
+])
+
+const LIST_AGENT_MODELS_CODE_MODE_TOOL = Object.freeze({
+  name: 'list_agent_models',
+  kind: 'function',
+  description:
+    'List currently available spawn_agent models, descriptions, supported reasoning efforts, defaults, and any selectable service tiers. No arguments.',
+  signature: 'list_agent_models(args?: {}): Promise<string>;',
+})
+
+const STOP_AGENT_CODE_MODE_TOOL = Object.freeze({
+  name: 'stop_agent',
+  kind: 'function',
+  description:
+    "Stop a worker's current turn and release its slot. A message resumes the worker. If one is already queued, the worker can reclaim the slot immediately. Target your own path to finish after this batch unless new input is waiting or a send failed.",
+  signature: 'stop_agent(args: { target: string }): Promise<string>;',
+})
+
+const COLLAB_TOOL_NAMES = Object.freeze([
+  'followup_task',
+  'interrupt_agent',
+  'list_agent_models',
+  'list_agents',
+  'send_message',
+  'spawn_agent',
+  'stop_agent',
+  'wait_agent',
+])
+
+const COLLAB_TOOL_DEFAULTS_BY_NAME = new Map([
+  ...MULTI_AGENT_V2_CODE_MODE_TOOLS.map((t) => [t.name, t]),
+  [LIST_AGENT_MODELS_CODE_MODE_TOOL.name, LIST_AGENT_MODELS_CODE_MODE_TOOL],
+  [STOP_AGENT_CODE_MODE_TOOL.name, STOP_AGENT_CODE_MODE_TOOL],
+])
+
+/**
+ * Derive the exact CodeMode TypeScript signature for a registered collaboration tool
+ * from its live parameter schema so gated parameters (`service_tier`, `environment_ids`)
+ * are NEVER advertised unless actually enabled on the registered tool.
+ *
+ * @param {string} toolName
+ * @param {any} [toolDef]
+ */
+export function deriveCollabToolSignature(toolName, toolDef) {
+  if (toolName === 'spawn_agent') {
+    const props = toolDef?.parameters?.properties ?? {}
+    return buildSpawnAgentSignature({
+      exposeServiceTier: Object.hasOwn(props, 'service_tier'),
+      exposeEnvironmentIds: Object.hasOwn(props, 'environment_ids'),
+    })
+  }
+  const preset = COLLAB_TOOL_DEFAULTS_BY_NAME.get(toolName)
+  if (preset) return preset.signature
+  return normalizeCodeModeIdentifier(toolName) + '(args?: Record<string, unknown>): Promise<unknown>;'
+}
+
+/**
+ * Models in Codex CLI `rust-v0.177.4` `models.json` whose `experimental_supported_tools`
+ * includes `"multi_agent_v2_in_code_mode"`.
+ *
+ * @param {string | undefined} modelId
+ */
+export function isMultiAgentInCodeModeModel(modelId) {
+  if (typeof modelId !== 'string') return false
+  const lower = modelId.trim().toLowerCase()
+  return (
+    lower.includes('gpt-6.3-astra') ||
+    lower.includes('gpt-6.2-sol') ||
+    lower.includes('gpt-6.2-astra')
+  )
+}
+
+/**
+ * Build the `ALL_TOOLS` array exposed inside a `CodeModeCell` sandbox.
+ * When `extraTools` is provided (runtime path), ONLY those actually registered tools are
+ * included, guaranteeing 1:1 parity between `ALL_TOOLS`, `exec` description, and `tools.*`.
+ */
+export function buildAllToolsMetadata({
+  catalogFormat = ToolCatalogFormat.Legacy,
+  includeMultiAgentV2 = false,
+  includeListAgentModels = false,
+  includeStopAgent = false,
+  exposeServiceTier = false,
+  exposeEnvironmentIds = false,
+  extraTools = null,
+} = {}) {
+  const entries = [...BASE_CODE_MODE_TOOLS]
+  if (Array.isArray(extraTools)) {
+    entries.push(...extraTools)
+  } else if (includeMultiAgentV2) {
+    for (const t of MULTI_AGENT_V2_CODE_MODE_TOOLS) {
+      if (t.name === 'spawn_agent') {
+        entries.push({
+          ...t,
+          signature: buildSpawnAgentSignature({ exposeServiceTier, exposeEnvironmentIds }),
+        })
+      } else {
+        entries.push(t)
+      }
+    }
+    if (includeListAgentModels) {
+      entries.push(LIST_AGENT_MODELS_CODE_MODE_TOOL)
+    }
+    if (includeStopAgent) {
+      entries.push(STOP_AGENT_CODE_MODE_TOOL)
+    }
+  }
+  entries.sort((a, b) => {
+    const nsA = a.namespace ?? ''
+    const nsB = b.namespace ?? ''
+    if (nsA !== nsB) {
+      if (nsA === '') return -1
+      if (nsB === '') return 1
+      return nsA.localeCompare(nsB)
+    }
+    return a.name.localeCompare(b.name)
+  })
+  return Object.freeze(
+    entries.map((entry) =>
+      Object.freeze(
+        catalogFormat === ToolCatalogFormat.Structured
+          ? { name: entry.name, description: entry.description, signature: entry.signature }
+          : { name: entry.name, description: entry.description },
+      ),
+    ),
+  )
+}
+
+/**
+ * Verbatim `ALL_TOOLS` metadata inside the `exec` JavaScript sandbox, matching
+ * `codex-rs/code-mode` nested tool metadata.
+ */
+const VERBATIM_ALL_TOOLS = buildAllToolsMetadata({
+  catalogFormat: ToolCatalogFormat.Legacy,
+  includeMultiAgentV2: false,
+})
 
 /**
  * Parse optional first-line `// @exec: {"yield_time_ms": 10000, "max_output_tokens": 1000}` pragma
@@ -184,11 +831,20 @@ function createNeverSettledPromise() {
  * and `yield_control()`, matching `codex-rs/code-mode-runtime`.
  */
 class CodeModeCell {
-  constructor({ cellId, source, sessionStore, createNestedTools, onImageUrl, abortController }) {
+  constructor({
+    cellId,
+    source,
+    sessionStore,
+    createNestedTools,
+    allTools = VERBATIM_ALL_TOOLS,
+    onImageUrl,
+    abortController,
+  }) {
     this.cellId = cellId
     this.source = source
     this.sessionStore = sessionStore
     this.createNestedTools = createNestedTools
+    this.allTools = allTools
     this.onImageUrl = onImageUrl
     this.abortController = abortController
     /** @type {Array<{ kind: 'text', text: string } | { kind: 'image_url', imageUrl: string, detail: string }>} */
@@ -246,7 +902,7 @@ class CodeModeCell {
     const imageFn = (imageUrlOrItem, detailOverride) => {
       if (cell.status !== 'running') return
       let imageUrl
-      let detail = 'auto'
+      let detail = null
       if (typeof imageUrlOrItem === 'string') {
         imageUrl = imageUrlOrItem
       } else if (typeof imageUrlOrItem === 'object' && imageUrlOrItem !== null) {
@@ -440,7 +1096,7 @@ class CodeModeCell {
 
     Object.assign(sandboxGlobal, {
       tools: nestedTools,
-      ALL_TOOLS: VERBATIM_ALL_TOOLS,
+      ALL_TOOLS: this.allTools,
       text: textFn,
       image: imageFn,
       audio: audioFn,
@@ -587,7 +1243,7 @@ async function renderCodeModeSlice({ slice, cellId, maxOutputTokens, onImageUrl 
     if (item.kind === 'text') {
       combinedTexts.push(item.text)
     } else if (item.kind === 'image_url') {
-      const attachment = await onImageUrl(item.imageUrl)
+      const attachment = await onImageUrl(item.imageUrl, item.detail)
       if (attachment !== null) {
         imageEntries.push(attachment)
       }
@@ -721,14 +1377,23 @@ export async function registerCodeModeTools(ctx, options = {}) {
       throw new Error(`unsupported or unrecognized image format at \`${target.displayPath}\``)
     }
     const base64 = Buffer.from(data).toString('base64')
-    const detail = args.detail === 'original' ? 'original' : 'high'
-    return {
-      detail,
-      image_url: `data:${mediaType};base64,${base64}`,
+    const dataUrl = `data:${mediaType};base64,${base64}`
+    const explicitDetail =
+      args.detail === 'original' || args.detail === 'high' || args.detail === 'low'
+        ? args.detail
+        : undefined
+    if (options.unifiedImageBudget === false) {
+      return {
+        detail: explicitDetail ?? 'high',
+        image_url: dataUrl,
+      }
     }
+    return explicitDetail !== undefined
+      ? { detail: explicitDetail, image_url: dataUrl }
+      : { image_url: dataUrl }
   }
 
-  async function saveDataUrlAsAttachment(dataUrl) {
+  async function saveDataUrlAsAttachment(dataUrl, detail = null) {
     const attachments = ctx.get('attachments')
     if (attachments === undefined) return null
     const { mediaType, data } = parseDataUrl(dataUrl)
@@ -736,6 +1401,15 @@ export async function registerCodeModeTools(ctx, options = {}) {
       data,
       mediaType,
       name: `codemode-image.${mediaType.split('/')[1] || 'png'}`,
+    })
+    registerWireImagePayload(ref.attachmentId, {
+      dataUrl: `data:${mediaType};base64,${Buffer.from(data).toString('base64')}`,
+      mimeType: mediaType,
+      detail:
+        detail === 'original' || detail === 'high' || detail === 'low'
+          ? detail
+          : null,
+      bytes: data.byteLength,
     })
     return {
       attachmentId: AttachmentId(ref.attachmentId),
@@ -893,6 +1567,24 @@ export async function registerCodeModeTools(ctx, options = {}) {
       return `Wall time: ${elapsed.toFixed(4)} seconds\n`
     })
 
+    if (shouldExposeMultiAgentInCodeMode(exec, { preferAssembledCache: true })) {
+      for (const entry of resolveRegisteredCollabTools(exec.agent)) {
+        const collabName = entry.name
+        const collabDef = entry.def
+        toolsObj[collabName] = guardCellAsync(async (arg = {}) => {
+          const normalizedArg = arg === undefined || arg === null ? {} : arg
+          if (typeof normalizedArg !== 'object' || Array.isArray(normalizedArg)) {
+            throw new Error('tool `' + collabName + '` expects a JSON object for arguments')
+          }
+          const val = await collabDef.execute(normalizedArg, subExec())
+          if (collabName === 'list_agent_models' || collabName === 'stop_agent') {
+            return typeof val?.text === 'string' ? val.text : stringifyTextValue(val)
+          }
+          return val
+        })
+      }
+    }
+
     return Object.freeze(toolsObj)
   }
 
@@ -958,10 +1650,150 @@ export async function registerCodeModeTools(ctx, options = {}) {
     }
   }
 
+  const effectiveCatalogFormat =
+    options.catalogFormat === ToolCatalogFormat.Structured || options.codeModeAllToolsSchema === true
+      ? ToolCatalogFormat.Structured
+      : ToolCatalogFormat.Legacy
+  const deferCurrentTimeTool = options.deferCurrentTimeTool === true
+
+  /** Track the latest step-assembled multi_agent_v2_in_code_mode decision per Agent
+   * so `exec` description, `ALL_TOOLS`, and `tools.*` always match 1:1 on that step. */
+  const lastAssembledMultiAgentByAgent = new WeakMap()
+
+  function shouldExposeMultiAgentInCodeMode(stepCtx, { preferAssembledCache = false } = {}) {
+    if (options.multiAgentToolsInCodeMode === true) return true
+    if (options.multiAgentToolsInCodeMode === false) return false
+    const agent = stepCtx?.agent ?? stepCtx?.scope
+    if (
+      preferAssembledCache &&
+      !stepCtx?.modelSelection?.model &&
+      agent &&
+      typeof agent === 'object' &&
+      lastAssembledMultiAgentByAgent.has(agent)
+    ) {
+      return lastAssembledMultiAgentByAgent.get(agent)
+    }
+    if (typeof options.isMultiAgentInCodeMode === 'function') {
+      return Boolean(options.isMultiAgentInCodeMode(stepCtx))
+    }
+    return false
+  }
+
+  function resolveRegisteredCollabTools(agent) {
+    const resolved = []
+    for (const collabName of COLLAB_TOOL_NAMES) {
+      let collabDef
+      try {
+        collabDef =
+          options.toolHost?.getLocalTool?.(collabName) ?? ctx.tools.get(collabName, agent)
+      } catch {
+        collabDef = undefined
+      }
+      if (collabDef === undefined) continue
+      const fallback = COLLAB_TOOL_DEFAULTS_BY_NAME.get(collabName)
+      resolved.push({
+        name: collabName,
+        kind: 'function',
+        description:
+          typeof collabDef.description === 'string' && collabDef.description.length > 0
+            ? collabDef.description
+            : (fallback?.description ?? ''),
+        signature: deriveCollabToolSignature(collabName, collabDef),
+        def: collabDef,
+      })
+    }
+    return resolved
+  }
+
+  function buildDynamicExecDescription(stepCtx) {
+    const includeMultiAgent = shouldExposeMultiAgentInCodeMode(stepCtx)
+    const agent = stepCtx?.agent ?? stepCtx?.scope
+    if (agent && typeof agent === 'object') {
+      lastAssembledMultiAgentByAgent.set(agent, includeMultiAgent)
+    }
+    const useUnifiedImageBudget = options.unifiedImageBudget !== false
+    const baseTools = BASE_CODE_MODE_TOOLS.map((t) =>
+      t.name === 'view_image' && !useUnifiedImageBudget
+        ? { ...t, signature: VIEW_IMAGE_LEGACY_SIGNATURE }
+        : t,
+    )
+    const enabledTools = baseTools.filter(
+      (t) => !(deferCurrentTimeTool && t.name === 'clock__curr_time'),
+    )
+    const deferredTools = deferCurrentTimeTool
+      ? baseTools.filter((t) => t.name === 'clock__curr_time')
+      : []
+    if (includeMultiAgent) {
+      const collabEntries = resolveRegisteredCollabTools(stepCtx?.agent ?? stepCtx?.scope)
+      for (const entry of collabEntries) {
+        enabledTools.push({
+          name: entry.name,
+          kind: entry.kind,
+          description: entry.description,
+          signature: entry.signature,
+        })
+      }
+    }
+    // Native `codex-rs` places un-namespaced tools first (alphabetically) and namespaced
+    // tools (e.g. `## clock`) after them.
+    enabledTools.sort((a, b) => {
+      const nsA = a.namespace ?? ''
+      const nsB = b.namespace ?? ''
+      if (nsA !== nsB) {
+        if (nsA === '') return -1
+        if (nsB === '') return 1
+        return nsA.localeCompare(nsB)
+      }
+      return a.name.localeCompare(b.name)
+    })
+    const built = buildExecToolDescriptionAndDefinitions({
+      enabledTools,
+      deferredTools,
+      namespaceDescriptions: {
+        clock: { name: 'clock', description: 'Tools for reading and waiting on time.' },
+      },
+      defaultExecYieldTimeMs: DEFAULT_EXEC_CELL_YIELD_MS,
+      codeModeOnly: options.codeModeOnly ?? true,
+      imageDetailVisibility: useUnifiedImageBudget ? 'hidden' : 'visible',
+      deferredToolDiscovery: 'catalog',
+      incrementalExecEnabled: options.incrementalExecEnabled === true,
+      catalogFormat: effectiveCatalogFormat,
+    })
+    return built.description
+  }
+
+  const execToolDescription = buildDynamicExecDescription({})
+
+  // Dynamically refresh the `exec` tool description per step/model (so `gpt-6.3-astra`,
+  // `gpt-6.2-sol`, and `gpt-6.2-astra` automatically advertise the exact registered
+  // Multi-Agent V2 tools in `exec`, while `gpt-6-luna` / `gpt-6.1-sol` stay byte-identical).
+  if (ctx.systemPrompt && typeof ctx.systemPrompt.assemble === 'function') {
+    const origAssembleForCodeMode = ctx.systemPrompt.assemble.bind(ctx.systemPrompt)
+    const wrappedCodeModeAssemble = async function codexCodeModeExecDescriptionAssemble(assembleCtx = {}) {
+      const result = await origAssembleForCodeMode(assembleCtx)
+      if (!result || !Array.isArray(result.tools)) return result
+      const hasExec = result.tools.some((t) => t?.name === 'exec')
+      if (!hasExec) return result
+      const dynamicDescription = buildDynamicExecDescription(assembleCtx)
+      return {
+        ...result,
+        tools: result.tools.map((t) =>
+          t?.name === 'exec' ? { ...t, description: dynamicDescription } : t,
+        ),
+      }
+    }
+    ctx.systemPrompt.assemble = wrappedCodeModeAssemble
+    ctx.effect(() => () => {
+      if (ctx.systemPrompt.assemble === wrappedCodeModeAssemble) {
+        ctx.systemPrompt.assemble = origAssembleForCodeMode
+      }
+    }, 'codex-mode.codeModeExecDescriptionAssemble()')
+  }
+
   registerTool(
     defineTool({
       name: 'exec',
-      description: VERBATIM_EXEC_DESCRIPTION,
+      description: execToolDescription,
       parameters: {
         code: {
           type: 'string',
@@ -987,7 +1819,7 @@ export async function registerCodeModeTools(ctx, options = {}) {
       },
       isConcurrencySafe: () => true,
       async execute(args, exec) {
-        const { yieldTimeMs, maxOutputTokens, source } = parseExecSourceAndPragma(args.code)
+        const { yieldTimeMs, maxOutputTokens, source } = parseExecSourceAndPragma(args.code ?? args.input)
         const state = stateFor(exec)
         if (state.cells.size >= MAX_ACTIVE_CELLS) {
           const oldestKey = state.cells.keys().next().value
@@ -998,11 +1830,20 @@ export async function registerCodeModeTools(ctx, options = {}) {
         }
         const cellId = String(state.nextCellId++)
         const cellAbort = new AbortController()
+        const cellMultiAgent = shouldExposeMultiAgentInCodeMode(exec, { preferAssembledCache: true })
+        const registeredCollabTools = cellMultiAgent
+          ? resolveRegisteredCollabTools(exec.agent)
+          : []
+        const cellAllTools = buildAllToolsMetadata({
+          catalogFormat: effectiveCatalogFormat,
+          extraTools: registeredCollabTools,
+        })
         const cell = new CodeModeCell({
           cellId,
           source,
           sessionStore: state.store,
           createNestedTools: (getSignal, isRunning) => buildNestedTools(exec, getSignal, isRunning),
+          allTools: cellAllTools,
           onImageUrl: saveDataUrlAsAttachment,
           abortController: cellAbort,
         })

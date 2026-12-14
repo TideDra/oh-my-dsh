@@ -2,7 +2,7 @@
 
 English | [简体中文](./README.zh.md)
 
-A 1:1 verbatim replica of the **OpenAI Codex CLI (`codex-rs` `0.164.0`)** agent harness packaged as an isolated **DeepSeek Harness (DSH)** Agent Preset bundle (`preset-codex`) and isomorphic CLI headless overlay (`headless.patch.yml`).
+A 1:1 verbatim replica of the **OpenAI Codex CLI (`codex-rs` `rust-v0.177.4`)** agent harness packaged as an isolated **DeepSeek Harness (DSH)** Agent Preset bundle (`preset-codex`) and isomorphic CLI headless overlay (`headless.patch.yml`).
 
 Installing this bundle adds a first-class **`Codex`** preset alongside `Standard` and `Creator` — with **zero modifications** to global model selectors or other presets.
 
@@ -85,7 +85,7 @@ DSH_REASONING_EFFORT=ultra dsh --profile headless --patch ./headless.patch.yml "
 │   ├── index.js            # Shared Cordis preset composition plugin
 │   ├── ui-entry.js         # No-op Host roster anchor for the Web client bundle
 │   ├── ultra-control.js    # Durable `codexUltra` session projection & scoped `/ultra` command
-│   ├── prompts.js          # Verbatim Codex `0.164.0` instruction & tool templates
+│   ├── prompts.js          # Verbatim Codex `rust-v0.177.4` instruction & tool templates
 │   ├── env-context.js      # Incremental hash-diffed Codex `WorldState` injector
 │   ├── code-mode.js        # GPT-6 `CodeModeOnly` (`exec` async VM sandbox + `wait`)
 │   ├── collab-tools.js     # Multi-Agent V2 (`spawn_agent`, `wait_agent`, step-boundary drain)

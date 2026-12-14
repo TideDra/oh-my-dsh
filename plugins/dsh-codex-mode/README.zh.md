@@ -2,7 +2,7 @@
 
 [English](./README.md) | 简体中文
 
-面向 **DeepSeek Harness (DSH)** 的 **OpenAI Codex CLI (`codex-rs` `0.164.0`) 1:1 纯原版复刻预设包**。同时提供 Web / Desktop 独立预设模式（`preset-codex`）与 100% 字节级同构的 CLI 无头覆盖补丁（`headless.patch.yml`）。
+面向 **DeepSeek Harness (DSH)** 的 **OpenAI Codex CLI (`codex-rs` `rust-v0.177.4`) 1:1 纯原版复刻预设包**。同时提供 Web / Desktop 独立预设模式（`preset-codex`）与 100% 字节级同构的 CLI 无头覆盖补丁（`headless.patch.yml`）。
 
 安装本插件包后，只会在 DSH 中新增一个与 `Standard`、`Creator` 平级隔离的 **`Codex`** 模式——**完全不改动全局模型下拉框，也不影响任何原有预设模式的行为**。
 

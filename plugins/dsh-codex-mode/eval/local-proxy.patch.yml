@@ -10,11 +10,11 @@
         apiKeyEnv: OPENAI_API_KEY
         api: openai-responses
         transport: sse
-        baseURL: !!js process.env.OPENAI_BASE_URL ?? 'http://localhost:4141/v1'
+        baseURL: !!js process.env.DSH_TRIAL_BASE_URL ?? process.env.OPENAI_BASE_URL ?? 'http://localhost:4141/v1'
         models:
-          - id: !!js process.env.DSH_EVAL_MODEL ?? 'gpt-6-luna'
-            name: !!js process.env.DSH_EVAL_MODEL ?? 'GPT-6 Luna'
-            contextWindow: 1000000
+          - id: !!js process.env.DSH_EVAL_MODEL ?? 'gpt-6.3-astra'
+            name: !!js process.env.DSH_EVAL_MODEL ?? 'GPT-6.3 Astra'
+            contextWindow: 1050000
             maxTokens: 128000
             input: [text, image]
             reasoningEfforts:
@@ -29,5 +29,5 @@
   name: '@deepseek-ai/dsh-agent-default-model'
   config:
     provider: codex-local-proxy
-    model: !!js process.env.DSH_EVAL_MODEL ?? 'gpt-6-luna'
+    model: !!js process.env.DSH_EVAL_MODEL ?? 'gpt-6.3-astra'
     reasoningEffort: !!js process.env.DSH_REASONING_EFFORT ?? 'high'

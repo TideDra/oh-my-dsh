@@ -1,4 +1,4 @@
-# Codex CLI 0.164.0 base configuration for FrontierHarness local evaluation
+# Codex CLI 0.177.4 base configuration for FrontierHarness local evaluation
 # Harbor's Codex adapter merges OPENAI_BASE_URL onto this config and uploads it to $CODEX_HOME/config.toml.
 
 model_provider = "local_proxy"
