@@ -1,3 +1,4 @@
+import { attachFork, forgetReservation, reserveFork } from './fork-history.js'
 import { messagePayload } from './responses-history.js'
 import { importDshPackage } from './dsh-deps.js'
 import {
@@ -1118,6 +1119,7 @@ function mountCollaborationTools(
     'agent/pre-step',
     async ({ agent, signal }, next) => {
       if (agent && !signal?.aborted) {
+        attachFork(agent.session, appendPluginRecord)
         await ensureCollaborationTreeHydrated(agent, signal)
       }
       const decision = await next()
@@ -1783,6 +1785,7 @@ function mountCollaborationTools(
         }
 
         let activation
+        if (wantFork && reservedChildId) reserveFork(parent, reservedChildId, exec.callId)
         try {
           activation = await subagentsSvc.startActivation({
             provider: providerName,
@@ -1804,6 +1807,7 @@ function mountCollaborationTools(
           if (reservedChildId !== undefined) {
             GLOBAL_PATH_BY_SESSION.delete(reservedChildId)
             GLOBAL_PATH_BY_SESSION.delete(String(reservedChildId))
+            forgetReservation(reservedChildId)
             RECORD_BY_SESSION.delete(String(reservedChildId))
             CHILDREN_BY_ROOT.get(rootId)?.delete(canonicalPath)
           }

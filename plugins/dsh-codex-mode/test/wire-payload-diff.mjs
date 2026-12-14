@@ -426,11 +426,11 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
       JSON.stringify(r.body?.input ?? []).includes('You are now a newly spawned child agent.'),
     )?.body
     assert.ok(childReq, 'Child subagent wire request must contain verbatim fork handoff message')
-    const childToolNames = flattenAdditionalTools(childReq).tools.map((t) => t.name)
-    assert.ok(
-      !childToolNames.includes('request_user_input_async'),
-      'Child subagent wire tools MUST exclude root-only request_user_input_async (matching native codex rollout line 25)!',
-    )
+    assert.deepEqual(childReq.input.slice(0, parentReq0.input.length), parentReq0.input)
+    assert.equal(childReq.prompt_cache_key, parentReq0.prompt_cache_key)
+    assert.equal(childReq.input[parentReq0.input.length + 1].output, 'aborted')
+    assert.ok(childReq.input.some(item => item.role === 'developer' &&
+      item.content?.[0]?.text.includes('The following tools are no longer available. Do not call them:\n- functions.request_user_input_async')))
     const childInputText = JSON.stringify(childReq.input)
     const incoming = childReq.input.find(item => item.type === 'agent_message' && item.recipient === '/root/audit_worker')
     assert.deepEqual(incoming?.content.map(p => p.type), ['input_text', 'encrypted_content'],

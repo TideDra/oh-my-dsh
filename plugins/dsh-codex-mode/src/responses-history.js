@@ -1,5 +1,6 @@
 // Preserve Responses fields that the DSH tool-call abstraction cannot represent.
 // Scope captures to one stream and persist only metadata next to pi-ai replay state.
+import { captureForkOutput } from './fork-history.js'
 import { createHash } from 'node:crypto'
 
 const messageTools = new Set(['spawn_agent', 'send_message', 'followup_task'])
@@ -10,6 +11,7 @@ export function clearSessionCalls(sessionId) {
 const fingerprint = value => createHash('sha256').update(value).digest('hex')
 
 export function rememberResponseEvent(event, calls, sessionId) {
+  captureForkOutput(calls, event)
   const item = event?.item
   if (!item?.call_id || !['function_call', 'custom_tool_call'].includes(item.type)) return
   const meta = calls.get(item.call_id) ?? { call_id: item.call_id }
@@ -159,12 +161,21 @@ function checkpointInputs(messages, session) {
 export function historyOf(messages = [], session) {
   const calls = new Map()
   const outputs = new Map()
+  const textIds = new Map()
   const envelopes = new Map()
   const worldState = new Map()
   for (const message of messages) {
     if (message.role === 'assistant') {
       const replay = message.source?.replayState
       for (const [index, block] of (message.content ?? []).entries()) {
+        const signature = replay?.blocks?.[index]?.textSignature
+        if (block.type === 'text' && typeof signature === 'string') {
+          let originalId = signature
+          if (signature.startsWith('{')) {
+            try { originalId = JSON.parse(signature).id } catch { continue }
+          }
+          if (originalId) textIds.set(block.text, originalId)
+        }
         if (block.type !== 'tool-call') continue
         const [call_id, id] = String(block.id).split('|')
         const namespace = replay?.blocks?.[index]?.namespace
@@ -177,7 +188,7 @@ export function historyOf(messages = [], session) {
       }
     } else if (message.role === 'tool' && Array.isArray(message.content)) {
       outputs.set(String(message.toolCallId).split('|')[0], message.content)
-    } else if (message.source?.kind === 'codex-time-reminder') {
+    } else if (['codex-time-reminder', 'codex-command-sessions'].includes(message.source?.kind)) {
       const text = message.content[0].text
       worldState.set(text, [text])
     } else if (message.role === 'user' && message.source?.kind === 'codex-world-state') {
@@ -202,5 +213,5 @@ export function historyOf(messages = [], session) {
       }
     }
   }
-  return { calls, outputs, envelopes, worldState, checkpoints: checkpointInputs(messages, session) }
+  return { calls, outputs, textIds, envelopes, worldState, checkpoints: checkpointInputs(messages, session) }
 }

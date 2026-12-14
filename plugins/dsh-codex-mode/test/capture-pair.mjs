@@ -16,6 +16,7 @@ if (!binary || (await run(binary, ['--version'])).stdout.trim() !== 'codex-cli 0
   throw new Error('Set CODEX_BINARY_PATH to the native codex-cli 0.177.4 binary')
 }
 const scripts = {
+  sessions: 'const r=await tools.exec_command({cmd:"sleep 2",yield_time_ms:250});store("s",r.session_id);text(Boolean(r.session_id))',
   exec: 'text(42)', module: 'export const answer = 42; text(answer)',
   error: 'throw new Error("sample")', settle: 'text(typeof as_settled)',
   nested: 'text(await tools.exec_command({cmd:"echo ok"}))',
@@ -33,6 +34,8 @@ const calls = {
   tools: { name: 'list_agent_models', args: {} },
   encrypted: { name: 'spawn_agent', namespace: 'collaboration', encrypted: true,
     args: {task_name: 'audit', message: 'opaque_fixture_42', fork_turns: 'none'} },
+  fork: { name: 'spawn_agent', namespace: 'collaboration',
+    args: {task_name: 'audit', message: 'opaque_fixture_42', fork_turns: 'all'} },
   implicit: { name: 'spawn_agent', namespace: 'collaboration',
     args: {task_name: 'audit', message: 'opaque_fixture_42', fork_turns: 'none'} },
   unqualified: { name: 'spawn_agent',
@@ -43,9 +46,27 @@ const calls = {
   question: { name: 'request_user_input_async', namespace: 'functions',
     args: {questions:[{title:'Select colour',options:['Blue','Green']}]} },
 }
-const first = calls[scenario] ?? (scripts[scenario] && {input:scripts[scenario]})
-const server = await startMockResponsesServer((_, index) => first && !index
-  ? {kind:'tool_calls',calls:[first],extra:extra[scenario]} : {kind:'final_text',text:'Wire check ok.'})
+const first = scenario === 'latefork' ? {input:'text(42)'}
+  : scenario === 'processfork' ? {input:scripts.sessions}
+  : calls[scenario] ?? (scripts[scenario] && {input:scripts[scenario]})
+// Native exec can tear down a just-started fork if the parent finishes
+// before its child issues a request. Synchronize the fixture, not the agents.
+let child
+const server = await startMockResponsesServer(async (body, index) => {
+  if (index === 0) child = Promise.withResolvers()
+  if (scenario === 'sessions' && index === 1) return {kind:'tool_calls', calls:[
+    {input:'text((await tools.write_stdin({session_id:load("s"),chars:""})).exit_code)'},
+  ]}
+  if (['latefork', 'processfork'].includes(scenario) && index === 1) return {kind:'tool_calls', calls:[calls.fork]}
+  if (index === 0 && first) return {kind:'tool_calls', calls:[first], extra:extra[scenario]}
+  if (body.client_metadata?.parent_turn_id) child.resolve()
+  else if (body.input?.some(i => i.name === 'spawn_agent') && scenario !== 'unqualified') {
+    let timeout
+    await Promise.race([child.promise, new Promise(resolve => { timeout = setTimeout(resolve, 4000) })])
+    clearTimeout(timeout)
+  }
+  return {kind:'final_text', text:'Wire check ok.'}
+})
 const home = mkdtempSync(join(tmpdir(), 'codex-pair-home-'))
 const cwd = mkdtempSync(join(tmpdir(), 'codex-pair-work-'))
 const prefix = resolve(directory, model + '-' + scenario)
@@ -71,7 +92,7 @@ try {
   writeFileSync(join(home,'config.toml'),config.replace('http://host.docker.internal:4141/v1',server.baseUrl))
   // headless.patch.yml disables the host goal tools. Match that capability
   // on the CLI as well, independent of whether it can open its state database.
-  const cli = run(binary,['--disable','goals','-a',scenario==='workspace'?'on-request':'never','exec','--ephemeral','--skip-git-repo-check',
+  const cli = run(binary,['--disable','goals','-a',scenario==='workspace'?'on-request':'never','exec',...(scenario.endsWith('fork')?[]:['--ephemeral']),'--skip-git-repo-check',
     '-s',sandbox,'-m',model,'-c','model_reasoning_effort="'+effort+'"','Hello high mode'],
     {env:{...process.env,CODEX_HOME:home},timeout:18000})
   cli.child.stdin.end()
@@ -97,7 +118,7 @@ try {
   host = await runProfile({environment:loadLayeredEnv('dsh'),profile:'headless',patchFiles:[join(root,'headless.patch.yml'),patch],args:[]})
   if (effort !== 'high') process.env.DSH_REASONING_EFFORT = effort
   const handle = await host.ctx.agents.create({sessionId:SessionId('wire-gpt6-high'),meta:{cwd},
-    agentOptions:{provider:'codex-wire-proxy',model,reasoningEffort:ReasoningEffortId('high')}})
+    agentOptions:{provider:'codex-wire-proxy',model,reasoningEffort:ReasoningEffortId(scenario === 'persistent' ? 'off' : 'high')}})
   const agent = handle.agent
   setSandboxMode(agent.session,sandbox)
   setApprovalPolicy(agent.session,scenario==='workspace'?'ask':'never')

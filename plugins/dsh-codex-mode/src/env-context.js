@@ -1,4 +1,5 @@
 import { importDshPackage } from './dsh-deps.js'
+import { commandSessions } from './unified-exec.js'
 import { supportsPersistent } from './ultra-control.js'
 import { listActiveSubagentPaths } from './collab-tools.js'
 import {
@@ -711,6 +712,7 @@ export async function registerEnvironmentContext(ctx, pluginConfig = {}) {
     .default(null)
 
   const worldStateSchema = z.object({
+    commands: z.string().default('none'),
     reminderAt: z.number().nullable().default(null),
     envKey: z.string().nullable(),
     permKey: z.string().nullable(),
@@ -724,9 +726,10 @@ export async function registerEnvironmentContext(ctx, pluginConfig = {}) {
 
   const projectionReady = ctx.sessionProjections.register({
     key: 'codexWorldState',
-    stateVersion: 7,
+    stateVersion: 8,
     stateSchema: worldStateSchema,
     init: () => ({
+      commands: 'none',
       reminderAt: null,
       envKey: null,
       permKey: null,
@@ -741,7 +744,10 @@ export async function registerEnvironmentContext(ctx, pluginConfig = {}) {
       if (event.type === 'user/message' && event.data.source?.kind === 'compact-checkpoint') {
         // A new context window needs the full environment, but the same turn deadline.
         return { ...state, envKey: null, collabKey: null, permKey: null, persistKey: null,
-          roleKey: null, maModeKey: null, reminderAt: null }
+          roleKey: null, maModeKey: null, reminderAt: null, commands: 'none' }
+      }
+      if (event.type === 'user/message' && event.data.source?.kind === 'codex-command-sessions') {
+        return { ...state, commands: event.data.source.commands }
       }
       if (event.type === 'user/message' && event.data.source?.kind === 'codex-time-reminder') {
         return { ...state, reminderAt: event.data.source.at }
@@ -754,6 +760,7 @@ export async function registerEnvironmentContext(ctx, pluginConfig = {}) {
       ) {
         const k = event.data.source.keys
         return {
+          commands: state.commands,
           reminderAt: k.persistKey == null ? null : state.reminderAt,
           envKey: typeof k.envKey === 'string' ? k.envKey : state.envKey,
           permKey: typeof k.permKey === 'string' ? k.permKey : state.permKey,
@@ -844,6 +851,13 @@ export async function registerEnvironmentContext(ctx, pluginConfig = {}) {
       messages.push(createUserMessage({
         content: [{ type: 'text', text: '<current_time_reminder>It is ' + formatUtcTimestamp(now) + '.</current_time_reminder>' }],
         source: { kind: 'codex-time-reminder', at: now },
+      }))
+    }
+    const commands = commandSessions(agent)
+    if (commands !== current.commands) {
+      messages.push(createUserMessage({
+        content: [{ type: 'text', text: '<command_sessions>' + commands + '</command_sessions>' }],
+        source: { kind: 'codex-command-sessions', commands },
       }))
     }
     return { ...decision, messages }

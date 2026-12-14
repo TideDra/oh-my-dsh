@@ -12,7 +12,7 @@ export async function startMockResponsesServer(scriptedResponder) {
     req.on('data', (chunk) => {
       rawBody += chunk
     })
-    req.on('end', () => {
+    req.on('end', async () => {
       let body = null
       try {
         body = JSON.parse(rawBody)
@@ -26,8 +26,9 @@ export async function startMockResponsesServer(scriptedResponder) {
         body,
       })
 
+      const responseIndex = capturedRequests.length
       const scripted = scriptedResponder
-        ? scriptedResponder(body, capturedRequests.length - 1)
+        ? await scriptedResponder(body, responseIndex - 1)
         : { kind: 'final_text', text: 'Done.' }
 
       res.writeHead(200, {
@@ -36,7 +37,7 @@ export async function startMockResponsesServer(scriptedResponder) {
         Connection: 'keep-alive',
       })
 
-      const respId = `resp_mock_${capturedRequests.length}`
+      const respId = `resp_mock_${responseIndex}`
       const sendEvent = (event, data) => {
         res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
       }

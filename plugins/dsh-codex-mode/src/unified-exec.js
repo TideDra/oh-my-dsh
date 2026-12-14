@@ -208,6 +208,8 @@ class UnifiedExecProcess {
     this.buffer = new HeadTailBuffer(UNIFIED_EXEC_OUTPUT_MAX_BYTES)
     this.stderrTail = ''
     this.exited = false
+    this.visible = false
+    this.interactions = 0
     /** @type {number | null} */
     this.exitCode = null
     /** @type {string | null} */
@@ -647,6 +649,22 @@ const EXEC_OUTPUT_SCHEMA = {
 /** @type {WeakMap<object, UnifiedExecPool>} */
 const LIVE_POOLS_BY_AGENT = new WeakMap()
 
+// Native command_sessions only advertises handles returned by exec_command.
+// Leave uncollected exits visible until the caller polls them.
+export function commandSessions(agent) {
+  const pool = LIVE_POOLS_BY_AGENT.get(agent)
+  const entries = [...(pool?.sessions.values() ?? [])].filter(p => p.visible)
+    .sort((a, b) => a.sessionId - b.sessionId)
+  const parts = []
+  for (const [exited, label] of [[false, 'running'], [true, 'exited; poll to collect']]) {
+    const ids = entries.slice(0, 16).filter(p => p.exited === exited)
+      .map(p => String(p.sessionId) + (p.interactions ? ' (in use)' : ''))
+    if (ids.length) parts.push(label + ' ' + ids.join(' '))
+  }
+  if (entries.length > 16) parts.push((entries.length - 16) + ' omitted')
+  return parts.join(' | ') || 'none'
+}
+
 /**
  * Terminate and remove one unified_exec session owned by `agent` (used when a background
  * CodeMode `exec` cell is terminated before `tools.exec_command` ever returned `session_id`).
@@ -1024,6 +1042,8 @@ export async function registerUnifiedExecTools(ctx, regOptions = {}) {
         const slice = await proc.waitSlice(yieldTimeMs, exec.signal)
         if (slice.exited) {
           pool.retireCompleted(sessionId)
+        } else {
+          proc.visible = true
         }
 
         const sandboxNotes = []
@@ -1164,8 +1184,14 @@ export async function registerUnifiedExecTools(ctx, regOptions = {}) {
             ? Math.max(0, Math.trunc(args.max_output_tokens))
             : DEFAULT_MAX_OUTPUT_TOKENS
 
-        proc.write(chars)
-        const slice = await proc.waitSlice(yieldTimeMs, exec.signal)
+        let slice
+        proc.interactions++
+        try {
+          proc.write(chars)
+          slice = await proc.waitSlice(yieldTimeMs, exec.signal)
+        } finally {
+          proc.interactions--
+        }
         if (slice.exited) {
           pool.retireCompleted(args.session_id)
         }

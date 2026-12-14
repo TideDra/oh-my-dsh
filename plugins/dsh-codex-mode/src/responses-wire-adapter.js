@@ -1,3 +1,4 @@
+import { applyFork, captureForkInput, forkOf, prepareResponseItem } from './fork-history.js'
 import { captureCalls, clearSessionCalls, historyOf, rememberResponseEvent, restoreMail } from './responses-history.js'
 import { getModelCatalogEntry, selectCodexBaseInstructions } from './prompts.js'
 import { resolveCodexMode } from './env-context.js'
@@ -573,7 +574,7 @@ export function transformResponsesRequestBody(body, options = {}) {
   if (next.previous_response_id && history) {
     for (const [id, call] of history.calls) if (call.name === 'exec') execCallIds.add(id)
   }
-  const transformedInput = []
+  let transformedInput = []
   let hasAdditionalTools = false
 
   for (let item of next.input) {
@@ -589,7 +590,14 @@ export function transformResponsesRequestBody(body, options = {}) {
     if (item?.type === 'function_call_output' && !item.id && item.call_id && !execCallIds.has(item.call_id)) {
       item = { ...item, id: stablePrefixedId('fco', item.call_id) }
     }
-    if (model && item?.type === 'reasoning' && item.content === undefined) item = { ...item, content: null }
+    if (model && item?.type === 'message' && item.role === 'assistant') {
+      const originalId = history?.textIds?.get(item.content?.[0]?.text)
+      if (originalId) item = { ...item, id: originalId }
+    }
+    if (model && (item?.type === 'reasoning' || item?.role === 'assistant' ||
+        item?.type === 'custom_tool_call' || item?.type === 'function_call')) {
+      item = prepareResponseItem(item)
+    }
     if (item?.role === 'developer' && base) {
       if (typeof item.content === 'string' && item.content.trimEnd() === base.trimEnd()) item = { ...item, content: base }
       else if (item.content?.[0]?.text?.trimEnd() === base.trimEnd()) {
@@ -752,6 +760,9 @@ export function transformResponsesRequestBody(body, options = {}) {
       next.tools = next.tools.map(convertCodexResponsesTool)
     }
   }
+  next.input = transformedInput
+  applyFork(options.fork, next)
+  transformedInput = next.input
   // Responses Lite assigns IDs to user and developer items as well. Retain
   // upstream IDs, and distinguish repeated texts without depending on the
   // number of unrelated items prepended by a previous compaction.
@@ -779,6 +790,9 @@ export function transformResponsesRequestBody(body, options = {}) {
 
   if (model && options.effort) {
     next.reasoning = { ...next.reasoning, effort: options.effort }
+    // pi-ai omits include for a provider selection of "off". Persistent
+    // still replays encrypted reasoning, even though its wire effort is disabled.
+    next.include = [...new Set([...(next.include ?? []), 'reasoning.encrypted_content'])]
   }
   if (next.reasoning && typeof next.reasoning === 'object') {
     const reasoning = { ...next.reasoning }
@@ -988,6 +1002,7 @@ function hookResponsesSockets(state) {
         try { body = JSON.parse(raw) } catch { return send(raw) }
         if (body.type !== 'response.create' || !Array.isArray(body.input)) return send(raw)
         const next = transformResponsesRequestBody(body, { ...store.options, previousToolsId })
+        captureForkInput(store, next)
         const toolsId = next.input.find(item => item.type === 'additional_tools')?.id
         previousToolsId = toolsId ?? (body.previous_response_id ? previousToolsId : undefined)
         active = { calls: store.calls, sessionId: store.options.sessionKey }
@@ -1027,6 +1042,7 @@ function retainGlobalFetchHook() {
           const parsed = JSON.parse(rawBody)
           if (parsed && typeof parsed === 'object' && Array.isArray(parsed.input)) {
             const transformed = transformResponsesRequestBody(parsed, store.options)
+            captureForkInput(store, transformed)
             nextInit.body = JSON.stringify(transformed)
             const headers = new Headers(nextInit.headers ?? input?.headers)
             headers.delete('content-length')
@@ -1222,8 +1238,10 @@ export async function installCodexResponsesWireAdapter(ctx, config = {}) {
       const activeEntries = new Set()
       const store = {
         turn,
+        session: request.purpose ? undefined : session,
         calls: new Map(),
         options: {
+          fork: forkOf(session),
           ...wireOptionsBase,
           ...(request.purpose === 'compaction' ? { preserveMaxOutputTokens: true } : {}),
           history: historyOf(request.messages, session),
