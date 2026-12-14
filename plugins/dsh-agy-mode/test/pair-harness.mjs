@@ -83,7 +83,12 @@ export async function capture(native, options) {
         '--approval-policy', 'never', prompt]
       Object.assign(env, { AGY_APP_DATA_DIR: app, AGY_AGENT_MODE: mode, OPENAI_API_KEY: 'test',
         OPENAI_BASE_URL: mock.baseUrl, DSH_EVAL_MODEL: model, DSH_REASONING_EFFORT: effort })
-      if (schema) env.AGY_JSON_SCHEMA = JSON.stringify(schema)
+      if (schema) {
+        // Mirror the native structured-output flag using DSH's NDJSON
+        // event stream. The finish result belongs to the tool result event.
+        args.splice(-1, 0, '--json')
+        env.AGY_JSON_SCHEMA = JSON.stringify(schema)
+      }
     }
     const result = await runProcess(command, args, { cwd, env, timeoutMs })
     if (errors.length) throw errors[0]
@@ -105,7 +110,7 @@ export async function pair(options) {
 
 // The model-facing text and declaration order are significant. Map dynamic
 // identities consistently across steps. Do not collapse arbitrary UUID text.
-const timestamp = /\b\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)/g
+const timestamp = /(The current local time is: |timestamp=|This summary was generated at )(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d))/g
 export function normalized(trace) {
   const ids = new Map()
   for (const request of trace.bodies) {
@@ -117,7 +122,10 @@ export function normalized(trace) {
     if (!ids.has(id)) ids.set(id, '<conv-' + ids.size + '>')
   }
   return trace.bodies.map(request => {
-    let body = JSON.stringify(request).replaceAll(trace.dir, '<home>').replace(timestamp, '<time>')
+    let body = JSON.stringify(request).replaceAll(trace.dir, '<home>').replace(timestamp, (_all, prefix, value) => {
+      assert.ok(Number.isFinite(Date.parse(value)), 'invalid AGY timestamp')
+      return prefix + '<time>'
+    })
     for (const [id, placeholder] of ids) body = body.replaceAll(id, placeholder)
     const parsed = JSON.parse(body)
     if (Object.hasOwn(parsed, 'max_completion_tokens')) {

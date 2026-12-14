@@ -73,6 +73,11 @@ test('schema references stay local and the finish contract survives the host', a
     respond: () => call('finish', { text: 'done' }) })
   assert.equal(candidate.bodies.length, 1)
   assert.deepEqual(candidate.bodies[0].tools.at(-1).function.parameters, schema)
+  const events = candidate.result.stdout.trim().split('\n').map(line => JSON.parse(line))
+  const finish = events.find(ev => ev.type === 'tool_result' && ev.callId === 'call_1')
+  assert.ok(finish && !finish.isError)
+  assert.deepEqual(JSON.parse(finish.result), { text: 'done' })
+  if (native) assert.deepEqual(JSON.parse(native.result.stdout).structured_output, JSON.parse(finish.result))
   check(native, candidate)
 })
 

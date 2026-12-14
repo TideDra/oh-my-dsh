@@ -445,8 +445,10 @@ if (!AGY_BIN) {
     // Include every historical message, transport option, role and ID.
     // In particular, task ordinals must match without a wildcard.
     const reference = allRequests(mockForAgy, agyWs, agyAppData)
-    const actual = allRequests(mockForDsh, dshWs, dshAppData)
-    assert.deepEqual(actual, reference, 'four complete normalized requests')
+    const compareWholeHistory = capture => {
+      assert.deepEqual(allRequests(capture, dshWs, dshAppData), reference, 'four complete normalized requests')
+    }
+    compareWholeHistory(mockForDsh)
     for (const mutate of [
       p => p[0].tools.pop(),
       p => p[0].messages.splice(1, 1),
@@ -454,10 +456,13 @@ if (!AGY_BIN) {
       p => { p[1].messages[3].tool_call_id = 'unmatched' },
       p => { delete p[1].messages[2].reasoning_opaque },
       p => { p[3].messages.at(-1).content = 'wrong wakeup' },
+      p => { p[3].messages.at(-1).content = p[3].messages.at(-1).content.replace(/task-\d+/, 'task-999') },
+      p => { p[0].messages[0].content = p[0].messages[0].content.replace('/brain/', '/wrong/') },
+      p => { p[0].store = true },
     ]) {
-      const corrupted = structuredClone(actual)
-      mutate(corrupted)
-      assert.notDeepEqual(corrupted, reference)
+      const bodies = structuredClone(mockForDsh.captured.map(r => r.body))
+      mutate(bodies)
+      assert.throws(() => compareWholeHistory({ captured: bodies.map(body => ({ body })) }), assert.AssertionError)
     }
 
     // Verify internal `x-dsh-agy-session` tag header was stripped before hitting the wire!

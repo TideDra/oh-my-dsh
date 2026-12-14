@@ -132,6 +132,12 @@ try {
   assert.match(requests[1].messages.at(-1).content, /<PLAN>/)
   await page.locator('[data-testid=agy-steps-dock]').waitFor()
   assert.doesNotMatch(await page.locator('body').innerText(), /<USER_REQUEST>|<ADDITIONAL_METADATA>/)
+  const style = await toggle.evaluate(el => {
+    const s = getComputedStyle(el)
+    return { height: s.height, background: s.backgroundColor, brand: s.getPropertyValue('--dsw-alias-brand-primary') }
+  })
+  assert.equal(style.height, '28px')
+  assert.ok(style.brand && style.background !== 'rgba(0, 0, 0, 0)')
   await shot('plan')
   release.resolve()
   await agent.whenIdle()
