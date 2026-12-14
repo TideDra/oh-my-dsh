@@ -73,6 +73,7 @@ def check_step(previous, current):
         return 0
     expected = previous.get('toolCalls', [])
     if not expected:
+        require(not any(m.get('tool_calls') for m in new['messages'][n:]), 'unrecorded tool calls')
         return 0
     delta = new['messages'][n:]
     require(delta and delta[0]['role'] == 'assistant', 'missing assistant')
@@ -106,7 +107,7 @@ def load_job(path, names, partial):
             'agent_s': seconds(trial['agent_execution']), 'total_s': seconds(trial),
             'version': trial['agent_info']['version'],
             'requests': 0, 'auxiliary': 0, 'http_errors': Counter(), 'sse_incomplete': 0,
-            'flags_after_finish': 0, 'missing_usage': 0, 'tool_calls': 0, 'replayed_calls': 0,
+            'flags_after_finish': 0, 'done_frames': 0, 'missing_usage': 0, 'tool_calls': 0, 'replayed_calls': 0,
             'prompt': 0, 'cached': 0, 'output': 0, 'tools': Counter(), 'steps_checked': 0,
         }
     if not partial:
@@ -132,6 +133,8 @@ def load_job(path, names, partial):
                 trial['sse_incomplete'] += 1
             elif row.get('closedAfterFinish') or row.get('streamError'):
                 trial['flags_after_finish'] += 1
+            if row.get('done'):
+                trial['done_frames'] += 1
             usage = row.get('usage') or row.get('finalUsageMetadata')
             if usage:
                 trial['prompt'] += usage.get('prompt_tokens', usage.get('promptTokenCount', 0))
@@ -173,7 +176,7 @@ def passed(t):
 def summarize(rows):
     times = [t['agent_s'] for t in rows]
     totals = {k: sum(t[k] for t in rows) for k in ('requests', 'steps_checked', 'tool_calls',
-        'replayed_calls', 'prompt', 'cached', 'output', 'sse_incomplete', 'flags_after_finish', 'missing_usage', 'auxiliary')}
+        'replayed_calls', 'prompt', 'cached', 'output', 'sse_incomplete', 'flags_after_finish', 'done_frames', 'missing_usage', 'auxiliary')}
     return dict(totals, clean=sum(passed(t) for t in rows), score=sum(t['reward'] or 0 for t in rows),
                 mean_s=round(mean(times), 2), median_s=round(median(times), 2),
                 cache_pct=round(100 * totals['cached'] / max(1, totals['prompt']), 2))
@@ -192,6 +195,7 @@ def main():
             [('native', args.native), ('candidate', args.candidate)]}
     matched = [n for n in names if all(n in job for job in jobs.values())]
     require(matched, 'no completed pairs')
+    require({v['version'] for v in jobs['native'].values()} == {'1.5.30'}, 'wrong reference version')
     ratios = []
     for name in matched:
         a, b = (job[name] for job in jobs.values())

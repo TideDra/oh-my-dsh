@@ -13,9 +13,9 @@ export function resolveDshNodeModules() {
   const envRoot = process.env.DSH_RUNTIME_ROOT
   if (typeof envRoot === 'string' && envRoot.trim() !== '') {
     const candidate = envRoot.endsWith('node_modules') ? envRoot : join(envRoot, 'node_modules')
-    if (existsSync(join(candidate, '@deepseek-ai/dsh/package.json'))) {
-      return candidate
-    }
+    if (existsSync(join(candidate, '@deepseek-ai/dsh-app-boot/package.json'))) return candidate
+    const nested = join(candidate, '@deepseek-ai/dsh/node_modules')
+    if (existsSync(join(nested, '@deepseek-ai/dsh-app-boot/package.json'))) return nested
   }
 
   try {
@@ -73,6 +73,10 @@ export function resolveDshNodeModules() {
 }
 
 export function resolveDshCliEntry() {
+  if (process.env.DSH_RUNTIME_ROOT) {
+    const cli = join(resolveDshPackageDir(), 'lib/bin.js')
+    if (existsSync(cli)) return cli
+  }
   try {
     const dshBin = execFileSync('sh', ['-c', 'command -v dsh'], { encoding: 'utf8' }).trim()
     if (dshBin && existsSync(dshBin)) return realpathSync(dshBin)
@@ -101,8 +105,9 @@ export function resolveDshPackageDir() {
 }
 
 export function resolveOptionalAgyBinary(workspaceRoot) {
-  if (process.env.AGY_BIN && existsSync(process.env.AGY_BIN)) {
-    return process.env.AGY_BIN
+  if (process.env.AGY_BIN) {
+    if (!existsSync(process.env.AGY_BIN)) throw new Error('AGY_BIN does not exist')
+    return realpathSync(process.env.AGY_BIN)
   }
   const localAgy = join(workspaceRoot, '.re-artifacts', 'agy-cli', 'agy')
   if (existsSync(localAgy)) return localAgy

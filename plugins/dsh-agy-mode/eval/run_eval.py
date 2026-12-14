@@ -1,36 +1,14 @@
 #!/usr/bin/env python3
-"""FrontierHarness 30-Task Controlled Benchmark Runner for `dsh-agy-mode`.
+"""Run matched AGY trials with separate Docker-only gateways and bounded concurrency.
 
-Supports three strictly matched evaluation targets under identical conditions (`<= 6` concurrency):
-  - `agy-native`  : Reference official closed-source Google Antigravity CLI (`agy 1.5.30`),
-                    routed via `eval/gemini-bridge-proxy.mjs` (`http://host.docker.internal:4142`)
-                    to `http://127.0.0.1:4141/v1` (`gemini-4-hydrogen`, `--effort xhigh`)
-  - `dsh-creator` : Baseline DeepSeek Harness Creator (`preset-cordis`) mode
-                    (`eval/dsh-creator-headless.patch.yml`)
-  - `dsh-agy`     : Candidate DeepSeek Harness 1:1 Antigravity replica (`headless.patch.yml`)
-
-Controlled variables across all runs:
-  - Dataset     : `eval/datasets/frontier-harness-eval` (pinned v1.1.0, 30 selected high-discrimination Linux tasks)
-  - Endpoint    : `http://localhost:4141/v1` (`/chat/completions` SSE, API Key `sk-1234`)
-  - Model       : `gemini-4-hydrogen` (`reasoning_effort = xhigh`)
-  - Concurrency : `n_concurrent <= 6` (enforced strictly)
-  - Sandbox     : Disabled inside isolated per-trial Docker container
-  - Max Timeout : `min(task.toml agent.timeout_sec, 1800s)`
-
-Examples:
-  # 1. Run Reference (Native Google Antigravity CLI `agy`) on all 30 tasks
-  python3 eval/run_eval.py --target agy-native --job-name ref-agy-hydrogen-30 -n 6
-
-  # 2. Run Baseline (DSH Creator `preset-cordis`) on all 30 tasks
-  python3 eval/run_eval.py --target dsh-creator --job-name base-dsh-creator-hydrogen-30 -n 6
-
-  # 3. Run Candidate (`@local/dsh-agy-mode`) on all 30 tasks
-  python3 eval/run_eval.py --target dsh-agy --job-name cand-dsh-agy-v1-hydrogen-30 -n 6
+See eval/README.md for per-job bundle preparation, reference version,
+dataset, DSH runtime and instructions for auditing the captures.
 """
 
 from __future__ import annotations
 
 import argparse
+from hashlib import sha256
 import json
 import os
 import shutil
@@ -64,7 +42,10 @@ def _resolve_host_node_dir() -> Path:
 
 def _resolve_dsh_runtime() -> Path:
     if os.environ.get("DSH_RUNTIME_ROOT"):
-        return Path(os.environ["DSH_RUNTIME_ROOT"])
+        path = Path(os.environ["DSH_RUNTIME_ROOT"]).resolve()
+        if path.name == "node_modules":
+            return path.parent
+        return path
     dsh_bin = shutil.which("dsh")
     if dsh_bin:
         cur = Path(dsh_bin).resolve().parent
@@ -92,6 +73,38 @@ HOST_NODE_DIR = _resolve_host_node_dir()
 HOST_LIBATOMIC = Path("/lib/x86_64-linux-gnu/libatomic.so.1.2.0")
 HOST_DSH_RUNTIME = _resolve_dsh_runtime()
 RE_ARTIFACTS_AGY = PROJECT_ROOT / ".re-artifacts" / "agy-cli" / "agy"
+
+
+def runtime_bundle(target: str) -> Path:
+    """Keep benchmark materials, jobs, and unrelated files out of trial containers."""
+    root = PROJECT_ROOT if target == "dsh-creator" else BUNDLE
+    paths = [Path("eval/local-proxy.patch.yml")]
+    if target == "dsh-creator":
+        paths.extend(map(Path, ["eval/dsh-creator-headless.patch.yml", "eval/creator-dev-context.mjs"]))
+    else:
+        paths.extend(map(Path, ["package.json", "headless.patch.yml"]))
+        for part in ("src", "builtin"):
+            paths += [item.relative_to(root) for item in (root / part).rglob("*") if item.is_file()]
+    locations = [(path, root / path) for path in sorted(paths)]
+    for _, path in locations:
+        if not path.resolve().is_relative_to(root):
+            raise ValueError(f"Runtime file outside the bundle: {path.name}")
+    content = [(key, path.read_bytes()) for key, path in locations]
+    manifest = "".join(f"{sha256(data).hexdigest()}  ./{key}\n" for key, data in content)
+    digest = sha256(manifest.encode()).hexdigest()
+    folder = CACHE_HOME / "bundles" / digest
+    for key, data in content:
+        path = folder / key
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if not path.exists():
+            path.write_bytes(data)
+        elif path.read_bytes() != data:
+            raise ValueError(f"Frozen bundle was modified: {path.name}")
+    extras = {item.relative_to(folder) for item in folder.rglob("*") if item.is_file()} - set(paths)
+    if extras:
+        raise ValueError("Unexpected files in the frozen evaluation bundle")
+    print(f"[run_eval] Read-only bundle manifest sha256={digest}")
+    return folder
 
 
 def load_selected_tasks() -> list[str]:
@@ -166,11 +179,6 @@ def build_job_config(
             },
         }
     elif target in ("dsh-creator", "dsh-agy"):
-        if target == "dsh-agy" and not (BUNDLE / "headless.patch.yml").exists():
-            print(
-                "[run_eval] Note: headless.patch.yml is not yet created (pending Task t3 @local/dsh-agy-mode).",
-                file=sys.stderr,
-            )
         import_cls = (
             "dsh_agy_harbor_agent:DshCreatorAgent"
             if target == "dsh-creator"
@@ -198,7 +206,7 @@ def build_job_config(
                 },
                 {
                     "type": "bind",
-                    "source": str(BUNDLE),
+                    "source": str(runtime_bundle(target)),
                     "target": "/opt/dsh-agy-mode",
                     "read_only": True,
                 },
@@ -324,7 +332,7 @@ def main() -> int:
     parser.add_argument(
         "--capture-wire",
         action="store_true",
-        help="Record full Gemini <-> OpenAI wire JSONL payloads under <job_dir>/_wire_captures/",
+        help="Record private request traces and completion metadata under <job_dir>/_wire_captures/",
     )
     parser.add_argument(
         "--resume",
@@ -343,6 +351,7 @@ def main() -> int:
         help="Write generated Harbor job config JSON and exit without running",
     )
     args = parser.parse_args()
+    os.umask(0o077)
 
     if args.n_concurrent < 1 or args.n_concurrent > MAX_ALLOWED_CONCURRENCY:
         parser.error(
@@ -351,14 +360,27 @@ def main() -> int:
 
     tasks = args.tasks if args.tasks else load_selected_tasks()
     host = os.environ.get("BRIDGE_LISTEN_HOST", "172.17.0.1")
+    if args.resume and args.bridge_port == 0:
+        previous = json.loads((args.jobs_dir / args.job_name / "config.json").read_text())
+        from urllib.parse import urlsplit
+        trial_env = previous["agents"][0]["env"]
+        route = trial_env.get("GOOGLE_GEMINI_BASE_URL") or trial_env["OPENAI_BASE_URL"]
+        args.bridge_port = urlsplit(route).port
+        if not args.bridge_port:
+            parser.error("resume requires the original gateway port")
     if args.bridge_port == 0:
         with socket.socket() as listener:
             listener.bind((host, 0))
             args.bridge_port = listener.getsockname()[1]
     if not DATASET_PATH.is_dir():
         raise FileNotFoundError(f"Set FRONTIER_DATASET_PATH to the dataset, got {DATASET_PATH}")
-    if args.target == "dsh-agy" and not (BUNDLE / "src" / "index.js").exists():
+    if args.target == "dsh-agy" and not (BUNDLE / "src" / "index.js").is_file():
         raise FileNotFoundError(f"Invalid DSH_EVAL_BUNDLE {BUNDLE}")
+    if args.target != "agy-native":
+        if not any((HOST_DSH_RUNTIME / entry).is_file() for entry in
+                   ("lib/bin.js", "node_modules/@deepseek-ai/dsh/lib/bin.js")):
+            parser.error("DSH_RUNTIME_ROOT must contain the DSH package or its node_modules")
+    args.jobs_dir = args.jobs_dir.resolve()
     args.jobs_dir.mkdir(parents=True, exist_ok=True)
     CACHE_HOME.mkdir(parents=True, exist_ok=True)
     configs_dir = CACHE_HOME / "job-configs"
@@ -383,11 +405,6 @@ def main() -> int:
 
     if args.print_only:
         return 0
-
-    if args.target == "dsh-agy" and not (BUNDLE / "headless.patch.yml").exists():
-        raise FileNotFoundError(
-            f"Cannot execute --target dsh-agy before {PROJECT_ROOT / 'headless.patch.yml'} is implemented in Task t3."
-        )
 
     bridge_env = {
         **os.environ,

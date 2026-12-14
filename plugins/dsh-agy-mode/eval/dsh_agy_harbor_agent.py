@@ -1,23 +1,6 @@
-"""Harbor 0.22.0 controlled evaluation adapters for the `dsh-agy-mode` benchmark suite:
-
-1. `AgyNativeAgent` (`agy-native`):
-   - Reference official closed-source Google Antigravity CLI (`agy 1.5.30`), mounted read-only
-     into `/opt/agy/agy` (zero per-trial external downloads).
-   - Connects via `GOOGLE_GEMINI_BASE_URL` to `eval/gemini-bridge-proxy.mjs`
-     (`http://host.docker.internal:4142/trial/<trial_id>`) -> `http://127.0.0.1:4141/v1` (`gemini-4-hydrogen`).
-   - Supports `--effort xhigh` (including `low|medium|high|xhigh|max` added in `agy 1.5.x`),
-     timeout-safe `asyncio.shield` collection of `transcript_full.jsonl` + `conversations/*.db`,
-     and **full token extraction** from `agy 1.5.x` `PLANNER_RESPONSE` step records (`input_tokens`,
-     `cache_read_tokens`, `output_tokens`), with automatic fallback to the bridge's `/__bridge_stats?trial=<id>`
-     if a hard container timeout killed `agy` mid-step before flushing `transcript_full.jsonl`!
-
-2. `DshCreatorAgent` (`dsh-creator`):
-   - Baseline DeepSeek Harness Creator (`preset-cordis`) mode (`eval/dsh-creator-headless.patch.yml`).
-   - Connects directly to `http://host.docker.internal:4141/v1` (`/chat/completions` SSE) with `gemini-4-hydrogen`.
-
-3. `DshAgyAgent` (`dsh-agy`):
-   - Candidate `@local/dsh-agy-mode` (`headless.patch.yml`).
-   - Connects directly to `http://host.docker.internal:4141/v1` (`/chat/completions` SSE) with `gemini-4-hydrogen`.
+"""Harbor 0.22 adapters for isolated CLI and DSH trials.
+Both use job-specific Docker gateways, the same local inference service,
+read-only runtime mounts, per-trial request attribution and ATIF export.
 """
 
 from __future__ import annotations
@@ -574,12 +557,17 @@ class _BaseDshHarborAgent(BaseInstalledAgent):
         self._patch_path = patch_path or self._PATCH_PATH
         self._reasoning_effort = reasoning_effort
 
+    _DSH_ENTRY = (
+        'entry=/opt/dsh-runtime/lib/bin.js; '
+        'if [ ! -f "$entry" ]; then entry=/opt/dsh-runtime/node_modules/@deepseek-ai/dsh/lib/bin.js; fi; '
+    )
+
     @override
     def get_version_command(self) -> str | None:
         return (
-            "LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-} "
+            self._DSH_ENTRY + "LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-} "
             "PATH=/opt/node/bin:$PATH "
-            "node /opt/dsh-runtime/lib/bin.js --version"
+            'node "$entry" --version'
         )
 
     @override
@@ -656,7 +644,8 @@ class _BaseDshHarborAgent(BaseInstalledAgent):
                     "export PATH=/opt/node/bin:$PATH; "
                     f"mkdir -p {shlex.quote(agent_dir)} {shlex.quote(remote_dsh_home)}; "
                     f"printf %s {escaped_instruction} > /tmp/dsh-instruction.txt; "
-                    "node /opt/dsh-runtime/lib/bin.js "
+                    + self._DSH_ENTRY
+                    + 'node "$entry" '
                     "--profile headless "
                     f"--patch {shlex.quote(self._patch_path)} "
                     f"--patch {shlex.quote(self._PROXY_PATCH_PATH)} "
