@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 MODELS = ('gpt-6.3-astra', 'gpt-6.1-sol', 'gpt-6.1-terra')
-CASES = 'tools single exec nested phase reason trunc module error list clock image patch settle workspace ultra persistent encrypted question notify'.split()
+CASES = 'tools single exec nested phase reason trunc module error list clock image patch settle workspace ultra persistent encrypted implicit unqualified plaintext question notify'.split()
 REQUIRED_HEADERS = {'thread-id', 'session-id', 'x-codex-turn-metadata', 'x-codex-window-id',
                     'x-openai-internal-codex-responses-lite', 'content-type'}
 ID_PREFIX = {'additional_tools': 'at_', 'message': 'msg_', 'agent_message': 'amsg_',
@@ -94,8 +94,11 @@ def normalized(rows, case, model):
 def check(directory, model, case):
     key = model + '-' + case
     pairs = [json.loads((directory / (key + '-' + side + '.json')).read_text()) for side in ('native', 'dsh')]
-    expected = 3 if case == 'encrypted' else 1 if case in ('single', 'workspace', 'ultra', 'persistent') else 2
-    require(all(len(rows) == expected for rows in pairs), 'unexpected request count')
+    expected = 3 if case in ('encrypted', 'implicit', 'unqualified', 'plaintext') else 1 if case in ('single', 'workspace', 'ultra', 'persistent') else 2
+    # Copilot may omit the namespace entirely. Native rejects that shape;
+    # check this extension separately, never count it as native equivalence.
+    counts = [len(rows) for rows in pairs]
+    require(counts == ([2, 3] if case == 'unqualified' else [expected, expected]), 'unexpected request count')
     a, b = [rows[0]['body'] for rows in pairs]
     report = {'requests': expected, 'body_hashes': [[digest(r['body']) for r in rows] for rows in pairs],
               'base': a['input'][1]['content'] == b['input'][1]['content'],
@@ -109,7 +112,18 @@ def check(directory, model, case):
             output = rows[-1][1]['input'][-1]
             require(output['output'] == error, 'unexpected unsupported-tool behavior')
             output['output'] = '<unsupported>'
-    if case == 'encrypted':
+    if case == 'unqualified':
+        require(left[1][1]['input'][-1]['output'] == 'unsupported call: spawn_agent', 'native routing changed')
+        require(right[-1][0], 'missing Copilot child')
+        child = right[-1][1]['input'][-1]
+        require(child['type'] == 'agent_message' and child['recipient'] == '/root/audit', 'wrong recipient')
+        require(child['content'][-1] == {'type': 'encrypted_content', 'encrypted_content': 'opaque_fixture_42'},
+                'unqualified Copilot call lost encrypted payload')
+        require(report['base'] and report['tools'] and report['reasoning'], 'initial contract mismatch')
+        require(left[0] == right[0], 'initial requests differ')
+        return {**report, 'requests': counts, 'comparison': 'Copilot extension: native rejected, DSH delivered',
+                'differences': []}
+    if case in ('encrypted', 'implicit', 'plaintext'):
         require(left[-1][0] and right[-1][0], 'missing child request')
     report['differences'] = []
     for index, ((ca, x), (cb, y)) in enumerate(zip(left, right)):
@@ -151,7 +165,8 @@ if __name__ == '__main__':
             results[model + '-' + case] = row
     args.out.write_text(json.dumps(results, indent=2) + '\n')
     failed = {k: v['differences'] for k, v in results.items() if v['differences']}
-    print(f'{len(results)} cases, {len(failed)} outside policy')
+    extensions = sum('comparison' in v for v in results.values())
+    print(f'{len(results)} cases, including {extensions} Copilot extensions, {len(failed)} outside policy')
     for key, diffs in failed.items():
         print(key, diffs)
     raise SystemExit(bool(failed))

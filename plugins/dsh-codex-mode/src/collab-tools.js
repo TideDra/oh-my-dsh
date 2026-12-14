@@ -61,7 +61,21 @@ const GLOBAL_PATH_BY_SESSION = new Map()
  *   settledTurnSeqs: Set<number>,
  * }>}
  */
-const GLOBAL_RECORD_BY_PATH = new Map()
+const RECORD_BY_SESSION = new Map()
+// /root/worker is a path within a conversation, not a process-wide identifier.
+const CHILDREN_BY_ROOT = new Map()
+function rememberChild(rec) {
+  RECORD_BY_SESSION.set(rec.sessionId, rec)
+  let tree = CHILDREN_BY_ROOT.get(rec.rootSessionId)
+  if (!tree) CHILDREN_BY_ROOT.set(rec.rootSessionId, tree = new Map())
+  tree.set(rec.taskName, rec)
+}
+
+function childrenOf(agent) {
+  const sid = String(agent.id)
+  return CHILDREN_BY_ROOT.get(RECORD_BY_SESSION.get(sid)?.rootSessionId ?? sid)
+}
+
 /** @type {Map<string, CodexMailboxEnvelope[]>} */
 const GLOBAL_PENDING_ENVELOPES_BY_SESSION = new Map()
 /** @type {Map<string, Set<() => void>>} */
@@ -78,7 +92,8 @@ const HYDRATING_ROOT_PROMISES = new Map()
  */
 export function resetCollaborationRegistryForTests() {
   GLOBAL_PATH_BY_SESSION.clear()
-  GLOBAL_RECORD_BY_PATH.clear()
+  RECORD_BY_SESSION.clear()
+  CHILDREN_BY_ROOT.clear()
   GLOBAL_PENDING_ENVELOPES_BY_SESSION.clear()
   HYDRATED_ROOT_SESSIONS.clear()
   HYDRATING_ROOT_PROMISES.clear()
@@ -188,7 +203,7 @@ function hasActiveWaitAgent(sessionId) {
  */
 export function listActiveSubagentPaths(parentSessionId) {
   const out = []
-  for (const rec of GLOBAL_RECORD_BY_PATH.values()) {
+  for (const rec of RECORD_BY_SESSION.values()) {
     if (rec.parentSessionId === parentSessionId && rec.status === 'running') {
       out.push(rec.taskName)
     }
@@ -772,7 +787,7 @@ function mountCollaborationTools(
     const knownPath = GLOBAL_PATH_BY_SESSION.get(agent.id) ?? GLOBAL_PATH_BY_SESSION.get(selfId)
     if (knownPath === '/root') return selfId
     if (knownPath !== undefined) {
-      const knownRec = GLOBAL_RECORD_BY_PATH.get(knownPath)
+      const knownRec = RECORD_BY_SESSION.get(selfId)
       if (knownRec?.rootSessionId) return knownRec.rootSessionId
     }
     const header = agent.session?.header
@@ -816,7 +831,7 @@ function mountCollaborationTools(
   }
 
   /**
-   * Reconstruct `GLOBAL_PATH_BY_SESSION` and `GLOBAL_RECORD_BY_PATH` from durable
+   * Reconstruct `GLOBAL_PATH_BY_SESSION` and per-root child indexes from durable
    * `subagent/catalog` records after a DSH host restart or plugin HMR reload so
    * resumed sessions can seamlessly `list_agents`, `followup_task`, `send_message`,
    * `interrupt_agent`, and `spawn_agent` across their persisted `/root/...` hierarchy.
@@ -863,7 +878,7 @@ function mountCollaborationTools(
               GLOBAL_PATH_BY_SESSION.set(entry.id, canonicalPath)
               GLOBAL_PATH_BY_SESSION.set(childIdStr, canonicalPath)
 
-              if (!GLOBAL_RECORD_BY_PATH.has(canonicalPath)) {
+              if (!RECORD_BY_SESSION.has(childIdStr)) {
                 let status = entry.activity === 'running' ? 'running' : 'completed'
                 let lastTurnSummary = null
                 let lastSettledTurnNumber = null
@@ -925,7 +940,7 @@ function mountCollaborationTools(
                   }
                 }
 
-                GLOBAL_RECORD_BY_PATH.set(canonicalPath, {
+                rememberChild({
                   taskName: canonicalPath,
                   sessionId: childIdStr,
                   rootSessionId: rootId,
@@ -1158,7 +1173,7 @@ function mountCollaborationTools(
       }
       const taskPath = GLOBAL_PATH_BY_SESSION.get(session?.id) ?? GLOBAL_PATH_BY_SESSION.get(sid)
       if (taskPath === undefined || taskPath === '/root') return
-      const rec = GLOBAL_RECORD_BY_PATH.get(taskPath)
+      const rec = RECORD_BY_SESSION.get(sid)
       if (rec === undefined) return
 
       if (event.type === 'turn/start') {
@@ -1201,7 +1216,7 @@ function mountCollaborationTools(
       const taskPath =
         GLOBAL_PATH_BY_SESSION.get(info.id) ?? GLOBAL_PATH_BY_SESSION.get(String(info.id))
       if (taskPath === undefined || taskPath === '/root') return
-      const rec = GLOBAL_RECORD_BY_PATH.get(taskPath)
+      const rec = RECORD_BY_SESSION.get(String(info.id))
       if (rec === undefined) return
 
       const finalText = extractTextFromBlocks(info.lastAssistantMessage)
@@ -1266,11 +1281,11 @@ function mountCollaborationTools(
         if (targetPath === '/root') {
           throw new Error('followup_task: target cannot be `/root`')
         }
-        const rec = GLOBAL_RECORD_BY_PATH.get(targetPath)
+        const rec = childrenOf(sender)?.get(targetPath)
         if (!rec) {
           throw new Error(`followup_task: unknown target agent "${targetPath}"`)
         }
-        const payload = typeof args.message === 'string' ? messagePayload(sender, args.message) : ''
+        const payload = typeof args.message === 'string' ? messagePayload(exec, args.message) : ''
 
         const formatted = formatEnvelope({
           messageType: 'NEW_TASK',
@@ -1350,7 +1365,7 @@ function mountCollaborationTools(
         await ensureCollaborationTreeHydrated(caller, exec.signal)
         const callerPath = pathOfAgent(caller)
         const targetPath = resolveCanonicalTaskPath(callerPath, args.target)
-        const rec = GLOBAL_RECORD_BY_PATH.get(targetPath)
+        const rec = childrenOf(caller)?.get(targetPath)
         if (!rec) {
           throw new Error(`interrupt_agent: unknown target agent "${targetPath}"`)
         }
@@ -1442,23 +1457,13 @@ function mountCollaborationTools(
           await ensureCollaborationTreeHydrated(caller, exec.signal)
         }
         const callerPath = pathOfAgent(caller)
-        let rootId = caller ? String(caller.id) : null
-        let walkRec = GLOBAL_RECORD_BY_PATH.get(callerPath)
-        while (walkRec !== undefined) {
-          rootId = walkRec.parentSessionId
-          walkRec = GLOBAL_RECORD_BY_PATH.get(walkRec.parentPath)
-        }
-
         const prefix =
           typeof args.path_prefix === 'string' && args.path_prefix.trim() !== ''
             ? resolveCanonicalTaskPath(callerPath, args.path_prefix.trim())
             : null
 
         const agents = []
-        for (const rec of GLOBAL_RECORD_BY_PATH.values()) {
-          if (rootId !== null && rec.rootSessionId !== rootId) {
-            continue
-          }
+        for (const rec of (caller && childrenOf(caller)?.values()) || []) {
           if (
             prefix !== null &&
             rec.taskName !== prefix &&
@@ -1514,24 +1519,14 @@ function mountCollaborationTools(
         await ensureCollaborationTreeHydrated(sender, exec.signal)
         const senderPath = pathOfAgent(sender)
         const targetPath = resolveCanonicalTaskPath(senderPath, args.target)
-        const payload = typeof args.message === 'string' ? messagePayload(sender, args.message) : ''
+        const payload = typeof args.message === 'string' ? messagePayload(exec, args.message) : ''
 
-        let targetSessionId
-        const senderRec = GLOBAL_RECORD_BY_PATH.get(senderPath)
-        if (targetPath === '/root') {
-          let rootId = senderRec?.rootSessionId ?? senderRec?.parentSessionId
-          if (!rootId) {
-            rootId = sender.session.header.parentSession ?? sender.session.header.parentSessionId
-          }
-          targetSessionId = rootId
-        } else {
-          targetSessionId = GLOBAL_RECORD_BY_PATH.get(targetPath)?.sessionId
-        }
+        const rootId = await resolveRootSessionId(sender, exec.signal)
+        const targetSessionId = targetPath === '/root'
+          ? rootId : childrenOf(sender)?.get(targetPath)?.sessionId
         if (!targetSessionId) {
           throw new Error(`send_message: unknown target agent "${targetPath}"`)
         }
-
-        const rootId = await resolveRootSessionId(sender, exec.signal)
         const submission_id = enqueueMail(rootId, targetSessionId, {
           messageType: 'MESSAGE', senderPath, recipientPath: targetPath, payload,
         })
@@ -1627,23 +1622,17 @@ function mountCollaborationTools(
           )
         }
         const canonicalPath = resolveCanonicalTaskPath(callerPath, rawSegment)
-        if (GLOBAL_RECORD_BY_PATH.has(canonicalPath)) {
+        const rootId = await resolveRootSessionId(parent, exec.signal)
+        const tree = CHILDREN_BY_ROOT.get(rootId)
+        if (tree?.has(canonicalPath)) {
           throw new Error(`spawn_agent: task_name "${canonicalPath}" already exists`)
         }
 
         // Enforce max active agent concurrency slots across the root session's tree
         // (`1` for root + all currently running descendants in this session tree)
-        let rootId = String(parent.id)
-        let walkRec = GLOBAL_RECORD_BY_PATH.get(callerPath)
-        while (walkRec !== undefined) {
-          rootId = walkRec.parentSessionId
-          walkRec = GLOBAL_RECORD_BY_PATH.get(walkRec.parentPath)
-        }
         let activeRunningCount = 1
-        for (const r of GLOBAL_RECORD_BY_PATH.values()) {
-          if (r.rootSessionId === rootId && r.status === 'running') {
-            activeRunningCount += 1
-          }
+        for (const r of tree?.values() ?? []) {
+          if (r.status === 'running') activeRunningCount += 1
         }
         if (activeRunningCount > maxConcurrencySlots) {
           throw new Error(
@@ -1747,7 +1736,7 @@ function mountCollaborationTools(
           messageType: 'NEW_TASK',
           recipient: canonicalPath,
           author: callerPath,
-          payload: messagePayload(parent, promptText),
+          payload: messagePayload(exec, promptText),
         })
 
         // When forking parent history (`fork_turns == "all"`), prepend Codex's verbatim child fork
@@ -1790,7 +1779,7 @@ function mountCollaborationTools(
             settledRunIds: new Set(),
             settledTurnSeqs: new Set(),
           }
-          GLOBAL_RECORD_BY_PATH.set(canonicalPath, rec)
+          rememberChild(rec)
         }
 
         let activation
@@ -1815,7 +1804,8 @@ function mountCollaborationTools(
           if (reservedChildId !== undefined) {
             GLOBAL_PATH_BY_SESSION.delete(reservedChildId)
             GLOBAL_PATH_BY_SESSION.delete(String(reservedChildId))
-            GLOBAL_RECORD_BY_PATH.delete(canonicalPath)
+            RECORD_BY_SESSION.delete(String(reservedChildId))
+            CHILDREN_BY_ROOT.get(rootId)?.delete(canonicalPath)
           }
           throw err
         }
@@ -1840,7 +1830,7 @@ function mountCollaborationTools(
             settledRunIds: new Set(),
             settledTurnSeqs: new Set(),
           }
-          GLOBAL_RECORD_BY_PATH.set(canonicalPath, rec)
+          rememberChild(rec)
         }
 
         // Fallback settlement hook paired with `settleChildTurn` deduplication (`settledEpochIds` /
@@ -2037,7 +2027,7 @@ function mountCollaborationTools(
           if (targetPath === '/root') {
             throw new Error('stop_agent: cannot stop `/root`')
           }
-          const rec = GLOBAL_RECORD_BY_PATH.get(targetPath)
+          const rec = childrenOf(caller)?.get(targetPath)
           if (!rec) {
             throw new Error(`stop_agent: unknown target agent "${targetPath}"`)
           }

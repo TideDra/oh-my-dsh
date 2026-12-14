@@ -83,7 +83,7 @@ export async function startMockResponsesServer(scriptedResponder) {
             call_id: callId,
             name: c.name,
             ...(c.namespace && { namespace: c.namespace }),
-            ...(c.encrypted && { encrypted_function_args: ['message'] }),
+            ...(c.encrypted !== undefined && { encrypted_function_args: c.encrypted ? ['message'] : [] }),
             arguments: argsStr,
           }
           outputItems.push(item)

@@ -357,7 +357,7 @@ export async function apply(ctx, config = {}) {
     }
   }
 
-  // 5. Scoped Codex Ultra toggle (`codexUltra` projection + `/ultra` command, default OFF unless enabled)
+  // 5. Session-local, mutually exclusive Ultra and Persistent controls.
   const enableUltraToggle = config.enableUltraToggle ?? (scopeOf(ctx) !== undefined)
   let ultraProjectionHandle
   if (enableUltraToggle) {

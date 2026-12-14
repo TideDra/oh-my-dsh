@@ -432,6 +432,9 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
       'Child subagent wire tools MUST exclude root-only request_user_input_async (matching native codex rollout line 25)!',
     )
     const childInputText = JSON.stringify(childReq.input)
+    const incoming = childReq.input.find(item => item.type === 'agent_message' && item.recipient === '/root/audit_worker')
+    assert.deepEqual(incoming?.content.map(p => p.type), ['input_text', 'encrypted_content'],
+      'A fork must preserve an encrypted direct call even without namespace or encrypted_function_args')
     assert.ok(
       childInputText.includes('You are an agent in a team of agents collaborating to complete a task.'),
       'Child subagent must receive subagent <multi_agent_role> template (not /root)',
@@ -784,7 +787,7 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
     const snapPlanPersist = (await import('../src/env-context.js')).buildWorldStateSnapshot(
       ctx,
       hPlan.agent,
-      { provider: 'codex-wire-proxy', model: 'gpt-6.1-sol', reasoningEffort: 'persistent' },
+      { provider: 'codex-wire-proxy', model: 'gpt-6.3-astra', reasoningEffort: 'persistent' },
       () => [],
       { collaborationMode: 'plan', enableUpdatePlan: false },
     )
@@ -798,8 +801,8 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
       'Plan collaboration mode must strip update_plan section when enableUpdatePlan is false',
     )
     assert.ok(
-      snapPlanPersist.sections.persistentText.startsWith('<persistent_mode>\n## Overview\nYou are now in persistent mode'),
-      'Persistent effort on GPT-6 must render verbatim GPT-6 <persistent_mode> instructions',
+      snapPlanPersist.sections.persistentText.startsWith('<persistent_mode>\n## Overview\n\nYou are now in persistent mode'),
+      'Persistent effort on GPT-6.3 must render verbatim GPT-6 <persistent_mode> instructions',
     )
   } finally {
     process.chdir(prevCwd)

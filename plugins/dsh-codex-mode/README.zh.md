@@ -58,6 +58,7 @@ dsh plugin --profile web add /path/to/dsh-codex-mode
 安装完成后：
 1. 在 DSH Web 界面新建会话，选择 **`Codex`** 预设模式；
 2. 输入框左下角工具栏会显示默认关闭的 **`⚡ Ultra`** 开关，点击即可随时开启或关闭主动多智能体协作（也可输入 `/ultra on`、`/ultra off`、`/ultra status`）。
+3. 在 GPT‑6.3 Astra 主会话中，点击 **Persistent** 或输入 `/persistent on`。用 `/persistent status` 查询状态，`/persistent off` 关闭。开关按会话保存，默认关闭，与 Ultra 互斥。切换到不支持的模型会关闭 Persistent。
 
 ### 2. CLI Headless 无头模式单次执行
 

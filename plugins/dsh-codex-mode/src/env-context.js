@@ -1,4 +1,5 @@
 import { importDshPackage } from './dsh-deps.js'
+import { supportsPersistent } from './ultra-control.js'
 import { listActiveSubagentPaths } from './collab-tools.js'
 import {
   getPersistentTurnBudget,
@@ -442,6 +443,18 @@ export function isPersistentModeActive(modelSelection, pluginConfig = {}) {
   return envEffort === 'persistent' || selEffort === 'persistent'
 }
 
+// Both the developer context and the outgoing Responses request must resolve
+// the same committed session choice. Pending/failed commands have no effect.
+export function resolveCodexMode(selection, config, session, sessionUltraActive) {
+  const choice = session && config.ultraProjectionHandle?.stateOf(session)?.choice
+  const root = session?.header?.origin !== 'subagent' && !(session?.header?.delegationDepth > 0)
+  const persistent = choice == null ? isPersistentModeActive(selection, config) : choice === 'persistent'
+  if (persistent && root && supportsPersistent(selection?.model)) return 'persistent'
+  const ultra = choice == null
+    ? isProactiveMultiAgentActive(selection, config, sessionUltraActive) : choice === 'ultra'
+  return ultra ? 'ultra' : 'off'
+}
+
 export function buildWorldStateSnapshot(
   ctx,
   agent,
@@ -491,15 +504,12 @@ export function buildWorldStateSnapshot(
     session.header.origin === 'subagent' || (session.header.delegationDepth ?? 0) > 0
   const enableMultiAgent =
     (pluginConfig.enableCollaboration ?? true) && ctx.get('subagents') !== undefined
-  const proactiveMultiAgent = isProactiveMultiAgentActive(
-    modelSelection,
-    pluginConfig,
-    sessionUltraActive,
-  )
+  const mode = resolveCodexMode({ ...modelSelection, model: modelId }, pluginConfig, session, sessionUltraActive)
+  const proactiveMultiAgent = mode === 'ultra'
   const concurrencySlots = pluginConfig.concurrencySlots ?? 4
   const collaborationMode = pluginConfig.collaborationMode === 'plan' ? 'plan' : 'default'
   const includeUpdatePlan = pluginConfig.enableUpdatePlan ?? false
-  const persistentActive = isPersistentModeActive(modelSelection, pluginConfig)
+  const persistentActive = mode === 'persistent'
   const multiAgentInCodeMode = pluginConfig.multiAgentToolsInCodeMode === true
   const configToolsEnabled = Boolean(pluginConfig.configToolsEnabled ?? false)
   const multiAgentVersion = pluginConfig.multiAgentVersion ?? 'v2'
@@ -744,6 +754,7 @@ export async function registerEnvironmentContext(ctx, pluginConfig = {}) {
       ) {
         const k = event.data.source.keys
         return {
+          reminderAt: k.persistKey == null ? null : state.reminderAt,
           envKey: typeof k.envKey === 'string' ? k.envKey : state.envKey,
           permKey: typeof k.permKey === 'string' ? k.permKey : state.permKey,
           collabKey: typeof k.collabKey === 'string' ? k.collabKey : state.collabKey,
@@ -767,21 +778,15 @@ export async function registerEnvironmentContext(ctx, pluginConfig = {}) {
     const decision = await next()
     if (decision.kind === 'reject' || signal.aborted) return decision
 
+    pluginConfig.ultraProjectionHandle?.initializeFork?.(agent.session)
     const current = projection.stateOf(agent.session)
-    const ultraProjection = pluginConfig.ultraProjectionHandle
-    const sessionUltraState =
-      ultraProjection !== undefined ? ultraProjection.stateOf(agent.session) : undefined
-    const sessionUltraActive =
-      sessionUltraState !== undefined
-        ? (sessionUltraState.pendingCommand?.nextActive ?? sessionUltraState.active)
-        : undefined
     const snap = buildWorldStateSnapshot(
       ctx,
       agent,
       modelSelection,
       writableRoots,
       pluginConfig,
-      sessionUltraActive,
+      undefined,
       current,
     )
 
@@ -797,8 +802,10 @@ export async function registerEnvironmentContext(ctx, pluginConfig = {}) {
         (pluginConfig.interactive !== false || pluginConfig.collaborationMode === 'plan')) {
       deltaBlocks.push({ type: 'text', text: snap.sections.collabText })
     }
-    if (snap.keys.persistKey !== null && current.persistKey !== snap.keys.persistKey) {
-      deltaBlocks.push({ type: 'text', text: snap.sections.persistentText })
+    if (current.persistKey !== snap.keys.persistKey) {
+      const text = persistent ? snap.sections.persistentText :
+        '<persistent_mode>\nThe previously provided persistent-mode instructions no longer apply.\n</persistent_mode>'
+      deltaBlocks.push({ type: 'text', text })
     }
     if (current.permKey !== snap.keys.permKey && pluginConfig.enableRequestUserInput !== false &&
         resolveCodexToolMode(modelSelection?.model ?? agent.options?.model, pluginConfig.toolMode) === 'code_mode_only') {

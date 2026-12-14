@@ -1,7 +1,18 @@
 import { importDshPackage } from './dsh-deps.js'
+import { getModelCatalogEntry } from './prompts.js'
 
 export const ULTRA_PROJECTION_KEY = 'codexUltra'
 export const ULTRA_COMMAND_NAME = 'ultra'
+export const PERSISTENT_COMMAND_NAME = 'persistent'
+
+export function supportsPersistent(model) {
+  return getModelCatalogEntry(model)?.supportedReasoningEfforts.includes('persistent') === true
+}
+
+function nextMode(current, name, action) {
+  if (action === 'off') return current === name ? 'off' : current
+  return action === 'toggle' && current === name ? 'off' : name
+}
 
 /**
  * Parse `/ultra` command arguments into a desired boolean or `"toggle"` / `"status"`.
@@ -45,20 +56,21 @@ export function resolveDefaultUltraActive(pluginConfig = {}) {
 }
 
 /**
- * Register the durable `codexUltra` session projection (with Client `wire.view` so the composer
- * Ultra toggle pill updates reactively across page refreshes and tabs) and the scoped `/ultra`
- * slash command (visible ONLY on `preset-codex` agents, never in Standard/Creator!).
+ * Register the shared, session-local Ultra/Persistent projection and Codex commands.
  *
  * @param {import('@deepseek-ai/cordis').Context} ctx
  * @param {Record<string, any>} pluginConfig
  */
 export async function registerCodexUltraControl(ctx, pluginConfig = {}) {
-  const [{ z }, { brandString }] = await Promise.all([
+  const [{ z }, { brandString }, { appendPluginRecord }] = await Promise.all([
     importDshPackage('zod', ctx),
     importDshPackage('@deepseek-ai/dsh-brand', ctx),
+    importDshPackage('@deepseek-ai/dsh-session-store', ctx),
   ])
 
-  const defaultActive = resolveDefaultUltraActive(pluginConfig)
+  const env = (process.env.DSH_REASONING_EFFORT ?? process.env.DSH_EVAL_REASONING_EFFORT ?? '').toLowerCase()
+  const defaultMode = (pluginConfig.persistentMode ?? (env === 'persistent'))
+    ? 'persistent' : resolveDefaultUltraActive(pluginConfig) ? 'ultra' : 'off'
   const noticeSchema = z.object({
     id: z.string(),
     text: z.string(),
@@ -83,107 +95,97 @@ export async function registerCodexUltraControl(ctx, pluginConfig = {}) {
     wire: { viewSchema: noticeSchema, summary: false, view: state => state },
   })
 
-  const stateSchema = z.object({
-    active: z.boolean(),
-    pendingCommand: z
-      .object({
-        commandId: z.string(),
-        nextActive: z.boolean(),
-      })
-      .nullable(),
-  })
-
-  const viewSchema = z.object({
-    active: z.boolean(),
-    pending: z.boolean(),
-  })
-
+  // Keep a single choice so switching modes commits as one command. A null
+  // choice still follows the profile/CLI defaults. Replay existing /ultra logs.
+  const inheritedMode = 'plugin:codex-mode/fork-choice'
+  const mode = z.enum(['off', 'ultra', 'persistent'])
   const projectionHandle = await ctx.sessionProjections.register({
     key: ULTRA_PROJECTION_KEY,
-    stateVersion: 1,
-    stateSchema,
-    init: () => ({
-      active: defaultActive,
-      pendingCommand: null,
+    stateVersion: 2,
+    stateSchema: z.object({
+      choice: mode.nullable(),
+      pendingCommand: z.object({ commandId: z.string(), choice: mode }).nullable(),
     }),
+    init: () => ({ choice: null, pendingCommand: null }),
     apply(state, event) {
-      if (event.type === 'command/run' && event.data?.name === ULTRA_COMMAND_NAME) {
-        const action = parseUltraCommandAction(event.data.args)
-        if (action === 'status' || action === 'invalid') return state
-        const nextActive =
-          action === 'on' ? true : action === 'off' ? false : !state.active
-        return {
-          ...state,
-          pendingCommand: {
-            commandId: String(event.data.commandId),
-            nextActive,
-          },
-        }
+      if (event.type === inheritedMode && event.ignorable && mode.safeParse(event.data?.choice).success) {
+        return { choice: event.data.choice, pendingCommand: null }
       }
-      if (
-        event.type === 'command/done' &&
-        state.pendingCommand !== null &&
-        String(event.data?.commandId) === state.pendingCommand.commandId
-      ) {
-        if (event.data?.kind === 'success') {
-          return {
-            active: state.pendingCommand.nextActive,
-            pendingCommand: null,
-          }
-        }
+      if (event.type === 'model/selection' && !supportsPersistent(event.data.model) &&
+          (state.choice === 'persistent' || state.pendingCommand?.choice === 'persistent')) {
+        return { choice: 'off', pendingCommand: null }
+      }
+      if (event.type === 'command/run') {
+        const { name, args, commandId } = event.data
+        if (name !== ULTRA_COMMAND_NAME && name !== PERSISTENT_COMMAND_NAME) return state
+        const action = parseUltraCommandAction(args)
+        if (action === 'status' || action === 'invalid') return state
+        const choice = nextMode(state.choice ?? defaultMode, name, action)
+        return { ...state, pendingCommand: { commandId: String(commandId), choice } }
+      }
+      if (event.type === 'command/done' && state.pendingCommand?.commandId === String(event.data.commandId)) {
         return {
-          ...state,
+          choice: event.data.kind === 'success' ? state.pendingCommand.choice : state.choice,
           pendingCommand: null,
         }
       }
       return state
     },
     wire: {
-      viewSchema,
+      viewSchema: z.object({ active: z.boolean(), persistent: z.boolean(), pending: z.boolean() }),
       summary: false,
       view(state) {
-        const effective = state.pendingCommand?.nextActive ?? state.active
-        return {
-          active: effective,
-          pending: state.pendingCommand !== null,
-        }
+        const current = state.choice ?? defaultMode
+        return { active: current === 'ultra', persistent: current === 'persistent', pending: !!state.pendingCommand }
       },
     },
   })
 
-  ctx.inject(['commands'], (cmdCtx) => {
-    cmdCtx.commands.register({
-      definitionId: brandString('@local/dsh-codex-mode:ultra'),
-      name: ULTRA_COMMAND_NAME,
-      description: 'Toggle Codex Ultra proactive multi-agent mode (on | off | status)',
-      input: {
-        hint: '[on|off|status]',
-      },
-      handler: ({ agent, rawInput }) => {
-        const current = projectionHandle.stateOf(agent.session).active
-        const action = parseUltraCommandAction(rawInput)
-        if (action === 'invalid') {
-          return {
-            kind: 'error',
-            text: 'Usage: /ultra [on|off|status]',
-          }
-        }
-        if (action === 'status') {
-          return {
-            kind: 'success',
-            text: `Codex Ultra proactive multi-agent mode is currently ${current ? 'ON' : 'OFF'}.`,
-          }
-        }
-        const next = action === 'on' ? true : action === 'off' ? false : !current
-        return {
-          kind: 'success',
-          text: next
-            ? 'Codex Ultra mode ON — proactive multi-agent delegation is active.'
-            : 'Codex Ultra mode OFF — sub-agents spawn only when explicitly requested.',
-        }
-      },
-    })
-  })
+  // DSH forks the last completed turn. A later toggle can be absent from
+  // that prefix. Capture the parent's actual mode once, before the first
+  // child request, and replay that snapshot on a cold resume.
+  const initialized = new WeakSet()
+  function initializeFork(session) {
+    const header = session.header
+    if (header.origin !== 'subagent' || !header.isSeeded || initialized.has(session)) return
+    const inherited = session.snapshotEvents().some(event =>
+      event.type === inheritedMode && event.data?.sessionId === session.id)
+    if (!inherited) {
+      const parent = ctx.get('agents')?.get(header.parentSession)
+      if (!parent) return
+      const choice = projectionHandle.stateOf(parent.session).choice ?? defaultMode
+      appendPluginRecord(session, inheritedMode, { sessionId: session.id, choice })
+    }
+    initialized.add(session)
+  }
 
-  return projectionHandle
+  ctx.inject(['commands'], (cmdCtx) => {
+    for (const name of [ULTRA_COMMAND_NAME, PERSISTENT_COMMAND_NAME]) {
+      const persistent = name === PERSISTENT_COMMAND_NAME
+      const label = persistent ? 'Persistent' : 'Ultra'
+      cmdCtx.commands.register({
+        definitionId: brandString('@local/dsh-codex-mode:' + name),
+        name,
+        description: persistent
+          ? 'Toggle Codex Persistent mode for long-running tasks on GPT-6.3'
+          : 'Toggle Codex Ultra proactive multi-agent mode',
+        input: { hint: '[on|off|status]' },
+        handler: ({ agent, rawInput }) => {
+          const action = parseUltraCommandAction(rawInput)
+          if (action === 'invalid') return { kind: 'error', text: 'Usage: /' + name + ' [on|off|status]' }
+          const current = projectionHandle.stateOf(agent.session).choice ?? defaultMode
+          const model = agent.model?.current?.()?.model ?? agent.options?.model
+          const header = agent.session.header
+          const available = !persistent || (supportsPersistent(model) &&
+            header.origin !== 'subagent' && !(header.delegationDepth > 0))
+          const active = (action === 'status' ? current : nextMode(current, name, action)) === name
+          if (active && !available && action !== 'status') {
+            return { kind: 'error', text: 'Persistent mode requires a GPT-6.3 root session.' }
+          }
+          return { kind: 'success', text: 'Codex ' + label + ' mode ' + (active && available ? 'ON' : 'OFF') + '.' }
+        },
+      })
+    }
+  })
+  return { ...projectionHandle, initializeFork }
 }

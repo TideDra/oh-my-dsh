@@ -2,9 +2,10 @@
 // Scope captures to one stream and persist only metadata next to pi-ai replay state.
 import { createHash } from 'node:crypto'
 
-const encryptedByAgent = new Map()
+const messageTools = new Set(['spawn_agent', 'send_message', 'followup_task'])
+const messageCalls = new Map()
 export function clearSessionCalls(sessionId) {
-  encryptedByAgent.delete(String(sessionId))
+  messageCalls.delete(String(sessionId))
 }
 const fingerprint = value => createHash('sha256').update(value).digest('hex')
 
@@ -18,14 +19,11 @@ export function rememberResponseEvent(event, calls, sessionId) {
     if (item[key] != null) meta[key] = item[key]
   }
   calls.set(item.call_id, meta)
-  if (sessionId && meta.encrypted_function_args?.includes('message') && item.arguments) {
-    let message
-    try { message = JSON.parse(item.arguments).message } catch { return }
-    if (typeof message !== 'string') return
-    let keys = encryptedByAgent.get(sessionId)
-    if (!keys) encryptedByAgent.set(sessionId, keys = new Set())
-    keys.add(fingerprint(message))
-    if (keys.size > 256) keys.delete(keys.values().next().value)
+  if (sessionId && messageTools.has(meta.name)) {
+    let recent = messageCalls.get(sessionId)
+    if (!recent) messageCalls.set(sessionId, recent = new Map())
+    recent.set(meta.call_id, meta)
+    if (recent.size > 256) recent.delete(recent.keys().next().value)
   }
 }
 
@@ -54,9 +52,24 @@ export function captureCalls(response, calls, sessionId) {
   return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers })
 }
 
-export function messagePayload(agent, message) {
-  const sessionId = String(agent.session?.id ?? agent.id)
-  if (!encryptedByAgent.get(sessionId)?.has(fingerprint(message))) return message
+// Codex 0.177.4 ToolCall::direct_source: an explicit empty vector
+// signals plaintext. A missing field on direct collaboration calls means
+// encrypted. A nested CodeMode call has the enclosing exec's ID instead.
+export function messagePayload(exec, message) {
+  const session = exec.agent?.session
+  const sessionId = String(session?.id ?? exec.agent?.id)
+  const callId = String(exec.callId).split('|', 1)[0]
+  let meta = messageCalls.get(sessionId)?.get(callId)
+  if (!meta && session?.snapshotEvents) {
+    // Calls resumed after a reload still have the original Responses fields.
+    const last = session.snapshotEvents().findLast(ev => ev.type === 'assistant/message')
+    meta = last?.data?.message?.source?.replayState?.codexCalls?.find(call => call.call_id === callId)
+  }
+  if (!messageTools.has(meta?.name)) return message
+  // Some Copilot responses omit BOTH namespace and encrypted_function_args.
+  // The call ID is already bound to the actual collaboration tool by DSH.
+  const encrypted = meta.encrypted_function_args
+  if (Array.isArray(encrypted) && encrypted.length === 0) return message
   // This tag survives DSH queueing, fork, persistence and cold resume.
   return '<codex-encrypted-message>' + message + '</codex-encrypted-message>'
 }
@@ -66,6 +79,9 @@ const mail = /Message Type: (NEW_TASK|MESSAGE|FINAL_ANSWER)\nTask name: (\/root(
 export function restoreMail(text, trusted) {
   if (!trusted?.size) return null
   if (!text.includes('<codex-encrypted-message>')) {
+    // DSH prepends a relay label to the initial task and resumed messages.
+    // Only convert envelopes whose originating block is in the session's agent mail.
+    text = text.replace(/^Agent [^\n]+ sent a message: *\n*/u, '')
     if (!trusted.has(text)) return null
     const header = /^Message Type: (?:NEW_TASK|MESSAGE|FINAL_ANSWER)\nTask name: (\/root[^\n]*)\nSender: (\/root[^\n]*)\nPayload:\n/u.exec(text)
     if (!header) return null

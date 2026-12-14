@@ -69,7 +69,11 @@ window.__ModuleLoader__.load({
       'ultra.on.title': 'Codex Ultra mode is ON (proactive multi-agent delegation) — click to turn off (/ultra off)',
       'ultra.off.title': 'Codex Ultra mode is OFF (single-agent / explicit delegation only) — click to turn on (/ultra on)',
       'ultra.aria': 'Codex Ultra multi-agent mode',
-      'ultra.failed': 'Failed to switch Ultra mode',
+      'persistent.label': 'Persistent',
+      'persistent.aria': 'Persistent mode',
+      'persistent.off.title': 'Keep working on long tasks with a rolling 24-hour budget. Turns off Ultra.',
+      'persistent.on.title': 'Persistent is on. Click to turn it off.',
+      'mode.failed': 'Failed to switch mode',
     }
 
     const ZH_DICT = {
@@ -78,7 +82,11 @@ window.__ModuleLoader__.load({
       'ultra.on.title': 'Codex Ultra 多智能体主动协作已开启 — 点击关闭（/ultra off）',
       'ultra.off.title': 'Codex Ultra 多智能体主动协作已关闭 — 点击开启（/ultra on）',
       'ultra.aria': 'Codex Ultra 多智能体模式开关',
-      'ultra.failed': '切换 Ultra 模式失败',
+      'persistent.label': 'Persistent',
+      'persistent.aria': 'Persistent 持续执行模式',
+      'persistent.off.title': '持续跟进长任务，使用 24 小时滚动预算。开启后会关闭 Ultra。',
+      'persistent.on.title': 'Persistent 持续执行已开启，点击关闭。',
+      'mode.failed': '切换模式失败',
     }
 
     function LightningIcon() {
@@ -163,10 +171,19 @@ window.__ModuleLoader__.load({
       error && h('span', { role: 'alert' }, error))
     }
 
-    function CodexUltraToggle(props) {
-      const { useProjection, useSession, toggleUltra, t } = props
+    function PersistentIcon() {
+      return h('svg', { className: 'codexUltra_icon', viewBox: '0 0 16 16', 'aria-hidden': true,
+        fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round' },
+        h('path', { d: 'M8 8C6 5.5 5.2 4.5 3.7 4.5a3.5 3.5 0 0 0 0 7C6.6 11.5 9.4 4.5 12.3 4.5a3.5 3.5 0 0 1 0 7C10.8 11.5 10 10.5 8 8Z' }))
+    }
+
+    function CodexModeControls(props) {
+      const { useProjection, useSession, toggleMode, t } = props
       const agentPreset = useProjection('agentPreset')
-      const ultraState = useProjection('codexUltra')
+      const modeState = useProjection('codexUltra')
+      const selection = useProjection('modelSelection')
+      const model = selection?.next?.model ?? selection?.lastUsed?.model ?? ''
+      const showPersistent = /^gpt-6\.3-astra(?:-|$)/i.test(model)
       const notice = useProjection('codexAsyncNotice')
       const subagent = useSession ? useSession((s) => s.subagent) : null
       const removed = useSession ? useSession((s) => s.removed) : false
@@ -187,53 +204,47 @@ window.__ModuleLoader__.load({
         return null
       }
 
-      // Default to OFF (`false`) on a fresh blank Codex session before the first event is appended!
-      const isActive = ultraState === undefined ? false : Boolean(ultraState.active)
-      const isPending = Boolean(ultraState && ultraState.pending) || busy
-
-      const onToggle = () => {
+      const isPending = Boolean(modeState?.pending) || busy
+      async function onToggle(name, active) {
         if (isPending || removed) return
-        const nextActive = !isActive
         setBusy(true)
         setError(null)
-        toggleUltra(nextActive).then(
-          (errText) => {
-            if (!mountedRef.current) return
-            setBusy(false)
-            if (errText) setError(errText)
-          },
-          (err) => {
-            if (!mountedRef.current) return
-            setBusy(false)
-            setError(err instanceof Error ? err.message : String(err))
-          },
-        )
+        try {
+          const result = await toggleMode(name, !active)
+          if (mountedRef.current && result) setError(result)
+        } catch (err) {
+          if (mountedRef.current) setError(err instanceof Error ? err.message : String(err))
+        } finally {
+          if (mountedRef.current) setBusy(false)
+        }
       }
 
       const translate = typeof t === 'function' ? t : (k) => EN_DICT[k] || k
+
+      function modeSwitch(name, active, Icon) {
+        return h('button', {
+          type: 'button',
+          role: 'switch',
+          'aria-checked': active,
+          'aria-label': translate(name + '.aria'),
+          title: translate(name + (active ? '.on.title' : '.off.title')),
+          className: 'codexUltra_btn',
+          disabled: isPending || removed,
+          onMouseDown: e => e.preventDefault(),
+          onClick: () => onToggle(name, active),
+        },
+        h(Icon, null),
+        h('span', { className: 'codexUltra_label' }, translate(name + '.label')),
+        h('span', { className: 'codexUltra_dot', 'aria-hidden': 'true' }))
+      }
 
       return h(
         'span',
         { className: 'codexUltra_wrap', style: { position: 'relative' } },
         notice && h(AsyncNotice, { key: props.noticeSessionId + ':' + notice.id, notice,
           sessionId: props.noticeSessionId, reply: props.replyToNotice, removed, translate }),
-        h(
-          'button',
-          {
-            type: 'button',
-            role: 'switch',
-            'aria-checked': isActive,
-            'aria-label': translate('ultra.aria'),
-            title: isActive ? translate('ultra.on.title') : translate('ultra.off.title'),
-            className: 'codexUltra_btn',
-            disabled: isPending || removed,
-            onMouseDown: (e) => e.preventDefault(),
-            onClick: onToggle,
-          },
-          h(LightningIcon, null),
-          h('span', { className: 'codexUltra_label' }, translate('ultra.label')),
-          h('span', { className: 'codexUltra_dot', 'aria-hidden': 'true' }),
-        ),
+        modeSwitch('ultra', Boolean(modeState?.active), LightningIcon),
+        showPersistent && modeSwitch('persistent', Boolean(modeState?.persistent), PersistentIcon),
         error !== null
           ? h(
               'span',
@@ -242,7 +253,7 @@ window.__ModuleLoader__.load({
                 role: 'status',
                 title: error,
               },
-              translate('ultra.failed'),
+              translate('mode.failed'),
             )
           : null,
       )
@@ -301,8 +312,8 @@ window.__ModuleLoader__.load({
                   }
                   if (!result.ok) throw new Error(result.error.message)
                 },
-                toggleUltra: async (nextActive) => {
-                  const cmdLine = nextActive ? '/ultra on' : '/ultra off'
+                toggleMode: async (name, nextActive) => {
+                  const cmdLine = '/' + name + (nextActive ? ' on' : ' off')
                   const res = await ctx.remote.commands.execute(sessionId, cmdLine, [])
                   if (!res.ok) {
                     return res.error.message + ' (' + res.error.code + ')'
@@ -317,7 +328,7 @@ window.__ModuleLoader__.load({
                 },
               }),
             },
-            CodexUltraToggle,
+            CodexModeControls,
           ),
         )
       },

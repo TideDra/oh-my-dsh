@@ -1,0 +1,802 @@
+{
+  "date_utc": "2026-12-14",
+  "provider": "github-copilot-live",
+  "root_results": [
+    [
+      "READY",
+      "46",
+      "MA-383",
+      "NEW-424",
+      "LEAF-111"
+    ],
+    [
+      "T-224",
+      "NEW-265"
+    ]
+  ],
+  "browser_errors": [],
+  "live_requests": [
+    {
+      "model": "gpt-6.3-astra",
+      "http": 200,
+      "child": false,
+      "effort": "low",
+      "previous_calls": [],
+      "mail_types": []
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "http": 200,
+      "child": false,
+      "effort": "disabled",
+      "previous_calls": [],
+      "mail_types": []
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "http": 200,
+      "child": false,
+      "effort": "xhigh",
+      "previous_calls": [],
+      "mail_types": []
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "http": 200,
+      "child": false,
+      "effort": "xhigh",
+      "previous_calls": [
+        "spawn_agent"
+      ],
+      "mail_types": []
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "http": 200,
+      "child": true,
+      "effort": "low",
+      "previous_calls": [],
+      "mail_types": [
+        [
+          "input_text",
+          "encrypted_content"
+        ]
+      ]
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "http": 200,
+      "child": true,
+      "effort": "low",
+      "previous_calls": [
+        "send_message"
+      ],
+      "mail_types": [
+        [
+          "input_text",
+          "encrypted_content"
+        ]
+      ]
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "http": 200,
+      "child": false,
+      "effort": "xhigh",
+      "previous_calls": [
+        "spawn_agent",
+        "wait_agent"
+      ],
+      "mail_types": [
+        [
+          "input_text",
+          "encrypted_content"
+        ]
+      ]
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "http": 200,
+      "child": false,
+      "effort": "xhigh",
+      "previous_calls": [
+        "spawn_agent",
+        "wait_agent",
+        "wait_agent"
+      ],
+      "mail_types": [
+        [
+          "input_text",
+          "encrypted_content"
+        ],
+        [
+          "input_text"
+        ]
+      ]
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "http": 200,
+      "child": false,
+      "effort": "medium",
+      "previous_calls": [],
+      "mail_types": []
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "http": 200,
+      "child": false,
+      "effort": "medium",
+      "previous_calls": [
+        "spawn_agent"
+      ],
+      "mail_types": []
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "http": 200,
+      "child": true,
+      "effort": "medium",
+      "previous_calls": [],
+      "mail_types": [
+        [
+          "input_text",
+          "encrypted_content"
+        ]
+      ]
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "http": 200,
+      "child": false,
+      "effort": "medium",
+      "previous_calls": [
+        "spawn_agent",
+        "wait_agent"
+      ],
+      "mail_types": [
+        [
+          "input_text"
+        ]
+      ]
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "http": 200,
+      "child": false,
+      "effort": "medium",
+      "previous_calls": [
+        "spawn_agent",
+        "wait_agent"
+      ],
+      "mail_types": [
+        [
+          "input_text"
+        ]
+      ]
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "http": 200,
+      "child": false,
+      "effort": "xhigh",
+      "previous_calls": [
+        "spawn_agent",
+        "wait_agent",
+        "wait_agent"
+      ],
+      "mail_types": [
+        [
+          "input_text",
+          "encrypted_content"
+        ],
+        [
+          "input_text"
+        ]
+      ]
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "http": 200,
+      "child": false,
+      "effort": "medium",
+      "previous_calls": [
+        "spawn_agent",
+        "wait_agent",
+        "followup_task"
+      ],
+      "mail_types": [
+        [
+          "input_text"
+        ]
+      ]
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "http": 200,
+      "child": true,
+      "effort": "medium",
+      "previous_calls": [],
+      "mail_types": [
+        [
+          "input_text",
+          "encrypted_content"
+        ],
+        [
+          "input_text",
+          "encrypted_content"
+        ]
+      ]
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "http": 200,
+      "child": false,
+      "effort": "medium",
+      "previous_calls": [
+        "spawn_agent",
+        "wait_agent",
+        "followup_task",
+        "wait_agent"
+      ],
+      "mail_types": [
+        [
+          "input_text"
+        ],
+        [
+          "input_text"
+        ]
+      ]
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "http": 200,
+      "child": false,
+      "effort": "xhigh",
+      "previous_calls": [
+        "spawn_agent",
+        "wait_agent",
+        "wait_agent",
+        "followup_task"
+      ],
+      "mail_types": [
+        [
+          "input_text",
+          "encrypted_content"
+        ],
+        [
+          "input_text"
+        ]
+      ]
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "http": 200,
+      "child": true,
+      "effort": "low",
+      "previous_calls": [
+        "send_message"
+      ],
+      "mail_types": [
+        [
+          "input_text",
+          "encrypted_content"
+        ],
+        [
+          "input_text",
+          "encrypted_content"
+        ]
+      ]
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "http": 200,
+      "child": false,
+      "effort": "xhigh",
+      "previous_calls": [
+        "spawn_agent",
+        "wait_agent",
+        "wait_agent",
+        "followup_task",
+        "wait_agent"
+      ],
+      "mail_types": [
+        [
+          "input_text",
+          "encrypted_content"
+        ],
+        [
+          "input_text"
+        ],
+        [
+          "input_text"
+        ]
+      ]
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "http": 200,
+      "child": false,
+      "effort": null,
+      "previous_calls": [
+        "spawn_agent",
+        "wait_agent",
+        "wait_agent",
+        "followup_task",
+        "wait_agent"
+      ],
+      "mail_types": [
+        [
+          "input_text",
+          "encrypted_content"
+        ],
+        [
+          "input_text"
+        ],
+        [
+          "input_text"
+        ]
+      ]
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "http": 200,
+      "child": false,
+      "effort": null,
+      "previous_calls": [
+        "spawn_agent",
+        "wait_agent",
+        "wait_agent",
+        "followup_task",
+        "wait_agent",
+        "spawn_agent"
+      ],
+      "mail_types": [
+        [
+          "input_text",
+          "encrypted_content"
+        ],
+        [
+          "input_text"
+        ],
+        [
+          "input_text"
+        ]
+      ]
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "http": 200,
+      "child": true,
+      "effort": null,
+      "previous_calls": [
+        "spawn_agent",
+        "wait_agent",
+        "wait_agent",
+        "followup_task",
+        "wait_agent"
+      ],
+      "mail_types": [
+        [
+          "input_text",
+          "encrypted_content"
+        ],
+        [
+          "input_text"
+        ],
+        [
+          "input_text"
+        ],
+        [
+          "input_text",
+          "encrypted_content"
+        ]
+      ]
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "http": 200,
+      "child": false,
+      "effort": null,
+      "previous_calls": [
+        "spawn_agent",
+        "wait_agent",
+        "wait_agent",
+        "followup_task",
+        "wait_agent",
+        "spawn_agent",
+        "wait_agent"
+      ],
+      "mail_types": [
+        [
+          "input_text",
+          "encrypted_content"
+        ],
+        [
+          "input_text"
+        ],
+        [
+          "input_text"
+        ],
+        [
+          "input_text"
+        ]
+      ]
+    }
+  ],
+  "live_marks": [
+    {
+      "request": 2,
+      "latest": [
+        "<multi_agent_mode>Any earlier instruction enabling proactive mu",
+        "<persistent_mode>\n## Overview\n\nYou are now in persistent mode f",
+        "<developer_instructions># Instructions\n\nBe extremely persistent",
+        "<current_time_reminder>It is 2026-12-14 12:42:46 UTC.</current_"
+      ]
+    },
+    {
+      "request": 3,
+      "latest": [
+        "<current_time_reminder>It is 2026-12-14 12:42:46 UTC.</current_",
+        "<persistent_mode>\nThe previously provided persistent-mode instr",
+        "<multi_agent_mode>Proactive multi-agent delegation is active. A",
+        "deadline retired"
+      ]
+    },
+    {
+      "request": 23,
+      "latest": [
+        "<persistent_mode>\nThe previously provided persistent-mode instr",
+        "<multi_agent_mode>Proactive multi-agent delegation is active. A",
+        "deadline retired",
+        "<multi_agent_mode>Any earlier instruction enabling proactive mu"
+      ]
+    }
+  ],
+  "wire_cases": {
+    "gpt-6.3-astra-tools": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.3-astra-single": {
+      "requests": 1,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.3-astra-exec": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.3-astra-nested": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.3-astra-phase": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.3-astra-reason": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.3-astra-trunc": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.3-astra-module": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.3-astra-error": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.3-astra-list": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.3-astra-clock": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.3-astra-image": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.3-astra-patch": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.3-astra-settle": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.3-astra-workspace": {
+      "requests": 1,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.3-astra-ultra": {
+      "requests": 1,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.3-astra-persistent": {
+      "requests": 1,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.3-astra-encrypted": {
+      "requests": 3,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.3-astra-implicit": {
+      "requests": 3,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.3-astra-unqualified": {
+      "requests": [
+        2,
+        3
+      ],
+      "type": "Copilot extension: native rejected, DSH delivered",
+      "differences": []
+    },
+    "gpt-6.3-astra-plaintext": {
+      "requests": 3,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.3-astra-question": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.3-astra-notify": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-sol-tools": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-sol-single": {
+      "requests": 1,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-sol-exec": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-sol-nested": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-sol-phase": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-sol-reason": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-sol-trunc": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-sol-module": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-sol-error": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-sol-list": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-sol-clock": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-sol-image": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-sol-patch": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-sol-settle": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-sol-workspace": {
+      "requests": 1,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-sol-ultra": {
+      "requests": 1,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-sol-encrypted": {
+      "requests": 3,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-sol-implicit": {
+      "requests": 3,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-sol-unqualified": {
+      "requests": [
+        2,
+        3
+      ],
+      "type": "Copilot extension: native rejected, DSH delivered",
+      "differences": []
+    },
+    "gpt-6.1-sol-plaintext": {
+      "requests": 3,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-sol-question": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-sol-notify": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-terra-tools": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-terra-single": {
+      "requests": 1,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-terra-exec": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-terra-nested": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-terra-phase": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-terra-reason": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-terra-trunc": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-terra-module": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-terra-error": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-terra-list": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-terra-clock": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-terra-image": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-terra-patch": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-terra-settle": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-terra-workspace": {
+      "requests": 1,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-terra-ultra": {
+      "requests": 1,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-terra-encrypted": {
+      "requests": 3,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-terra-implicit": {
+      "requests": 3,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-terra-unqualified": {
+      "requests": [
+        2,
+        3
+      ],
+      "type": "Copilot extension: native rejected, DSH delivered",
+      "differences": []
+    },
+    "gpt-6.1-terra-plaintext": {
+      "requests": 3,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-terra-question": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    },
+    "gpt-6.1-terra-notify": {
+      "requests": 2,
+      "type": "native contract",
+      "differences": []
+    }
+  }
+}

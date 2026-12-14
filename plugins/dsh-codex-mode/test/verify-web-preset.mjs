@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { startMockResponsesServer } from './mock-responses.mjs'
 import { createServer } from 'node:http'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -26,7 +27,9 @@ process.env.OPENAI_API_KEY = 'sk-1234'
 
 let booted
 let mockServer
+let responseServer
 try {
+  responseServer = await startMockResponsesServer()
   const capturedWireBodies = []
   mockServer = createServer((req, res) => {
     let raw = ''
@@ -63,8 +66,14 @@ try {
       '        displayName: Local Copilot Proxy (Responses)',
       '        apiKeyEnv: OPENAI_API_KEY',
       '        api: openai-responses',
-      `        baseURL: ${JSON.stringify(mockBaseUrl)}`,
+      `        baseURL: ${JSON.stringify(responseServer.baseUrl)}`,
       '        models:',
+      '          - id: gpt-6.3-astra',
+      '            name: GPT-6.3 Astra',
+      '            contextWindow: 272000',
+      '            maxTokens: 128000',
+      '            input: [text, image]',
+      '            reasoningEfforts: { low: low, high: high, xhigh: xhigh }',
       '          - id: gpt-6.1-terra',
       '            name: GPT-6.1 Terra',
       '            contextWindow: 1000000',
@@ -295,9 +304,55 @@ try {
     })
     try {
       const stdCmds = commandsSvc.list(stdHandle.agent).map((c) => c.name)
+      assert.ok(!stdCmds.includes('persistent'))
       assert.ok(!stdCmds.includes('ultra'), `Standard preset must NOT expose /ultra, got: ${stdCmds}`)
     } finally {
       await stdHandle.dispose()
+    }
+
+    const handle = await ctx.agents.create({
+      sessionId: SessionId('session-web-persistent'),
+      meta: { cwd: process.cwd(), agentPreset: 'codex' },
+      agentOptions: { provider: 'codex-local-proxy', model: 'gpt-6.3-astra', reasoningEffort: ReasoningEffortId('high') },
+      setup: async agentCtx => { await agentPresets.mount(agentCtx, 'codex') },
+    })
+    try {
+      const agent = handle.agent
+      const command = async name => (await commandsSvc.execute(agent, '/' + name, [], signal)).result
+      const state = () => ctx.sessionProjections.snapshot(agent.session).values.codexUltra
+      async function turn(text, effort) {
+        agent.followup(createUserMessage({ content: [{type:'text', text}], source: {kind:'user'} }))
+        await agent.whenIdle()
+        const req = responseServer.capturedRequests.findLast(r =>
+          r.body?.input?.some(i => i.role === 'user' && i.content?.[0]?.text === text) && r.body.model === 'gpt-6.3-astra')
+        assert.equal(req?.body?.reasoning?.effort, effort)
+        return req.body.input.flatMap(i => i.role === 'developer' ? (i.content ?? []).map(c => c.text) : [])
+      }
+      assert.equal((await command('persistent status')).kind, 'success')
+      assert.equal(state().persistent, false)
+      await command('ultra on')
+      assert.equal((await command('persistent on')).kind, 'success')
+      assert.deepEqual(state(), { active: false, persistent: true, pending: false })
+      const on = await turn('persistent enabled', 'disabled')
+      assert.ok(on.some(t => t.startsWith('<persistent_mode>')))
+      assert.ok(on.some(t => t.includes('The task deadline is ')))
+      assert.ok(on.at(-1).startsWith('<current_time_reminder>'))
+      await command('ultra on')
+      assert.deepEqual(state(), { active: true, persistent: false, pending: false })
+      const off = await turn('persistent disabled', 'xhigh')
+      assert.ok(off.some(t => t.includes('previously provided persistent-mode instructions no longer apply')))
+      assert.ok(off.some(t => t.includes('previous reasoning budget and deadline no longer apply')))
+      await command('persistent on')
+      await command('persistent off')
+      await turn('normal effort', 'high')
+      await command('persistent on')
+      agent.model.select({ provider: 'codex-local-proxy', model: 'gpt-6.1-sol' })
+      assert.equal(state().persistent, false)
+      assert.equal((await command('persistent on')).kind, 'error')
+      assert.equal(state().persistent, false)
+      console.log('Web Persistent mode, budget, model gate and mutual exclusion verified')
+    } finally {
+      await handle.dispose()
     }
 
     // Verify `codex` preset agent starts with Ultra OFF by default, exposes `/ultra`, and toggles cleanly!
@@ -317,9 +372,9 @@ try {
       const codexCmds = commandsSvc.list(ultraTestSession.agent).map((c) => c.name)
       assert.ok(codexCmds.includes('ultra'), 'Codex preset must expose scoped /ultra command!')
 
-      // Initial `codexUltra` wire projection view must be `{ active: false, pending: false }` (Default OFF!)
+      // Initial `codexUltra` wire projection view must be `{ active: false, persistent: false, pending: false }` (Default OFF!)
       const projSnap1 = ctx.sessionProjections.snapshot(ultraTestSession.agent.session)
-      assert.deepEqual(projSnap1.values.codexUltra, { active: false, pending: false })
+      assert.deepEqual(projSnap1.values.codexUltra, { active: false, persistent: false, pending: false })
 
       // Turn 1 (default OFF) -> injects ExplicitRequestOnly `<multi_agent_mode>` while keeping model's `high` effort!
       ultraTestSession.agent.followup(
@@ -347,7 +402,7 @@ try {
       const onExec = await commandsSvc.execute(ultraTestSession.agent, '/ultra on', [], signal)
       assert.equal(onExec?.result?.kind, 'success')
       const projSnap2 = ctx.sessionProjections.snapshot(ultraTestSession.agent.session)
-      assert.deepEqual(projSnap2.values.codexUltra, { active: true, pending: false })
+      assert.deepEqual(projSnap2.values.codexUltra, { active: true, persistent: false, pending: false })
 
       // Turn 2 (after toggling ON) -> injects Proactive `<multi_agent_mode>` delta!
       ultraTestSession.agent.followup(
@@ -371,7 +426,7 @@ try {
       const offExec = await commandsSvc.execute(ultraTestSession.agent, '/ultra off', [], signal)
       assert.equal(offExec?.result?.kind, 'success')
       const projSnap3 = ctx.sessionProjections.snapshot(ultraTestSession.agent.session)
-      assert.deepEqual(projSnap3.values.codexUltra, { active: false, pending: false })
+      assert.deepEqual(projSnap3.values.codexUltra, { active: false, persistent: false, pending: false })
 
       console.log('Codex-only Ultra switch (default OFF, toggle ON/OFF, zero global dropdown mutation) ALL VERIFIED!')
       // T6-R1 regression: Non-Codex preset tool schemas (e.g. unrelated send_message) must NEVER be mutated
@@ -434,6 +489,7 @@ try {
   if (booted !== undefined) {
     await booted.ctx.fiber.dispose()
   }
+  await responseServer?.close()
   if (mockServer !== undefined) {
     await new Promise((r) => mockServer.close(r))
   }

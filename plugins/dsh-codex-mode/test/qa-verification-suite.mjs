@@ -735,6 +735,8 @@ console.log('=== Suite 4: Multi-Agent V2 Multi-Turn & Bidirectional Mailbox Simu
               status: 'completed',
               call_id: callId,
               name: c.name,
+              ...(['spawn_agent','send_message','followup_task'].includes(c.name)
+                ? { namespace: 'collaboration', encrypted_function_args: [] } : {}),
               arguments: argsStr,
             }
             outputItems.push(item)
@@ -1114,6 +1116,40 @@ console.log('=== Suite 4: Multi-Agent V2 Multi-Turn & Bidirectional Mailbox Simu
     assert.equal(coldWorker.agent_status, 'completed')
     assert.equal(coldWorker.last_task_message, 'WORKER_TURN_2_COLD_RESUME_FINAL_OK')
 
+    // Unrelated conversations must be able to use the same path, without
+    // exposing already hydrated children from the first conversation.
+    const second = await ctx.agents.create({
+      sessionId: SessionId('session-qa-ma2-other'),
+      meta: { cwd: tempWork4 },
+      agentOptions: { provider: 'ma2-mock-proxy', model: 'gpt-6.1-sol', reasoningEffort: ReasoningEffortId('high') },
+    })
+    try {
+      const agent = second.agent
+      await ctx.systemPrompt.assemble({
+        agent, scope: agent, signal: lateSignal, modelSelection: agent.model.current(),
+      })
+      const invoke = async (name, args) => {
+        const batch = await ctx.tools.execute({
+          agent, signal: lateSignal, calls: [{
+            type: 'tool-call', id: 'other_' + name, name, arguments: JSON.stringify(args),
+          }],
+        })
+        return batch.results[0].result
+      }
+      const crossRoot = await invoke('send_message', {target:'review_v2', message:'unrelated'})
+      assert.equal(crossRoot.isError, true)
+      assert.match(crossRoot.content[0].text, /unknown target/)
+      const secondSpawn = await invoke('spawn_agent', {
+        task_name: 'worker_v2_late', fork_turns: 'none',
+        message: 'ROUND_2_FOLLOWUP_PAYLOAD PARKED_HINT_BEFORE_COLD_RESUME',
+      })
+      assert.equal(secondSpawn.isError, false, secondSpawn.content[0]?.text)
+      await subagentsSvc.waitForTreeWork(agent)
+      const list = JSON.parse((await invoke('list_agents', {})).content[0].text)
+      assert.deepEqual(list.agents.map(a => a.agent_name), ['/root/worker_v2_late'])
+    } finally {
+      await second.dispose()
+    }
     console.log('  Multi-Agent V2 multi-turn + cold-resume + bidirectional wait_agent + idle mailbox + cold catalog hydration ALL VERIFIED!')
     await rootHandle.dispose()
   } finally {

@@ -33,6 +33,12 @@ const calls = {
   tools: { name: 'list_agent_models', args: {} },
   encrypted: { name: 'spawn_agent', namespace: 'collaboration', encrypted: true,
     args: {task_name: 'audit', message: 'opaque_fixture_42', fork_turns: 'none'} },
+  implicit: { name: 'spawn_agent', namespace: 'collaboration',
+    args: {task_name: 'audit', message: 'opaque_fixture_42', fork_turns: 'none'} },
+  unqualified: { name: 'spawn_agent',
+    args: {task_name: 'audit', message: 'opaque_fixture_42', fork_turns: 'none'} },
+  plaintext: { name: 'spawn_agent', namespace: 'collaboration', encrypted: false,
+    args: {task_name: 'audit', message: 'Read the task.', fork_turns: 'none'} },
   notify: { name: 'send_message_to_user_async', namespace: 'functions', args: {message:'Fixture notification'} },
   question: { name: 'request_user_input_async', namespace: 'functions',
     args: {questions:[{title:'Select colour',options:['Blue','Green']}]} },
@@ -63,7 +69,9 @@ try {
   const config = readFileSync(join(root,'eval/codex-config.toml'),'utf8')
   if (!config.includes('http://host.docker.internal:4141/v1')) throw Error('Unexpected proxy config')
   writeFileSync(join(home,'config.toml'),config.replace('http://host.docker.internal:4141/v1',server.baseUrl))
-  const cli = run(binary,['-a',scenario==='workspace'?'on-request':'never','exec','--ephemeral','--skip-git-repo-check',
+  // headless.patch.yml disables the host goal tools. Match that capability
+  // on the CLI as well, independent of whether it can open its state database.
+  const cli = run(binary,['--disable','goals','-a',scenario==='workspace'?'on-request':'never','exec','--ephemeral','--skip-git-repo-check',
     '-s',sandbox,'-m',model,'-c','model_reasoning_effort="'+effort+'"','Hello high mode'],
     {env:{...process.env,CODEX_HOME:home},timeout:18000})
   cli.child.stdin.end()

@@ -1,6 +1,6 @@
 import { captureCalls, clearSessionCalls, historyOf, rememberResponseEvent, restoreMail } from './responses-history.js'
 import { getModelCatalogEntry, selectCodexBaseInstructions } from './prompts.js'
-import { isPersistentModeActive, isProactiveMultiAgentActive } from './env-context.js'
+import { resolveCodexMode } from './env-context.js'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { createHash, randomUUID } from 'node:crypto'
 import { importDshPackage } from './dsh-deps.js'
@@ -1202,11 +1202,9 @@ export async function installCodexResponsesWireAdapter(ctx, config = {}) {
       const agent = request.sessionId && ctx.get('agents')?.get?.(request.sessionId)
       const session = agent?.session
       const selection = { model: request.model, reasoningEffort: request.reasoningEffort ?? agent?.model?.current?.()?.reasoningEffort }
-      const ultra = session && config.ultraProjectionHandle?.stateOf(session)
-      const model = getModelCatalogEntry(request.model ?? selection.model)
-      const persistent = model?.supportedReasoningEfforts.includes('persistent') && isPersistentModeActive(selection, config)
-      const proactive = isProactiveMultiAgentActive(selection, config, ultra?.pendingCommand?.nextActive ?? ultra?.active)
-      const effort = persistent ? 'disabled' : proactive ? model?.multiAgentReasoningEffort : undefined
+      const mode = resolveCodexMode(selection, config, session)
+      const effort = mode === 'persistent' ? 'disabled'
+        : mode === 'ultra' ? getModelCatalogEntry(selection.model)?.multiAgentReasoningEffort : undefined
       const number = session && ctx.get('agents')?.turnBoundaryOf?.(session)?.lastTurn
       let turn = session && turns.get(session)
       if (!turn || number == null || turn.number !== number || request.purpose) {
