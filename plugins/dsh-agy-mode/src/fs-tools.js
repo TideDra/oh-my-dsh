@@ -9,12 +9,12 @@ import {
 import { basename, dirname, extname, isAbsolute, resolve } from 'node:path'
 import * as zlib from 'node:zlib'
 import { importDshPackage, resolveHostSharp } from './dsh-deps.js'
-import { buildFinishToolSpec, getAgyMainToolSpecMap } from './schemas.js'
+import { makeFinishTool } from './finish.js'
+import { getAgyMainToolSpecMap } from './schemas.js'
 import { ensureAgySessionState, getAgySessionByAgentId } from './session-state.js'
 import {
   AGY_READ_FILE_MAX_BYTES,
   AGY_READ_FILE_MAX_LINES,
-  formatAgyTimedOutput,
   formatAgyToolErrorWire,
   utf8SafeHead,
 } from './truncation.js'
@@ -1252,38 +1252,15 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
     allowIfAdmitted('edit_file'),
   )
 
-  // 4. Conditional `finish` tool (ONLY admitted when `pluginConfig.jsonSchema` or a workflow agent's
-  //    `state.finishToolSpec` is configured — NEVER shown on standard 14-tool conversations!)
+  // Child workflow scopes own their finish definition and validation.
   if (pluginConfig.jsonSchema) {
-    const topFinishSpec = buildFinishToolSpec(pluginConfig.jsonSchema)
-    registerTool(
-      {
-        name: 'finish',
-        description: topFinishSpec.description,
-        parameters: topFinishSpec.parameters,
-        output: {
-          schema: GENERIC_TEXT_OUTPUT_SCHEMA,
-          render: (_args, val) => [{ type: 'text', text: val.text }],
-        },
-        async execute(rawArgs, exec) {
-          const createdAt = Date.now()
-          const state = exec?.agent ? ensureAgySessionState(ctx, exec.agent, pluginConfig) : null
-          const activeSpec = state?.finishToolSpec ?? topFinishSpec
-          const val = activeSpec.wrappedScalarResult ? rawArgs?.result : rawArgs
-          if (state) {
-            state.finishResult = val
-            state.finishCalled = true
-          }
-          exec.concludeTurn?.()
-          return {
-            text: formatAgyTimedOutput(JSON.stringify(val), createdAt, Date.now()),
-          }
-        },
+    const finish = await makeFinishTool(ctx, pluginConfig.jsonSchema, {
+      onFinish(value, exec) {
+        const state = ensureAgySessionState(ctx, exec.agent, pluginConfig)
+        state.finishResult = value
+        state.finishCalled = true
       },
-      (agent, state) => {
-        const st = state ?? (agent ? ensureAgySessionState(ctx, agent, pluginConfig) : null)
-        return Boolean(st?.finishToolSpec || (st?.subagentRoleKind === 'main' && pluginConfig.jsonSchema))
-      },
-    )
+    })
+    registerTool(finish, (_agent, state) => state?.subagentRoleKind === 'main')
   }
 }

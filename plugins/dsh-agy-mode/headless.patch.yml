@@ -1,7 +1,7 @@
 # Headless / CLI overlay patch for @local/dsh-agy-mode:
 # Mount directly via `dsh --profile headless --patch /path/to/headless.patch.yml ...`
-# 100% isomorphic replica of Google Antigravity CLI (`agy 1.5.9`) matching Web `preset-agy`:
-# - Exposes ONLY the exact 14 `agy 1.5.9` tools (plus optional `finish` when `AGY_JSON_SCHEMA` is set);
+# 100% isomorphic replica of Google Antigravity CLI (`agy 1.5.30`) matching Web `preset-agy`:
+# - Exposes ONLY the exact 15 `agy 1.5.30` tools (plus optional `finish` when `AGY_JSON_SCHEMA` is set);
 # - Assembles the byte-exact 10/11-section XML `systemInstruction` (`<identity>` .. `<user_information>`);
 # - Wraps user prompts in `<USER_REQUEST>` + `<ADDITIONAL_METADATA>` + `<USER_SETTINGS_CHANGE>`;
 # - Delivers background command, timer, and subagent wakeups via `<SYSTEM_MESSAGE>` (no heuristic `<EPHEMERAL_MESSAGE>`);

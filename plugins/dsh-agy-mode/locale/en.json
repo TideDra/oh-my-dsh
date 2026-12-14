@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Antigravity mode",
-    "description": "Adds a 1:1 verbatim Google Antigravity CLI (agy 1.5.9) agent preset with XML system instructions, 14 native Cortex tools, multimodal paginated file operations, IsDaemon background task management, and reactive wakeup messaging."
+    "description": "Adds a Google Antigravity CLI (agy 1.5.30) agent preset with XML system instructions, 15 native Cortex tools, multimodal paginated file operations, IsDaemon background task management, and reactive wakeup messaging."
   }
 }

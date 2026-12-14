@@ -3,7 +3,7 @@
   "version": "1.0.1",
   "private": true,
   "type": "module",
-  "description": "1:1 verbatim Google Antigravity CLI (agy 1.5.9+) agent preset for DeepSeek Harness — XML systemInstruction, 14 native Cortex tools, 800-line/45KiB multimodal read_file, IsDaemon background task manager, reactive wakeup envelopes, and Checkpointer compaction.",
+  "description": "Isolated Antigravity CLI 1.5.30 preset for DSH with native XML prompts, 15 core tools, structured workflows, reactive messaging and checkpoints.",
   "license": "MIT",
   "author": "TideDra",
   "repository": {
@@ -57,12 +57,14 @@
     "docs/*.md"
   ],
   "scripts": {
-    "test": "node test/unit-test.mjs && node test/verify-web-preset.mjs && node test/qa-verification-suite.mjs && node test/wire-payload-diff.mjs",
+    "test": "node test/unit-test.mjs && node test/verify-web-preset.mjs && node test/qa-verification-suite.mjs && node test/wire-payload-diff.mjs && node --test test/native-1530.mjs",
     "test:unit": "node test/unit-test.mjs",
     "test:wire": "node test/wire-payload-diff.mjs",
     "test:qa": "node test/qa-verification-suite.mjs",
     "test:web": "node test/verify-web-preset.mjs",
-    "test:smoke": "node test/e2e-hydrogen-smoke.mjs"
+    "test:smoke": "node test/e2e-hydrogen-smoke.mjs",
+    "test:native": "AGY_REQUIRE_NATIVE=1 node test/wire-payload-diff.mjs && AGY_REQUIRE_NATIVE=1 node --test test/native-1530.mjs",
+    "test:browser": "node test/web-acceptance.mjs"
   },
   "dsh": {
     "bundle": {
@@ -90,11 +92,13 @@
     "@deepseek-ai/dsh-sandbox": "*",
     "@deepseek-ai/dsh-scope": "*",
     "@deepseek-ai/dsh-session": "*",
+    "@deepseek-ai/dsh-session-store": "*",
     "@deepseek-ai/dsh-subprocess": "*",
     "@deepseek-ai/dsh-system-prompt": "*",
     "@deepseek-ai/dsh-tools": "*",
     "@deepseek-ai/dsh-util-values": "*",
     "@vscode/ripgrep": "*",
+    "ajv": "^8.0.0",
     "zod": "*"
   }
 }

@@ -105,7 +105,7 @@ function isToolAdmittedForSession(ctx, stepCtx, toolName, pluginConfig) {
 export async function registerAgyStepsTool(ctx, pluginConfig = {}, toolHost = null) {
   const [{ z }, { appendPluginRecord }] = await Promise.all([
     importDshPackage('zod', ctx),
-    importDshPackage('@deepseek-ai/dsh-session', ctx),
+    importDshPackage('@deepseek-ai/dsh-session-store', ctx),
   ])
 
   const stepItemSchema = z.object({
@@ -183,14 +183,8 @@ export async function registerAgyStepsTool(ctx, pluginConfig = {}, toolHost = nu
         if (state) {
           state.currentSteps = normalizedSteps
         }
-        if (exec?.agent?.session && typeof appendPluginRecord === 'function') {
-          try {
-            appendPluginRecord(exec.agent.session, AGY_STEPS_RECORD_TYPE, {
-              steps: normalizedSteps,
-            })
-          } catch {
-            // Detached/synthetic test session fallback: in-memory `state.currentSteps` still tracks steps.
-          }
+        if (exec?.agent?.session) {
+          appendPluginRecord(exec.agent.session, AGY_STEPS_RECORD_TYPE, { steps: normalizedSteps })
         }
 
         return { text: 'OK' }

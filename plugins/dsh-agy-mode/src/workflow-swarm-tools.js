@@ -1,10 +1,13 @@
 import { spawn } from 'node:child_process'
+import { addedWorker, postBoard, registerBoardTools, swarmModel, swarmStatus } from './swarm-board.js'
+import { randomUUID } from 'node:crypto'
+import { commandArgv } from './host-execution.js'
+import { loadWorkflowFiles } from './workflow-files.js'
 import { createServer } from 'node:http'
 import {
   appendFileSync,
   existsSync,
   mkdirSync,
-  readFileSync,
   writeFileSync,
 } from 'node:fs'
 import { dirname, isAbsolute, join } from 'node:path'
@@ -156,8 +159,10 @@ _IPC_URL = os.environ["AGY_WF_IPC_URL"]
 CONVERSATION_ID = os.environ["AGY_WF_CONV_ID"]
 STEP_INDEX = int(os.environ.get("AGY_WF_STEP_INDEX", "0"))
 WORKSPACES = tuple(json.loads(os.environ.get("AGY_WF_WORKSPACES", "[]")))
-args = json.loads(os.environ.get("AGY_WF_ARGS", "{}"))
-_SCRIPT_SOURCE = os.environ["AGY_WF_SCRIPT_SOURCE"]
+_input = json.load(sys.stdin)
+args = _input["args"]
+_SCRIPT_SOURCE = _input["source"]
+_token = _input["token"]
 _SCRIPT_FILENAME = os.environ.get("AGY_WF_SCRIPT_NAME", "<workflow>")
 
 class ToolError(Exception):
@@ -176,10 +181,10 @@ def _ipc_post_sync(endpoint, payload):
     req = urllib.request.Request(
         f"{_IPC_URL}{endpoint}",
         data=data,
-        headers={"Content-Type": "application/json"},
+        headers={"Content-Type": "application/json", "X-Workflow": _token},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=3600) as resp:
+    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=3600) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 async def _ipc_post(endpoint, payload):
@@ -195,6 +200,10 @@ def phase(name):
 
 class _WorkflowAgentHandle:
     def __init__(self, prompt=None, schema=None, role=None, type_name="self", workspace="inherit", model=None):
+        if workspace not in ("inherit", "branch", "share"):
+            raise ValueError(f"agent: workspace must be 'inherit', 'branch', or 'share', got {workspace!r}")
+        if model is not None and model not in ("inherit", "flash_lite", "flash", "pro"):
+            raise ValueError(f"agent: unknown model tier {model!r}")
         self._standing_prompt = prompt
         self._default_schema = schema
         self._role = role
@@ -206,17 +215,22 @@ class _WorkflowAgentHandle:
         self._agent_id = None
         self._turn_lock = asyncio.Lock()
 
+    @property
+    def conversation_id(self):
+        return None if self._turn_lock.locked() else self._agent_id
+
     async def _run_single(self):
         if self._default_schema is None:
             raise ValueError("agent() requires schema when awaited directly")
         res = await _ipc_post("/agent_once", {
             "prompt": self._standing_prompt or "",
             "schema": self._default_schema,
-            "role": self._role or "Workflow agent",
+            "role": self._role,
             "type_name": self._type_name,
             "workspace": self._workspace,
             "model": self._model,
         })
+        self._agent_id = res.get("agent_id")
         if not res.get("ok"):
             raise RuntimeError(res.get("error") or "workflow agent failed")
         return res.get("result")
@@ -238,12 +252,13 @@ class _WorkflowAgentHandle:
             raise ValueError("agent call requires a schema")
         async def _turn():
             async with self._turn_lock:
+                previous_id, self._agent_id = self._agent_id, None
                 res = await _ipc_post("/agent_turn", {
-                    "agent_id": self._agent_id,
+                    "agent_id": previous_id,
                     "standing_prompt": self._standing_prompt,
                     "prompt": prompt,
                     "schema": eff_schema,
-                    "role": self._role or "Workflow agent",
+                    "role": self._role,
                     "type_name": self._type_name,
                     "workspace": self._workspace,
                     "model": self._model,
@@ -330,8 +345,18 @@ async def _execute_user_workflow():
 if __name__ == "__main__":
     try:
         asyncio.run(_execute_user_workflow())
-    except Exception:
-        traceback.print_exc()
+    except Exception as e:
+        frames = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == _SCRIPT_FILENAME]
+        line = getattr(e, "lineno", None) or (frames[-1].lineno if frames else 1)
+        print(f"workflow execution failed (line {line}): {type(e).__name__}: {e}", file=sys.stderr)
+        if frames:
+            print("Traceback (most recent call last):", file=sys.stderr)
+            lines = _SCRIPT_SOURCE.splitlines()
+            for frame in frames:
+                name = "<module>" if frame.name == "__agy_wf_body__" else frame.name
+                print(f'  File "{_SCRIPT_FILENAME}", line {frame.lineno}, in {name}', file=sys.stderr)
+                if 1 <= frame.lineno <= len(lines):
+                    print("    " + lines[frame.lineno-1].strip(), file=sys.stderr)
         sys.exit(1)
 `.trim()
 
@@ -344,6 +369,7 @@ if __name__ == "__main__":
  */
 export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig = {}, toolHost = null) {
   const { createUserMessage } = await importDshPackage('@deepseek-ai/dsh-llm', ctx)
+  const { scrubbedParentEnv } = await importDshPackage('@deepseek-ai/dsh-subprocess', ctx)
   const specMap = getAgyMainToolSpecMap()
   const registerTool = (def, predicate) => {
     if (toolHost?.register) {
@@ -535,8 +561,9 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
             return { text: formatAgyToolErrorWire(`ScriptPath "${args.ScriptPath}" does not exist`) }
           }
           try {
-            scriptSource = readFileSync(args.ScriptPath, 'utf8')
-            scriptName = args.ScriptPath
+            const file = loadWorkflowFiles(args.ScriptPath)
+            scriptSource = file.text
+            scriptName = file.path
           } catch (err) {
             return { text: formatAgyToolErrorWire(err.message || 'failed to read ScriptPath') }
           }
@@ -568,15 +595,27 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
         )
         mkdirSync(dirname(taskLogPath), { recursive: true })
 
+        const [program, ...programArgs] = await commandArgv(ctx, exec, state,
+          ['python3', '-I', '-c', PYTHON_WORKFLOW_HARNESS])
+        exec.signal?.throwIfAborted()
+        const ipcToken = randomUUID()
+        const lifecycle = new AbortController()
         const wfLogs = []
+        const childLogs = new Map()
         const persistentAgents = new Map()
         const spawnedRecords = []
 
         // Local loopback IPC bridge for the Python workflow process
         const ipcServer = createServer(async (req, res) => {
+          if (req.method !== 'POST' || req.headers['x-workflow'] !== ipcToken || lifecycle.signal.aborted) {
+            res.writeHead(403).end()
+            return
+          }
           let bodyStr = ''
           req.setEncoding('utf8')
-          for await (const chunk of req) bodyStr += chunk
+          try {
+            for await (const chunk of req) bodyStr += chunk
+          } catch { return }
           let payload = {}
           try {
             payload = bodyStr ? JSON.parse(bodyStr) : {}
@@ -625,20 +664,26 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
                 sendJson({ ok: false, denied: !isAllowed, error: `Unknown tool "${toolName}"` })
                 return
               }
-              const val = await toolDef.execute(payload.args ?? {}, {
-                callId: `wf_${Date.now()}`,
-                name: toolName,
-                arguments: payload.args ?? {},
+              // Keep DSH pre/post hooks and the currently admitted tool set
+              // in the invocation path. Workflows cannot prompt a browser.
+              if (['ask_question', 'ask_user_question', 'finish', 'run_workflow'].includes(toolName)) {
+                sendJson({ ok: false, denied: true, error: `Tool "${toolName}" unavailable in workflows` })
+                return
+              }
+              const batch = await ctx.tools.execute({
                 agent: state.agent,
-                signal: new AbortController().signal,
-                deferContext() {},
-                concludeTurn() {},
+                signal: lifecycle.signal,
+                calls: [{
+                  type: 'tool-call', id: `wf_${randomUUID()}`, name: toolName,
+                  arguments: JSON.stringify(payload.args ?? {}),
+                }],
               })
-              const rendered = toolDef.output.render(payload.args ?? {}, val)
-              const outStr = rendered
-                .filter((b) => b.type === 'text')
-                .map((b) => b.text)
-                .join('\n')
+              const result = batch.results[0].result
+              const outStr = result.content.filter(b => b.type === 'text').map(b => b.text).join('\n')
+              if (result.isError) {
+                sendJson({ ok: false, denied: Boolean(result.error?.info?.code?.includes('DENIED')), error: outStr })
+                return
+              }
               if (outStr.startsWith('{"error":"')) {
                 const parsedErr = JSON.parse(outStr)
                 sendJson({ ok: false, denied: false, error: parsedErr.error })
@@ -647,70 +692,55 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
               }
               return
             }
-            if (req.url === '/agent_once') {
-              const childRec = await spawnAgyChildConversation(ctx, state, pluginConfig, {
-                typeName: payload.type_name || 'self',
-                role: payload.role || 'Workflow agent',
-                initialPrompt: payload.prompt || '',
-                useUserRequestEnvelope: true,
-                workspaceMode: payload.workspace || 'inherit',
-                syncToolsForAgent: toolHost?.syncToolsForAgent ?? null,
-                modelTier: payload.model || 'inherit',
-                finishSchema: payload.schema,
-              })
-              spawnedRecords.push(childRec)
-              await childRec.handle.agent.whenIdle()
-              const cState = childRec.childState
-              await childRec.killTree()
-              if (!cState.finishCalled) {
-                sendJson({ ok: false, error: 'Workflow agent ended without calling finish' })
-                return
-              }
-              sendJson({ ok: true, result: cState.finishResult })
-              return
-            }
-            if (req.url === '/agent_turn') {
-              let childRec = payload.agent_id ? persistentAgents.get(payload.agent_id) : null
+            if (req.url === '/agent_once' || req.url === '/agent_turn') {
+              const once = req.url === '/agent_once'
+              const prompt = String(payload.prompt ?? '')
+              const initial = payload.standing_prompt ? `${payload.standing_prompt}\n\n${prompt}` : prompt
+              const finishInstruction = '\n\nWhen you are done, call the finish tool with your result.'
+              let childRec = !once && payload.agent_id ? persistentAgents.get(payload.agent_id) : null
+              if (payload.agent_id && !childRec) throw new Error('unknown workflow agent')
               if (!childRec) {
-                const firstPrompt = payload.standing_prompt
-                  ? `${payload.standing_prompt}\n\n${payload.prompt}`
-                  : payload.prompt
+                const role = payload.role || initial.split('\n')[0] || 'Workflow agent'
                 childRec = await spawnAgyChildConversation(ctx, state, pluginConfig, {
                   typeName: payload.type_name || 'self',
-                  role: payload.role || 'Workflow agent',
-                  initialPrompt: firstPrompt,
+                  role,
+                  initialPrompt: initial + finishInstruction,
                   useUserRequestEnvelope: true,
                   workspaceMode: payload.workspace || 'inherit',
                   syncToolsForAgent: toolHost?.syncToolsForAgent ?? null,
                   modelTier: payload.model || 'inherit',
                   finishSchema: payload.schema,
                 })
-                persistentAgents.set(childRec.conversationId, childRec)
+                if (lifecycle.signal.aborted) {
+                  await childRec.killTree()
+                  return
+                }
                 spawnedRecords.push(childRec)
+                if (!once) persistentAgents.set(childRec.conversationId, childRec)
+                childLogs.set(childRec.conversationId, '')
               } else {
+                await childRec.replaceFinish(payload.schema)
                 childRec.childState.finishCalled = false
                 childRec.childState.finishResult = undefined
-                childRec.handle.agent.followup(
-                  createUserMessage({
-                    content: [{ type: 'text', text: String(payload.prompt ?? '') }],
-                    source: { kind: 'user' },
-                  }),
-                )
+                childRec.handle.agent.followup(createUserMessage({
+                  content: [{ type: 'text', text: prompt + finishInstruction }],
+                  source: { kind: 'user' },
+                }))
               }
-              await childRec.handle.agent.whenIdle()
-              if (!childRec.childState.finishCalled) {
-                sendJson({
-                  ok: false,
-                  agent_id: childRec.conversationId,
-                  error: 'Workflow agent turn ended without calling finish',
-                })
-                return
+              const id = childRec.conversationId
+              childRec.turns = (childRec.turns ?? 0) + 1
+              try {
+                await childRec.handle.agent.whenIdle()
+                const { finishCalled, finishResult } = childRec.childState
+                const error = finishCalled ? undefined : `agent "${id}": the agent ended without calling finish`
+                const turn = childRec.turns > 1 ? `, turn ${childRec.turns}` : ''
+                childLogs.set(id, `[agent:${childRec.type}] ${childRec.role}: ${error ? 'error' : 'done'}${turn} (${id}): ${error ?? JSON.stringify(finishResult)}`)
+                if (once) await childRec.killTree()
+                sendJson({ ok: finishCalled, agent_id: id, result: finishResult, error })
+              } catch (err) {
+                if (once) await childRec.killTree()
+                sendJson({ ok: false, agent_id: id, error: err.message })
               }
-              sendJson({
-                ok: true,
-                agent_id: childRec.conversationId,
-                result: childRec.childState.finishResult,
-              })
               return
             }
             sendJson({ ok: false, error: `Unknown IPC endpoint ${req.url}` })
@@ -719,7 +749,10 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
           }
         })
 
-        await new Promise((r) => ipcServer.listen(0, '127.0.0.1', r))
+        await new Promise((resolve, reject) => {
+          ipcServer.once('error', reject)
+          ipcServer.listen(0, '127.0.0.1', resolve)
+        })
         const ipcPort = ipcServer.address().port
         ipcServer.unref?.()
 
@@ -729,21 +762,30 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
         let backgrounded = false
         let cancelled = false
 
-        const pyChild = spawn('python3', ['-c', PYTHON_WORKFLOW_HARNESS], {
-          cwd: existsSync(wfCwd) ? wfCwd : state.cwd,
-          detached: true,
-          env: {
-            ...process.env,
-            AGY_WF_IPC_URL: `http://127.0.0.1:${ipcPort}`,
-            AGY_WF_CONV_ID: state.conversationId,
-            AGY_WF_STEP_INDEX: String(capturedBeforeStep),
-            AGY_WF_WORKSPACES: JSON.stringify(state.workspaces),
-            AGY_WF_ARGS: JSON.stringify(args.Args ?? {}),
-            AGY_WF_SCRIPT_SOURCE: scriptSource,
-            AGY_WF_SCRIPT_NAME: scriptName,
-          },
-          stdio: ['ignore', 'pipe', 'pipe'],
-        })
+        let pyChild
+        try {
+          exec.signal?.throwIfAborted()
+          pyChild = spawn(program, programArgs, {
+            cwd: wfCwd,
+            detached: true,
+            env: {
+              ...scrubbedParentEnv(),
+              AGY_WF_IPC_URL: `http://127.0.0.1:${ipcPort}`,
+              AGY_WF_CONV_ID: state.conversationId,
+              AGY_WF_STEP_INDEX: String(capturedBeforeStep),
+              AGY_WF_WORKSPACES: JSON.stringify(state.workspaces),
+              AGY_WF_SCRIPT_NAME: scriptName,
+            },
+            stdio: ['pipe', 'pipe', 'pipe'],
+          })
+        } catch (err) {
+          ipcServer.close()
+          throw err
+        }
+        // The per-environment-string limit on Linux is below the 1 MiB
+        // workflow limit. Send the exact validated source through stdin.
+        pyChild.stdin.on('error', () => {})
+        pyChild.stdin.end(JSON.stringify({ token: ipcToken, args: args.Args ?? {}, source: scriptSource }))
 
         const onPyData = (buf) => {
           pyChunks.push(Buffer.from(buf))
@@ -756,9 +798,11 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
 
         const formatWorkflowOutcomeBody = () => {
           const printed = Buffer.concat(pyChunks).toString('utf8').trim()
+          if (exitCode !== 0 && printed.startsWith('workflow execution failed')) return printed
           const sections = [`Workflow "${wfDescription}" ${exitCode === 0 ? 'completed' : 'failed'}.`]
-          if (wfLogs.length > 0) {
-            sections.push(`Logs:\n${wfLogs.map((l) => `- ${l}`).join('\n')}`)
+          const logs = [...wfLogs, ...childLogs.values()].filter(Boolean)
+          if (logs.length > 0) {
+            sections.push(`Logs:\n${logs.map((l) => `- ${l}`).join('\n')}`)
           }
           if (printed.length > 0) {
             sections.push(`Output:\n${printed}`)
@@ -766,7 +810,11 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
           return sections.join('\n')
         }
 
-        const cleanupWorkflowResources = async () => {
+        let cleanup
+        const cleanupWorkflowResources = () => cleanup ??= (async () => {
+          lifecycle.abort()
+          ipcServer.close()
+          ipcServer.closeAllConnections?.()
           for (const rec of spawnedRecords) {
             if (!rec.killed) {
               try {
@@ -774,10 +822,7 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
               } catch {}
             }
           }
-          try {
-            ipcServer.close()
-          } catch {}
-        }
+        })()
 
         let resolveWait
         const waitPromise = new Promise((r) => {
@@ -788,6 +833,7 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
           taskId,
           kind: 'run_workflow',
           toolName: 'run_workflow',
+          pid: pyChild.pid,
           toolSummary: wfDescription,
           description: wfDescription,
           startTime: formatAgyTimestamp(createdAt),
@@ -808,14 +854,21 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
           },
         }
 
-        pyChild.on('close', async (code) => {
+        state.tasks.set(taskId, taskRecord)
+        const onAbort = () => { void taskRecord.terminate() }
+        exec.signal?.addEventListener('abort', onAbort, { once: true })
+        const complete = async (code) => {
           if (exited) return
           exited = true
           exitCode = typeof code === 'number' ? code : 1
           taskRecord.status = cancelled ? 'CANCELLED' : exitCode === 0 ? 'COMPLETED' : 'FAILED'
+          if (pyChild.pid && !cancelled) await killProcessGroupGracefully(pyChild.pid)
           await cleanupWorkflowResources()
-
+          pyChild.stdout?.destroy()
+          pyChild.stderr?.destroy()
+          exec.signal?.removeEventListener('abort', onAbort)
           if (!backgrounded) {
+            state.tasks.delete(taskId)
             resolveWait({ kind: 'exited' })
             return
           }
@@ -836,10 +889,16 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
           } else {
             notifySessionWakeup(state)
           }
+        }
+        pyChild.once('error', error => {
+          onPyData(error.message)
+          void complete(1)
         })
+        pyChild.once('exit', code => setTimeout(() => void complete(code), 80))
+        pyChild.once('close', code => void complete(code))
 
         if (waitMs > 0) {
-          const timer = setTimeout(() => resolveWait({ kind: 'timeout' }), waitMs)
+          const timer = setTimeout(() => { if (!exited) resolveWait({ kind: 'timeout' }) }, waitMs)
           const outcome = await waitPromise
           clearTimeout(timer)
           if (outcome.kind === 'exited' || exited) {
@@ -856,7 +915,6 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
         }
 
         backgrounded = true
-        state.tasks.set(taskId, taskRecord)
         return {
           text:
             `Tool is running as a background task with task id: ${taskId}\n` +
@@ -866,6 +924,8 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
     },
     allowIfAdmitted('run_workflow'),
   )
+
+  registerBoardTools(ctx, pluginConfig, registerTool, createUserMessage)
 
   // 4. `swarm`
   const swarmSpec = specMap.get('swarm')
@@ -899,19 +959,7 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
               text: JSON.stringify({ status: 'no swarm yet; add a worker to start one' }),
             }
           }
-          const members = [...state.swarm.members.values()].map((m) => ({
-            name: m.name,
-            model: m.model,
-            state: m.killed ? 'killed' : m.childRec.state === 'running' ? 'working' : 'waiting',
-            workspace: m.workspace,
-          }))
-          return {
-            text: JSON.stringify({
-              title: state.swarm.title || '',
-              board: `file://${state.swarm.boardPath}`,
-              members,
-            }),
-          }
+          return { text: JSON.stringify(swarmStatus(state.swarm)) }
         }
 
         const ensureSwarm = () => {
@@ -922,6 +970,8 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
             if (!existsSync(boardPath)) writeFileSync(boardPath, '', 'utf8')
             state.swarm = {
               title: '',
+              owner: state,
+              messages: [],
               boardPath,
               seq: 0,
               members: new Map(), // name -> { name, model, workspace, childRec, killed }
@@ -949,18 +999,14 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
             }
           }
           if (!brief) {
-            return { text: formatAgyToolErrorWire('brief is required for swarm action="add"') }
+            return { text: formatAgyToolErrorWire('brief is required: a worker starts fresh and does nothing without one') }
           }
 
           const sw = ensureSwarm()
           const tasksArr = Array.isArray(args.tasks) && args.tasks.length > 0 ? args.tasks : null
           const count = tasksArr ? tasksArr.length : typeof args.n === 'number' && args.n > 1 ? Math.trunc(args.n) : 1
           const workspaceMode = args.workspace ?? 'inherit'
-          const requestedModel =
-            args.model ||
-            state.agent.session?.requestHeader()?.config?.model ||
-            state.agent.options?.model ||
-            'gemini-4-hydrogen'
+          const requestedModel = args.model || swarmModel(state)
 
           const added = []
           for (let i = 0; i < count; i++) {
@@ -973,14 +1019,7 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
               }
             }
             const effectiveBrief = tasksArr ? `${brief}\n\nAssigned slice: ${tasksArr[i]}` : brief
-            const postSeq = ++sw.seq
-            const postEntry = {
-              seq: postSeq,
-              ts: formatAgyTimestamp(),
-              author: 'coordinator',
-              text: `@${memberName} ${effectiveBrief}`,
-            }
-            appendFileSync(sw.boardPath, `${JSON.stringify(postEntry)}\n`, 'utf8')
+            const postSeq = postBoard(state, `@${memberName} ${effectiveBrief}`, createUserMessage, true)
 
             let seedEvents
             let inheritedEventCount
@@ -1003,15 +1042,14 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
             }
 
             const workerInitialPrompt =
-              `You are swarm worker "${memberName}" collaborating via shared board ${sw.boardPath}.\n` +
-              `Coordinator assignment (#${postSeq}):\n@${memberName} ${effectiveBrief}\n\n` +
-              `When done or reporting updates, append to the board or send_message to "${state.conversationId}" starting with "@coordinator [done] ...".`
+              `You have just started. Your assignment (recorded on the board as #${postSeq} for @${memberName}):\n\n${effectiveBrief}`
 
             const childRec = await spawnAgyChildConversation(ctx, state, pluginConfig, {
               typeName: 'self',
               role: `Swarm worker ${memberName}`,
               initialPrompt: workerInitialPrompt,
-              initialSenderId: AGY_SWARM_WAKEUP_SENDER,
+              initialSenderId: state.conversationId,
+              boardMember: { swarmName: memberName, swarm: sw, briefSeq: postSeq },
               workspaceMode,
               modelTier: args.model ?? 'inherit',
               seedEvents,
@@ -1027,15 +1065,9 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
               childRec,
               killed: false,
             })
-            added.push({ name: memberName, model: requestedModel, state: 'working' })
+            added.push(addedWorker(sw.members.get(memberName), postSeq))
           }
-
-          return {
-            text: JSON.stringify({
-              added,
-              board: `file://${sw.boardPath}`,
-            }),
-          }
+          return { text: JSON.stringify(added.length === 1 ? added[0] : { added }) }
         }
 
         if (action === 'model') {

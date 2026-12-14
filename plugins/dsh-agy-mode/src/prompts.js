@@ -6,6 +6,9 @@
  * XML tag case matches live `agy 1.5.26` wire captures byte-for-byte.
  */
 
+import child from './agy-child.json' with { type: 'json' }
+import swarm from './agy-swarm.json' with { type: 'json' }
+
 export const AGY_IDENTITY_SECTION = `<identity>
 You are Antigravity, a powerful agentic AI assistant designed by the Google Deepmind team.
 You are working with a USER to solve their task.
@@ -290,7 +293,7 @@ const DEFAULT_SUBAGENTS = [
   },
   {
     name: 'image-generator',
-    description: 'Generates or edits images from a brief and replies with the saved file paths.',
+    description: 'Generates or edits images from a brief (powered by Nano Banana) and replies with the saved file paths.',
   },
 ]
 
@@ -398,6 +401,7 @@ export function buildAgyMainSystemInstruction({
   enableSkills = true,
   rules = [],
   subagents,
+  swarmName,
   callerId,
   callerName = 'parent',
 }) {
@@ -407,12 +411,12 @@ export function buildAgyMainSystemInstruction({
     AGY_CONVERSATION_TRANSCRIPT_SECTION,
     AGY_GUIDELINES_SECTION,
     AGY_COMMUNICATION_STYLE_SECTION,
-    AGY_SLASH_COMMANDS_SECTION,
+    swarmName ? AGY_SLASH_COMMANDS_SECTION.replace(/^- \/browser: .*\n/m, '') : AGY_SLASH_COMMANDS_SECTION,
     AGY_MESSAGING_SECTION,
-    renderSubagentsSection(subagents),
   ]
+  if (!swarmName) sections.push(renderSubagentsSection(subagents))
   if (enableSkills) {
-    sections.push(renderSkillsSection(skills))
+    sections.push(renderSkillsSection(swarmName ? skills.filter(s => s.name !== 'swarm_pane') : skills))
   }
   const rulesText = renderUserRulesSection(rules)
   if (rulesText) {
@@ -428,6 +432,7 @@ export function buildAgyMainSystemInstruction({
       conversationId,
     }),
   )
+  if (swarmName) sections.push(swarm.worker.replaceAll('{name}', () => swarmName))
   if (callerId) {
     sections.push(renderSubagentReminderSection({ callerName, callerId }))
   }
@@ -468,6 +473,8 @@ export function buildAgyResearchSubagentSystemInstruction({
  */
 export function buildAgyCustomSubagentSystemInstruction({
   systemPrompt,
+  imageGenerator = false,
+  enableSubagents = false,
   osVersion = 'linux',
   workspaces = [],
   cwd,
@@ -477,7 +484,7 @@ export function buildAgyCustomSubagentSystemInstruction({
   callerName = 'parent',
 }) {
   return [
-    `<Agent System Instructions>\n${systemPrompt}\n</Agent System Instructions>`,
+    imageGenerator ? child.instructions : `<Agent System Instructions>\n${systemPrompt}\n</Agent System Instructions>`,
     renderUserInformationSection({
       osVersion,
       workspaces,
@@ -487,8 +494,8 @@ export function buildAgyCustomSubagentSystemInstruction({
     }),
     AGY_MESSAGING_SECTION,
     AGY_ARTIFACTS_SECTION,
-    AGY_GUIDELINES_SECTION,
-    AGY_COMMUNICATION_STYLE_SECTION,
+    ...(imageGenerator ? [] : [AGY_GUIDELINES_SECTION, AGY_COMMUNICATION_STYLE_SECTION]),
+    ...(enableSubagents ? [renderSubagentsSection([]).replace('Available subagents:\n\n\n', 'Available subagents:\n\n')] : []),
     renderSubagentReminderSection({ callerName, callerId }),
   ].join('\n')
 }
@@ -533,6 +540,9 @@ export function formatUserRequestEnvelope({
   previousModelLabel = null,
   currentModelLabel = null,
 }) {
+  // --mode plan sends the slash command on the model wire as well as
+  // its expansion. Keep the user's raw wording in the DSH session.
+  if (expandPlanMode && !/(?:^|\s)\/plan(?:\s|$)/.test(rawPrompt)) rawPrompt = '/plan ' + rawPrompt
   let metadataBody = `The current local time is: ${timestampIso}.`
   if (expandPlanMode) {
     metadataBody += `\n\nThe user has mentioned some items in the form @[ITEM]. Here is extra information about the items that were mentioned by the user, in the order that they appear:\n\n${AGY_PLAN_MODE_EXPANSION}`

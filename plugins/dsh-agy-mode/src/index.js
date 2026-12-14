@@ -11,7 +11,7 @@ import {
 import { registerAgySubagentTools } from './subagent-tools.js'
 import { registerAgyStepsTool } from './steps-tool.js'
 import { registerAgyTaskAndCommandTools } from './task-manager.js'
-import { installAgyWireBridge } from './wire-bridge.js'
+import { installAgyWireBridge, installEnvelopeProjection } from './wire-bridge.js'
 import { registerAgyWorkflowSwarmSearchAskTools } from './workflow-swarm-tools.js'
 
 export const name = 'agy-mode'
@@ -25,15 +25,15 @@ export const inject = [
 ]
 
 /**
- * Mount the 100% verbatim Google Antigravity CLI (`agy 1.5.9`, internal engine `jetski/cortex`)
+ * Mount the 100% verbatim Google Antigravity CLI (`agy 1.5.30`, internal engine `jetski/cortex`)
  * Harness composition into either:
  * 1) A strictly isolated Web Agent Preset scope (`preset-agy` in `cordis.patch.yml`), OR
  * 2) A Headless CLI / Harbor benchmark plane (`headless.patch.yml`).
  *
  * Guarantees:
- * - Zero custom prompt additions or benchmark hacks: `systemInstruction` matches `agy 1.5.9`
+ * - Zero custom prompt additions or benchmark hacks: `systemInstruction` matches `agy 1.5.30`
  *   XML blocks byte-for-byte;
- * - Exact 14 native `agy 1.5.9` tools (and optional `finish` ONLY when `jsonSchema` is set),
+ * - Exact 15 native `agy 1.5.30` tools (and optional `finish` ONLY when `jsonSchema` is set),
  *   preserving every parameter name's exact PascalCase / camelCase / snake_case;
  * - Zero cross-preset leakage: other presets (`standard`, `cordis`, `codex`) and global UI
  *   dropdowns remain 100% untouched.
@@ -185,14 +185,15 @@ export async function apply(ctx, config = {}) {
 
   // 3. Install `<USER_REQUEST>` / `<ADDITIONAL_METADATA>` / `<USER_SETTINGS_CHANGE>` / `<SYSTEM_MESSAGE>`
   //    envelopes, Reactive Wakeup `turn-stopping` bridge, 10-image FIFO protection, and transcript logging
-  await registerAgyEnvelopesAndLifecycle(ctx, config, isOwnedAgyAgent)
+  const projectEnvelopes = (config.enableWireBridge ?? true) && installEnvelopeProjection(ctx)
+  await registerAgyEnvelopesAndLifecycle(ctx, { ...config, projectEnvelopes, syncToolsForAgent }, isOwnedAgyAgent)
 
   // 4. Install verbatim Checkpointer / `/compact` 7-section `<summary>` -> `<CONTEXT_SUMMARY>` hook
   if (config.enableCompactionHook ?? true) {
     await installAgyCompactionHook(ctx)
   }
 
-  // 4b. Install zero-fetch-patching Wire Bridge (native 14-tool order at `systemPrompt.assemble` +
+  // 4b. Install zero-fetch-patching Wire Bridge (native 15-tool order at `systemPrompt.assemble` +
   //     public `pi-ai` `onPayload`/`onProviderStreamEvent` CAPI hooks ONLY for raw `PiAiAdapter`,
   //     leaving `globalThis.fetch` and `dsh-copilot-live` 100% untouched!)
   if (config.enableWireBridge ?? true) {

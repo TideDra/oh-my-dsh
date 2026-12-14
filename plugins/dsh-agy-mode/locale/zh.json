@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Antigravity 模式",
-    "description": "提供 1:1 零私货原版复刻 Google Antigravity CLI（agy 1.5.9）的平级隔离预设模式，完整还原 XML 系统提示词、14 个原生工具契约、双上限多模态文件读写、IsDaemon 守护进程管理与响应式异步唤醒机制。"
+    "description": "提供 对齐 Google Antigravity CLI（agy 1.5.30）的平级隔离预设模式，提供 XML 系统提示词、15 个原生工具契约、双上限多模态文件读写、IsDaemon 守护进程管理与响应式异步唤醒机制。"
   }
 }

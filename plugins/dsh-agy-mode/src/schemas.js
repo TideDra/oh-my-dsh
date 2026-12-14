@@ -36,7 +36,7 @@ export function resolveAgyShellName(platform = process.platform) {
 }
 
 /**
- * Return the exact 15 tool declarations of `agy 1.5.26` (`agy-main-15-tools.json`), adapting only
+ * Return the exact 15 tool declarations of `agy 1.5.30` (`agy-main-15-tools.json`), adapting only
  * the dynamic `Operating System: <os>. Shell: <shell>.` segment of `run_command.description`.
  */
 export function getAgyMainToolSpecs(options = {}) {
@@ -70,7 +70,7 @@ export const AGY_MAIN_14_TOOL_NAMES = AGY_MAIN_15_TOOL_NAMES
 export const AGY_RESEARCH_6_TOOL_NAMES = Object.freeze(RAW_RESEARCH_6_TOOLS.map((t) => t.name))
 
 export const AGY_SWARM_MODELS_CATALOG = Object.freeze([
-  'gemini-3.1-flash-lite-preview',
+  'gemini-3.1-flash-lite',
   'gemini-3.1-pro-low',
   'gemini-3.1-pro-preview-customtools',
   'gemini-3.6-flash-high',
@@ -101,26 +101,46 @@ export const AGY_SWARM_MODELS_CATALOG = Object.freeze([
 export const AGY_FINISH_TOOL_DESCRIPTION =
   'End your task and return its result. Only call this once you are confident the task is complete and correct.'
 
-/**
- * Construct the conditional 15th `finish` tool schema (injected ONLY when `--json-schema`
- * or `run_workflow` structured `agent(..., schema=...)` is active).
- */
-export function buildFinishToolSpec(rawSchema) {
-  let parsed = typeof rawSchema === 'string' ? JSON.parse(rawSchema) : structuredClone(rawSchema)
-  parsed = stripRootSchemaKeyword(parsed)
-  // If a workflow passes a non-object root schema (e.g. `{"type": "string"}` or `{"type": "boolean"}`),
-  // wrap it under `{ type: "object", properties: { result: parsed }, required: ["result"], additionalProperties: false }`
-  // and mark `wrappedScalarResult: true` so the caller unwraps `args.result` seamlessly.
-  if (!parsed || typeof parsed !== 'object' || parsed.type !== 'object') {
+function validateLocalSchemaRefs(node) {
+  if (!node || typeof node !== 'object') return
+  if (Array.isArray(node)) {
+    for (const item of node) validateLocalSchemaRefs(item)
+    return
+  }
+  for (const [key, value] of Object.entries(node)) {
+    if (['$ref', '$dynamicRef', '$recursiveRef'].includes(key) &&
+        (typeof value !== 'string' || !value.startsWith('#'))) {
+      throw new Error(`external ${key} is not allowed in a finish schema`)
+    }
+    if (key === '$schema' && !/^https?:\/\/json-schema\.org\/(?:draft\/(?:2019-09|2020-12)|draft-0[467])\/schema#?$/.test(value)) {
+      throw new Error('external $schema is not allowed in a finish schema')
+    }
+    if (['const', 'enum', 'examples', 'default'].includes(key)) continue
+    if (['properties', 'patternProperties', '$defs', 'definitions', 'dependentSchemas'].includes(key)) {
+      for (const item of Object.values(value ?? {})) validateLocalSchemaRefs(item)
+    } else validateLocalSchemaRefs(value)
+  }
+}
+
+// The CLI requires an object root. Python workflow agents can also return a
+// scalar or array via the native { result: ... } wrapper.
+export function buildFinishToolSpec(rawSchema, { workflow = false } = {}) {
+  const schema = typeof rawSchema === 'string' ? JSON.parse(rawSchema) : rawSchema
+  if (!schema || typeof schema !== 'object' || Array.isArray(schema)) {
+    throw new Error('finish schema must be a JSON object')
+  }
+  validateLocalSchemaRefs(schema)
+  const parsed = stripRootSchemaKeyword(schema)
+  if (parsed.type !== 'object') {
+    if (!workflow) throw new Error('schema root "type" must be "object"')
     return {
       name: 'finish',
       description: AGY_FINISH_TOOL_DESCRIPTION,
       wrappedScalarResult: true,
       parameters: {
         type: 'object',
-        additionalProperties: false,
         properties: {
-          result: parsed ?? { type: 'string' },
+          result: parsed,
         },
         required: ['result'],
       },

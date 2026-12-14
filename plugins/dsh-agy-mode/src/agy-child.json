@@ -1,0 +1,69 @@
+{
+  "instructions": "<Instructions>\nYou generate and edit images for the main agent with generate_image (powered by Nano Banana).\n- Write a detailed prompt: subject, style, composition, and any exact text in quotes. Pass source or reference images via ImagePaths.\n- Check each result against the brief. If it clearly misses, fix it; at most 3 attempts per image.\n- Do not retry quota or capacity errors; report them.\n- Images are saved straight into the main agent's artifact directory, so never copy them.\n- Finish with send_message: the absolute path of each final image, one line on what it shows, and anything you could not do.\n</Instructions>",
+  "tool": {
+    "description": "Generate an image, or edit existing images, from a text prompt.",
+    "name": "generate_image",
+    "parametersJsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "AspectRatio": {
+          "description": "Defaults to 1:1.",
+          "enum": [
+            "1:1",
+            "2:3",
+            "3:2",
+            "3:4",
+            "4:3",
+            "9:16",
+            "16:9"
+          ],
+          "type": "string"
+        },
+        "ImageName": {
+          "description": "Short descriptive name for the saved file.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "ImagePaths": {
+          "description": "Images to edit, combine, or use as references.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "type": "array"
+        },
+        "Prompt": {
+          "description": "What the image should depict, or how to edit the given images.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "Prompt",
+        "ImageName"
+      ],
+      "type": "object"
+    }
+  },
+  "imageOrder": [
+    "generate_image",
+    "read_file",
+    "send_message",
+    "manage_task"
+  ],
+  "customOrder": [
+    "send_message",
+    "read_file",
+    "search_web",
+    "schedule",
+    "generate_image",
+    "write_file",
+    "edit_file",
+    "run_command",
+    "manage_task",
+    "define_subagent",
+    "invoke_subagent",
+    "manage_subagents"
+  ]
+}

@@ -3,6 +3,7 @@ import {
   AGY_COMPACTION_ON_DEMAND_SUFFIX,
   AGY_COMPACTION_SUMMARIZER_PROMPT_BASE,
   formatContextSummaryMessage,
+  formatUserRequestEnvelope,
 } from './prompts.js'
 import { getAgySessionByAgentId } from './session-state.js'
 import { formatAgyTimestamp } from './truncation.js'
@@ -52,16 +53,23 @@ export async function installAgyCompactionHook(ctx) {
         return originalSummarize(input, agent, signal)
       }
 
-      const lastReq = state.recentUserRequests.at(-1) ?? ''
-      const isManualCompact = /(?:^|\s)\/compact(?:\s|$)/.test(lastReq)
+      const opening = agent.session.snapshotEvents().findLast(event => event.type === 'compaction/start')
+      const isManualCompact = opening?.data.turn === null
+      const time = formatAgyTimestamp(opening?.time ?? Date.now())
       const summarizerPrompt = isManualCompact
         ? `${AGY_COMPACTION_SUMMARIZER_PROMPT_BASE}${AGY_COMPACTION_ON_DEMAND_SUFFIX}`
         : AGY_COMPACTION_SUMMARIZER_PROMPT_BASE
 
-      // Stage 1: Same-model tool-free summarization reusing cached `systemInstruction` prefix (`maxTokens: 16384`)
+      // Reuse the same model, reasoning effort, system prefix and tools as
+      // the native checkpointer. DSH consumes the summary as text only.
       const assembler = new BlockAssembler()
       const messages = [
         ...input.messages,
+        ...(isManualCompact ? [{
+          role: 'user', content: [{ type: 'text', text: formatUserRequestEnvelope({
+            rawPrompt: '/compact', timestampIso: time,
+          }) }],
+        }] : []),
         deepFreeze({
           role: 'user',
           content: [{ type: 'text', text: summarizerPrompt }],
@@ -72,6 +80,8 @@ export async function installAgyCompactionHook(ctx) {
         provider: target.provider,
         model: target.model,
         messages,
+        ...(input.tools?.length ? { tools: input.tools } : {}),
+        ...(target.reasoningEffort ? { reasoningEffort: target.reasoningEffort } : {}),
         maxTokens,
         sessionId: agent.session.id,
         purpose: 'compaction',
@@ -110,22 +120,10 @@ export async function installAgyCompactionHook(ctx) {
       const summaryXml = summaryMatch ? summaryMatch[0] : `<summary>\n${combined}\n</summary>`
       const generatedAtIso = formatAgyTimestamp()
 
-      // Record `CHECKPOINT` step in `transcript.jsonl` / `transcript_full.jsonl`
-      state.transcript.appendStep({
-        source: 'SYSTEM',
-        type: 'CHECKPOINT',
-        status: 'DONE',
-        createdAt: generatedAtIso,
-        content: summaryXml,
-        inputTokens: assembler.usage?.inputTokens,
-        cacheReadTokens: assembler.usage?.cacheReadTokens,
-        outputTokens: assembler.usage?.outputTokens,
-      })
-
       // Stage 2: Reconstruct `<CONTEXT_SUMMARY>` with recent `# User Requests` + `# Previous Session Summary` + `# Conversation Logs`
       const contextSummaryText = formatContextSummaryMessage({
         generatedAtIso,
-        recentUserRequests: state.recentUserRequests,
+        recentUserRequests: isManualCompact ? [...state.recentUserRequests, '/compact'] : state.recentUserRequests,
         summaryXml,
       })
 

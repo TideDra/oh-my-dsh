@@ -1,3 +1,5 @@
+import childWire from './agy-child.json' with { type: 'json' }
+import { makeFinishTool } from './finish.js'
 import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs'
@@ -6,7 +8,8 @@ import { importDshPackage } from './dsh-deps.js'
 import { formatSystemMessageEnvelope } from './prompts.js'
 import {
   AGY_RESEARCH_6_TOOL_NAMES,
-  buildFinishToolSpec,
+  AGY_MAIN_15_TOOL_NAMES,
+  stripRootSchemaKeyword,
   getAgyMainToolSpecMap,
 } from './schemas.js'
 import {
@@ -114,16 +117,25 @@ function resolveChildModelOptions(ctx, parentAgent, modelTier = 'inherit') {
   const reasoningEffort = current.reasoningEffort
   const maxTokens = current.maxTokens
 
-  // Keep parent's routed provider/model unless an explicit distinct slug is passed (e.g. by `swarm`)
+  // Model tiers observed on 1.5.30's Gemini API route. Inherit the DSH
+  // provider, keeping the parent model and effort intact.
+  const tiers = {
+    flash: { model: 'gemini-3.8-flash', reasoningEffort: 'medium' },
+    flash_lite: { model: 'gemini-3.1-flash-lite' },
+    pro: { model: 'gemini-4-argon', reasoningEffort: 'high' },
+  }
+  if (Object.hasOwn(tiers, modelTier)) return { provider, ...tiers[modelTier] }
+
   if (
     typeof modelTier === 'string' &&
     modelTier.length > 0 &&
-    !['inherit', 'flash_lite', 'flash', 'pro'].includes(modelTier)
+    modelTier !== 'inherit'
   ) {
+    const parts = modelTier.match(/^(gemini-4-(?:hydrogen|neon|argon|carbon)|gemini-3\.[678]-flash)-(xhigh|high|medium|low)$/)
     return {
       provider,
-      model: modelTier,
-      ...(reasoningEffort === undefined ? {} : { reasoningEffort }),
+      model: parts?.[1] ?? modelTier,
+      ...(reasoningEffort === undefined && !parts ? {} : { reasoningEffort: parts?.[2] ?? reasoningEffort }),
       ...(maxTokens === undefined ? {} : { maxTokens }),
     }
   }
@@ -153,6 +165,7 @@ export async function spawnAgyChildConversation(
     workspaceMode = 'inherit',
     modelTier = 'inherit',
     finishSchema = null,
+    boardMember = null,
     customSystemPromptOverride = null,
     allowedToolsOverride = null,
     seedEvents = undefined,
@@ -169,13 +182,21 @@ export async function spawnAgyChildConversation(
 
   const childConvId = randomUUID()
   const childSessionId = SessionId(`session-${childConvId}`)
-  const wsInfo = prepareChildWorkspace(parentState, childConvId, workspaceMode)
+  if (!['inherit', 'branch', 'share'].includes(workspaceMode)) {
+    throw new Error(`invalid workspace mode "${workspaceMode}"`)
+  }
+  if (parentState.disposed) throw new Error('parent session disposed')
 
   let subagentKind = 'self'
   let customSystemPrompt = null
   let allowedTools = null
 
-  if (customSystemPromptOverride !== null) {
+  if (boardMember) {
+    subagentKind = 'swarm'
+    allowedTools = AGY_MAIN_15_TOOL_NAMES.filter(name =>
+      !['send_message', 'invoke_subagent', 'define_subagent', 'manage_subagents'].includes(name))
+    allowedTools.push('post_message', 'read_board', 'swarm_wait')
+  } else if (customSystemPromptOverride !== null) {
     subagentKind = 'custom'
     customSystemPrompt = customSystemPromptOverride
     allowedTools = allowedToolsOverride
@@ -186,21 +207,11 @@ export async function spawnAgyChildConversation(
     subagentKind = 'research'
     allowedTools = [...AGY_RESEARCH_6_TOOL_NAMES]
   } else if (typeName === 'image-generator') {
-    subagentKind = 'custom'
-    customSystemPrompt =
-      'You are an image-generator subagent. Generate or edit requested images, save them in the workspace or artifact directory, and report their absolute file paths back to the caller using send_message.'
-    allowedTools = [
-      'send_message',
-      'read_file',
-      'write_file',
-      'run_command',
-      'schedule',
-      'manage_task',
-    ]
+    subagentKind = 'image-generator'
+    allowedTools = [...childWire.imageOrder]
   } else {
     const customDef = parentState.customSubagentDefs.get(typeName)
     if (!customDef) {
-      wsInfo.cleanup?.()
       throw new Error(
         `unknown subagent TypeName "${typeName}". Available subagents: self, research, image-generator${parentState.customSubagentDefs.size > 0 ? `, ${[...parentState.customSubagentDefs.keys()].join(', ')}` : ''}`,
       )
@@ -210,6 +221,7 @@ export async function spawnAgyChildConversation(
     const toolSet = new Set([
       'read_file',
       'search_web',
+      'generate_image',
       'send_message',
       'schedule',
       'manage_task',
@@ -227,7 +239,17 @@ export async function spawnAgyChildConversation(
     allowedTools = [...toolSet]
   }
 
-  const finishSpec = finishSchema ? buildFinishToolSpec(finishSchema) : null
+  let childStateRef = null
+  const makeChildFinish = schema => makeFinishTool(ctx, schema, {
+    workflow: true,
+    onFinish(value) {
+      childStateRef.finishResult = value
+      childStateRef.finishCalled = true
+    },
+  })
+  const finishSpec = finishSchema != null ? await makeChildFinish(finishSchema) : null
+  if (finishSpec && subagentKind === 'self') subagentKind = 'workflow'
+  let replaceFinish = null
   if (finishSpec && Array.isArray(allowedTools)) {
     allowedTools = [...allowedTools, 'finish']
   }
@@ -236,10 +258,12 @@ export async function spawnAgyChildConversation(
   const parentPreset =
     ctx.get('agentPresets')?.presetForSession?.(parentAgent.session) ??
     parentAgent.session?.header?.agentPreset
-  const childModelOpts = resolveChildModelOptions(ctx, parentAgent, modelTier)
+  const childModelOpts = resolveChildModelOptions(ctx, parentAgent,
+    typeName === 'image-generator' && modelTier === 'inherit' ? 'flash' : modelTier)
+  if (modelTier !== 'inherit' || typeName === 'image-generator') {
+    await ctx.get('llm').resolveModelInfo(childModelOpts.provider, childModelOpts.model, parentAgent.lifetimeSignal)
+  }
   const nextDepth = (parentAgent.session?.header?.delegationDepth ?? 0) + 1
-
-  let childStateRef = null
 
   const resolvedParentSource =
     parentSource && parentSource.sessionId !== undefined && typeof parentSource.endSeq === 'number'
@@ -252,69 +276,84 @@ export async function spawnAgyChildConversation(
         }
       : undefined
 
-  const handle = await ctx.agents.create({
-    sessionId: childSessionId,
-    parentAgent,
-    ...(seedEvents !== undefined ? { seed: seedEvents } : {}),
-    ...(resolvedParentSource !== undefined ? { parentSource: resolvedParentSource } : {}),
-    ...(inheritedEventCount !== undefined ? { inheritedEventCount } : {}),
-    meta: {
-      cwd: wsInfo.cwd,
-      parentSession: parentAgent.id,
-      origin: 'subagent',
-      delegationDepth: nextDepth,
-      ...(seedEvents !== undefined ? { isSeeded: true } : {}),
-      ...(parentPreset ? { agentPreset: parentPreset } : {}),
-    },
-    agentOptions: childModelOpts,
-    setup: async (childCtx, childAgent) => {
-      installModelSelection(childCtx)
-      if (parentPreset && ctx.get('agentPresets')) {
-        await ctx.get('agentPresets').mount(childCtx, parentPreset)
-      }
-      childStateRef = ensureAgySessionState(ctx, childAgent, pluginConfig, {
-        conversationId: childConvId,
+  // Validate agent type, schema and model before creating an ephemeral
+  // workspace. Unwind both the DSH scope and the workspace on setup failure.
+  const wsInfo = prepareChildWorkspace(parentState, childConvId, workspaceMode)
+  let handle
+  try {
+    handle = await ctx.agents.create({
+      sessionId: childSessionId,
+      parentAgent,
+      ...(seedEvents !== undefined ? { seed: seedEvents } : {}),
+      ...(resolvedParentSource !== undefined ? { parentSource: resolvedParentSource } : {}),
+      ...(inheritedEventCount !== undefined ? { inheritedEventCount } : {}),
+      meta: {
         cwd: wsInfo.cwd,
-        workspaces: wsInfo.workspaces,
-        appDataDir: parentState.appDataDir,
-        enableSkills: parentState.enableSkills,
-        subagentKind,
-        customSystemPrompt,
-        callerId: initialSenderId ?? parentState.conversationId,
-        callerName: 'parent',
-        allowedTools,
-        finishToolSpec: finishSpec,
-      })
-      if (typeof syncToolsForAgent === 'function') {
-        try {
-          syncToolsForAgent(childAgent)
-        } catch {}
-      }
-
-      // Register scoped `finish` tool directly on `childCtx` when `finishSchema` is requested
-      if (finishSpec) {
-        childCtx.tools.register({
-          name: 'finish',
-          description: finishSpec.description,
-          parameters: finishSpec.parameters,
-          output: {
-            schema: GENERIC_TEXT_OUTPUT_SCHEMA,
-            render: (_args, val) => [{ type: 'text', text: val.text }],
-          },
-          async execute(rawArgs, exec) {
-            const createdAt = Date.now()
-            const val = finishSpec.wrappedScalarResult ? rawArgs?.result : rawArgs
-            childStateRef.finishResult = val
-            childStateRef.finishCalled = true
-            exec.concludeTurn?.()
-            return {
-              text: JSON.stringify(val),
-            }
-          },
+        parentSession: parentAgent.id,
+        origin: 'subagent',
+        delegationDepth: nextDepth,
+        ...(seedEvents !== undefined ? { isSeeded: true } : {}),
+        ...(parentPreset ? { agentPreset: parentPreset } : {}),
+      },
+      agentOptions: childModelOpts,
+      setup: async (childCtx, childAgent) => {
+        installModelSelection(childCtx)
+        if (parentPreset && ctx.get('agentPresets')) {
+          await ctx.get('agentPresets').mount(childCtx, parentPreset)
+        }
+        childStateRef = ensureAgySessionState(ctx, childAgent, pluginConfig, {
+          conversationId: childConvId,
+          cwd: wsInfo.cwd,
+          workspaces: wsInfo.workspaces,
+          appDataDir: parentState.appDataDir,
+          enableSkills: parentState.enableSkills,
+          subagentKind,
+          customSystemPrompt,
+          callerId: initialSenderId ?? parentState.conversationId,
+          callerName: 'parent',
+          allowedTools,
+          finishToolSpec: finishSpec,
+          ...boardMember,
         })
-      }
-    },
-  })
+        if (typeof syncToolsForAgent === 'function') {
+          try {
+            syncToolsForAgent(childAgent)
+          } catch {}
+        }
+
+        // Leave an existing image backend in charge. Bare DSH exposes
+        // the native contract on these children and reports unavailability.
+        if (allowedTools?.includes('generate_image') && !ctx.tools.get('generate_image', childAgent)) {
+          childCtx.tools.register({
+            name: childWire.tool.name,
+            description: childWire.tool.description,
+            parameters: stripRootSchemaKeyword(childWire.tool.parametersJsonSchema),
+            output: { schema: GENERIC_TEXT_OUTPUT_SCHEMA, render: (_args, value) => [{ type: 'text', text: value.text }] },
+            execute: async () => ({ text: formatAgyToolErrorWire('Image generation is unavailable on this DSH provider.') }),
+          })
+        }
+
+        if (finishSpec) {
+          let remove = childCtx.tools.register(finishSpec)
+          replaceFinish = async schema => {
+            const next = await makeChildFinish(schema)
+            if (JSON.stringify(next.parameters) !== JSON.stringify(childStateRef.finishToolSpec.parameters)) {
+              remove()
+              remove = childCtx.tools.register(next)
+              childStateRef.finishToolSpec = next
+            }
+          }
+        }
+      },
+    })
+  } catch (error) {
+    try {
+      if (childStateRef) await cleanupAgySessionState(childStateRef)
+    } finally {
+      wsInfo.cleanup?.()
+    }
+    throw error
+  }
 
   const childAgent = handle.agent
   const childState =
@@ -332,6 +371,7 @@ export async function spawnAgyChildConversation(
     handle,
     childState,
     workspaceCleanup: wsInfo.cleanup,
+    replaceFinish,
     async killTree() {
       if (childRecord.killed) return [role]
       childRecord.killed = true
@@ -352,6 +392,10 @@ export async function spawnAgyChildConversation(
     },
   }
 
+  if (parentState.disposed) {
+    await childRecord.killTree()
+    throw new Error('parent session disposed')
+  }
   if (typeof initialPrompt === 'string' && initialPrompt.length > 0) {
     if (useUserRequestEnvelope) {
       childAgent.followup(
@@ -375,6 +419,19 @@ export async function spawnAgyChildConversation(
         createdAt: ts,
         content: sysEnvelope,
       })
+      if (boardMember) {
+        const boardEnvelope = formatSystemMessageEnvelope({
+          timestampIso: ts, sender: 'system', priority: 'MESSAGE_PRIORITY_HIGH',
+          content: `[swarm] new board message #${boardMember.briefSeq}`,
+        })
+        childState.pendingSystemMessages.push({
+          sender: initialSenderId, priority: 'MESSAGE_PRIORITY_HIGH', envelopeText: sysEnvelope,
+        })
+        childAgent.followup(createUserMessage({
+          content: [{ type: 'text', text: boardEnvelope }], source: { kind: 'agy-system-message', sender: 'system' },
+        }))
+        return childRecord
+      }
       childAgent.followup(
         createUserMessage({
           content: [{ type: 'text', text: sysEnvelope }],

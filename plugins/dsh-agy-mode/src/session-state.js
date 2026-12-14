@@ -60,7 +60,7 @@ export function isRegisteredAgySession(idOrSessionId) {
 export function ensureAgySessionState(ctx, agent, pluginConfig = {}, overrideSpec = null) {
   const agentKey = String(agent.id)
   const existing = SESSION_BY_AGENT_ID.get(agentKey)
-  if (existing !== undefined) return existing
+  if (existing && !existing.disposed && existing.agent === agent) return existing
 
   const conversationId = overrideSpec?.conversationId ?? toAgyConversationId(agentKey)
   const cwd =
@@ -113,9 +113,11 @@ export function ensureAgySessionState(ctx, agent, pluginConfig = {}, overrideSpe
       callerId,
       callerName,
     })
-  } else if (subagentRoleKind === 'custom') {
+  } else if (subagentRoleKind === 'custom' || subagentRoleKind === 'image-generator') {
     staticSystemInstruction = buildAgyCustomSubagentSystemInstruction({
-      systemPrompt: overrideSpec?.customSystemPrompt ?? 'You are a helpful subagent.',
+      systemPrompt: overrideSpec?.customSystemPrompt,
+      imageGenerator: subagentRoleKind === 'image-generator',
+      enableSubagents: overrideSpec?.allowedTools?.includes('invoke_subagent'),
       osVersion,
       workspaces,
       cwd,
@@ -132,6 +134,7 @@ export function ensureAgySessionState(ctx, agent, pluginConfig = {}, overrideSpe
       appDataDir,
       conversationId,
       skills,
+      swarmName: overrideSpec?.swarmName,
       enableSkills,
       rules,
       callerId: subagentRoleKind === 'self' ? callerId : null,
@@ -140,6 +143,26 @@ export function ensureAgySessionState(ctx, agent, pluginConfig = {}, overrideSpe
   }
 
   const transcript = new AgyTranscriptLogger({ appDataDir, conversationId })
+
+  // Restore only retained human prompts and model decisions. Replaying the
+  // transcript would duplicate queued input and revive discarded fork turns.
+  const recentUserRequests = []
+  let lastModelLabel = null
+  if (!overrideSpec && typeof agent.session?.snapshotEvents === 'function') {
+    for (const event of agent.session.snapshotEvents()) {
+      if (event.type === 'user/message' && event.data.source?.kind === 'user') {
+        const part = event.data.content?.find?.(b => b.type === 'text')
+        if (!part) continue
+        const tag = event.data.source.agyEnvelope
+        const raw = part.text.match(/^<USER_REQUEST>\n([\s\S]*)\n<\/USER_REQUEST>\n<ADDITIONAL_METADATA>/)?.[1]
+        recentUserRequests.push(raw ?? part.text)
+        if (tag?.currentModelLabel) lastModelLabel = tag.currentModelLabel
+      }
+      if (event.type === 'compaction/summary' && event.data.sourceCommandId) {
+        recentUserRequests.push('/compact')
+      }
+    }
+  }
 
   const state = {
     agent,
@@ -161,8 +184,8 @@ export function ensureAgySessionState(ctx, agent, pluginConfig = {}, overrideSpe
     finishCalled: false,
     staticSystemInstruction,
     transcript,
-    recentUserRequests: [],
-    lastModelLabel: null,
+    recentUserRequests: recentUserRequests.slice(-25),
+    lastModelLabel,
     agentMode: pluginConfig.defaultAgentMode === 'plan' ? 'plan' : 'auto',
     nextTaskSeq: 1,
     tasks: new Map(), // taskId -> TaskRecord
@@ -171,12 +194,15 @@ export function ensureAgySessionState(ctx, agent, pluginConfig = {}, overrideSpe
     sentMessagesThisTurn: 0,
     turnHitMaxTokens: false,
     lastStepWasMaxTokens: false,
-    maxTokensRetriesRemaining: 3,
+    outputRetryCount: 0,
     emptyOutputRetryCount: 0,
     pendingSystemMessages: [], // Array<{ sender, priority, content, timestampIso, envelopeText }>
     wakeupWaiters: new Set(),
     currentSteps: null, // latest `update_steps` checklist for this turn
-    swarm: null, // lazily initialized when `swarm` `add` or `title` is invoked
+    swarm: overrideSpec?.swarm ?? null,
+    swarmName: overrideSpec?.swarmName ?? 'coordinator',
+    boardTools: Boolean(overrideSpec?.swarm),
+    lastReadSeq: overrideSpec?.briefSeq ?? 0,
     disposed: false,
   }
 
@@ -339,8 +365,8 @@ export async function cleanupAgySessionState(state, { killNonDaemonTasks = true 
   }
 
   notifySessionWakeup(state)
-  SESSION_BY_AGENT_ID.delete(state.agentId)
-  SESSION_BY_CONV_ID.delete(state.conversationId)
+  if (SESSION_BY_AGENT_ID.get(state.agentId) === state) SESSION_BY_AGENT_ID.delete(state.agentId)
+  if (SESSION_BY_CONV_ID.get(state.conversationId) === state) SESSION_BY_CONV_ID.delete(state.conversationId)
 }
 
 export function listAllActiveAgySessions() {

@@ -1,16 +1,25 @@
+import childWire from './agy-child.json' with { type: 'json' }
+import { formatUserRequestEnvelope } from './prompts.js'
+import { classifyAgyProviderFinish } from './envelopes.js'
 import { AGY_MAIN_15_TOOL_NAMES, AGY_RESEARCH_6_TOOL_NAMES } from './schemas.js'
 import { getAgySessionByConversationId, isRegisteredAgySession } from './session-state.js'
 
 const MAIN_ORDER_INDEX = new Map(
-  [...AGY_MAIN_15_TOOL_NAMES, 'finish'].map((name, idx) => [name, idx]),
+  [...AGY_MAIN_15_TOOL_NAMES.slice(0, -1), 'post_message', 'read_board', 'swarm_wait', 'ask_question', 'finish'].map((name, idx) => [name, idx]),
 )
 const RESEARCH_ORDER_INDEX = new Map(
   [...AGY_RESEARCH_6_TOOL_NAMES, 'finish'].map((name, idx) => [name, idx]),
 )
 
+const childOrder = {
+  research: RESEARCH_ORDER_INDEX,
+  custom: new Map([...childWire.customOrder, 'finish'].map((name, i) => [name, i])),
+  'image-generator': new Map([...childWire.imageOrder, 'finish'].map((name, i) => [name, i])),
+}
+
 export function sortToolsToNativeAgyOrder(toolsArray, subagentRoleKind) {
   if (!Array.isArray(toolsArray) || toolsArray.length <= 1) return toolsArray
-  const orderMap = subagentRoleKind === 'research' ? RESEARCH_ORDER_INDEX : MAIN_ORDER_INDEX
+  const orderMap = childOrder[subagentRoleKind] ?? MAIN_ORDER_INDEX
   return [...toolsArray].sort((a, b) => {
     const nameA = a?.function?.name ?? a?.name ?? ''
     const nameB = b?.function?.name ?? b?.name ?? ''
@@ -79,88 +88,141 @@ function isMidTaskSystemOrToolContinuation(msg) {
   return false
 }
 
-function makeTurnSignatureKey(reasoningText, visibleText) {
-  return `${String(reasoningText ?? '').trim()}\u0000${String(visibleText ?? '').trim()}`
-}
+// Store opaque provider state on the corresponding DSH replay block. Identical
+// visible text or repeated tool call IDs must never alias another response.
+const OPAQUE_PREFIX = 'agy-reasoning-opaque:'
+const signatureFields = { toolCall: 'thoughtSignature', text: 'textSignature', thinking: 'thinkingSignature' }
 
-function isGenuineHumanUserTurn(msg) {
-  return msg?.role === 'user' && !isMidTaskSystemOrToolContinuation(msg)
-}
-
-/**
- * Build CAPI-compliant assistant replay plans (`FG-02` + `QA-01`):
- * - Active task turns (`i > lastHistoricalBoundary`, including across `<SYSTEM_MESSAGE>` reactive
- *   wakeups and `MAX_TOKENS` continuations): replay `reasoning_opaque` (and `reasoning_text` whenever
- *   non-empty), matching `agy 1.5.9` & `eval/gemini-bridge-proxy.mjs`!
- * - Completed historical turns (`i <= lastHistoricalBoundary`, i.e., before a final non-tool-call
- *   assistant reply followed by a genuine new human `<USER_REQUEST>` turn): omit both `reasoning_text`
- *   and `reasoning_opaque` per VS Code Copilot CAPI's `continuesCurrentTask` gate.
- */
-function buildCapiAssistantReplayPlans(contextMessages = [], state) {
-  let lastHistoricalBoundary = -1
-  for (let i = 0; i < contextMessages.length; i++) {
-    const msg = contextMessages[i]
-    if (msg?.role !== 'assistant' || !Array.isArray(msg.content)) continue
-    const hasToolCalls = msg.content.some((block) => block?.type === 'toolCall')
-    if (!hasToolCalls && contextMessages.slice(i + 1).some((later) => isGenuineHumanUserTurn(later))) {
-      lastHistoricalBoundary = i
+async function* captureReplay(source, readOpaque, state) {
+  for await (const event of source) {
+    if (event.type === 'done') {
+      const rejected = classifyAgyProviderFinish({
+        finishReason: state.lastProviderFinishReason,
+        blockReason: state.lastProviderBlockReason,
+      })
+      if (rejected) {
+        // Commit an attempt, not a successful assistant message. Otherwise
+        // partial content and even incomplete calls reappear in history.
+        yield { type: 'error', reason: 'error', error: {
+          ...event.message, stopReason: 'error', errorMessage: `Provider finish_reason: ${rejected.rawReason}`,
+        } }
+        return
+      }
     }
+    const opaque = event.type === 'done' && readOpaque()
+    if (!opaque || !Array.isArray(event.message?.content)) {
+      yield event
+      continue
+    }
+    const content = [...event.message.content]
+    const index = content.findIndex(b => (b.type === 'toolCall' || (b.type === 'text' && b.text?.trim())) &&
+      !b[signatureFields[b.type]])
+    if (index < 0) {
+      yield event
+      continue
+    }
+    const block = content[index]
+    content[index] = { ...block, [signatureFields[block.type]]: OPAQUE_PREFIX + opaque }
+    yield { ...event, message: { ...event.message, content } }
   }
+}
 
-  const byToolCallId = state?.opaqueTurnRecords?.byToolCallId
-  const bySignatureKey = state?.opaqueTurnRecords?.bySignatureKey
-  const byThinkingKey = state?.opaqueTurnRecords?.byThinkingKey
-  const signatureKeyCursors = new Map()
+// Extract our own replay metadata before handing the history to pi-ai. Leave
+// provider-owned signatures alone. Never serialise incompatible thinking on a
+// model switch, even if the new model is another Gemini variant.
+export function prepareAgyReplay(context, model) {
   const plans = []
-
-  for (let i = 0; i < contextMessages.length; i++) {
-    const message = contextMessages[i]
-    if (message?.role !== 'assistant' || !Array.isArray(message.content)) continue
-    const visibleTextParts = []
-    const thinkingTexts = []
-    let hasToolCalls = false
-    let matchedRecord = null
-
-    for (const block of message.content) {
-      if (block?.type === 'text' && typeof block.text === 'string') {
-        if (block.text.trim().length > 0) visibleTextParts.push(block.text)
-      } else if (block?.type === 'thinking' && typeof block.thinking === 'string') {
-        if (block.thinking.trim().length > 0) thinkingTexts.push(block.thinking)
-      } else if (block?.type === 'toolCall') {
-        hasToolCalls = true
-        if (block.id && byToolCallId?.has(block.id)) {
-          matchedRecord ??= byToolCallId.get(block.id)
-        }
-      }
+  const original = context?.messages ?? []
+  let lastHuman = -1
+  for (let i = original.length - 1; i >= 0; i--) {
+    if (original[i].role === 'user' && !isMidTaskSystemOrToolContinuation(original[i])) {
+      lastHuman = i
+      break
     }
-
-    const hasText = visibleTextParts.length > 0
-    if (!hasText && !hasToolCalls) continue
-
-    const joinedThinking = thinkingTexts.join('\n')
-    const joinedVisibleText = visibleTextParts.join('')
-
-    if (!matchedRecord && bySignatureKey) {
-      const sigKey = makeTurnSignatureKey(joinedThinking, joinedVisibleText)
-      const candidates = bySignatureKey.get(sigKey)
-      if (Array.isArray(candidates) && candidates.length > 0) {
-        const cursor = signatureKeyCursors.get(sigKey) ?? 0
-        matchedRecord = candidates[Math.min(cursor, candidates.length - 1)]
-        signatureKeyCursors.set(sigKey, cursor + 1)
-      }
-    }
-    if (!matchedRecord && joinedThinking.trim().length > 0 && byThinkingKey?.has(joinedThinking.trim())) {
-      matchedRecord = byThinkingKey.get(joinedThinking.trim())
-    }
-
-    plans.push({
-      isHistorical: i <= lastHistoricalBoundary,
-      reasoningOpaque: matchedRecord?.opaque,
-      reasoningText: joinedThinking || matchedRecord?.reasoningText || '',
-    })
   }
+  const messages = original.map((message, index) => {
+    if (message?.role !== 'assistant' || !Array.isArray(message.content)) return message
+    const sameModel = message.provider === model.provider && message.model === model.id &&
+      message.api === model.api
+    const hasCalls = message.content.some(b => b.type === 'toolCall')
+    let opaque
+    const content = []
+    for (const block of message.content) {
+      if (!sameModel && block.type === 'thinking') continue
+      const field = signatureFields[block.type]
+      const value = block[field]
+      if (typeof value === 'string' && value.startsWith(OPAQUE_PREFIX)) {
+        if (sameModel) opaque ??= value.slice(OPAQUE_PREFIX.length)
+        const cleaned = { ...block }
+        delete cleaned[field]
+        content.push(cleaned)
+      } else content.push(block)
+    }
+    if (hasCalls || content.some(b => b.type === 'text' && b.text?.trim())) {
+      plans.push({
+        sameModel,
+        hasCalls,
+        reasoningOpaque: opaque,
+        reasoningText: content.filter(b => b.type === 'thinking').map(b => b.thinking).join('\n'),
+        index,
+      })
+    }
+    return { ...message, content }
+  })
+  let lastHistoricalBoundary = -1
+  for (const plan of plans) {
+    if (!plan.hasCalls && plan.index < lastHuman) lastHistoricalBoundary = plan.index
+  }
+  for (const plan of plans) plan.isHistorical = plan.index <= lastHistoricalBoundary
+  return { context: { ...context, messages }, plans }
+}
 
-  return plans
+// DSH titles, search, copy and forks consume the original user event. Only
+// the provider sees the envelope. Store the exact timestamp/mode decision
+// alongside the raw message so later replay never consults the current mode.
+function shapeRequest(options) {
+  if (!options?.sessionId || !isRegisteredAgySession(options.sessionId) ||
+      (options.purpose && options.purpose !== 'compaction')) return options
+  let changed = false
+  const messages = options.messages.map(message => {
+    if (message.source?.kind === 'compact-checkpoint' && Array.isArray(message.content)) {
+      const summary = message.content.find(part => part.type === 'text' &&
+        part.text.startsWith('<CONTEXT_SUMMARY>') && part.text.endsWith('</CONTEXT_SUMMARY>'))
+      if (summary) {
+        changed = true
+        return { ...message, content: [summary] }
+      }
+    }
+    const tag = message.role === 'user' && message.source?.agyEnvelope
+    if (!tag || tag.version !== 1 || !Array.isArray(message.content)) return message
+    const first = message.content.findIndex(part => part.type === 'text')
+    if (first < 0) return message
+    const content = [...message.content]
+    const rawPrompt = content[first].text
+    content[first] = { ...content[first], text: formatUserRequestEnvelope({ ...tag, rawPrompt }) }
+    changed = true
+    return { ...message, content }
+  })
+  return changed ? { ...options, messages } : options
+}
+
+// The host freezes its loop requests. Shape a detached copy at its adapter
+// projection boundary without replacing provider routing or the stream.
+export function installEnvelopeProjection(ctx) {
+  const llm = ctx.get('llm')
+  if (typeof llm?.forAdapter !== 'function') return false
+  const original = llm.forAdapter
+  const own = Object.hasOwn(llm, 'forAdapter')
+  const project = function (options, adapter) {
+    return shapeRequest(original.call(this, options, adapter))
+  }
+  llm.forAdapter = project
+  ctx.effect(() => () => {
+    if (llm.forAdapter !== project) return
+    if (own) llm.forAdapter = original
+    else delete llm.forAdapter
+  }, 'agy-mode.envelopeProjection()')
+  return true
 }
 
 /**
@@ -263,67 +325,18 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
           return origStreamSimple(model, context, streamOptions)
         }
 
-        state.opaqueTurnRecords ??= {
-          byToolCallId: new Map(),
-          bySignatureKey: new Map(),
-          byThinkingKey: new Map(),
-        }
         state.lastProviderFinishReason = null
         state.lastProviderBlockReason = null
         state.lastProviderBlockReasonMessage = ''
-
         let incomingOpaque = ''
-        let incomingReasoningText = ''
-        let incomingContentText = ''
-        const turnToolCallIds = []
-        let committedRecord = null
-        let sawFinishReason = false
-
-        const commitOrUpdateTurnOpaque = () => {
-          if (!incomingOpaque) return
-          const trimmedReasoning = incomingReasoningText.trim()
-          if (committedRecord) {
-            committedRecord.opaque = incomingOpaque
-            committedRecord.reasoningText = trimmedReasoning
-            committedRecord.contentText = incomingContentText
-            for (const tcId of turnToolCallIds) {
-              state.opaqueTurnRecords.byToolCallId.set(tcId, committedRecord)
-            }
-            if (trimmedReasoning.length > 0) {
-              state.opaqueTurnRecords.byThinkingKey.set(trimmedReasoning, committedRecord)
-            }
-            return
-          }
-          const rec = {
-            opaque: incomingOpaque,
-            reasoningText: trimmedReasoning,
-            contentText: incomingContentText,
-          }
-          committedRecord = rec
-          for (const tcId of turnToolCallIds) {
-            state.opaqueTurnRecords.byToolCallId.set(tcId, rec)
-          }
-          if (trimmedReasoning.length > 0) {
-            state.opaqueTurnRecords.byThinkingKey.set(trimmedReasoning, rec)
-          }
-          // Always index by normalized `(reasoningText, visibleContentText)` as well so pure-text
-          // reactive-wait turns (`turnToolCallIds = []`, even when `incomingReasoningText === ""`!)
-          // NEVER lose their `reasoning_opaque` signature across `<SYSTEM_MESSAGE>` wakeups (`FG-02`)!
-          const sigKey = makeTurnSignatureKey(trimmedReasoning, incomingContentText)
-          let bucket = state.opaqueTurnRecords.bySignatureKey.get(sigKey)
-          if (!bucket) {
-            bucket = []
-            state.opaqueTurnRecords.bySignatureKey.set(sigKey, bucket)
-          }
-          bucket.push(rec)
-        }
+        const replay = prepareAgyReplay(context, model)
 
         // Strip DSH `llm-pi-ai` `requestImageHandleText` (`Image "..." (sha256:...)`) boilerplate
         // appended onto multimodal `read_file` toolResult blocks so the wire matches `agy 1.5.9` byte-for-byte!
-        const cleanedContext = Array.isArray(context?.messages)
+        const cleanedContext = Array.isArray(replay.context.messages)
           ? {
-              ...context,
-              messages: context.messages.map((m) => {
+              ...replay.context,
+              messages: replay.context.messages.map((m) => {
                 if (m?.role !== 'toolResult' || m.toolName !== 'read_file' || !Array.isArray(m.content)) {
                   return m
                 }
@@ -340,7 +353,7 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
             }
           : context
 
-        return origStreamSimple(model, cleanedContext, {
+        const source = origStreamSimple(model, cleanedContext, {
           ...streamOptions,
           async onPayload(original) {
             if (!original || typeof original !== 'object') return original
@@ -352,18 +365,26 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
 
             if (Array.isArray(payload.messages)) {
               const keepHistoricalThinking = /(?:^|\/)gemini-/i.test(String(model?.id ?? ''))
-              const replayPlans = buildCapiAssistantReplayPlans(cleanedContext?.messages ?? [], state)
+              const replayPlans = replay.plans
               let assistantCursor = 0
               payload.messages = payload.messages.map((msg, idx) => {
                 if (idx === 0 && msg?.role === 'developer') {
                   return { ...msg, role: 'system' }
+                }
+                // The Gemini bridge emits a string for one plain text part.
+                // Keep multimodal arrays and provider-specific block metadata intact.
+                if (msg?.role === 'user' && Array.isArray(msg.content) && msg.content.length === 1) {
+                  const part = msg.content[0]
+                  if (part?.type === 'text' && typeof part.text === 'string' && Object.keys(part).length === 2) {
+                    return { ...msg, content: part.text }
+                  }
                 }
                 if (msg?.role !== 'assistant') return msg
 
                 const plan = replayPlans[assistantCursor++]
                 const next = { ...msg }
                 let mutated = false
-                const allowThinkingReplay = plan ? !plan.isHistorical || keepHistoricalThinking : false
+                const allowThinkingReplay = plan?.sameModel && (!plan.isHistorical || keepHistoricalThinking)
 
                 if (plan?.reasoningOpaque && allowThinkingReplay) {
                   next.reasoning_opaque = plan.reasoningOpaque
@@ -371,7 +392,9 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
                     typeof next.reasoning_text === 'string' && next.reasoning_text.length > 0
                       ? next.reasoning_text
                       : plan.reasoningText
-                  if (typeof effectiveReasoningText === 'string' && effectiveReasoningText.length > 0) {
+                  // The native Gemini CLI keeps the signature and drops thought
+                  // text on function-call steps. Text-only steps keep both.
+                  if (!(keepHistoricalThinking && plan.hasCalls) && effectiveReasoningText?.trim()) {
                     next.reasoning_text = effectiveReasoningText
                   } else if ('reasoning_text' in next) {
                     delete next.reasoning_text
@@ -419,31 +442,6 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
                 if (typeof delta.reasoning_opaque === 'string' && delta.reasoning_opaque.length > 0) {
                   incomingOpaque += delta.reasoning_opaque
                 }
-                const rDelta =
-                  typeof delta.reasoning_text === 'string'
-                    ? delta.reasoning_text
-                    : typeof delta.reasoning_content === 'string'
-                      ? delta.reasoning_content
-                      : typeof delta.reasoning === 'string'
-                        ? delta.reasoning
-                        : ''
-                if (rDelta.length > 0) {
-                  incomingReasoningText += rDelta
-                }
-                if (typeof delta.content === 'string' && delta.content.length > 0) {
-                  incomingContentText += delta.content
-                }
-                if (Array.isArray(delta.tool_calls)) {
-                  for (const tc of delta.tool_calls) {
-                    if (
-                      typeof tc?.id === 'string' &&
-                      tc.id.length > 0 &&
-                      !turnToolCallIds.includes(tc.id)
-                    ) {
-                      turnToolCallIds.push(tc.id)
-                    }
-                  }
-                }
               } else if (
                 !incomingOpaque &&
                 typeof choice?.message?.reasoning_opaque === 'string' &&
@@ -452,7 +450,6 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
                 incomingOpaque = choice.message.reasoning_opaque
               }
               if (choice?.finish_reason) {
-                sawFinishReason = true
                 state.lastProviderFinishReason = String(choice.finish_reason)
                 if (
                   typeof choice?.finish_reason_message === 'string' &&
@@ -461,12 +458,10 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
                   state.lastProviderBlockReasonMessage = choice.finish_reason_message
                 }
               }
-              if (incomingOpaque && sawFinishReason) {
-                commitOrUpdateTurnOpaque()
-              }
             }
           },
         })
+        return captureReplay(source, () => incomingOpaque, state)
       }
 
       models.streamSimple = wrappedStreamSimple

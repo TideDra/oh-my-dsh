@@ -1,3 +1,4 @@
+import { boardReminder } from './swarm-board.js'
 import { importDshPackage } from './dsh-deps.js'
 import { formatHumanModelSelectionLabel, formatUserRequestEnvelope } from './prompts.js'
 import {
@@ -32,6 +33,8 @@ export const AGY_SAFETY_BLOCK_FINISH_REASONS = Object.freeze(
     'BLOCKLIST',
     'SPII',
     'IMAGE_SAFETY',
+    'IMAGE_OTHER',
+    'IMAGE_RECITATION',
     'IMAGE_PROHIBITED_CONTENT',
     'CONTENT_FILTER',
     'CONTENT-FILTER',
@@ -56,7 +59,7 @@ export function classifyAgyFinishReason(rawReason, blockReasonMessage = '') {
       blockReasonMessage: typeof blockReasonMessage === 'string' ? blockReasonMessage.trim() : '',
     }
   }
-  if (normalized === 'MALFORMED_FUNCTION_CALL') {
+  if (normalized === 'MALFORMED_FUNCTION_CALL' || normalized === 'UNEXPECTED_TOOL_CALL') {
     return { kind: 'malformed_function_call', rawReason: rawReason.trim() }
   }
   return null
@@ -84,7 +87,15 @@ export function classifyAgyProviderFinish({
       blockReasonMessage: typeof blockReasonMessage === 'string' ? blockReasonMessage.trim() : '',
     }
   }
-  return classifyAgyFinishReason(finishReason, blockReasonMessage)
+  const reason = classifyAgyFinishReason(finishReason, blockReasonMessage)
+  if (reason || typeof finishReason !== 'string') return reason
+  const normalized = finishReason.trim().toUpperCase()
+  if (!normalized || ['STOP', 'END', 'FUNCTION_CALL', 'TOOL_CALLS', 'FINISH_REASON_UNSPECIFIED'].includes(normalized)) {
+    return null
+  }
+  // Only a provider's explicit finish_reason belongs here. Connection and
+  // request failures stay under the host's normal retry policy.
+  return { kind: 'provider_stop', rawReason: normalized }
 }
 
 /**
@@ -108,9 +119,9 @@ export function classifyAgyFailureMessage(failure) {
   if (msg.length === 0) return null
 
   const safetyPattern =
-    /\b(PROHIBITED_CONTENT|IMAGE_PROHIBITED_CONTENT|IMAGE_SAFETY|RECITATION|BLOCKLIST|SPII|content_filter|content-filter)\b/i
+    /\b(PROHIBITED_CONTENT|IMAGE_PROHIBITED_CONTENT|IMAGE_RECITATION|IMAGE_OTHER|IMAGE_SAFETY|RECITATION|BLOCKLIST|SPII|content_filter|content-filter)\b/i
   const safetyFinishMatch = msg.match(
-    /(?:finish_?reason|block_?reason|stop_?reason)\s*[:=]\s*["']?(SAFETY|PROHIBITED_CONTENT|RECITATION|BLOCKLIST|SPII|IMAGE_SAFETY|IMAGE_PROHIBITED_CONTENT|content_filter|content-filter)["']?/i,
+    /(?:finish_?reason|block_?reason|stop_?reason)\s*[:=]\s*["']?(SAFETY|PROHIBITED_CONTENT|RECITATION|BLOCKLIST|SPII|IMAGE_SAFETY|IMAGE_OTHER|IMAGE_RECITATION|IMAGE_PROHIBITED_CONTENT|content_filter|content-filter)["']?/i,
   )
   const safetyMatch = safetyFinishMatch ?? msg.match(safetyPattern)
   if (safetyMatch || /blocked by content safety filters/i.test(msg)) {
@@ -122,7 +133,9 @@ export function classifyAgyFailureMessage(failure) {
     }
   }
 
-  if (/\bMALFORMED_FUNCTION_CALL\b/i.test(msg)) {
+  const rawStop = msg.match(/Provider finish_reason:\s*([A-Z_0-9-]+)/i)
+  if (rawStop) return classifyAgyProviderFinish({ finishReason: rawStop[1] })
+  if (/\b(?:MALFORMED_FUNCTION_CALL|UNEXPECTED_TOOL_CALL)\b/i.test(msg)) {
     return { kind: 'malformed_function_call', rawReason: 'MALFORMED_FUNCTION_CALL' }
   }
 
@@ -457,7 +470,23 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
     const state = getAgySessionByAgentId(session?.id)
     if (!state || state.disposed) return
 
+    if (event.type === 'compaction/summary') {
+      // Only report a checkpoint after DSH accepts a useful reduction.
+      if (event.data.sourceCommandId) state.recentUserRequests.push('/compact')
+      state.transcript.appendStep({
+        source: 'SYSTEM', type: 'CHECKPOINT', status: 'DONE',
+        createdAt: formatAgyTimestamp(event.time),
+        content: extractPlainTextFromContent(event.data.summary),
+        inputTokens: event.data.usage?.inputTokens, outputTokens: event.data.usage?.outputTokens,
+      })
+      return
+    }
+
     if (event.type === 'turn/start') {
+      if (state.swarm?.members.size && !state.boardTools) {
+        state.boardTools = true
+        pluginConfig.syncToolsForAgent?.(state.agent)
+      }
       state.sentMessagesThisTurn = 0
       state.turnHitMaxTokens = false
       state.lastProviderFinishReason = null
@@ -521,10 +550,6 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
         state.lastStepWasMaxTokens = true
       } else {
         state.lastStepWasMaxTokens = false
-        if (!hitSafetyBlock && !hitMalformedCall) {
-          state.maxTokensRetryCount = 0
-          state.maxTokensRetriesRemaining = AGY_DEFAULT_MAX_OUTPUT_RETRIES
-        }
       }
 
       const contentBlocks = Array.isArray(msg?.content) ? msg.content : []
@@ -532,6 +557,7 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
         .filter((b) => b && b.type === 'text' && typeof b.text === 'string')
         .map((b) => b.text)
         .join('')
+      state.lastAssistantText = text
       const thinking = contentBlocks
         .filter((b) => b && b.type === 'reasoning' && typeof b.text === 'string')
         .map((b) => b.text)
@@ -546,8 +572,7 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
 
       if (!hitMaxTokens && !hitSafetyBlock && !hitMalformedCall && (text.trim().length > 0 || toolCalls.length > 0)) {
         state.emptyOutputRetryCount = 0
-        state.safetyBlockRetryCount = 0
-        state.malformedCallRetryCount = 0
+        state.outputRetryCount = 0
       }
 
       if (toolCalls.length > 0) {
@@ -618,12 +643,13 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
           const childRec = parentState?.directSubagents?.get(state.conversationId)
           if (childRec) {
             childRec.state = 'idle'
-            if (state.sentMessagesThisTurn === 0 && !childRec.killed) {
+            if (state.subagentRoleKind !== 'swarm' && state.sentMessagesThisTurn === 0 && !childRec.killed) {
               deliverAgySystemMessage(
                 parentState,
                 {
-                  sender: state.conversationId,
-                  content: `Subagent "${childRec.role}" (${state.conversationId}) has gone idle without calling send_message.`,
+                  sender: 'system',
+                  content: `Subagent ${state.conversationId} has gone idle.` +
+                    (state.lastAssistantText ? ` This was the subagent's most recent response: ${state.lastAssistantText}` : ''),
                 },
                 createUserMessage,
               )
@@ -692,13 +718,41 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
     })
   }
 
-  // Verbatim `agy 1.5.26` structured finishReason & empty-output (`ERROR_MESSAGE`) recovery:
-  // 1. Check safety/policy block (`SAFETY`, `PROHIBITED_CONTENT`, `RECITATION`, `BLOCKLIST`, `SPII`,
-  //    `IMAGE_SAFETY`, `IMAGE_PROHIBITED_CONTENT`, `content_filter`), `MAX_TOKENS`, and
-  //    `MALFORMED_FUNCTION_CALL` BEFORE empty-output retry so blocked empty candidates NEVER enter
-  //    the 120-attempt `AGY_EMPTY_MODEL_OUTPUT_ERROR_TEXT` loop!
-  // 2. For normal empty `STOP` (`EMPTY_RESPONSE`, or `0-token` empty stream without safety/policy
-  //    block), append `AGY_EMPTY_MODEL_OUTPUT_ERROR_TEXT` onto the durable session surface and retry.
+  // Native 1.5.30 shares four retries across ALL rejected candidates. A
+  // generation/unknown stop replays an identical request, with no extra user
+  // message. Token, policy and function-call failures add a specific message.
+  const nextOutputRetry = (state, reason) => {
+    const used = state.outputRetryCount ?? 0
+    const left = maxOutputRetries - used - 1
+    const { kind, blockReasonMessage, rawReason } = reason
+    let text, source, exhausted
+    if (kind === 'max_tokens') {
+      text = formatAgyMaxTokensContinuationPrompt(left)
+      source = { kind: 'agy-max-tokens-continue', retriesRemaining: left }
+      exhausted = formatAgyMaxTokensExhaustedError(maxOutputRetries)
+    } else if (kind === 'safety_block') {
+      text = formatAgySafetyBlockContinuationPrompt(left, blockReasonMessage)
+      source = { kind: 'agy-safety-block-retry', retriesRemaining: left, reason: rawReason }
+      exhausted = formatAgySafetyBlockExhaustedError(blockReasonMessage, maxOutputRetries)
+    } else if (kind === 'malformed_function_call') {
+      text = formatAgyMalformedFunctionCallContinuationPrompt(left)
+      source = { kind: 'agy-malformed-call-retry', retriesRemaining: left }
+      exhausted = formatAgyMalformedFunctionCallExhaustedError(maxOutputRetries)
+    } else {
+      const detail = rawReason === 'MALFORMED_RESPONSE' ? 'a generation error' : 'an unspecified provider stop reason'
+      exhausted = `A response attempt was discarded due to ${detail}\nOutput retries exhausted after ${maxOutputRetries} attempts`
+    }
+    if (used >= maxOutputRetries) {
+      state.transcript.appendStep({
+        source: 'SYSTEM', type: 'ERROR_MESSAGE', status: 'ERROR',
+        createdAt: formatAgyTimestamp(), error: exhausted, content: exhausted,
+      })
+      return null
+    }
+    state.outputRetryCount = used + 1
+    return { text, source }
+  }
+
   ctx.on(
     'agent/request-error',
     async ({ agent, failure, signal }, next) => {
@@ -716,100 +770,12 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
       state.lastProviderBlockReasonMessage = ''
 
       const finishClass = providerFinish ?? classifyAgyFailureMessage(failure)
-
-      if (finishClass?.kind === 'safety_block') {
-        const used = state.safetyBlockRetryCount ?? 0
-        if (used < maxOutputRetries) {
-          state.safetyBlockRetryCount = used + 1
-          const retriesLeft = maxOutputRetries - state.safetyBlockRetryCount
-          const retryText = formatAgySafetyBlockContinuationPrompt(
-            retriesLeft,
-            finishClass.blockReasonMessage,
-          )
-          await appendAgyRetryMessageAndWait(state, agent, signal, {
-            text: retryText,
-            source: {
-              kind: 'agy-safety-block-retry',
-              retriesRemaining: retriesLeft,
-              reason: finishClass.rawReason,
-            },
-          })
-          if (signal?.aborted || state.disposed) return undefined
-          return { kind: 'retry' }
-        }
-        const exhaustedText = formatAgySafetyBlockExhaustedError(
-          finishClass.blockReasonMessage,
-          maxOutputRetries,
-        )
-        state.transcript.appendStep({
-          source: 'SYSTEM',
-          type: 'ERROR_MESSAGE',
-          status: 'ERROR',
-          error: exhaustedText,
-          createdAt: formatAgyTimestamp(),
-          content: exhaustedText,
-        })
-        // Short-circuit DSH's default `agent/request-error` retry waterfall so `EMPTY_RESPONSE`
-        // (e.g. `promptFeedback.blockReason="OTHER"` + `finish_reason="stop"`) does NOT trigger
-        // an extra built-in transport retry after our 4-retry budget is exhausted!
-        return undefined
-      }
-
-      if (finishClass?.kind === 'max_tokens') {
-        const used = state.maxTokensRetryCount ?? 0
-        if (used < maxOutputRetries) {
-          state.maxTokensRetryCount = used + 1
-          const retriesLeft = maxOutputRetries - state.maxTokensRetryCount
-          state.maxTokensRetriesRemaining = retriesLeft
-          const retryText = formatAgyMaxTokensContinuationPrompt(retriesLeft)
-          await appendAgyRetryMessageAndWait(state, agent, signal, {
-            text: retryText,
-            source: {
-              kind: 'agy-max-tokens-continue',
-              retriesRemaining: retriesLeft,
-            },
-          })
-          if (signal?.aborted || state.disposed) return undefined
-          return { kind: 'retry' }
-        }
-        const exhaustedText = formatAgyMaxTokensExhaustedError(maxOutputRetries)
-        state.transcript.appendStep({
-          source: 'SYSTEM',
-          type: 'ERROR_MESSAGE',
-          status: 'ERROR',
-          error: exhaustedText,
-          createdAt: formatAgyTimestamp(),
-          content: exhaustedText,
-        })
-        return undefined
-      }
-
-      if (finishClass?.kind === 'malformed_function_call') {
-        const used = state.malformedCallRetryCount ?? 0
-        if (used < maxOutputRetries) {
-          state.malformedCallRetryCount = used + 1
-          const retriesLeft = maxOutputRetries - state.malformedCallRetryCount
-          const retryText = formatAgyMalformedFunctionCallContinuationPrompt(retriesLeft)
-          await appendAgyRetryMessageAndWait(state, agent, signal, {
-            text: retryText,
-            source: {
-              kind: 'agy-malformed-call-retry',
-              retriesRemaining: retriesLeft,
-            },
-          })
-          if (signal?.aborted || state.disposed) return undefined
-          return { kind: 'retry' }
-        }
-        const exhaustedText = formatAgyMalformedFunctionCallExhaustedError(maxOutputRetries)
-        state.transcript.appendStep({
-          source: 'SYSTEM',
-          type: 'ERROR_MESSAGE',
-          status: 'ERROR',
-          error: exhaustedText,
-          createdAt: formatAgyTimestamp(),
-          content: exhaustedText,
-        })
-        return undefined
+      if (finishClass) {
+        const retry = nextOutputRetry(state, finishClass)
+        if (!retry) return undefined
+        if (retry.text) await appendAgyRetryMessageAndWait(state, agent, signal, retry)
+        else await waitRetryBackoff(signal)
+        return signal.aborted || state.disposed ? undefined : { kind: 'retry' }
       }
 
       const code = failure?.code
@@ -918,10 +884,7 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
           rawText.trimStart().startsWith('<USER_REQUEST>') &&
           (srcKind === undefined || srcKind === 'user')
         ) {
-          state.maxTokensRetryCount = 0
-          state.maxTokensRetriesRemaining = maxOutputRetries
-          state.safetyBlockRetryCount = 0
-          state.malformedCallRetryCount = 0
+          state.outputRetryCount = 0
           state.emptyOutputRetryCount = 0
         }
         transformedMessages.push(msg)
@@ -937,12 +900,12 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
       }
 
       // Reset all output-retry budgets for every genuine new human user request!
-      state.maxTokensRetryCount = 0
-      state.maxTokensRetriesRemaining = maxOutputRetries
-      state.safetyBlockRetryCount = 0
-      state.malformedCallRetryCount = 0
+      state.outputRetryCount = 0
       state.emptyOutputRetryCount = 0
 
+      state.finishReminderCount = 0
+      state.finishCalled = false
+      state.finishResult = undefined
       state.recentUserRequests.push(rawText)
       if (state.recentUserRequests.length > 25) {
         state.recentUserRequests.splice(0, state.recentUserRequests.length - 25)
@@ -952,13 +915,13 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
       const hasSlashPlan = /(?:^|\s)\/plan(?:\s|$)/.test(rawText)
       const expandPlanMode = hasSlashPlan || state.agentMode === 'plan'
 
-      const wrappedText = formatUserRequestEnvelope({
-        rawPrompt: rawText,
+      const envelope = {
+        version: 1,
         timestampIso: nowIso,
         expandPlanMode,
         previousModelLabel: state.lastModelLabel,
         currentModelLabel: state.subagentRoleKind === 'main' ? currentModelLabel : null,
-      })
+      }
       state.lastModelLabel = currentModelLabel
 
       state.transcript.appendStep({
@@ -969,6 +932,15 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
         content: rawText,
       })
 
+      if (pluginConfig.projectEnvelopes) {
+        transformedMessages.push(createUserMessage({
+          content,
+          source: { ...msg.source, kind: 'user', agyEnvelope: envelope },
+        }))
+        continue
+      }
+      // Hosts without a detached adapter projection keep legacy envelopes.
+      const wrappedText = formatUserRequestEnvelope({ ...envelope, rawPrompt: rawText })
       const nextContent = content.map((b, idx) =>
         idx === firstTextIdx ? { type: 'text', text: wrappedText } : b,
       )
@@ -978,6 +950,13 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
           source: msg.source ?? { kind: 'user' },
         }),
       )
+    }
+
+    if (transformedMessages.some(m => m.source?.kind === 'agy-board')) {
+      const reminder = boardReminder(state)
+      if (reminder) transformedMessages.push(createUserMessage({
+        content: [{ type: 'text', text: reminder }], source: { kind: 'agy-system-message', sender: 'system' },
+      }))
     }
 
     // Drain any arrived asynchronous `<SYSTEM_MESSAGE>` envelopes into this step
@@ -1073,10 +1052,7 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
       !latestAsstMalformedCall &&
       !latestAsstWasEmpty
     ) {
-      state.maxTokensRetryCount = 0
-      state.maxTokensRetriesRemaining = AGY_DEFAULT_MAX_OUTPUT_RETRIES
-      state.safetyBlockRetryCount = 0
-      state.malformedCallRetryCount = 0
+      state.outputRetryCount = 0
     }
 
     const drainPendingSystemMessagesViaFollowup = () => {
@@ -1097,123 +1073,22 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
       }
     }
 
-    // 1. Content safety / policy block (`SAFETY`, `PROHIBITED_CONTENT`, `RECITATION`, `BLOCKLIST`,
-    //    `SPII`, `IMAGE_SAFETY`, `IMAGE_PROHIBITED_CONTENT`, `content_filter`) — 4 retries (`3->2->1->0`):
-    if (latestAsstSafetyBlock) {
-      const used = state.safetyBlockRetryCount ?? 0
-      if (used < maxOutputRetries && typeof agent.followup === 'function') {
-        state.safetyBlockRetryCount = used + 1
-        const retriesLeft = maxOutputRetries - state.safetyBlockRetryCount
-        const retryText = formatAgySafetyBlockContinuationPrompt(
-          retriesLeft,
-          latestAsstSafetyBlock.blockReasonMessage,
-        )
+    // Adapters that commit a partial assistant message (e.g. Copilot
+    // length) require a fresh turn. pi-ai rejections use request-error.
+    const rejected = latestAsstSafetyBlock ??
+      (latestAsstMalformedCall ? { kind: 'malformed_function_call' } :
+        latestAsstHitMaxTokens ? { kind: 'max_tokens' } : null)
+    if (rejected) {
+      const retry = nextOutputRetry(state, rejected)
+      if (retry?.text && typeof agent.followup === 'function') {
         state.transcript.appendStep({
-          source: 'SYSTEM',
-          type: 'USER_INPUT',
-          status: 'DONE',
-          createdAt: formatAgyTimestamp(),
-          content: retryText,
+          source: 'SYSTEM', type: 'USER_INPUT', status: 'DONE',
+          createdAt: formatAgyTimestamp(), content: retry.text,
         })
-        agent.followup(
-          createUserMessage({
-            content: [{ type: 'text', text: retryText }],
-            source: {
-              kind: 'agy-safety-block-retry',
-              retriesRemaining: retriesLeft,
-              reason: latestAsstSafetyBlock.rawReason,
-            },
-          }),
-        )
+        agent.followup(createUserMessage({
+          content: [{ type: 'text', text: retry.text }], source: retry.source,
+        }))
         drainPendingSystemMessagesViaFollowup()
-      } else {
-        const exhaustedText = formatAgySafetyBlockExhaustedError(
-          latestAsstSafetyBlock.blockReasonMessage,
-          maxOutputRetries,
-        )
-        state.transcript.appendStep({
-          source: 'SYSTEM',
-          type: 'ERROR_MESSAGE',
-          status: 'ERROR',
-          error: exhaustedText,
-          createdAt: formatAgyTimestamp(),
-          content: exhaustedText,
-        })
-      }
-      return
-    }
-
-    // 2. Malformed function call (`MALFORMED_FUNCTION_CALL`) — 4 retries (`3->2->1->0`):
-    if (latestAsstMalformedCall) {
-      const used = state.malformedCallRetryCount ?? 0
-      if (used < maxOutputRetries && typeof agent.followup === 'function') {
-        state.malformedCallRetryCount = used + 1
-        const retriesLeft = maxOutputRetries - state.malformedCallRetryCount
-        const retryText = formatAgyMalformedFunctionCallContinuationPrompt(retriesLeft)
-        state.transcript.appendStep({
-          source: 'SYSTEM',
-          type: 'USER_INPUT',
-          status: 'DONE',
-          createdAt: formatAgyTimestamp(),
-          content: retryText,
-        })
-        agent.followup(
-          createUserMessage({
-            content: [{ type: 'text', text: retryText }],
-            source: { kind: 'agy-malformed-call-retry', retriesRemaining: retriesLeft },
-          }),
-        )
-        drainPendingSystemMessagesViaFollowup()
-      } else {
-        const exhaustedText = formatAgyMalformedFunctionCallExhaustedError(maxOutputRetries)
-        state.transcript.appendStep({
-          source: 'SYSTEM',
-          type: 'ERROR_MESSAGE',
-          status: 'ERROR',
-          error: exhaustedText,
-          createdAt: formatAgyTimestamp(),
-          content: exhaustedText,
-        })
-      }
-      return
-    }
-
-    // 3. `FG-03` (`FinishReason: MAX_TOKENS` automatic 4-retry continuation matching `agy 1.5.26`,
-    //    `Retries remaining: 3 -> 2 -> 1 -> 0`, covering combined reasoning + output tokens):
-    //    Calling `agent.followup(...)` (target `"next-turn"`) inside `await agent/turn-stopping` leaves
-    //    `nextStep` empty so the poisoned turn closes, while guaranteeing `agent.inbox.hasPending === true`
-    //    so `dsh-agent-loop` immediately starts a clean Turn `T+1` (`turnEnds = null`)!
-    if (latestAsstHitMaxTokens) {
-      const used = state.maxTokensRetryCount ?? 0
-      if (used < maxOutputRetries && typeof agent.followup === 'function') {
-        state.maxTokensRetryCount = used + 1
-        const retriesLeft = maxOutputRetries - state.maxTokensRetryCount
-        state.maxTokensRetriesRemaining = retriesLeft
-        const continuationText = formatAgyMaxTokensContinuationPrompt(retriesLeft)
-        state.transcript.appendStep({
-          source: 'SYSTEM',
-          type: 'USER_INPUT',
-          status: 'DONE',
-          createdAt: formatAgyTimestamp(),
-          content: continuationText,
-        })
-        agent.followup(
-          createUserMessage({
-            content: [{ type: 'text', text: continuationText }],
-            source: { kind: 'agy-max-tokens-continue', retriesRemaining: retriesLeft },
-          }),
-        )
-        drainPendingSystemMessagesViaFollowup()
-      } else {
-        const exhaustedText = formatAgyMaxTokensExhaustedError(maxOutputRetries)
-        state.transcript.appendStep({
-          source: 'SYSTEM',
-          type: 'ERROR_MESSAGE',
-          status: 'ERROR',
-          error: exhaustedText,
-          createdAt: formatAgyTimestamp(),
-          content: exhaustedText,
-        })
       }
       return
     }
@@ -1255,6 +1130,23 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
       const nextTurnLen = agent.inbox?.nextTurn?.length ?? 0
       const nextStepLen = agent.inbox?.nextStep?.length ?? 0
       return nextTurnLen > 0 || nextStepLen > 0
+    }
+
+    // Native 1.5.30 repeats this exact tool-free-turn reminder up to
+    // three times for structured output (root and workflow agents).
+    const needsFinish = state.finishToolSpec || (state.subagentRoleKind === 'main' && pluginConfig.jsonSchema)
+    if (needsFinish && !state.finishCalled && sawLatestAsst && !latestAsstWasEmpty &&
+        (state.finishReminderCount ?? 0) < 3 && !hasWaitingUserInput() &&
+        !hasPendingNonDaemonWork(state) && !hasPendingHighPrioritySystemMessage(state)) {
+      state.finishReminderCount = (state.finishReminderCount ?? 0) + 1
+      const text = formatUserRequestEnvelope({
+        rawPrompt: "You did not call any tools. You should continue calling tools until you've completed your task. If you have completed your task call the finish tool.",
+        timestampIso: formatAgyTimestamp(),
+      })
+      agent.steer(createUserMessage({
+        content: [{ type: 'text', text }], source: { kind: 'agy-finish-reminder' },
+      }))
+      return
     }
 
     while (

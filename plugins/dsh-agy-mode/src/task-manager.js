@@ -1,3 +1,4 @@
+import { commandArgv } from './host-execution.js'
 import { spawn } from 'node:child_process'
 import {
   appendFileSync,
@@ -97,6 +98,10 @@ export function scheduleLongTimeout(
       }
     },
   }
+}
+
+function nativeTaskStatus(status) {
+  return { COMPLETED: 'DONE', FAILED: 'ERROR', CANCELLED: 'CANCELED' }[status] ?? status
 }
 
 function clampWaitMs(rawWaitMs) {
@@ -271,6 +276,7 @@ export function validateFiveFieldCron(cronExpr) {
 export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, toolHost = null) {
   const { createUserMessage } = await importDshPackage('@deepseek-ai/dsh-llm', ctx)
   const specMap = getAgyMainToolSpecMap()
+  const { scrubbedParentEnv } = await importDshPackage('@deepseek-ai/dsh-subprocess', ctx)
   const bundledRgDir = resolveBundledRipgrepDir(ctx)
   const hostNodePty = resolveHostNodePty(ctx)
   const registerTool = (def, predicate) => {
@@ -287,7 +293,7 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
   }
 
   function buildChildEnv() {
-    const env = { ...process.env }
+    const env = scrubbedParentEnv()
     if (bundledRgDir && typeof env.PATH === 'string' && !env.PATH.includes(bundledRgDir)) {
       env.PATH = `${env.PATH}:${bundledRgDir}`
     } else if (bundledRgDir && !env.PATH) {
@@ -371,6 +377,8 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
 
         const cwd = existsSync(state.cwd) ? state.cwd : process.cwd()
         const env = buildChildEnv()
+        const [program, ...programArgs] = await commandArgv(ctx, exec, state, ['bash', '-c', commandLine])
+        exec.signal?.throwIfAborted()
 
         // Execution strategy (`FG-04` parity with native `agy 1.5.9` `jetski/terminal/local_terminal.go`):
         // 1. `IsDaemon: true`: Spawn detached in its own process group with stdout/stderr bound directly
@@ -482,7 +490,7 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
         try {
           if (isDaemon) {
             daemonLogFd = openSync(taskLogPath, 'a')
-            child = spawn('bash', ['-c', commandLine], {
+            child = spawn(program, programArgs, {
               cwd,
               env,
               detached: true,
@@ -500,7 +508,7 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
               process.env.AGY_DISABLE_PTY !== '1'
             if (usePty) {
               try {
-                ptyProc = hostNodePty.spawn('bash', ['-c', commandLine], {
+                ptyProc = hostNodePty.spawn(program, programArgs, {
                   name: env.TERM || 'xterm-256color',
                   cols: 200,
                   rows: 50,
@@ -516,7 +524,7 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
               }
             }
             if (!ptyProc) {
-              child = spawn('bash', ['-c', commandLine], {
+              child = spawn(program, programArgs, {
                 cwd,
                 env: {
                   ...env,
@@ -615,6 +623,9 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
           },
         }
 
+        // Register before the synchronous wait too, so session teardown and
+        // signal handlers can reap a command that never went asynchronous.
+        state.tasks.set(taskId, taskRecord)
         if (ptyProc) {
           ptyDataDisposable = ptyProc.onData((data) => {
             appendChunk(data)
@@ -678,7 +689,14 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
         clearTimeout(waitTimer)
         exec?.signal?.removeEventListener?.('abort', onAbort)
 
+        if (outcome.kind === 'aborted' || exec?.signal?.aborted) {
+          await taskRecord.terminate()
+          state.tasks.delete(taskId)
+          exec?.signal?.throwIfAborted()
+          return { text: formatAgyToolErrorWire('Tool execution was canceled') }
+        }
         if (outcome.kind === 'exited' || exited) {
+          state.tasks.delete(taskId)
           // Synchronous completion branch (`agy 1.5.26`: no `Created At`/`Completed At` wire header; 10,240B middle truncation)
           // Ensure non-daemon child descendants in process group are reaped if main shell exited
           if (!isDaemon && procPid) {
@@ -699,7 +717,6 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
 
         // Background async branch (`WaitMsBeforeAsync` elapsed while process is still running!)
         backgrounded = true
-        state.tasks.set(taskId, taskRecord)
 
         if (notificationTimeoutSeconds > 0 && !exited && !cancelled && !state.disposed) {
           notificationTimerHandle = scheduleLongTimeout(() => {
@@ -816,7 +833,7 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
           const progressSec = task.getLastProgressSeconds ? task.getLastProgressSeconds() : 0
           const body =
             `Task: ${task.taskId}\n` +
-            `Status: ${task.status}\n` +
+            `Status: ${nativeTaskStatus(task.status)}\n` +
             `Log: ${task.logUri}\n` +
             `Log output:\n${rawLog}\n` +
             `Last progress: ${progressSec}s ago\n`
@@ -850,6 +867,11 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
         }
 
         if (action === 'kill') {
+          // "Skipped killing" is the UI label. The model receives this text.
+          if (task.status !== 'RUNNING') {
+            const status = nativeTaskStatus(task.status)
+            return { text: `Task "${taskId}" is not running (status: ${status}); nothing to kill.` }
+          }
           const wasRunningCommand = task.status === 'RUNNING' && task.kind === 'run_command' && !task.isDaemon
           if (typeof task.terminate === 'function') {
             await task.terminate('CANCELLED')

@@ -1,7 +1,7 @@
 # Web / Desktop bundle patch for @local/dsh-agy-mode:
 # 1. `agy-mode-ui` (`@local/dsh-agy-mode`): lightweight Host entry registering `./client.js`
 #    into the Web client bundle graph (rendering the Composer `Plan` mode switch ONLY when `agentPreset === "agy"`).
-# 2. `preset-agy` (`@deepseek-ai/dsh-agent-preset`): strictly isolated Antigravity (`agy 1.5.9`) agent preset
+# 2. `preset-agy` (`@deepseek-ai/dsh-agent-preset`): strictly isolated Antigravity (`agy 1.5.30`) agent preset
 #    alongside `standard` / `cordis` / `codex` — ZERO changes to global model dropdowns or other presets!
 
 - insert:
@@ -15,7 +15,7 @@
       config:
         id: agy
         name: Antigravity
-        description: 1:1 verbatim Google Antigravity CLI (agy 1.5.9) replica — 14 native Cortex tools, 800-line/45KiB multimodal read_file, IsDaemon tasks, and reactive wakeup.
+        description: Google Antigravity CLI (agy 1.5.30) preset — 15 native Cortex tools, 800-line/45KiB multimodal read_file, IsDaemon tasks, and reactive wakeup.
         order: 6
         plugins:
           - id: agy
