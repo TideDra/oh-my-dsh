@@ -53,3 +53,36 @@ python3 eval/summarize_results.py \
   --json-out eval/results/baseline-comparison.json \
   --md-out eval/results/baseline-comparison.md
 ```
+
+## GPT-6.3 Ultra / Persistent wire comparison
+
+See [FrontierHarness mode report](results/frontier-modes-10.md). For this comparison use
+`eval/tasks-10-modes.txt` for all jobs. This is a separate ten-task manifest. The
+older task list and reports are historical.
+
+Run from the plugin directory with Harbor 0.22.0, Docker, DSH 0.2.3-alpha.4,
+Codex CLI 0.177.4, and the local Responses endpoint. Set `DSH_EVAL_BUNDLE` to a
+frozen directory containing `src/`, `package.json`, `headless.patch.yml`, and
+`eval/local-proxy.patch.yml` at the desired revision. This keeps prior results,
+test fixtures and the evaluator out of the task mount. Use the same version of
+the runner for all groups. Use an absolute jobs directory outside the bundle.
+Run at most two jobs concurrently with three trials per job. The bridge limits
+open upstream inference sockets to the configured trial count per job.
+
+```bash
+python3 eval/run_eval.py --target codex --job-name codex-ultra --reasoning-effort ultra --tasks-file eval/tasks-10-modes.txt --jobs-dir /tmp/frontier-modes -n 3
+python3 eval/run_eval.py --target dsh-codex --job-name dsh-codex-ultra --reasoning-effort ultra --tasks-file eval/tasks-10-modes.txt --jobs-dir /tmp/frontier-modes -n 3
+```
+
+Use `persistent` instead of `ultra` in both the job name and the effort for the
+second pair. Repeat the two DSH jobs with the repaired bundle, appending `-fixed`
+to the job names. Keep all six directories. To compare the captures:
+
+```bash
+python3 eval/audit_frontier_wire.py /tmp/frontier-modes --out /tmp/frontier-report.json
+```
+
+The audit requires a complete set of matching task checksums, a single attempt
+per task, and the bridge's recorded response item metadata. It reports the old
+DSH failures as negative controls and checks the repaired runs against each
+mode's native CLI reference. It keeps task rewards and protocol checks separate.

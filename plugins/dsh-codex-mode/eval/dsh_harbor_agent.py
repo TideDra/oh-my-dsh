@@ -638,16 +638,22 @@ class CodexReferenceAgent(_HarborCodexAgent):
     """Reference: Official OpenAI Codex CLI 0.177.4 with per-trial wire capture and timeout-safe session recovery."""
 
     @override
-    def _build_effective_config(self) -> dict[str, Any]:
-        cfg = super()._build_effective_config()
+    def _build_effective_config(self, openai_base_url: str | None = None) -> dict[str, Any]:
+        cfg = (
+            super()._build_effective_config(openai_base_url)
+            if openai_base_url
+            else super()._build_effective_config()
+        )
         provider = cfg.get("model_provider")
         providers = cfg.get("model_providers")
         if isinstance(provider, str) and isinstance(providers, dict):
             entry = providers.get(provider)
-            if isinstance(entry, dict) and isinstance(entry.get("base_url"), str):
-                entry["base_url"] = _with_trial_prefix(
-                    entry["base_url"], _task_slug_from_logs_dir(self.logs_dir)
-                )
+            if isinstance(entry, dict):
+                base_url = openai_base_url or entry.get("base_url")
+                if base_url:
+                    entry["base_url"] = _with_trial_prefix(
+                        base_url, _task_slug_from_logs_dir(self.logs_dir)
+                    )
         return cfg
 
     @override

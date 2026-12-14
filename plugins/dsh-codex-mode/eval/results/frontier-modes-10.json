@@ -1,0 +1,6298 @@
+{
+  "codex-persistent": {
+    "stats": {
+      "cached": 7807672,
+      "checks": {
+        "base": 10,
+        "initial_context": 10,
+        "initial_inference": 10,
+        "raw_input": 10,
+        "seq": 10,
+        "tools": 10
+      },
+      "command_events": {
+        "exited": 3,
+        "none": 36,
+        "running": 46
+      },
+      "exceptions": {
+        "AgentTimeoutError": 1
+      },
+      "flags": {
+        "err:client_disconnected": 1,
+        "requests_with_command_state": 197,
+        "requests_with_goals": 241,
+        "requests_with_skills": 241
+      },
+      "http": {
+        "200": 241
+      },
+      "input": 8105561,
+      "issues": {},
+      "max_timeout_sec": 1800.0,
+      "mean_s": 218.65,
+      "median_s": 107.41,
+      "missing_usage": 1,
+      "n_concurrent_trials": 3,
+      "output": 123461,
+      "output_item_types": {
+        "custom_tool_call": 231,
+        "message": 48,
+        "reasoning": 295
+      },
+      "pass": 9,
+      "pass_no_exception": 8,
+      "request_roles": {
+        "root": 241
+      },
+      "requests": 241,
+      "response_failures": {
+        "disconnected": 1
+      },
+      "retries": 0,
+      "route": "openai/gpt-6.3-astra",
+      "tasks": [
+        "hf-model-inference",
+        "pypi-server",
+        "pytorch-model-cli",
+        "sqlite-with-gcov",
+        "adaptive-rejection-sampler",
+        "large-scale-text-editing",
+        "cancel-async-tasks",
+        "mteb-leaderboard",
+        "code-from-image",
+        "kv-store-grpc"
+      ],
+      "terminal": {
+        "completed": 240,
+        "in_progress": 1
+      },
+      "tools": {
+        "exec": 231
+      },
+      "trials": 10,
+      "wall_s": 1229.33
+    },
+    "tasks": {
+      "adaptive-rejection-sampler": {
+        "after_root_s": 0.0,
+        "agent_time_s": 900.423,
+        "anomalies": {},
+        "cached": 3928380,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": true,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "a4726253ad23c3fc46b5cb9c3d21025874e367b18643a3920f636a1fa89e1207",
+        "command_events": {
+          "exited": 1,
+          "none": 12,
+          "running": 12
+        },
+        "exception": "AgentTimeoutError",
+        "first_body_sha256": "73b31049cd3885d716347ee32d48193585d9c00adde736f35e287ed463f5099b",
+        "flags": {
+          "err:client_disconnected": 1,
+          "requests_with_command_state": 66,
+          "requests_with_goals": 68,
+          "requests_with_skills": 68
+        },
+        "forks": [],
+        "http": {
+          "200": 68
+        },
+        "input": 4024019,
+        "missing_usage": 1,
+        "output": 54609,
+        "output_item_types": {
+          "custom_tool_call": 67,
+          "message": 14,
+          "reasoning": 125
+        },
+        "output_tools": {
+          "exec": 67
+        },
+        "request_roles": {
+          "root": 68
+        },
+        "requests": 68,
+        "response_failures": [
+          {
+            "continued": false,
+            "reason": "disconnected",
+            "seq": 68
+          }
+        ],
+        "reward": 1.0,
+        "root_elapsed_s": 922.282,
+        "terminal": {
+          "completed": 67,
+          "in_progress": 1
+        },
+        "threads": 1
+      },
+      "cancel-async-tasks": {
+        "after_root_s": 0.0,
+        "agent_time_s": 220.003,
+        "anomalies": {},
+        "cached": 403216,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": true,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "44b08781bbffcbff0555fafbad034389009edeb85c2f83cd10620f91aa24974f",
+        "command_events": {
+          "none": 1,
+          "running": 1
+        },
+        "exception": null,
+        "first_body_sha256": "0f97a89851925abbae6d0b17482ace3a777a8765b7b94cd94579769d6b15e22f",
+        "flags": {
+          "requests_with_command_state": 6,
+          "requests_with_goals": 19,
+          "requests_with_skills": 19
+        },
+        "forks": [],
+        "http": {
+          "200": 19
+        },
+        "input": 427449,
+        "missing_usage": 0,
+        "output": 15742,
+        "output_item_types": {
+          "custom_tool_call": 18,
+          "message": 5,
+          "reasoning": 29
+        },
+        "output_tools": {
+          "exec": 18
+        },
+        "request_roles": {
+          "root": 19
+        },
+        "requests": 19,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 218.303,
+        "terminal": {
+          "completed": 19
+        },
+        "threads": 1
+      },
+      "code-from-image": {
+        "after_root_s": 0.0,
+        "agent_time_s": 19.947,
+        "anomalies": {},
+        "cached": 75657,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": true,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "fc8d3d89bfdedcbd8bac8a5e2387ed975532bb48a285d106fc37984b9890202f",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "0cda2c3613743c9fc02bdc0dbef0a393f6d312eee986c371032b354ac3626c0a",
+        "flags": {
+          "requests_with_goals": 7,
+          "requests_with_skills": 7
+        },
+        "forks": [],
+        "http": {
+          "200": 7
+        },
+        "input": 79123,
+        "missing_usage": 0,
+        "output": 852,
+        "output_item_types": {
+          "custom_tool_call": 6,
+          "message": 2,
+          "reasoning": 3
+        },
+        "output_tools": {
+          "exec": 6
+        },
+        "request_roles": {
+          "root": 7
+        },
+        "requests": 7,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 18.415,
+        "terminal": {
+          "completed": 7
+        },
+        "threads": 1
+      },
+      "hf-model-inference": {
+        "after_root_s": 0.0,
+        "agent_time_s": 103.703,
+        "anomalies": {},
+        "cached": 260061,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": true,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "66ef04e259d5846b2106181c2a22bc1bbc391421a9fd9bf070e7320b022ae256",
+        "command_events": {
+          "exited": 1,
+          "none": 2,
+          "running": 3
+        },
+        "exception": null,
+        "first_body_sha256": "4b4f8307a983986d9dd18f773b220d57e4b9ab951d735a8817e470d98d9db7a8",
+        "flags": {
+          "requests_with_command_state": 14,
+          "requests_with_goals": 17,
+          "requests_with_skills": 17
+        },
+        "forks": [],
+        "http": {
+          "200": 17
+        },
+        "input": 273524,
+        "missing_usage": 0,
+        "output": 6591,
+        "output_item_types": {
+          "custom_tool_call": 16,
+          "message": 3,
+          "reasoning": 13
+        },
+        "output_tools": {
+          "exec": 16
+        },
+        "request_roles": {
+          "root": 17
+        },
+        "requests": 17,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 102.345,
+        "terminal": {
+          "completed": 17
+        },
+        "threads": 1
+      },
+      "kv-store-grpc": {
+        "after_root_s": 0.0,
+        "agent_time_s": 61.829,
+        "anomalies": {},
+        "cached": 154960,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": true,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "901a4dd5c3078d5155043875a0d07f3583f462c73f919b52855c025e680b1edd",
+        "command_events": {
+          "none": 1,
+          "running": 1
+        },
+        "exception": null,
+        "first_body_sha256": "e1cae048c2092e5d4aef10134e390985cde049f61ead58ea5fb0126629c2e281",
+        "flags": {
+          "requests_with_command_state": 10,
+          "requests_with_goals": 12,
+          "requests_with_skills": 12
+        },
+        "forks": [],
+        "http": {
+          "200": 12
+        },
+        "input": 163962,
+        "missing_usage": 0,
+        "output": 3578,
+        "output_item_types": {
+          "custom_tool_call": 11,
+          "message": 3,
+          "reasoning": 8
+        },
+        "output_tools": {
+          "exec": 11
+        },
+        "request_roles": {
+          "root": 12
+        },
+        "requests": 12,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 60.254,
+        "terminal": {
+          "completed": 12
+        },
+        "threads": 1
+      },
+      "large-scale-text-editing": {
+        "after_root_s": 0.0,
+        "agent_time_s": 230.04,
+        "anomalies": {},
+        "cached": 469716,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": true,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "e2851ab29f9dc799ae4ba2ad8f7495ccd1625476a3954dde8cec09771e41208a",
+        "command_events": {
+          "none": 8,
+          "running": 8
+        },
+        "exception": null,
+        "first_body_sha256": "3496e2593f56de9c22d47dace183babaf48d78bf98807e29eb6ae08942f951df",
+        "flags": {
+          "requests_with_command_state": 22,
+          "requests_with_goals": 24,
+          "requests_with_skills": 24
+        },
+        "forks": [],
+        "http": {
+          "200": 24
+        },
+        "input": 489695,
+        "missing_usage": 0,
+        "output": 11833,
+        "output_item_types": {
+          "custom_tool_call": 23,
+          "message": 5,
+          "reasoning": 31
+        },
+        "output_tools": {
+          "exec": 23
+        },
+        "request_roles": {
+          "root": 24
+        },
+        "requests": 24,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 228.005,
+        "terminal": {
+          "completed": 24
+        },
+        "threads": 1
+      },
+      "mteb-leaderboard": {
+        "after_root_s": 0.0,
+        "agent_time_s": 111.122,
+        "anomalies": {},
+        "cached": 632872,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": true,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "f4c2fa1f189121ba4a0f654a270b92bfa2dad319c3315d89184f71c5c346a497",
+        "command_events": {
+          "exited": 1,
+          "none": 2,
+          "running": 2
+        },
+        "exception": null,
+        "first_body_sha256": "d9beded451fa736bc4fca6ee47e030b63e9addb8f7f1fa844cfe899fc9dc1693",
+        "flags": {
+          "requests_with_command_state": 18,
+          "requests_with_goals": 23,
+          "requests_with_skills": 23
+        },
+        "forks": [],
+        "http": {
+          "200": 23
+        },
+        "input": 677621,
+        "missing_usage": 0,
+        "output": 5607,
+        "output_item_types": {
+          "custom_tool_call": 22,
+          "message": 3,
+          "reasoning": 14
+        },
+        "output_tools": {
+          "exec": 22
+        },
+        "request_roles": {
+          "root": 23
+        },
+        "requests": 23,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 109.554,
+        "terminal": {
+          "completed": 23
+        },
+        "threads": 1
+      },
+      "pypi-server": {
+        "after_root_s": 0.0,
+        "agent_time_s": 84.679,
+        "anomalies": {},
+        "cached": 162918,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": true,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "9eb21236249d5b42ee64c7229bb1e5a3b3c0be7ed5ee9801bdd0d16ca575941a",
+        "command_events": {
+          "none": 2,
+          "running": 2
+        },
+        "exception": null,
+        "first_body_sha256": "8aecd13fc9652dd8a486bbf8782a5ea2566c137e8ecdf34e46f4c5081fa3b344",
+        "flags": {
+          "requests_with_command_state": 9,
+          "requests_with_goals": 12,
+          "requests_with_skills": 12
+        },
+        "forks": [],
+        "http": {
+          "200": 12
+        },
+        "input": 183579,
+        "missing_usage": 0,
+        "output": 4677,
+        "output_item_types": {
+          "custom_tool_call": 11,
+          "message": 3,
+          "reasoning": 13
+        },
+        "output_tools": {
+          "exec": 11
+        },
+        "request_roles": {
+          "root": 12
+        },
+        "requests": 12,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 83.228,
+        "terminal": {
+          "completed": 12
+        },
+        "threads": 1
+      },
+      "pytorch-model-cli": {
+        "after_root_s": 0.0,
+        "agent_time_s": 355.175,
+        "anomalies": {},
+        "cached": 1298489,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": true,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "e8438573f503c2d98ad71905862638bfa485470010d15d5b092821e0096b9daa",
+        "command_events": {
+          "none": 5,
+          "running": 14
+        },
+        "exception": null,
+        "first_body_sha256": "2fda5bc84f0a616fab1d8bce811b870a43bdb3b1d049506fd35dcd5adc88dbcb",
+        "flags": {
+          "requests_with_command_state": 36,
+          "requests_with_goals": 40,
+          "requests_with_skills": 40
+        },
+        "forks": [],
+        "http": {
+          "200": 40
+        },
+        "input": 1340142,
+        "missing_usage": 0,
+        "output": 15990,
+        "output_item_types": {
+          "custom_tool_call": 39,
+          "message": 7,
+          "reasoning": 45
+        },
+        "output_tools": {
+          "exec": 39
+        },
+        "request_roles": {
+          "root": 40
+        },
+        "requests": 40,
+        "response_failures": [],
+        "reward": 0.0,
+        "root_elapsed_s": 353.881,
+        "terminal": {
+          "completed": 40
+        },
+        "threads": 1
+      },
+      "sqlite-with-gcov": {
+        "after_root_s": 0.0,
+        "agent_time_s": 99.562,
+        "anomalies": {},
+        "cached": 421403,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": true,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "243352f9b742b39a4a21fe51a1d88c04cc45ede977e83cc968c9becfaf3f1de2",
+        "command_events": {
+          "none": 3,
+          "running": 3
+        },
+        "exception": null,
+        "first_body_sha256": "8182b85fcf76ecd095faabc6ec99c0ccfff414aa902d70fc92eb4e0a56259c76",
+        "flags": {
+          "requests_with_command_state": 16,
+          "requests_with_goals": 19,
+          "requests_with_skills": 19
+        },
+        "forks": [],
+        "http": {
+          "200": 19
+        },
+        "input": 446447,
+        "missing_usage": 0,
+        "output": 3982,
+        "output_item_types": {
+          "custom_tool_call": 18,
+          "message": 3,
+          "reasoning": 14
+        },
+        "output_tools": {
+          "exec": 18
+        },
+        "request_roles": {
+          "root": 19
+        },
+        "requests": 19,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 98.297,
+        "terminal": {
+          "completed": 19
+        },
+        "threads": 1
+      }
+    }
+  },
+  "codex-ultra": {
+    "stats": {
+      "cached": 4794716,
+      "checks": {
+        "base": 10,
+        "initial_context": 10,
+        "initial_inference": 10,
+        "raw_input": 10,
+        "seq": 10,
+        "tools": 10
+      },
+      "command_events": {
+        "exited": 10,
+        "none": 27,
+        "running": 43
+      },
+      "exceptions": {},
+      "flags": {
+        "encrypted_mail_occurrences": 580,
+        "err:bad_request": 12,
+        "err:client_disconnected": 17,
+        "forks": 13,
+        "requests_with_command_state": 212,
+        "requests_with_goals": 303,
+        "requests_with_skills": 303
+      },
+      "http": {
+        "200": 303
+      },
+      "input": 5084564,
+      "issues": {},
+      "max_timeout_sec": 1800.0,
+      "mean_s": 116.96,
+      "median_s": 73.84,
+      "missing_usage": 29,
+      "n_concurrent_trials": 3,
+      "output": 68148,
+      "output_item_types": {
+        "custom_tool_call": 213,
+        "function_call": 39,
+        "message": 46,
+        "reasoning": 174
+      },
+      "pass": 9,
+      "pass_no_exception": 9,
+      "request_roles": {
+        "child": 118,
+        "root": 185
+      },
+      "requests": 303,
+      "response_failures": {
+        "disconnected": 17,
+        "stale_response_id": 12
+      },
+      "retries": 0,
+      "route": "openai/gpt-6.3-astra",
+      "tasks": [
+        "hf-model-inference",
+        "pypi-server",
+        "pytorch-model-cli",
+        "sqlite-with-gcov",
+        "adaptive-rejection-sampler",
+        "large-scale-text-editing",
+        "cancel-async-tasks",
+        "mteb-leaderboard",
+        "code-from-image",
+        "kv-store-grpc"
+      ],
+      "terminal": {
+        "completed": 274,
+        "failed": 12,
+        "in_progress": 17
+      },
+      "tools": {
+        "exec": 213,
+        "send_message": 25,
+        "spawn_agent": 13,
+        "wait_agent": 1
+      },
+      "trials": 10,
+      "wall_s": 642.28
+    },
+    "tasks": {
+      "adaptive-rejection-sampler": {
+        "after_root_s": 0.0,
+        "agent_time_s": 392.013,
+        "anomalies": {},
+        "cached": 1464331,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": true,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "a4726253ad23c3fc46b5cb9c3d21025874e367b18643a3920f636a1fa89e1207",
+        "command_events": {
+          "exited": 2,
+          "none": 6,
+          "running": 7
+        },
+        "exception": null,
+        "first_body_sha256": "333135d1db7eaaef55478bade7c3746a44f603e81d6fabeca712242d7d9a943b",
+        "flags": {
+          "encrypted_mail_occurrences": 376,
+          "err:bad_request": 4,
+          "err:client_disconnected": 7,
+          "forks": 3,
+          "requests_with_command_state": 72,
+          "requests_with_goals": 74,
+          "requests_with_skills": 74
+        },
+        "forks": [
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 2,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          },
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 3,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          },
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": false,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 12,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          }
+        ],
+        "http": {
+          "200": 74
+        },
+        "input": 1542781,
+        "missing_usage": 11,
+        "output": 28518,
+        "output_item_types": {
+          "custom_tool_call": 43,
+          "function_call": 16,
+          "message": 10,
+          "reasoning": 71
+        },
+        "output_tools": {
+          "exec": 43,
+          "send_message": 12,
+          "spawn_agent": 3,
+          "wait_agent": 1
+        },
+        "request_roles": {
+          "child": 33,
+          "root": 41
+        },
+        "requests": 74,
+        "response_failures": [
+          {
+            "continued": true,
+            "reason": "disconnected",
+            "seq": 11
+          },
+          {
+            "continued": true,
+            "reason": "stale_response_id",
+            "seq": 14
+          },
+          {
+            "continued": true,
+            "reason": "disconnected",
+            "seq": 15
+          },
+          {
+            "continued": true,
+            "reason": "disconnected",
+            "seq": 17
+          },
+          {
+            "continued": true,
+            "reason": "stale_response_id",
+            "seq": 22
+          },
+          {
+            "continued": true,
+            "reason": "disconnected",
+            "seq": 29
+          },
+          {
+            "continued": true,
+            "reason": "disconnected",
+            "seq": 35
+          },
+          {
+            "continued": true,
+            "reason": "stale_response_id",
+            "seq": 45
+          },
+          {
+            "continued": true,
+            "reason": "disconnected",
+            "seq": 54
+          },
+          {
+            "continued": true,
+            "reason": "disconnected",
+            "seq": 59
+          },
+          {
+            "continued": true,
+            "reason": "stale_response_id",
+            "seq": 63
+          }
+        ],
+        "reward": 1.0,
+        "root_elapsed_s": 390.632,
+        "terminal": {
+          "completed": 63,
+          "failed": 4,
+          "in_progress": 7
+        },
+        "threads": 4
+      },
+      "cancel-async-tasks": {
+        "after_root_s": 0.0,
+        "agent_time_s": 72.424,
+        "anomalies": {},
+        "cached": 145971,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": true,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "44b08781bbffcbff0555fafbad034389009edeb85c2f83cd10620f91aa24974f",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "9c4e9583fb377e5ad0a292deba34be543373dbfe5f85f7c5a807d4c4f589a382",
+        "flags": {
+          "encrypted_mail_occurrences": 21,
+          "err:bad_request": 2,
+          "err:client_disconnected": 2,
+          "forks": 1,
+          "requests_with_goals": 18,
+          "requests_with_skills": 18
+        },
+        "forks": [
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 1,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          }
+        ],
+        "http": {
+          "200": 18
+        },
+        "input": 154362,
+        "missing_usage": 4,
+        "output": 3174,
+        "output_item_types": {
+          "custom_tool_call": 8,
+          "function_call": 4,
+          "message": 3,
+          "reasoning": 11
+        },
+        "output_tools": {
+          "exec": 8,
+          "send_message": 3,
+          "spawn_agent": 1
+        },
+        "request_roles": {
+          "child": 8,
+          "root": 10
+        },
+        "requests": 18,
+        "response_failures": [
+          {
+            "continued": true,
+            "reason": "disconnected",
+            "seq": 11
+          },
+          {
+            "continued": true,
+            "reason": "stale_response_id",
+            "seq": 13
+          },
+          {
+            "continued": true,
+            "reason": "disconnected",
+            "seq": 15
+          },
+          {
+            "continued": true,
+            "reason": "stale_response_id",
+            "seq": 16
+          }
+        ],
+        "reward": 1.0,
+        "root_elapsed_s": 70.968,
+        "terminal": {
+          "completed": 14,
+          "failed": 2,
+          "in_progress": 2
+        },
+        "threads": 2
+      },
+      "code-from-image": {
+        "after_root_s": 0.0,
+        "agent_time_s": 20.965,
+        "anomalies": {},
+        "cached": 86750,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": true,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "fc8d3d89bfdedcbd8bac8a5e2387ed975532bb48a285d106fc37984b9890202f",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "4f4a229a954aebeb74d32e7c4ea41e80c3dadad3b61ded042c29a5ff8f7edd49",
+        "flags": {
+          "encrypted_mail_occurrences": 2,
+          "forks": 1,
+          "requests_with_goals": 9,
+          "requests_with_skills": 9
+        },
+        "forks": [
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 2,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          }
+        ],
+        "http": {
+          "200": 9
+        },
+        "input": 92117,
+        "missing_usage": 0,
+        "output": 679,
+        "output_item_types": {
+          "custom_tool_call": 6,
+          "function_call": 1,
+          "message": 3,
+          "reasoning": 2
+        },
+        "output_tools": {
+          "exec": 6,
+          "spawn_agent": 1
+        },
+        "request_roles": {
+          "child": 2,
+          "root": 7
+        },
+        "requests": 9,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 19.594,
+        "terminal": {
+          "completed": 9
+        },
+        "threads": 2
+      },
+      "hf-model-inference": {
+        "after_root_s": 0.0,
+        "agent_time_s": 52.092,
+        "anomalies": {},
+        "cached": 153891,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": true,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "66ef04e259d5846b2106181c2a22bc1bbc391421a9fd9bf070e7320b022ae256",
+        "command_events": {
+          "none": 1,
+          "running": 1
+        },
+        "exception": null,
+        "first_body_sha256": "53fbb80d7e4b9d7abe3f39418e93900d0773f4e1fc082a24e5a4783a8d9db20b",
+        "flags": {
+          "encrypted_mail_occurrences": 10,
+          "forks": 1,
+          "requests_with_command_state": 7,
+          "requests_with_goals": 14,
+          "requests_with_skills": 14
+        },
+        "forks": [
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 1,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          }
+        ],
+        "http": {
+          "200": 14
+        },
+        "input": 163967,
+        "missing_usage": 0,
+        "output": 2947,
+        "output_item_types": {
+          "custom_tool_call": 10,
+          "function_call": 2,
+          "message": 4,
+          "reasoning": 4
+        },
+        "output_tools": {
+          "exec": 10,
+          "send_message": 1,
+          "spawn_agent": 1
+        },
+        "request_roles": {
+          "child": 3,
+          "root": 11
+        },
+        "requests": 14,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 50.746,
+        "terminal": {
+          "completed": 14
+        },
+        "threads": 2
+      },
+      "kv-store-grpc": {
+        "after_root_s": 0.0,
+        "agent_time_s": 52.84,
+        "anomalies": {},
+        "cached": 133235,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": true,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "901a4dd5c3078d5155043875a0d07f3583f462c73f919b52855c025e680b1edd",
+        "command_events": {
+          "none": 1,
+          "running": 1
+        },
+        "exception": null,
+        "first_body_sha256": "0f0e61830de98681c89037270bf8496d0fcc768062d9951544a340832896a8c1",
+        "flags": {
+          "encrypted_mail_occurrences": 9,
+          "forks": 1,
+          "requests_with_command_state": 7,
+          "requests_with_goals": 13,
+          "requests_with_skills": 13
+        },
+        "forks": [
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 1,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          }
+        ],
+        "http": {
+          "200": 13
+        },
+        "input": 140410,
+        "missing_usage": 0,
+        "output": 2274,
+        "output_item_types": {
+          "custom_tool_call": 9,
+          "function_call": 2,
+          "message": 4,
+          "reasoning": 6
+        },
+        "output_tools": {
+          "exec": 9,
+          "send_message": 1,
+          "spawn_agent": 1
+        },
+        "request_roles": {
+          "child": 3,
+          "root": 10
+        },
+        "requests": 13,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 51.282,
+        "terminal": {
+          "completed": 13
+        },
+        "threads": 2
+      },
+      "large-scale-text-editing": {
+        "after_root_s": 0.0,
+        "agent_time_s": 152.64,
+        "anomalies": {},
+        "cached": 472287,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": true,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "e2851ab29f9dc799ae4ba2ad8f7495ccd1625476a3954dde8cec09771e41208a",
+        "command_events": {
+          "exited": 1,
+          "none": 5,
+          "running": 7
+        },
+        "exception": null,
+        "first_body_sha256": "033bf99d5e5f479d2c36780d1bdfeb9ed362c8ae2811f6e9a195302cccb1a465",
+        "flags": {
+          "encrypted_mail_occurrences": 48,
+          "err:bad_request": 2,
+          "err:client_disconnected": 3,
+          "forks": 1,
+          "requests_with_command_state": 24,
+          "requests_with_goals": 38,
+          "requests_with_skills": 38
+        },
+        "forks": [
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 1,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          }
+        ],
+        "http": {
+          "200": 38
+        },
+        "input": 492189,
+        "missing_usage": 5,
+        "output": 7916,
+        "output_item_types": {
+          "custom_tool_call": 28,
+          "function_call": 3,
+          "message": 4,
+          "reasoning": 30
+        },
+        "output_tools": {
+          "exec": 28,
+          "send_message": 2,
+          "spawn_agent": 1
+        },
+        "request_roles": {
+          "child": 10,
+          "root": 28
+        },
+        "requests": 38,
+        "response_failures": [
+          {
+            "continued": true,
+            "reason": "disconnected",
+            "seq": 12
+          },
+          {
+            "continued": true,
+            "reason": "stale_response_id",
+            "seq": 16
+          },
+          {
+            "continued": true,
+            "reason": "disconnected",
+            "seq": 18
+          },
+          {
+            "continued": true,
+            "reason": "stale_response_id",
+            "seq": 22
+          },
+          {
+            "continued": true,
+            "reason": "disconnected",
+            "seq": 23
+          }
+        ],
+        "reward": 1.0,
+        "root_elapsed_s": 151.221,
+        "terminal": {
+          "completed": 33,
+          "failed": 2,
+          "in_progress": 3
+        },
+        "threads": 2
+      },
+      "mteb-leaderboard": {
+        "after_root_s": 0.0,
+        "agent_time_s": 151.586,
+        "anomalies": {},
+        "cached": 1407782,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": true,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "f4c2fa1f189121ba4a0f654a270b92bfa2dad319c3315d89184f71c5c346a497",
+        "command_events": {
+          "exited": 4,
+          "none": 2,
+          "running": 14
+        },
+        "exception": null,
+        "first_body_sha256": "fcf4c4eb5fa698bb75618ded2a3912812e223d348d1055abedeed96840c6bf80",
+        "flags": {
+          "encrypted_mail_occurrences": 52,
+          "err:bad_request": 1,
+          "err:client_disconnected": 1,
+          "forks": 2,
+          "requests_with_command_state": 49,
+          "requests_with_goals": 65,
+          "requests_with_skills": 65
+        },
+        "forks": [
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 0,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          },
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 1,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          }
+        ],
+        "http": {
+          "200": 65
+        },
+        "input": 1505188,
+        "missing_usage": 2,
+        "output": 10911,
+        "output_item_types": {
+          "custom_tool_call": 57,
+          "function_call": 4,
+          "message": 5,
+          "reasoning": 20
+        },
+        "output_tools": {
+          "exec": 57,
+          "send_message": 2,
+          "spawn_agent": 2
+        },
+        "request_roles": {
+          "child": 40,
+          "root": 25
+        },
+        "requests": 65,
+        "response_failures": [
+          {
+            "continued": true,
+            "reason": "disconnected",
+            "seq": 62
+          },
+          {
+            "continued": true,
+            "reason": "stale_response_id",
+            "seq": 64
+          }
+        ],
+        "reward": 1.0,
+        "root_elapsed_s": 149.621,
+        "terminal": {
+          "completed": 63,
+          "failed": 1,
+          "in_progress": 1
+        },
+        "threads": 3
+      },
+      "pypi-server": {
+        "after_root_s": 0.0,
+        "agent_time_s": 75.264,
+        "anomalies": {},
+        "cached": 173817,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": true,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "9eb21236249d5b42ee64c7229bb1e5a3b3c0be7ed5ee9801bdd0d16ca575941a",
+        "command_events": {
+          "exited": 1,
+          "none": 2,
+          "running": 2
+        },
+        "exception": null,
+        "first_body_sha256": "95b1b7a484b1ba41c38022b38b0c6e9c24c67c0f2bca1da6fe242584489afab2",
+        "flags": {
+          "encrypted_mail_occurrences": 3,
+          "err:bad_request": 1,
+          "err:client_disconnected": 1,
+          "forks": 1,
+          "requests_with_command_state": 10,
+          "requests_with_goals": 18,
+          "requests_with_skills": 18
+        },
+        "forks": [
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 1,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          }
+        ],
+        "http": {
+          "200": 18
+        },
+        "input": 192851,
+        "missing_usage": 2,
+        "output": 2480,
+        "output_item_types": {
+          "custom_tool_call": 13,
+          "function_call": 1,
+          "message": 4,
+          "reasoning": 7
+        },
+        "output_tools": {
+          "exec": 13,
+          "spawn_agent": 1
+        },
+        "request_roles": {
+          "child": 3,
+          "root": 15
+        },
+        "requests": 18,
+        "response_failures": [
+          {
+            "continued": true,
+            "reason": "disconnected",
+            "seq": 9
+          },
+          {
+            "continued": true,
+            "reason": "stale_response_id",
+            "seq": 11
+          }
+        ],
+        "reward": 1.0,
+        "root_elapsed_s": 73.808,
+        "terminal": {
+          "completed": 16,
+          "failed": 1,
+          "in_progress": 1
+        },
+        "threads": 2
+      },
+      "pytorch-model-cli": {
+        "after_root_s": 0.0,
+        "agent_time_s": 128.711,
+        "anomalies": {},
+        "cached": 456442,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": true,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "e8438573f503c2d98ad71905862638bfa485470010d15d5b092821e0096b9daa",
+        "command_events": {
+          "exited": 2,
+          "none": 6,
+          "running": 7
+        },
+        "exception": null,
+        "first_body_sha256": "6e5828fc71e0245f28bdb541302dc548d61ab82cef5de7ccc1d6dc2a0438772b",
+        "flags": {
+          "encrypted_mail_occurrences": 44,
+          "err:bad_request": 1,
+          "err:client_disconnected": 2,
+          "forks": 1,
+          "requests_with_command_state": 23,
+          "requests_with_goals": 31,
+          "requests_with_skills": 31
+        },
+        "forks": [
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 2,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          }
+        ],
+        "http": {
+          "200": 31
+        },
+        "input": 480642,
+        "missing_usage": 3,
+        "output": 7100,
+        "output_item_types": {
+          "custom_tool_call": 22,
+          "function_call": 4,
+          "message": 5,
+          "reasoning": 15
+        },
+        "output_tools": {
+          "exec": 22,
+          "send_message": 3,
+          "spawn_agent": 1
+        },
+        "request_roles": {
+          "child": 11,
+          "root": 20
+        },
+        "requests": 31,
+        "response_failures": [
+          {
+            "continued": true,
+            "reason": "disconnected",
+            "seq": 22
+          },
+          {
+            "continued": true,
+            "reason": "stale_response_id",
+            "seq": 24
+          },
+          {
+            "continued": true,
+            "reason": "disconnected",
+            "seq": 25
+          }
+        ],
+        "reward": 0.0,
+        "root_elapsed_s": 127.231,
+        "terminal": {
+          "completed": 28,
+          "failed": 1,
+          "in_progress": 2
+        },
+        "threads": 2
+      },
+      "sqlite-with-gcov": {
+        "after_root_s": 0.0,
+        "agent_time_s": 71.043,
+        "anomalies": {},
+        "cached": 300210,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": true,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "243352f9b742b39a4a21fe51a1d88c04cc45ede977e83cc968c9becfaf3f1de2",
+        "command_events": {
+          "none": 4,
+          "running": 4
+        },
+        "exception": null,
+        "first_body_sha256": "e374932acc53bfd531df99e8640b3eff2bfcaf1cd52858a9eadc745453ddeeeb",
+        "flags": {
+          "encrypted_mail_occurrences": 15,
+          "err:bad_request": 1,
+          "err:client_disconnected": 1,
+          "forks": 1,
+          "requests_with_command_state": 20,
+          "requests_with_goals": 23,
+          "requests_with_skills": 23
+        },
+        "forks": [
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 3,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          }
+        ],
+        "http": {
+          "200": 23
+        },
+        "input": 320057,
+        "missing_usage": 2,
+        "output": 2149,
+        "output_item_types": {
+          "custom_tool_call": 17,
+          "function_call": 2,
+          "message": 4,
+          "reasoning": 8
+        },
+        "output_tools": {
+          "exec": 17,
+          "send_message": 1,
+          "spawn_agent": 1
+        },
+        "request_roles": {
+          "child": 5,
+          "root": 18
+        },
+        "requests": 23,
+        "response_failures": [
+          {
+            "continued": true,
+            "reason": "disconnected",
+            "seq": 15
+          },
+          {
+            "continued": true,
+            "reason": "stale_response_id",
+            "seq": 17
+          }
+        ],
+        "reward": 1.0,
+        "root_elapsed_s": 69.589,
+        "terminal": {
+          "completed": 21,
+          "failed": 1,
+          "in_progress": 1
+        },
+        "threads": 2
+      }
+    }
+  },
+  "dsh-codex-persistent": {
+    "stats": {
+      "cached": 6335722,
+      "checks": {
+        "base": 10,
+        "initial_context": 10,
+        "seq": 10,
+        "tools": 10
+      },
+      "command_events": {},
+      "exceptions": {},
+      "flags": {
+        "empty_reasoning_content": 4275,
+        "err:unknown": 1,
+        "requests_fewer_reminders_than_steps": 27,
+        "unprefixed_item_ids": 4275
+      },
+      "http": {
+        "200": 227
+      },
+      "input": 6620208,
+      "issues": {
+        "empty_reasoning_content": 200,
+        "include": 227,
+        "settings": 227,
+        "unprefixed_item_ids": 200
+      },
+      "max_timeout_sec": 1800.0,
+      "mean_s": 196.18,
+      "median_s": 113.64,
+      "missing_usage": 1,
+      "n_concurrent_trials": 3,
+      "output": 107994,
+      "output_item_types": {
+        "custom_tool_call": 216,
+        "message": 46,
+        "reasoning": 263
+      },
+      "pass": 9,
+      "pass_no_exception": 9,
+      "request_roles": {
+        "root": 227
+      },
+      "requests": 227,
+      "response_failures": {
+        "ws_unavailable": 1
+      },
+      "retries": 0,
+      "route": "openai/gpt-6.3-astra",
+      "tasks": [
+        "hf-model-inference",
+        "pypi-server",
+        "pytorch-model-cli",
+        "sqlite-with-gcov",
+        "adaptive-rejection-sampler",
+        "large-scale-text-editing",
+        "cancel-async-tasks",
+        "mteb-leaderboard",
+        "code-from-image",
+        "kv-store-grpc"
+      ],
+      "terminal": {
+        "completed": 226,
+        "failed": 1
+      },
+      "tools": {
+        "exec": 216
+      },
+      "trials": 10,
+      "wall_s": 1074.71
+    },
+    "tasks": {
+      "adaptive-rejection-sampler": {
+        "after_root_s": 0.0,
+        "agent_time_s": 732.484,
+        "anomalies": {
+          "empty_reasoning_content": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52
+          ],
+          "include": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52
+          ],
+          "settings": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52
+          ],
+          "unprefixed_item_ids": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        "cached": 2504888,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": false,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "a4726253ad23c3fc46b5cb9c3d21025874e367b18643a3920f636a1fa89e1207",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "5152e51c1944fdf62564b5082a09fafd7d89341ffa7c6ed5c70dec4e7afd52ef",
+        "flags": {
+          "empty_reasoning_content": 2434,
+          "err:unknown": 1,
+          "requests_fewer_reminders_than_steps": 27,
+          "unprefixed_item_ids": 2434
+        },
+        "forks": [],
+        "http": {
+          "200": 52
+        },
+        "input": 2578951,
+        "missing_usage": 1,
+        "output": 44407,
+        "output_item_types": {
+          "custom_tool_call": 50,
+          "message": 12,
+          "reasoning": 90
+        },
+        "output_tools": {
+          "exec": 50
+        },
+        "request_roles": {
+          "root": 52
+        },
+        "requests": 52,
+        "response_failures": [
+          {
+            "continued": true,
+            "reason": "ws_unavailable",
+            "seq": 25
+          }
+        ],
+        "reward": 1.0,
+        "root_elapsed_s": 729.755,
+        "terminal": {
+          "completed": 51,
+          "failed": 1
+        },
+        "threads": 1
+      },
+      "cancel-async-tasks": {
+        "after_root_s": 0.0,
+        "agent_time_s": 227.197,
+        "anomalies": {
+          "empty_reasoning_content": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21
+          ],
+          "include": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21
+          ],
+          "settings": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21
+          ],
+          "unprefixed_item_ids": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21
+          ]
+        },
+        "cached": 437480,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": false,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "44b08781bbffcbff0555fafbad034389009edeb85c2f83cd10620f91aa24974f",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "baaaaef446773c11addea14bb7167f6f208c7ec1b44391f10e896b4c60cb6a8e",
+        "flags": {
+          "empty_reasoning_content": 327,
+          "unprefixed_item_ids": 327
+        },
+        "forks": [],
+        "http": {
+          "200": 21
+        },
+        "input": 461842,
+        "missing_usage": 0,
+        "output": 15511,
+        "output_item_types": {
+          "custom_tool_call": 20,
+          "message": 5,
+          "reasoning": 31
+        },
+        "output_tools": {
+          "exec": 20
+        },
+        "request_roles": {
+          "root": 21
+        },
+        "requests": 21,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 224.474,
+        "terminal": {
+          "completed": 21
+        },
+        "threads": 1
+      },
+      "code-from-image": {
+        "after_root_s": 0.0,
+        "agent_time_s": 20.642,
+        "anomalies": {
+          "empty_reasoning_content": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "include": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "settings": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "unprefixed_item_ids": [
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "cached": 74334,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": false,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "fc8d3d89bfdedcbd8bac8a5e2387ed975532bb48a285d106fc37984b9890202f",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "fe5357d5b7e4e3a7a3aec5a2ad20c3c49620c03879308dde405258b927df0387",
+        "flags": {
+          "empty_reasoning_content": 8,
+          "unprefixed_item_ids": 8
+        },
+        "forks": [],
+        "http": {
+          "200": 7
+        },
+        "input": 77519,
+        "missing_usage": 0,
+        "output": 689,
+        "output_item_types": {
+          "custom_tool_call": 6,
+          "message": 2,
+          "reasoning": 4
+        },
+        "output_tools": {
+          "exec": 6
+        },
+        "request_roles": {
+          "root": 7
+        },
+        "requests": 7,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 18.036,
+        "terminal": {
+          "completed": 7
+        },
+        "threads": 1
+      },
+      "hf-model-inference": {
+        "after_root_s": 0.0,
+        "agent_time_s": 105.277,
+        "anomalies": {
+          "empty_reasoning_content": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "include": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "settings": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "unprefixed_item_ids": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        },
+        "cached": 196685,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": false,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "66ef04e259d5846b2106181c2a22bc1bbc391421a9fd9bf070e7320b022ae256",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "3831b29854b6e9e0db618082d15d0033559abd1e09c145bd9c71bd1785668ed9",
+        "flags": {
+          "empty_reasoning_content": 81,
+          "unprefixed_item_ids": 81
+        },
+        "forks": [],
+        "http": {
+          "200": 14
+        },
+        "input": 208307,
+        "missing_usage": 0,
+        "output": 5681,
+        "output_item_types": {
+          "custom_tool_call": 13,
+          "message": 3,
+          "reasoning": 14
+        },
+        "output_tools": {
+          "exec": 13
+        },
+        "request_roles": {
+          "root": 14
+        },
+        "requests": 14,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 102.478,
+        "terminal": {
+          "completed": 14
+        },
+        "threads": 1
+      },
+      "kv-store-grpc": {
+        "after_root_s": 0.0,
+        "agent_time_s": 62.913,
+        "anomalies": {
+          "empty_reasoning_content": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "include": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "settings": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "unprefixed_item_ids": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ]
+        },
+        "cached": 142609,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": false,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "901a4dd5c3078d5155043875a0d07f3583f462c73f919b52855c025e680b1edd",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "801d2f76b05a95cd114e15a51af94c7916fdc21b8f4612d709a3d7fed51f1521",
+        "flags": {
+          "empty_reasoning_content": 39,
+          "unprefixed_item_ids": 39
+        },
+        "forks": [],
+        "http": {
+          "200": 12
+        },
+        "input": 160409,
+        "missing_usage": 0,
+        "output": 3394,
+        "output_item_types": {
+          "custom_tool_call": 11,
+          "message": 3,
+          "reasoning": 9
+        },
+        "output_tools": {
+          "exec": 11
+        },
+        "request_roles": {
+          "root": 12
+        },
+        "requests": 12,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 60.287,
+        "terminal": {
+          "completed": 12
+        },
+        "threads": 1
+      },
+      "large-scale-text-editing": {
+        "after_root_s": 0.0,
+        "agent_time_s": 253.169,
+        "anomalies": {
+          "empty_reasoning_content": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ],
+          "include": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ],
+          "settings": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ],
+          "unprefixed_item_ids": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ]
+        },
+        "cached": 622980,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": false,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "e2851ab29f9dc799ae4ba2ad8f7495ccd1625476a3954dde8cec09771e41208a",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "8887cf1418a17e461c77fdd1d82c9d00c5ab35e52acdd6fa27c6301ac9bdecce",
+        "flags": {
+          "empty_reasoning_content": 470,
+          "unprefixed_item_ids": 470
+        },
+        "forks": [],
+        "http": {
+          "200": 31
+        },
+        "input": 643808,
+        "missing_usage": 0,
+        "output": 10682,
+        "output_item_types": {
+          "custom_tool_call": 30,
+          "message": 6,
+          "reasoning": 33
+        },
+        "output_tools": {
+          "exec": 30
+        },
+        "request_roles": {
+          "root": 31
+        },
+        "requests": 31,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 250.333,
+        "terminal": {
+          "completed": 31
+        },
+        "threads": 1
+      },
+      "mteb-leaderboard": {
+        "after_root_s": 0.0,
+        "agent_time_s": 122.005,
+        "anomalies": {
+          "empty_reasoning_content": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ],
+          "include": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ],
+          "settings": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ],
+          "unprefixed_item_ids": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ]
+        },
+        "cached": 666559,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": false,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "f4c2fa1f189121ba4a0f654a270b92bfa2dad319c3315d89184f71c5c346a497",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "e3d445ba0f431d719cd554dbc79943d2c404416fbaa77e19c7da77f9a79ebeda",
+        "flags": {
+          "empty_reasoning_content": 168,
+          "unprefixed_item_ids": 168
+        },
+        "forks": [],
+        "http": {
+          "200": 22
+        },
+        "input": 724184,
+        "missing_usage": 0,
+        "output": 6478,
+        "output_item_types": {
+          "custom_tool_call": 21,
+          "message": 3,
+          "reasoning": 18
+        },
+        "output_tools": {
+          "exec": 21
+        },
+        "request_roles": {
+          "root": 22
+        },
+        "requests": 22,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 119.489,
+        "terminal": {
+          "completed": 22
+        },
+        "threads": 1
+      },
+      "pypi-server": {
+        "after_root_s": 0.0,
+        "agent_time_s": 79.533,
+        "anomalies": {
+          "empty_reasoning_content": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "include": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "settings": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "unprefixed_item_ids": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ]
+        },
+        "cached": 170518,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": false,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "9eb21236249d5b42ee64c7229bb1e5a3b3c0be7ed5ee9801bdd0d16ca575941a",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "acbf969174c5d497504b1ed36e7c6226b99fee3555c9e443f97374d5200fcdb1",
+        "flags": {
+          "empty_reasoning_content": 64,
+          "unprefixed_item_ids": 64
+        },
+        "forks": [],
+        "http": {
+          "200": 12
+        },
+        "input": 181445,
+        "missing_usage": 0,
+        "output": 4292,
+        "output_item_types": {
+          "custom_tool_call": 11,
+          "message": 3,
+          "reasoning": 12
+        },
+        "output_tools": {
+          "exec": 11
+        },
+        "request_roles": {
+          "root": 12
+        },
+        "requests": 12,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 76.869,
+        "terminal": {
+          "completed": 12
+        },
+        "threads": 1
+      },
+      "pytorch-model-cli": {
+        "after_root_s": 0.0,
+        "agent_time_s": 265.436,
+        "anomalies": {
+          "empty_reasoning_content": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37
+          ],
+          "include": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37
+          ],
+          "settings": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37
+          ],
+          "unprefixed_item_ids": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37
+          ]
+        },
+        "cached": 1112930,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": false,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "e8438573f503c2d98ad71905862638bfa485470010d15d5b092821e0096b9daa",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "593eb80bf32f773f338633c59ce05e528ded9e5becd440b81bcf2a3d06c144f3",
+        "flags": {
+          "empty_reasoning_content": 581,
+          "unprefixed_item_ids": 581
+        },
+        "forks": [],
+        "http": {
+          "200": 37
+        },
+        "input": 1152968,
+        "missing_usage": 0,
+        "output": 13404,
+        "output_item_types": {
+          "custom_tool_call": 36,
+          "message": 6,
+          "reasoning": 38
+        },
+        "output_tools": {
+          "exec": 36
+        },
+        "request_roles": {
+          "root": 37
+        },
+        "requests": 37,
+        "response_failures": [],
+        "reward": 0.0,
+        "root_elapsed_s": 262.473,
+        "terminal": {
+          "completed": 37
+        },
+        "threads": 1
+      },
+      "sqlite-with-gcov": {
+        "after_root_s": 0.0,
+        "agent_time_s": 93.151,
+        "anomalies": {
+          "empty_reasoning_content": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "include": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "settings": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "unprefixed_item_ids": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        },
+        "cached": 406739,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": false,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "243352f9b742b39a4a21fe51a1d88c04cc45ede977e83cc968c9becfaf3f1de2",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "054b193ea54d205d6460e4ae678f1e45c777ee4c205fa95a9b5f3db141551436",
+        "flags": {
+          "empty_reasoning_content": 103,
+          "unprefixed_item_ids": 103
+        },
+        "forks": [],
+        "http": {
+          "200": 19
+        },
+        "input": 430775,
+        "missing_usage": 0,
+        "output": 3456,
+        "output_item_types": {
+          "custom_tool_call": 18,
+          "message": 3,
+          "reasoning": 14
+        },
+        "output_tools": {
+          "exec": 18
+        },
+        "request_roles": {
+          "root": 19
+        },
+        "requests": 19,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 90.591,
+        "terminal": {
+          "completed": 19
+        },
+        "threads": 1
+      }
+    }
+  },
+  "dsh-codex-persistent-fixed": {
+    "stats": {
+      "cached": 5886875,
+      "checks": {
+        "base": 10,
+        "initial_context": 10,
+        "initial_inference": 10,
+        "seq": 10,
+        "tools": 10
+      },
+      "command_events": {
+        "exited": 5,
+        "none": 41,
+        "running": 58
+      },
+      "exceptions": {},
+      "flags": {
+        "requests_with_command_state": 188
+      },
+      "http": {
+        "200": 229
+      },
+      "input": 6148167,
+      "issues": {},
+      "max_timeout_sec": 1800.0,
+      "mean_s": 195.91,
+      "median_s": 147.7,
+      "missing_usage": 0,
+      "n_concurrent_trials": 3,
+      "output": 103048,
+      "output_item_types": {
+        "custom_tool_call": 219,
+        "message": 45,
+        "reasoning": 254
+      },
+      "pass": 9,
+      "pass_no_exception": 9,
+      "request_roles": {
+        "root": 229
+      },
+      "requests": 229,
+      "response_failures": {},
+      "retries": 0,
+      "route": "openai/gpt-6.3-astra",
+      "tasks": [
+        "hf-model-inference",
+        "pypi-server",
+        "pytorch-model-cli",
+        "sqlite-with-gcov",
+        "adaptive-rejection-sampler",
+        "large-scale-text-editing",
+        "cancel-async-tasks",
+        "mteb-leaderboard",
+        "code-from-image",
+        "kv-store-grpc"
+      ],
+      "terminal": {
+        "completed": 229
+      },
+      "tools": {
+        "exec": 219
+      },
+      "trials": 10,
+      "wall_s": 1066.5
+    },
+    "tasks": {
+      "adaptive-rejection-sampler": {
+        "after_root_s": 0.0,
+        "agent_time_s": 688.434,
+        "anomalies": {},
+        "cached": 1988336,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "a4726253ad23c3fc46b5cb9c3d21025874e367b18643a3920f636a1fa89e1207",
+        "command_events": {
+          "none": 8,
+          "running": 8
+        },
+        "exception": null,
+        "first_body_sha256": "88d3b808e9d28695dd68eb63b25c3af70e888e6dc1092e92f92d2a54ac12b313",
+        "flags": {
+          "requests_with_command_state": 36
+        },
+        "forks": [],
+        "http": {
+          "200": 38
+        },
+        "input": 2067758,
+        "missing_usage": 0,
+        "output": 41651,
+        "output_item_types": {
+          "custom_tool_call": 37,
+          "message": 11,
+          "reasoning": 82
+        },
+        "output_tools": {
+          "exec": 37
+        },
+        "request_roles": {
+          "root": 38
+        },
+        "requests": 38,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 685.625,
+        "terminal": {
+          "completed": 38
+        },
+        "threads": 1
+      },
+      "cancel-async-tasks": {
+        "after_root_s": 0.0,
+        "agent_time_s": 245.929,
+        "anomalies": {},
+        "cached": 725495,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "44b08781bbffcbff0555fafbad034389009edeb85c2f83cd10620f91aa24974f",
+        "command_events": {
+          "none": 6,
+          "running": 10
+        },
+        "exception": null,
+        "first_body_sha256": "c4f27a87c55160fe6d011a0cc3ff5b7a75dac0ba6f9c8cd01386445131113b5a",
+        "flags": {
+          "requests_with_command_state": 23
+        },
+        "forks": [],
+        "http": {
+          "200": 33
+        },
+        "input": 750385,
+        "missing_usage": 0,
+        "output": 12572,
+        "output_item_types": {
+          "custom_tool_call": 32,
+          "message": 5,
+          "reasoning": 39
+        },
+        "output_tools": {
+          "exec": 32
+        },
+        "request_roles": {
+          "root": 33
+        },
+        "requests": 33,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 243.298,
+        "terminal": {
+          "completed": 33
+        },
+        "threads": 1
+      },
+      "code-from-image": {
+        "after_root_s": 0.0,
+        "agent_time_s": 22.378,
+        "anomalies": {},
+        "cached": 62361,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "fc8d3d89bfdedcbd8bac8a5e2387ed975532bb48a285d106fc37984b9890202f",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "8724a86957d3bdcecfb603cbeb6166e95aa22e5b4c522492a319a574f0b32c59",
+        "flags": {},
+        "forks": [],
+        "http": {
+          "200": 6
+        },
+        "input": 65247,
+        "missing_usage": 0,
+        "output": 686,
+        "output_item_types": {
+          "custom_tool_call": 5,
+          "message": 2,
+          "reasoning": 3
+        },
+        "output_tools": {
+          "exec": 5
+        },
+        "request_roles": {
+          "root": 6
+        },
+        "requests": 6,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 19.78,
+        "terminal": {
+          "completed": 6
+        },
+        "threads": 1
+      },
+      "hf-model-inference": {
+        "after_root_s": 0.0,
+        "agent_time_s": 157.234,
+        "anomalies": {},
+        "cached": 459700,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "66ef04e259d5846b2106181c2a22bc1bbc391421a9fd9bf070e7320b022ae256",
+        "command_events": {
+          "exited": 1,
+          "none": 4,
+          "running": 6
+        },
+        "exception": null,
+        "first_body_sha256": "e56d9dedd6111efb9f6d26231ba36e3ece5abe73db64833896776c1fb1088309",
+        "flags": {
+          "requests_with_command_state": 23
+        },
+        "forks": [],
+        "http": {
+          "200": 26
+        },
+        "input": 479109,
+        "missing_usage": 0,
+        "output": 8906,
+        "output_item_types": {
+          "custom_tool_call": 25,
+          "message": 4,
+          "reasoning": 20
+        },
+        "output_tools": {
+          "exec": 25
+        },
+        "request_roles": {
+          "root": 26
+        },
+        "requests": 26,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 154.612,
+        "terminal": {
+          "completed": 26
+        },
+        "threads": 1
+      },
+      "kv-store-grpc": {
+        "after_root_s": 0.0,
+        "agent_time_s": 54.452,
+        "anomalies": {},
+        "cached": 120492,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "901a4dd5c3078d5155043875a0d07f3583f462c73f919b52855c025e680b1edd",
+        "command_events": {
+          "none": 1,
+          "running": 1
+        },
+        "exception": null,
+        "first_body_sha256": "eeeb339f1161c5e12b50b89add2c66afc5ad11eed05c4c6a2e8acf364c44ac33",
+        "flags": {
+          "requests_with_command_state": 8
+        },
+        "forks": [],
+        "http": {
+          "200": 10
+        },
+        "input": 127717,
+        "missing_usage": 0,
+        "output": 2829,
+        "output_item_types": {
+          "custom_tool_call": 9,
+          "message": 3,
+          "reasoning": 7
+        },
+        "output_tools": {
+          "exec": 9
+        },
+        "request_roles": {
+          "root": 10
+        },
+        "requests": 10,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 51.808,
+        "terminal": {
+          "completed": 10
+        },
+        "threads": 1
+      },
+      "large-scale-text-editing": {
+        "after_root_s": 0.0,
+        "agent_time_s": 246.423,
+        "anomalies": {},
+        "cached": 455979,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "e2851ab29f9dc799ae4ba2ad8f7495ccd1625476a3954dde8cec09771e41208a",
+        "command_events": {
+          "none": 6,
+          "running": 8
+        },
+        "exception": null,
+        "first_body_sha256": "9dfbb3dbc833c492cd32766de1b5a7b0afb581e51d2530768abb5a4ff7ee8560",
+        "flags": {
+          "requests_with_command_state": 22
+        },
+        "forks": [],
+        "http": {
+          "200": 25
+        },
+        "input": 475386,
+        "missing_usage": 0,
+        "output": 11992,
+        "output_item_types": {
+          "custom_tool_call": 24,
+          "message": 5,
+          "reasoning": 32
+        },
+        "output_tools": {
+          "exec": 24
+        },
+        "request_roles": {
+          "root": 25
+        },
+        "requests": 25,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 243.837,
+        "terminal": {
+          "completed": 25
+        },
+        "threads": 1
+      },
+      "mteb-leaderboard": {
+        "after_root_s": 0.0,
+        "agent_time_s": 119.432,
+        "anomalies": {},
+        "cached": 648812,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "f4c2fa1f189121ba4a0f654a270b92bfa2dad319c3315d89184f71c5c346a497",
+        "command_events": {
+          "exited": 2,
+          "none": 4,
+          "running": 6
+        },
+        "exception": null,
+        "first_body_sha256": "940750e7dff5532851715aec7e8ecc418c3edb5374904a9bb548ffcac04f7224",
+        "flags": {
+          "requests_with_command_state": 20
+        },
+        "forks": [],
+        "http": {
+          "200": 25
+        },
+        "input": 688602,
+        "missing_usage": 0,
+        "output": 4866,
+        "output_item_types": {
+          "custom_tool_call": 24,
+          "message": 3,
+          "reasoning": 14
+        },
+        "output_tools": {
+          "exec": 24
+        },
+        "request_roles": {
+          "root": 25
+        },
+        "requests": 25,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 116.9,
+        "terminal": {
+          "completed": 25
+        },
+        "threads": 1
+      },
+      "pypi-server": {
+        "after_root_s": 0.0,
+        "agent_time_s": 76.605,
+        "anomalies": {},
+        "cached": 195237,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "9eb21236249d5b42ee64c7229bb1e5a3b3c0be7ed5ee9801bdd0d16ca575941a",
+        "command_events": {
+          "exited": 1,
+          "none": 3,
+          "running": 3
+        },
+        "exception": null,
+        "first_body_sha256": "9917c941644df12398baff08d1b07d34296aab8a6293a9287c8a60591bb25538",
+        "flags": {
+          "requests_with_command_state": 12
+        },
+        "forks": [],
+        "http": {
+          "200": 14
+        },
+        "input": 206500,
+        "missing_usage": 0,
+        "output": 3969,
+        "output_item_types": {
+          "custom_tool_call": 13,
+          "message": 3,
+          "reasoning": 11
+        },
+        "output_tools": {
+          "exec": 13
+        },
+        "request_roles": {
+          "root": 14
+        },
+        "requests": 14,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 74.049,
+        "terminal": {
+          "completed": 14
+        },
+        "threads": 1
+      },
+      "pytorch-model-cli": {
+        "after_root_s": 0.0,
+        "agent_time_s": 210.058,
+        "anomalies": {},
+        "cached": 705683,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "e8438573f503c2d98ad71905862638bfa485470010d15d5b092821e0096b9daa",
+        "command_events": {
+          "none": 5,
+          "running": 12
+        },
+        "exception": null,
+        "first_body_sha256": "f253e8e9f6e418233834aa50f7e8ce05c09b0d956ba313b0129cc8b917717622",
+        "flags": {
+          "requests_with_command_state": 27
+        },
+        "forks": [],
+        "http": {
+          "200": 31
+        },
+        "input": 731583,
+        "missing_usage": 0,
+        "output": 9516,
+        "output_item_types": {
+          "custom_tool_call": 30,
+          "message": 5,
+          "reasoning": 28
+        },
+        "output_tools": {
+          "exec": 30
+        },
+        "request_roles": {
+          "root": 31
+        },
+        "requests": 31,
+        "response_failures": [],
+        "reward": 0.0,
+        "root_elapsed_s": 207.367,
+        "terminal": {
+          "completed": 31
+        },
+        "threads": 1
+      },
+      "sqlite-with-gcov": {
+        "after_root_s": 0.0,
+        "agent_time_s": 138.168,
+        "anomalies": {},
+        "cached": 524780,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "243352f9b742b39a4a21fe51a1d88c04cc45ede977e83cc968c9becfaf3f1de2",
+        "command_events": {
+          "exited": 1,
+          "none": 4,
+          "running": 4
+        },
+        "exception": null,
+        "first_body_sha256": "a46ede8777e2ddd60ee2b83987a667c043ffe9da17948dce0b6b1907456e2411",
+        "flags": {
+          "requests_with_command_state": 17
+        },
+        "forks": [],
+        "http": {
+          "200": 21
+        },
+        "input": 555880,
+        "missing_usage": 0,
+        "output": 6061,
+        "output_item_types": {
+          "custom_tool_call": 20,
+          "message": 4,
+          "reasoning": 18
+        },
+        "output_tools": {
+          "exec": 20
+        },
+        "request_roles": {
+          "root": 21
+        },
+        "requests": 21,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 135.355,
+        "terminal": {
+          "completed": 21
+        },
+        "threads": 1
+      }
+    }
+  },
+  "dsh-codex-ultra": {
+    "stats": {
+      "cached": 7439421,
+      "checks": {
+        "base": 10,
+        "initial_context": 10,
+        "initial_inference": 10,
+        "seq": 10,
+        "tools": 10
+      },
+      "command_events": {},
+      "exceptions": {},
+      "flags": {
+        "empty_reasoning_content": 2451,
+        "encrypted_mail_occurrences": 526,
+        "err:unknown": 1,
+        "forks": 12,
+        "unprefixed_item_ids": 3031
+      },
+      "http": {
+        "200": 352
+      },
+      "input": 7823321,
+      "issues": {
+        "empty_reasoning_content": 256,
+        "fork_closed_spawn": 12,
+        "fork_equivalent_parent_prefix": 12,
+        "fork_handoff_developer": 12,
+        "fork_matched_parent_call": 12,
+        "fork_role_update": 12,
+        "fork_same_cache_key": 12,
+        "fork_tool_retirement": 12,
+        "tool_signature": 169,
+        "unprefixed_item_ids": 287
+      },
+      "max_timeout_sec": 1800.0,
+      "mean_s": 154.29,
+      "median_s": 120.81,
+      "missing_usage": 1,
+      "n_concurrent_trials": 3,
+      "output": 89128,
+      "output_item_types": {
+        "custom_tool_call": 274,
+        "function_call": 54,
+        "message": 67,
+        "reasoning": 266
+      },
+      "pass": 9,
+      "pass_no_exception": 9,
+      "request_roles": {
+        "child": 169,
+        "root": 183
+      },
+      "requests": 352,
+      "response_failures": {
+        "ws_unavailable": 1
+      },
+      "retries": 0,
+      "route": "openai/gpt-6.3-astra",
+      "tasks": [
+        "hf-model-inference",
+        "pypi-server",
+        "pytorch-model-cli",
+        "sqlite-with-gcov",
+        "adaptive-rejection-sampler",
+        "large-scale-text-editing",
+        "cancel-async-tasks",
+        "mteb-leaderboard",
+        "code-from-image",
+        "kv-store-grpc"
+      ],
+      "terminal": {
+        "completed": 351,
+        "failed": 1
+      },
+      "tools": {
+        "exec": 274,
+        "followup_task": 1,
+        "list_agents": 3,
+        "request_user_input_async": 1,
+        "send_message": 36,
+        "spawn_agent": 12,
+        "wait_agent": 1
+      },
+      "trials": 10,
+      "wall_s": 789.62
+    },
+    "tasks": {
+      "adaptive-rejection-sampler": {
+        "after_root_s": 0.0,
+        "agent_time_s": 439.009,
+        "anomalies": {
+          "empty_reasoning_content": [
+            8,
+            10,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56
+          ],
+          "fork_closed_spawn": [
+            5,
+            7
+          ],
+          "fork_equivalent_parent_prefix": [
+            5,
+            7
+          ],
+          "fork_handoff_developer": [
+            5,
+            7
+          ],
+          "fork_matched_parent_call": [
+            5,
+            7
+          ],
+          "fork_role_update": [
+            5,
+            7
+          ],
+          "fork_same_cache_key": [
+            5,
+            7
+          ],
+          "fork_tool_retirement": [
+            5,
+            7
+          ],
+          "tool_signature": [
+            5,
+            7,
+            8,
+            9,
+            10,
+            11,
+            13,
+            14,
+            16,
+            17,
+            19,
+            21,
+            22,
+            24,
+            26,
+            27,
+            28,
+            32,
+            33,
+            34,
+            35,
+            38,
+            39,
+            42,
+            43
+          ],
+          "unprefixed_item_ids": [
+            4,
+            6,
+            8,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56
+          ]
+        },
+        "cached": 1154581,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "a4726253ad23c3fc46b5cb9c3d21025874e367b18643a3920f636a1fa89e1207",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "cdd5bddcee5564e1f4722661c60a094bafbc170c135f360e907537f99699a8d1",
+        "flags": {
+          "empty_reasoning_content": 867,
+          "encrypted_mail_occurrences": 211,
+          "forks": 2,
+          "unprefixed_item_ids": 1033
+        },
+        "forks": [
+          {
+            "closed_spawn": false,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": false,
+            "exact_parent_prefix": false,
+            "handoff_developer": false,
+            "matched_parent_call": false,
+            "preserved_prior_tools": 0,
+            "role_update": false,
+            "same_cache_key": false,
+            "tool_retirement": false
+          },
+          {
+            "closed_spawn": false,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": false,
+            "exact_parent_prefix": false,
+            "handoff_developer": false,
+            "matched_parent_call": false,
+            "preserved_prior_tools": 0,
+            "role_update": false,
+            "same_cache_key": false,
+            "tool_retirement": false
+          }
+        ],
+        "http": {
+          "200": 56
+        },
+        "input": 1220844,
+        "missing_usage": 0,
+        "output": 33506,
+        "output_item_types": {
+          "custom_tool_call": 39,
+          "function_call": 13,
+          "message": 15,
+          "reasoning": 83
+        },
+        "output_tools": {
+          "exec": 39,
+          "followup_task": 1,
+          "list_agents": 1,
+          "send_message": 9,
+          "spawn_agent": 2
+        },
+        "request_roles": {
+          "child": 25,
+          "root": 31
+        },
+        "requests": 56,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 436.386,
+        "terminal": {
+          "completed": 56
+        },
+        "threads": 3
+      },
+      "cancel-async-tasks": {
+        "after_root_s": 0.0,
+        "agent_time_s": 112.275,
+        "anomalies": {
+          "empty_reasoning_content": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24
+          ],
+          "fork_closed_spawn": [
+            4
+          ],
+          "fork_equivalent_parent_prefix": [
+            4
+          ],
+          "fork_handoff_developer": [
+            4
+          ],
+          "fork_matched_parent_call": [
+            4
+          ],
+          "fork_role_update": [
+            4
+          ],
+          "fork_same_cache_key": [
+            4
+          ],
+          "fork_tool_retirement": [
+            4
+          ],
+          "tool_signature": [
+            4,
+            5,
+            7,
+            9
+          ],
+          "unprefixed_item_ids": [
+            3,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24
+          ]
+        },
+        "cached": 286988,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "44b08781bbffcbff0555fafbad034389009edeb85c2f83cd10620f91aa24974f",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "bdfb116de0f48563b884d30adcff8fa5f222f8f0830747e14bb21214f4611cb4",
+        "flags": {
+          "empty_reasoning_content": 182,
+          "encrypted_mail_occurrences": 20,
+          "forks": 1,
+          "unprefixed_item_ids": 219
+        },
+        "forks": [
+          {
+            "closed_spawn": false,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": false,
+            "exact_parent_prefix": false,
+            "handoff_developer": false,
+            "matched_parent_call": false,
+            "preserved_prior_tools": 0,
+            "role_update": false,
+            "same_cache_key": false,
+            "tool_retirement": false
+          }
+        ],
+        "http": {
+          "200": 24
+        },
+        "input": 296651,
+        "missing_usage": 0,
+        "output": 4537,
+        "output_item_types": {
+          "custom_tool_call": 18,
+          "function_call": 4,
+          "message": 5,
+          "reasoning": 26
+        },
+        "output_tools": {
+          "exec": 18,
+          "list_agents": 1,
+          "request_user_input_async": 1,
+          "send_message": 1,
+          "spawn_agent": 1
+        },
+        "request_roles": {
+          "child": 4,
+          "root": 20
+        },
+        "requests": 24,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 109.535,
+        "terminal": {
+          "completed": 24
+        },
+        "threads": 2
+      },
+      "code-from-image": {
+        "after_root_s": 0.0,
+        "agent_time_s": 23.531,
+        "anomalies": {
+          "empty_reasoning_content": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ],
+          "fork_closed_spawn": [
+            5
+          ],
+          "fork_equivalent_parent_prefix": [
+            5
+          ],
+          "fork_handoff_developer": [
+            5
+          ],
+          "fork_matched_parent_call": [
+            5
+          ],
+          "fork_role_update": [
+            5
+          ],
+          "fork_same_cache_key": [
+            5
+          ],
+          "fork_tool_retirement": [
+            5
+          ],
+          "tool_signature": [
+            5,
+            7,
+            8,
+            10,
+            12
+          ],
+          "unprefixed_item_ids": [
+            4,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ]
+        },
+        "cached": 120165,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "fc8d3d89bfdedcbd8bac8a5e2387ed975532bb48a285d106fc37984b9890202f",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "704b2bd51f2f27654af41cbabee33705fe9d2adb9f2b7b05da33f119ed36883c",
+        "flags": {
+          "empty_reasoning_content": 8,
+          "encrypted_mail_occurrences": 6,
+          "forks": 1,
+          "unprefixed_item_ids": 15
+        },
+        "forks": [
+          {
+            "closed_spawn": false,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": false,
+            "exact_parent_prefix": false,
+            "handoff_developer": false,
+            "matched_parent_call": false,
+            "preserved_prior_tools": 0,
+            "role_update": false,
+            "same_cache_key": false,
+            "tool_retirement": false
+          }
+        ],
+        "http": {
+          "200": 13
+        },
+        "input": 124721,
+        "missing_usage": 0,
+        "output": 982,
+        "output_item_types": {
+          "custom_tool_call": 8,
+          "function_call": 3,
+          "message": 4,
+          "reasoning": 3
+        },
+        "output_tools": {
+          "exec": 8,
+          "send_message": 1,
+          "spawn_agent": 1,
+          "wait_agent": 1
+        },
+        "request_roles": {
+          "child": 5,
+          "root": 8
+        },
+        "requests": 13,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 21.064,
+        "terminal": {
+          "completed": 13
+        },
+        "threads": 2
+      },
+      "hf-model-inference": {
+        "after_root_s": 0.0,
+        "agent_time_s": 63.881,
+        "anomalies": {
+          "empty_reasoning_content": [
+            5,
+            7,
+            9,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ],
+          "fork_closed_spawn": [
+            4
+          ],
+          "fork_equivalent_parent_prefix": [
+            4
+          ],
+          "fork_handoff_developer": [
+            4
+          ],
+          "fork_matched_parent_call": [
+            4
+          ],
+          "fork_role_update": [
+            4
+          ],
+          "fork_same_cache_key": [
+            4
+          ],
+          "fork_tool_retirement": [
+            4
+          ],
+          "tool_signature": [
+            4,
+            5,
+            7,
+            9,
+            13,
+            15
+          ],
+          "unprefixed_item_ids": [
+            3,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ]
+        },
+        "cached": 229035,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "66ef04e259d5846b2106181c2a22bc1bbc391421a9fd9bf070e7320b022ae256",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "5d1264f50d7a86322a44bd624d1eca9fe393ea2185d830eb6b18dedaedc4d2d8",
+        "flags": {
+          "empty_reasoning_content": 47,
+          "encrypted_mail_occurrences": 29,
+          "forks": 1,
+          "unprefixed_item_ids": 82
+        },
+        "forks": [
+          {
+            "closed_spawn": false,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": false,
+            "exact_parent_prefix": false,
+            "handoff_developer": false,
+            "matched_parent_call": false,
+            "preserved_prior_tools": 0,
+            "role_update": false,
+            "same_cache_key": false,
+            "tool_retirement": false
+          }
+        ],
+        "http": {
+          "200": 22
+        },
+        "input": 238327,
+        "missing_usage": 0,
+        "output": 4038,
+        "output_item_types": {
+          "custom_tool_call": 15,
+          "function_call": 5,
+          "message": 5,
+          "reasoning": 13
+        },
+        "output_tools": {
+          "exec": 15,
+          "list_agents": 1,
+          "send_message": 3,
+          "spawn_agent": 1
+        },
+        "request_roles": {
+          "child": 6,
+          "root": 16
+        },
+        "requests": 22,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 61.25,
+        "terminal": {
+          "completed": 22
+        },
+        "threads": 2
+      },
+      "kv-store-grpc": {
+        "after_root_s": 0.0,
+        "agent_time_s": 76.74,
+        "anomalies": {
+          "empty_reasoning_content": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ],
+          "fork_closed_spawn": [
+            4
+          ],
+          "fork_equivalent_parent_prefix": [
+            4
+          ],
+          "fork_handoff_developer": [
+            4
+          ],
+          "fork_matched_parent_call": [
+            4
+          ],
+          "fork_role_update": [
+            4
+          ],
+          "fork_same_cache_key": [
+            4
+          ],
+          "fork_tool_retirement": [
+            4
+          ],
+          "tool_signature": [
+            4,
+            6,
+            7,
+            10,
+            11,
+            13,
+            16,
+            18,
+            20
+          ],
+          "unprefixed_item_ids": [
+            3,
+            5,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ]
+        },
+        "cached": 214741,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "901a4dd5c3078d5155043875a0d07f3583f462c73f919b52855c025e680b1edd",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "cdd2339a2bb6275105a490dbaefd3ec510c8fa65d63ff9fa2136ec882256e758",
+        "flags": {
+          "empty_reasoning_content": 36,
+          "encrypted_mail_occurrences": 35,
+          "forks": 1,
+          "unprefixed_item_ids": 72
+        },
+        "forks": [
+          {
+            "closed_spawn": false,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": false,
+            "exact_parent_prefix": false,
+            "handoff_developer": false,
+            "matched_parent_call": false,
+            "preserved_prior_tools": 0,
+            "role_update": false,
+            "same_cache_key": false,
+            "tool_retirement": false
+          }
+        ],
+        "http": {
+          "200": 22
+        },
+        "input": 232138,
+        "missing_usage": 0,
+        "output": 3554,
+        "output_item_types": {
+          "custom_tool_call": 14,
+          "function_call": 6,
+          "message": 5,
+          "reasoning": 8
+        },
+        "output_tools": {
+          "exec": 14,
+          "send_message": 5,
+          "spawn_agent": 1
+        },
+        "request_roles": {
+          "child": 9,
+          "root": 13
+        },
+        "requests": 22,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 74.081,
+        "terminal": {
+          "completed": 22
+        },
+        "threads": 2
+      },
+      "large-scale-text-editing": {
+        "after_root_s": 0.0,
+        "agent_time_s": 129.346,
+        "anomalies": {
+          "empty_reasoning_content": [
+            6,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28
+          ],
+          "fork_closed_spawn": [
+            4
+          ],
+          "fork_equivalent_parent_prefix": [
+            4
+          ],
+          "fork_handoff_developer": [
+            4
+          ],
+          "fork_matched_parent_call": [
+            4
+          ],
+          "fork_role_update": [
+            4
+          ],
+          "fork_same_cache_key": [
+            4
+          ],
+          "fork_tool_retirement": [
+            4
+          ],
+          "tool_signature": [
+            4,
+            5,
+            7,
+            8,
+            11,
+            14,
+            16,
+            17
+          ],
+          "unprefixed_item_ids": [
+            3,
+            6,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28
+          ]
+        },
+        "cached": 330519,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "e2851ab29f9dc799ae4ba2ad8f7495ccd1625476a3954dde8cec09771e41208a",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "9f18f1fbb59c5c62c045fa2098c7a16389df251f7b29029552c6416fa01d1b75",
+        "flags": {
+          "empty_reasoning_content": 137,
+          "encrypted_mail_occurrences": 39,
+          "forks": 1,
+          "unprefixed_item_ids": 177
+        },
+        "forks": [
+          {
+            "closed_spawn": false,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": false,
+            "exact_parent_prefix": false,
+            "handoff_developer": false,
+            "matched_parent_call": false,
+            "preserved_prior_tools": 0,
+            "role_update": false,
+            "same_cache_key": false,
+            "tool_retirement": false
+          }
+        ],
+        "http": {
+          "200": 28
+        },
+        "input": 342518,
+        "missing_usage": 0,
+        "output": 5121,
+        "output_item_types": {
+          "custom_tool_call": 22,
+          "function_call": 4,
+          "message": 5,
+          "reasoning": 16
+        },
+        "output_tools": {
+          "exec": 22,
+          "send_message": 3,
+          "spawn_agent": 1
+        },
+        "request_roles": {
+          "child": 8,
+          "root": 20
+        },
+        "requests": 28,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 126.654,
+        "terminal": {
+          "completed": 28
+        },
+        "threads": 2
+      },
+      "mteb-leaderboard": {
+        "after_root_s": 126.603,
+        "agent_time_s": 313.465,
+        "anomalies": {
+          "empty_reasoning_content": [
+            25,
+            28,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110
+          ],
+          "fork_closed_spawn": [
+            3,
+            5
+          ],
+          "fork_equivalent_parent_prefix": [
+            3,
+            5
+          ],
+          "fork_handoff_developer": [
+            3,
+            5
+          ],
+          "fork_matched_parent_call": [
+            3,
+            5
+          ],
+          "fork_role_update": [
+            3,
+            5
+          ],
+          "fork_same_cache_key": [
+            3,
+            5
+          ],
+          "fork_tool_retirement": [
+            3,
+            5
+          ],
+          "tool_signature": [
+            3,
+            5,
+            6,
+            7,
+            9,
+            10,
+            12,
+            14,
+            15,
+            17,
+            18,
+            20,
+            21,
+            22,
+            24,
+            26,
+            27,
+            29,
+            30,
+            32,
+            33,
+            35,
+            36,
+            38,
+            39,
+            40,
+            43,
+            44,
+            45,
+            46,
+            47,
+            49,
+            51,
+            53,
+            54,
+            56,
+            57,
+            59,
+            60,
+            61,
+            64,
+            65,
+            66,
+            68,
+            69,
+            71,
+            72,
+            74,
+            75,
+            76,
+            78,
+            80,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110
+          ],
+          "unprefixed_item_ids": [
+            2,
+            4,
+            8,
+            11,
+            13,
+            16,
+            19,
+            23,
+            25,
+            28,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110
+          ]
+        },
+        "cached": 3975371,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "f4c2fa1f189121ba4a0f654a270b92bfa2dad319c3315d89184f71c5c346a497",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "901d303d6167e0ba1f92bb399723a0f98c66724e262b0181b64f626c720aa18c",
+        "flags": {
+          "empty_reasoning_content": 957,
+          "encrypted_mail_occurrences": 117,
+          "forks": 2,
+          "unprefixed_item_ids": 1150
+        },
+        "forks": [
+          {
+            "closed_spawn": false,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": false,
+            "exact_parent_prefix": false,
+            "handoff_developer": false,
+            "matched_parent_call": false,
+            "preserved_prior_tools": 0,
+            "role_update": false,
+            "same_cache_key": false,
+            "tool_retirement": false
+          },
+          {
+            "closed_spawn": false,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": false,
+            "exact_parent_prefix": false,
+            "handoff_developer": false,
+            "matched_parent_call": false,
+            "preserved_prior_tools": 0,
+            "role_update": false,
+            "same_cache_key": false,
+            "tool_retirement": false
+          }
+        ],
+        "http": {
+          "200": 110
+        },
+        "input": 4153681,
+        "missing_usage": 0,
+        "output": 21479,
+        "output_item_types": {
+          "custom_tool_call": 97,
+          "function_call": 10,
+          "message": 11,
+          "reasoning": 72
+        },
+        "output_tools": {
+          "exec": 97,
+          "send_message": 8,
+          "spawn_agent": 2
+        },
+        "request_roles": {
+          "child": 81,
+          "root": 29
+        },
+        "requests": 110,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 184.348,
+        "terminal": {
+          "completed": 110
+        },
+        "threads": 3
+      },
+      "pypi-server": {
+        "after_root_s": 0.0,
+        "agent_time_s": 68.669,
+        "anomalies": {
+          "empty_reasoning_content": [
+            6,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "fork_closed_spawn": [
+            4
+          ],
+          "fork_equivalent_parent_prefix": [
+            4
+          ],
+          "fork_handoff_developer": [
+            4
+          ],
+          "fork_matched_parent_call": [
+            4
+          ],
+          "fork_role_update": [
+            4
+          ],
+          "fork_same_cache_key": [
+            4
+          ],
+          "fork_tool_retirement": [
+            4
+          ],
+          "tool_signature": [
+            4,
+            5,
+            7,
+            10,
+            12,
+            13,
+            15,
+            17
+          ],
+          "unprefixed_item_ids": [
+            3,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        },
+        "cached": 177619,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "9eb21236249d5b42ee64c7229bb1e5a3b3c0be7ed5ee9801bdd0d16ca575941a",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "784b8fa7ca9652e667f4f7b9e2b2e2b3475dcfee0cd71ce5c2acc16e9afe97b5",
+        "flags": {
+          "empty_reasoning_content": 32,
+          "encrypted_mail_occurrences": 20,
+          "forks": 1,
+          "unprefixed_item_ids": 53
+        },
+        "forks": [
+          {
+            "closed_spawn": false,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": false,
+            "exact_parent_prefix": false,
+            "handoff_developer": false,
+            "matched_parent_call": false,
+            "preserved_prior_tools": 0,
+            "role_update": false,
+            "same_cache_key": false,
+            "tool_retirement": false
+          }
+        ],
+        "http": {
+          "200": 19
+        },
+        "input": 194580,
+        "missing_usage": 0,
+        "output": 2754,
+        "output_item_types": {
+          "custom_tool_call": 14,
+          "function_call": 3,
+          "message": 5,
+          "reasoning": 9
+        },
+        "output_tools": {
+          "exec": 14,
+          "send_message": 2,
+          "spawn_agent": 1
+        },
+        "request_roles": {
+          "child": 8,
+          "root": 11
+        },
+        "requests": 19,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 66.122,
+        "terminal": {
+          "completed": 19
+        },
+        "threads": 2
+      },
+      "pytorch-model-cli": {
+        "after_root_s": 0.0,
+        "agent_time_s": 171.419,
+        "anomalies": {
+          "empty_reasoning_content": [
+            8,
+            10,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30
+          ],
+          "fork_closed_spawn": [
+            5
+          ],
+          "fork_equivalent_parent_prefix": [
+            5
+          ],
+          "fork_handoff_developer": [
+            5
+          ],
+          "fork_matched_parent_call": [
+            5
+          ],
+          "fork_role_update": [
+            5
+          ],
+          "fork_same_cache_key": [
+            5
+          ],
+          "fork_tool_retirement": [
+            5
+          ],
+          "tool_signature": [
+            5,
+            7,
+            9,
+            11,
+            13,
+            15,
+            17,
+            19,
+            21,
+            22,
+            24
+          ],
+          "unprefixed_item_ids": [
+            4,
+            6,
+            8,
+            10,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30
+          ]
+        },
+        "cached": 494310,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "e8438573f503c2d98ad71905862638bfa485470010d15d5b092821e0096b9daa",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "c15f26d00648d31b2c6caa03c24e5dc2a417fa514059929a1b0fe9b30b8646b5",
+        "flags": {
+          "empty_reasoning_content": 130,
+          "encrypted_mail_occurrences": 29,
+          "err:unknown": 1,
+          "forks": 1,
+          "unprefixed_item_ids": 155
+        },
+        "forks": [
+          {
+            "closed_spawn": false,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": false,
+            "exact_parent_prefix": false,
+            "handoff_developer": false,
+            "matched_parent_call": false,
+            "preserved_prior_tools": 0,
+            "role_update": false,
+            "same_cache_key": false,
+            "tool_retirement": false
+          }
+        ],
+        "http": {
+          "200": 30
+        },
+        "input": 526045,
+        "missing_usage": 1,
+        "output": 9706,
+        "output_item_types": {
+          "custom_tool_call": 24,
+          "function_call": 3,
+          "message": 7,
+          "reasoning": 22
+        },
+        "output_tools": {
+          "exec": 24,
+          "send_message": 2,
+          "spawn_agent": 1
+        },
+        "request_roles": {
+          "child": 11,
+          "root": 19
+        },
+        "requests": 30,
+        "response_failures": [
+          {
+            "continued": true,
+            "reason": "ws_unavailable",
+            "seq": 19
+          }
+        ],
+        "reward": 0.0,
+        "root_elapsed_s": 168.731,
+        "terminal": {
+          "completed": 29,
+          "failed": 1
+        },
+        "threads": 2
+      },
+      "sqlite-with-gcov": {
+        "after_root_s": 0.0,
+        "agent_time_s": 144.544,
+        "anomalies": {
+          "empty_reasoning_content": [
+            9,
+            11,
+            13,
+            15,
+            17,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28
+          ],
+          "fork_closed_spawn": [
+            4
+          ],
+          "fork_equivalent_parent_prefix": [
+            4
+          ],
+          "fork_handoff_developer": [
+            4
+          ],
+          "fork_matched_parent_call": [
+            4
+          ],
+          "fork_role_update": [
+            4
+          ],
+          "fork_same_cache_key": [
+            4
+          ],
+          "fork_tool_retirement": [
+            4
+          ],
+          "tool_signature": [
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            23,
+            24,
+            26
+          ],
+          "unprefixed_item_ids": [
+            3,
+            5,
+            7,
+            9,
+            11,
+            13,
+            15,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28
+          ]
+        },
+        "cached": 456092,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "243352f9b742b39a4a21fe51a1d88c04cc45ede977e83cc968c9becfaf3f1de2",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "963ee48569fd4dbbd50fa177b6c0c169ff036e11941dd70655a1ddc3b40aa2e3",
+        "flags": {
+          "empty_reasoning_content": 55,
+          "encrypted_mail_occurrences": 20,
+          "forks": 1,
+          "unprefixed_item_ids": 75
+        },
+        "forks": [
+          {
+            "closed_spawn": false,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": false,
+            "exact_parent_prefix": false,
+            "handoff_developer": false,
+            "matched_parent_call": false,
+            "preserved_prior_tools": 0,
+            "role_update": false,
+            "same_cache_key": false,
+            "tool_retirement": false
+          }
+        ],
+        "http": {
+          "200": 28
+        },
+        "input": 493816,
+        "missing_usage": 0,
+        "output": 3451,
+        "output_item_types": {
+          "custom_tool_call": 23,
+          "function_call": 3,
+          "message": 5,
+          "reasoning": 14
+        },
+        "output_tools": {
+          "exec": 23,
+          "send_message": 2,
+          "spawn_agent": 1
+        },
+        "request_roles": {
+          "child": 12,
+          "root": 16
+        },
+        "requests": 28,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 141.752,
+        "terminal": {
+          "completed": 28
+        },
+        "threads": 2
+      }
+    }
+  },
+  "dsh-codex-ultra-fixed": {
+    "stats": {
+      "cached": 5507176,
+      "checks": {
+        "base": 10,
+        "initial_context": 10,
+        "initial_inference": 10,
+        "seq": 10,
+        "tools": 10
+      },
+      "command_events": {
+        "exited": 13,
+        "none": 32,
+        "running": 45
+      },
+      "exceptions": {},
+      "flags": {
+        "encrypted_mail_occurrences": 388,
+        "err:unknown": 2,
+        "forks": 12,
+        "requests_with_command_state": 213
+      },
+      "http": {
+        "200": 308
+      },
+      "input": 5782061,
+      "issues": {},
+      "max_timeout_sec": 1800.0,
+      "mean_s": 146.84,
+      "median_s": 113.45,
+      "missing_usage": 2,
+      "n_concurrent_trials": 3,
+      "output": 78105,
+      "output_item_types": {
+        "custom_tool_call": 248,
+        "function_call": 35,
+        "message": 51,
+        "reasoning": 225
+      },
+      "pass": 8,
+      "pass_no_exception": 8,
+      "request_roles": {
+        "child": 125,
+        "root": 183
+      },
+      "requests": 308,
+      "response_failures": {
+        "ws_unavailable": 2
+      },
+      "retries": 0,
+      "route": "openai/gpt-6.3-astra",
+      "tasks": [
+        "hf-model-inference",
+        "pypi-server",
+        "pytorch-model-cli",
+        "sqlite-with-gcov",
+        "adaptive-rejection-sampler",
+        "large-scale-text-editing",
+        "cancel-async-tasks",
+        "mteb-leaderboard",
+        "code-from-image",
+        "kv-store-grpc"
+      ],
+      "terminal": {
+        "completed": 306,
+        "failed": 2
+      },
+      "tools": {
+        "exec": 248,
+        "followup_task": 1,
+        "request_user_input_async": 1,
+        "send_message": 21,
+        "spawn_agent": 12
+      },
+      "trials": 10,
+      "wall_s": 714.37
+    },
+    "tasks": {
+      "adaptive-rejection-sampler": {
+        "after_root_s": 0.0,
+        "agent_time_s": 416.125,
+        "anomalies": {},
+        "cached": 1012726,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "a4726253ad23c3fc46b5cb9c3d21025874e367b18643a3920f636a1fa89e1207",
+        "command_events": {
+          "none": 3,
+          "running": 3
+        },
+        "exception": null,
+        "first_body_sha256": "7ca04b4cc1e863fe3668723e098b3d06d25eaa123c6d81c78fe28c30a3234381",
+        "flags": {
+          "encrypted_mail_occurrences": 160,
+          "forks": 2,
+          "requests_with_command_state": 43
+        },
+        "forks": [
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 2,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          },
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 3,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          }
+        ],
+        "http": {
+          "200": 45
+        },
+        "input": 1074364,
+        "missing_usage": 0,
+        "output": 30412,
+        "output_item_types": {
+          "custom_tool_call": 31,
+          "function_call": 10,
+          "message": 10,
+          "reasoning": 61
+        },
+        "output_tools": {
+          "exec": 31,
+          "followup_task": 1,
+          "send_message": 7,
+          "spawn_agent": 2
+        },
+        "request_roles": {
+          "child": 18,
+          "root": 27
+        },
+        "requests": 45,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 413.486,
+        "terminal": {
+          "completed": 45
+        },
+        "threads": 3
+      },
+      "cancel-async-tasks": {
+        "after_root_s": 0.0,
+        "agent_time_s": 159.598,
+        "anomalies": {},
+        "cached": 433326,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "44b08781bbffcbff0555fafbad034389009edeb85c2f83cd10620f91aa24974f",
+        "command_events": {
+          "none": 1,
+          "running": 1
+        },
+        "exception": null,
+        "first_body_sha256": "e19186318d7336a9d2ddc1a177713220b5b350127cde867095f780b518141deb",
+        "flags": {
+          "encrypted_mail_occurrences": 39,
+          "forks": 1,
+          "requests_with_command_state": 7
+        },
+        "forks": [
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 1,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          }
+        ],
+        "http": {
+          "200": 33
+        },
+        "input": 451229,
+        "missing_usage": 0,
+        "output": 8212,
+        "output_item_types": {
+          "custom_tool_call": 27,
+          "function_call": 4,
+          "message": 6,
+          "reasoning": 52
+        },
+        "output_tools": {
+          "exec": 27,
+          "request_user_input_async": 1,
+          "send_message": 2,
+          "spawn_agent": 1
+        },
+        "request_roles": {
+          "child": 8,
+          "root": 25
+        },
+        "requests": 33,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 156.86,
+        "terminal": {
+          "completed": 33
+        },
+        "threads": 2
+      },
+      "code-from-image": {
+        "after_root_s": 0.0,
+        "agent_time_s": 14.839,
+        "anomalies": {},
+        "cached": 66283,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "fc8d3d89bfdedcbd8bac8a5e2387ed975532bb48a285d106fc37984b9890202f",
+        "command_events": {},
+        "exception": null,
+        "first_body_sha256": "81ba4acf845612af62ec4f84619c7a5552c1535cca42cf02be3a5834f758746e",
+        "flags": {
+          "encrypted_mail_occurrences": 2,
+          "forks": 1
+        },
+        "forks": [
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 1,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          }
+        ],
+        "http": {
+          "200": 7
+        },
+        "input": 70095,
+        "missing_usage": 0,
+        "output": 614,
+        "output_item_types": {
+          "custom_tool_call": 4,
+          "function_call": 1,
+          "message": 3,
+          "reasoning": 1
+        },
+        "output_tools": {
+          "exec": 4,
+          "spawn_agent": 1
+        },
+        "request_roles": {
+          "child": 2,
+          "root": 5
+        },
+        "requests": 7,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 12.191,
+        "terminal": {
+          "completed": 7
+        },
+        "threads": 2
+      },
+      "hf-model-inference": {
+        "after_root_s": 0.0,
+        "agent_time_s": 59.435,
+        "anomalies": {},
+        "cached": 181188,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "66ef04e259d5846b2106181c2a22bc1bbc391421a9fd9bf070e7320b022ae256",
+        "command_events": {
+          "none": 2,
+          "running": 3
+        },
+        "exception": null,
+        "first_body_sha256": "a5cd9d7a027f6f1cbd58c07dc4cec8255f0cd3b183d3bbdd3848733b0c81f4ad",
+        "flags": {
+          "encrypted_mail_occurrences": 10,
+          "forks": 1,
+          "requests_with_command_state": 9
+        },
+        "forks": [
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 1,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          }
+        ],
+        "http": {
+          "200": 17
+        },
+        "input": 191608,
+        "missing_usage": 0,
+        "output": 3298,
+        "output_item_types": {
+          "custom_tool_call": 13,
+          "function_call": 2,
+          "message": 4,
+          "reasoning": 8
+        },
+        "output_tools": {
+          "exec": 13,
+          "send_message": 1,
+          "spawn_agent": 1
+        },
+        "request_roles": {
+          "child": 5,
+          "root": 12
+        },
+        "requests": 17,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 56.511,
+        "terminal": {
+          "completed": 17
+        },
+        "threads": 2
+      },
+      "kv-store-grpc": {
+        "after_root_s": 0.0,
+        "agent_time_s": 57.029,
+        "anomalies": {},
+        "cached": 121737,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "901a4dd5c3078d5155043875a0d07f3583f462c73f919b52855c025e680b1edd",
+        "command_events": {
+          "none": 1,
+          "running": 1
+        },
+        "exception": null,
+        "first_body_sha256": "4b7ee321dc71026d6e74bb158cd6d35d28ff0fac82f91d13a8893c787036148d",
+        "flags": {
+          "encrypted_mail_occurrences": 8,
+          "forks": 1,
+          "requests_with_command_state": 7
+        },
+        "forks": [
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 1,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          }
+        ],
+        "http": {
+          "200": 12
+        },
+        "input": 128263,
+        "missing_usage": 0,
+        "output": 2100,
+        "output_item_types": {
+          "custom_tool_call": 8,
+          "function_call": 2,
+          "message": 4,
+          "reasoning": 5
+        },
+        "output_tools": {
+          "exec": 8,
+          "send_message": 1,
+          "spawn_agent": 1
+        },
+        "request_roles": {
+          "child": 2,
+          "root": 10
+        },
+        "requests": 12,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 54.472,
+        "terminal": {
+          "completed": 12
+        },
+        "threads": 2
+      },
+      "large-scale-text-editing": {
+        "after_root_s": 0.0,
+        "agent_time_s": 132.831,
+        "anomalies": {},
+        "cached": 441734,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "e2851ab29f9dc799ae4ba2ad8f7495ccd1625476a3954dde8cec09771e41208a",
+        "command_events": {
+          "exited": 1,
+          "none": 6,
+          "running": 6
+        },
+        "exception": null,
+        "first_body_sha256": "7a8374c7adb86a14ecbf7305ff046ac6bbc48753bfdf6f540b77ee26f6d29e80",
+        "flags": {
+          "encrypted_mail_occurrences": 37,
+          "forks": 1,
+          "requests_with_command_state": 24
+        },
+        "forks": [
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 1,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          }
+        ],
+        "http": {
+          "200": 31
+        },
+        "input": 458535,
+        "missing_usage": 0,
+        "output": 7134,
+        "output_item_types": {
+          "custom_tool_call": 25,
+          "function_call": 4,
+          "message": 5,
+          "reasoning": 24
+        },
+        "output_tools": {
+          "exec": 25,
+          "send_message": 3,
+          "spawn_agent": 1
+        },
+        "request_roles": {
+          "child": 13,
+          "root": 18
+        },
+        "requests": 31,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 129.943,
+        "terminal": {
+          "completed": 31
+        },
+        "threads": 2
+      },
+      "mteb-leaderboard": {
+        "after_root_s": 45.757,
+        "agent_time_s": 175.144,
+        "anomalies": {},
+        "cached": 1890627,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "f4c2fa1f189121ba4a0f654a270b92bfa2dad319c3315d89184f71c5c346a497",
+        "command_events": {
+          "exited": 9,
+          "none": 8,
+          "running": 17
+        },
+        "exception": null,
+        "first_body_sha256": "82079cd655a1413ed251a143aaa1968c98d8b74cde24f70a5eec74705327e454",
+        "flags": {
+          "encrypted_mail_occurrences": 79,
+          "err:unknown": 2,
+          "forks": 2,
+          "requests_with_command_state": 67
+        },
+        "forks": [
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 0,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          },
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 1,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          }
+        ],
+        "http": {
+          "200": 84
+        },
+        "input": 1986255,
+        "missing_usage": 2,
+        "output": 11434,
+        "output_item_types": {
+          "custom_tool_call": 72,
+          "function_call": 7,
+          "message": 5,
+          "reasoning": 25
+        },
+        "output_tools": {
+          "exec": 72,
+          "send_message": 5,
+          "spawn_agent": 2
+        },
+        "request_roles": {
+          "child": 62,
+          "root": 22
+        },
+        "requests": 84,
+        "response_failures": [
+          {
+            "continued": true,
+            "reason": "ws_unavailable",
+            "seq": 12
+          },
+          {
+            "continued": true,
+            "reason": "ws_unavailable",
+            "seq": 67
+          }
+        ],
+        "reward": 1.0,
+        "root_elapsed_s": 126.734,
+        "terminal": {
+          "completed": 82,
+          "failed": 2
+        },
+        "threads": 3
+      },
+      "pypi-server": {
+        "after_root_s": 0.0,
+        "agent_time_s": 63.989,
+        "anomalies": {},
+        "cached": 160017,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "9eb21236249d5b42ee64c7229bb1e5a3b3c0be7ed5ee9801bdd0d16ca575941a",
+        "command_events": {
+          "exited": 1,
+          "none": 3,
+          "running": 3
+        },
+        "exception": null,
+        "first_body_sha256": "93686013281cad259786b40c3db7e3354b7069f876d029cbe40e763fd75319d0",
+        "flags": {
+          "encrypted_mail_occurrences": 4,
+          "forks": 1,
+          "requests_with_command_state": 11
+        },
+        "forks": [
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 1,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          }
+        ],
+        "http": {
+          "200": 15
+        },
+        "input": 169567,
+        "missing_usage": 0,
+        "output": 2636,
+        "output_item_types": {
+          "custom_tool_call": 12,
+          "function_call": 1,
+          "message": 4,
+          "reasoning": 6
+        },
+        "output_tools": {
+          "exec": 12,
+          "spawn_agent": 1
+        },
+        "request_roles": {
+          "child": 4,
+          "root": 11
+        },
+        "requests": 15,
+        "response_failures": [],
+        "reward": 0.0,
+        "root_elapsed_s": 61.343,
+        "terminal": {
+          "completed": 15
+        },
+        "threads": 2
+      },
+      "pytorch-model-cli": {
+        "after_root_s": 0.0,
+        "agent_time_s": 295.351,
+        "anomalies": {},
+        "cached": 833625,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "e8438573f503c2d98ad71905862638bfa485470010d15d5b092821e0096b9daa",
+        "command_events": {
+          "exited": 2,
+          "none": 4,
+          "running": 7
+        },
+        "exception": null,
+        "first_body_sha256": "62d4565aabc7c80d6eb4e05b3ef4fbbbb15cbc85070f224923b9c2d9608a549d",
+        "flags": {
+          "encrypted_mail_occurrences": 33,
+          "forks": 1,
+          "requests_with_command_state": 31
+        },
+        "forks": [
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 1,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          }
+        ],
+        "http": {
+          "200": 39
+        },
+        "input": 861827,
+        "missing_usage": 0,
+        "output": 9168,
+        "output_item_types": {
+          "custom_tool_call": 35,
+          "function_call": 2,
+          "message": 6,
+          "reasoning": 34
+        },
+        "output_tools": {
+          "exec": 35,
+          "send_message": 1,
+          "spawn_agent": 1
+        },
+        "request_roles": {
+          "child": 4,
+          "root": 35
+        },
+        "requests": 39,
+        "response_failures": [],
+        "reward": 0.0,
+        "root_elapsed_s": 292.796,
+        "terminal": {
+          "completed": 39
+        },
+        "threads": 2
+      },
+      "sqlite-with-gcov": {
+        "after_root_s": 0.0,
+        "agent_time_s": 94.079,
+        "anomalies": {},
+        "cached": 365913,
+        "checks": {
+          "base": true,
+          "initial_context": true,
+          "initial_inference": true,
+          "raw_input": false,
+          "seq": true,
+          "tools": true
+        },
+        "checksum": "243352f9b742b39a4a21fe51a1d88c04cc45ede977e83cc968c9becfaf3f1de2",
+        "command_events": {
+          "none": 4,
+          "running": 4
+        },
+        "exception": null,
+        "first_body_sha256": "15e8712c853555687c2cafb8bb92257e5d08f83cfe84fdfb83c84b850c7765a5",
+        "flags": {
+          "encrypted_mail_occurrences": 16,
+          "forks": 1,
+          "requests_with_command_state": 14
+        },
+        "forks": [
+          {
+            "closed_spawn": true,
+            "encrypted_task": true,
+            "equivalent_parent_prefix": true,
+            "exact_parent_prefix": true,
+            "handoff_developer": true,
+            "matched_parent_call": true,
+            "preserved_prior_tools": 1,
+            "role_update": true,
+            "same_cache_key": true,
+            "tool_retirement": true
+          }
+        ],
+        "http": {
+          "200": 25
+        },
+        "input": 390318,
+        "missing_usage": 0,
+        "output": 3097,
+        "output_item_types": {
+          "custom_tool_call": 21,
+          "function_call": 2,
+          "message": 4,
+          "reasoning": 9
+        },
+        "output_tools": {
+          "exec": 21,
+          "send_message": 1,
+          "spawn_agent": 1
+        },
+        "request_roles": {
+          "child": 7,
+          "root": 18
+        },
+        "requests": 25,
+        "response_failures": [],
+        "reward": 1.0,
+        "root_elapsed_s": 91.573,
+        "terminal": {
+          "completed": 25
+        },
+        "threads": 2
+      }
+    }
+  }
+}

@@ -22,6 +22,9 @@ if (captureDir) {
 }
 
 const seqByTrial = new Map();
+// Cap concurrent upstream inference, including concurrent child agents.
+const maxSockets = Number(process.env.BRIDGE_MAX_SOCKETS ?? 0);
+const agent = maxSockets > 0 ? new http.Agent({ maxSockets, keepAlive: true }) : undefined;
 
 function sanitizeTrialTag(raw) {
   const cleaned = String(raw || 'default').replace(/[^a-zA-Z0-9._-]+/g, '_');
@@ -60,6 +63,7 @@ function createSseTap() {
     response_model: null,
     response_completion_status: null,
     usage: null,
+    outputs: [],
     sse_event_counts: {},
     error: null,
   };
@@ -74,6 +78,10 @@ function createSseTap() {
       const etype = typeof ev?.type === 'string' ? ev.type : 'unknown';
       state.sse_event_counts[etype] = (state.sse_event_counts[etype] || 0) + 1;
 
+      if (etype === 'response.output_item.done' && ev.item) {
+        const { type, name, namespace, call_id, phase, encrypted_function_args } = ev.item;
+        state.outputs.push({ type, name, namespace, call_id, phase, encrypted_function_args });
+      }
       const resp = ev?.response && typeof ev.response === 'object' ? ev.response : null;
       if (resp) {
         if (resp.id && !state.response_id) state.response_id = resp.id;
@@ -217,6 +225,7 @@ const server = http.createServer((req, res) => {
         response_headers: redactHeaders(upstreamHeaders),
         ttft_ms: ttftMs,
         duration_ms: durationMs,
+        outputs: tapState.outputs,
         response_id: tapState.response_id ?? null,
         response_model: tapState.response_model ?? null,
         response_completion_status: tapState.response_completion_status ?? null,
@@ -228,6 +237,7 @@ const server = http.createServer((req, res) => {
 
     const upstreamReq = http.request(
       {
+        agent,
         host: targetHost,
         port: targetPort,
         method: req.method,

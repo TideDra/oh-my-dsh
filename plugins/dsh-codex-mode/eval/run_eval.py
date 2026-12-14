@@ -210,7 +210,7 @@ def build_job_config(
             },
             {
                 "type": "bind",
-                "source": str(PROJECT_ROOT),
+                "source": str(Path(os.environ.get("DSH_EVAL_BUNDLE", PROJECT_ROOT)).resolve()),
                 "target": "/opt/dsh-codex-mode",
                 "read_only": True,
             },
@@ -323,7 +323,7 @@ def main() -> int:
         "--reasoning-effort",
         type=str,
         default="high",
-        help="Reasoning effort (e.g. low, medium, high, xhigh, max, ultra)",
+        help="Reasoning effort (e.g. low, medium, high, xhigh, max, ultra, persistent)",
     )
     parser.add_argument(
         "--tool-mode",
@@ -389,6 +389,7 @@ def main() -> int:
         return 0
 
     bridge_env = os.environ.copy()
+    bridge_env["BRIDGE_MAX_SOCKETS"] = str(args.n_concurrent)
     bridge_env["BRIDGE_LISTEN_HOST"] = bridge_host
     bridge_env["BRIDGE_LISTEN_PORT"] = str(bridge_port)
     bridge_env["BRIDGE_TARGET_HOST"] = os.environ.get("BRIDGE_TARGET_HOST", "127.0.0.1")
