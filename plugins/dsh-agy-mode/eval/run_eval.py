@@ -2,7 +2,7 @@
 """FrontierHarness 30-Task Controlled Benchmark Runner for `dsh-agy-mode`.
 
 Supports three strictly matched evaluation targets under identical conditions (`<= 6` concurrency):
-  - `agy-native`  : Reference official closed-source Google Antigravity CLI (`agy 1.5.9`),
+  - `agy-native`  : Reference official closed-source Google Antigravity CLI (`agy 1.5.30`),
                     routed via `eval/gemini-bridge-proxy.mjs` (`http://host.docker.internal:4142`)
                     to `http://127.0.0.1:4141/v1` (`gemini-4-hydrogen`, `--effort xhigh`)
   - `dsh-creator` : Baseline DeepSeek Harness Creator (`preset-cordis`) mode
@@ -44,7 +44,8 @@ from typing import Any
 
 EVAL_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = EVAL_DIR.parent
-DATASET_PATH = EVAL_DIR / "datasets" / "frontier-harness-eval"
+DATASET_PATH = Path(os.environ.get("FRONTIER_DATASET_PATH", EVAL_DIR / "datasets" / "frontier-harness-eval"))
+BUNDLE = Path(os.environ.get("DSH_EVAL_BUNDLE", PROJECT_ROOT)).resolve()
 SELECTED_TASKS_JSON = EVAL_DIR / "selected-30-tasks.json"
 JOBS_DIR = EVAL_DIR / "results"
 CACHE_HOME = EVAL_DIR / ".cache"
@@ -86,6 +87,7 @@ HOST_CODEX_RG = (
     / ".local/lib/node_modules/@openai/codex/node_modules/"
     "@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/codex-path/rg"
 )
+HOST_CODEX_RG = Path(os.environ.get("EVAL_RG_PATH", HOST_CODEX_RG))
 HOST_NODE_DIR = _resolve_host_node_dir()
 HOST_LIBATOMIC = Path("/lib/x86_64-linux-gnu/libatomic.so.1.2.0")
 HOST_DSH_RUNTIME = _resolve_dsh_runtime()
@@ -98,31 +100,17 @@ def load_selected_tasks() -> list[str]:
 
 
 def ensure_agy_binary() -> Path:
-    """Locate pre-fetched `agy` binary (zero duplicate downloads when `.re-artifacts/agy-cli/agy` exists)."""
-    candidates = [
-        RE_ARTIFACTS_AGY,
-        CACHE_HOME / "bin" / "agy",
-        Path.home() / ".local" / "bin" / "agy",
-    ]
-    for cand in candidates:
-        if cand.exists() and os.access(cand, os.X_OK):
-            return cand
-
-    bin_dir = CACHE_HOME / "bin"
-    bin_dir.mkdir(parents=True, exist_ok=True)
-    print(f"[run_eval] Downloading official agy binary into {bin_dir} ...", flush=True)
-    subprocess.run(
-        [
-            "bash",
-            "-c",
-            f"curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir {bin_dir}",
-        ],
-        check=True,
-    )
-    target = bin_dir / "agy"
-    if not target.exists():
-        raise FileNotFoundError(f"Expected agy binary at {target}")
-    return target
+    """Never substitute an unverified CLI or silently fetch a different release."""
+    candidates = [RE_ARTIFACTS_AGY, CACHE_HOME / "bin" / "agy", Path.home() / ".local/bin/agy"]
+    if os.environ.get("AGY_BIN"):
+        candidates = [Path(os.environ["AGY_BIN"])]
+    for path in candidates:
+        if path.is_file() and os.access(path, os.X_OK):
+            version = subprocess.check_output([path, "--version"], text=True, timeout=10).strip()
+            if version != "1.5.30":
+                raise ValueError(f"Expected agy 1.5.30, found {version}")
+            return path.resolve()
+    raise FileNotFoundError("Set AGY_BIN to the verified agy 1.5.30 binary")
 
 
 def build_job_config(
@@ -178,7 +166,7 @@ def build_job_config(
             },
         }
     elif target in ("dsh-creator", "dsh-agy"):
-        if target == "dsh-agy" and not (PROJECT_ROOT / "headless.patch.yml").exists():
+        if target == "dsh-agy" and not (BUNDLE / "headless.patch.yml").exists():
             print(
                 "[run_eval] Note: headless.patch.yml is not yet created (pending Task t3 @local/dsh-agy-mode).",
                 file=sys.stderr,
@@ -210,7 +198,7 @@ def build_job_config(
                 },
                 {
                     "type": "bind",
-                    "source": str(PROJECT_ROOT),
+                    "source": str(BUNDLE),
                     "target": "/opt/dsh-agy-mode",
                     "read_only": True,
                 },
@@ -218,7 +206,7 @@ def build_job_config(
         )
         dsh_env = {
             "OPENAI_API_KEY": "sk-1234",
-            "OPENAI_BASE_URL": "http://host.docker.internal:4141/v1",
+            "OPENAI_BASE_URL": f"http://host.docker.internal:{bridge_port}/v1",
         }
         agent_cfg = {
             "import_path": import_cls,
@@ -330,8 +318,8 @@ def main() -> int:
     parser.add_argument(
         "--bridge-port",
         type=int,
-        default=GEMINI_BRIDGE_PORT,
-        help="Host port for eval/gemini-bridge-proxy.mjs when target=agy-native (default: 4142)",
+        default=0,
+        help="Per-job Docker gateway port (default: automatic)",
     )
     parser.add_argument(
         "--capture-wire",
@@ -362,6 +350,15 @@ def main() -> int:
         )
 
     tasks = args.tasks if args.tasks else load_selected_tasks()
+    host = os.environ.get("BRIDGE_LISTEN_HOST", "172.17.0.1")
+    if args.bridge_port == 0:
+        with socket.socket() as listener:
+            listener.bind((host, 0))
+            args.bridge_port = listener.getsockname()[1]
+    if not DATASET_PATH.is_dir():
+        raise FileNotFoundError(f"Set FRONTIER_DATASET_PATH to the dataset, got {DATASET_PATH}")
+    if args.target == "dsh-agy" and not (BUNDLE / "src" / "index.js").exists():
+        raise FileNotFoundError(f"Invalid DSH_EVAL_BUNDLE {BUNDLE}")
     args.jobs_dir.mkdir(parents=True, exist_ok=True)
     CACHE_HOME.mkdir(parents=True, exist_ok=True)
     configs_dir = CACHE_HOME / "job-configs"
@@ -387,60 +384,39 @@ def main() -> int:
     if args.print_only:
         return 0
 
-    if args.target == "dsh-agy" and not (PROJECT_ROOT / "headless.patch.yml").exists():
+    if args.target == "dsh-agy" and not (BUNDLE / "headless.patch.yml").exists():
         raise FileNotFoundError(
             f"Cannot execute --target dsh-agy before {PROJECT_ROOT / 'headless.patch.yml'} is implemented in Task t3."
         )
 
-    tcp_bridge_proc: subprocess.Popen[bytes] | None = None
-    gemini_bridge_proc: subprocess.Popen[bytes] | None = None
-
+    bridge_env = {
+        **os.environ,
+        "BRIDGE_MAX_SOCKETS": str(args.n_concurrent),
+        "BRIDGE_LISTEN_HOST": host,
+        "BRIDGE_LISTEN_PORT": str(args.bridge_port),
+    }
+    capture_dir = args.jobs_dir.resolve() / args.job_name / "_wire_captures"
+    if args.target == "agy-native":
+        bridge_cmd = ["node", str(EVAL_DIR / "gemini-bridge-proxy.mjs"), "--host", host,
+                      "--port", str(args.bridge_port), "--upstream", "http://127.0.0.1:4141/v1"]
+        if args.capture_wire:
+            bridge_cmd.extend(["--capture-dir", str(capture_dir)])
+    else:
+        bridge_cmd = ["node", str(EVAL_DIR / "docker-proxy-bridge.mjs")]
+        if args.capture_wire:
+            bridge_env["BRIDGE_CAPTURE_DIR"] = str(capture_dir)
+    if _tcp_listening(host, args.bridge_port):
+        raise RuntimeError(f"Refusing to reuse an existing bridge on {host}:{args.bridge_port}")
+    bridge = subprocess.Popen(bridge_cmd, env=bridge_env)
     try:
-        if args.target in ("dsh-creator", "dsh-agy"):
-            if not _tcp_listening("172.17.0.1", 4141):
-                print(
-                    "[run_eval] 172.17.0.1:4141 not listening; starting docker-proxy-bridge.mjs -> 127.0.0.1:4141",
-                    flush=True,
-                )
-                tcp_bridge_proc = subprocess.Popen(
-                    ["node", str(EVAL_DIR / "docker-proxy-bridge.mjs")],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                )
-                time.sleep(0.4)
-
-        if args.target == "agy-native":
-            if not _tcp_listening("127.0.0.1", args.bridge_port):
-                cmd_bridge = [
-                    "node",
-                    str(EVAL_DIR / "gemini-bridge-proxy.mjs"),
-                    "--host",
-                    "0.0.0.0",
-                    "--port",
-                    str(args.bridge_port),
-                    "--upstream",
-                    "http://127.0.0.1:4141/v1",
-                ]
-                if args.capture_wire:
-                    cap_dir = args.jobs_dir / args.job_name / "_wire_captures"
-                    cmd_bridge.extend(["--capture-dir", str(cap_dir)])
-                print(
-                    f"[run_eval] Starting gemini-bridge-proxy.mjs on 0.0.0.0:{args.bridge_port} -> http://127.0.0.1:4141/v1",
-                    flush=True,
-                )
-                gemini_bridge_proc = subprocess.Popen(
-                    cmd_bridge,
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                )
-                for _ in range(25):
-                    if _tcp_listening("127.0.0.1", args.bridge_port, timeout=0.2):
-                        break
-                    time.sleep(0.1)
-                else:
-                    raise RuntimeError(
-                        f"gemini-bridge-proxy.mjs failed to start on port {args.bridge_port}"
-                    )
+        for _ in range(50):
+            if bridge.poll() is not None:
+                raise RuntimeError("Bridge exited during startup")
+            if _tcp_listening(host, args.bridge_port, timeout=0.2):
+                break
+            time.sleep(0.1)
+        else:
+            raise RuntimeError("Bridge failed to start")
 
         env = os.environ.copy()
         existing_py = env.get("PYTHONPATH", "")
@@ -450,7 +426,8 @@ def main() -> int:
         docker_cfg_dir.mkdir(parents=True, exist_ok=True)
         env["DOCKER_CONFIG"] = str(docker_cfg_dir)
         env["OPENAI_API_KEY"] = "sk-1234"
-        env["OPENAI_BASE_URL"] = "http://host.docker.internal:4141/v1"
+        env["OPENAI_BASE_URL"] = f"http://host.docker.internal:{args.bridge_port}/v1"
+        env["AGY_BRIDGE_STATS_URL"] = f"http://{host}:{args.bridge_port}/__bridge_stats"
         env["GEMINI_API_KEY"] = "sk-1234"
         env["GOOGLE_GEMINI_BASE_URL"] = f"http://host.docker.internal:{args.bridge_port}"
         env["HARBOR_ALLOW_INSECURE_MODEL_BASE_URL"] = "true"
@@ -482,7 +459,7 @@ def main() -> int:
         if args.target == "agy-native":
             try:
                 with urllib.request.urlopen(
-                    f"http://127.0.0.1:{args.bridge_port}/__bridge_stats", timeout=2.0
+                    env["AGY_BRIDGE_STATS_URL"], timeout=2.0
                 ) as resp:
                     jdir = args.jobs_dir / args.job_name
                     if jdir.exists():
@@ -497,10 +474,12 @@ def main() -> int:
 
         return proc.returncode
     finally:
-        if gemini_bridge_proc is not None:
-            gemini_bridge_proc.terminate()
-        if tcp_bridge_proc is not None:
-            tcp_bridge_proc.terminate()
+        bridge.terminate()
+        try:
+            bridge.wait(5)
+        except subprocess.TimeoutExpired:
+            bridge.kill()
+            bridge.wait()
 
 
 if __name__ == "__main__":

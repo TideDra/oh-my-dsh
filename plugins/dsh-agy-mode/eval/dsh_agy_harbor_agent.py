@@ -1,7 +1,7 @@
 """Harbor 0.22.0 controlled evaluation adapters for the `dsh-agy-mode` benchmark suite:
 
 1. `AgyNativeAgent` (`agy-native`):
-   - Reference official closed-source Google Antigravity CLI (`agy 1.5.9`), mounted read-only
+   - Reference official closed-source Google Antigravity CLI (`agy 1.5.30`), mounted read-only
      into `/opt/agy/agy` (zero per-trial external downloads).
    - Connects via `GOOGLE_GEMINI_BASE_URL` to `eval/gemini-bridge-proxy.mjs`
      (`http://host.docker.internal:4142/trial/<trial_id>`) -> `http://127.0.0.1:4141/v1` (`gemini-4-hydrogen`).
@@ -23,6 +23,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import json
 import shlex
 import urllib.request
@@ -160,7 +161,7 @@ def _iso_from_ms(ts: Any) -> str | None:
 
 
 class AgyNativeAgent(_HarborAntigravityCli):
-    """Reference: Official closed-source Google Antigravity CLI (`agy 1.5.9`).
+    """Reference: Official closed-source Google Antigravity CLI (`agy 1.5.30`).
 
     Enhancements over stock Harbor `AntigravityCli` (which targeted `agy 1.1.14`):
     1. Uses pre-fetched host binary bind-mounted at `/opt/agy/agy` (or `/opt/agy/agy-musl` fallback
@@ -170,12 +171,12 @@ class AgyNativeAgent(_HarborAntigravityCli):
        `gemini-bridge-proxy.mjs` records exact per-trial request/token telemetry.
     4. Wraps post-run artifact collection in `asyncio.shield(...)` so Harbor timeouts preserve
        `transcript_full.jsonl` and `antigravity-conversation.db`.
-    5. Parses `input_tokens`, `cache_read_tokens`, and `output_tokens` directly from `agy 1.5.9`
+    5. Parses `input_tokens`, `cache_read_tokens`, and `output_tokens` directly from `agy 1.5.30`
        `PLANNER_RESPONSE` step records (and falls back to `/__bridge_stats?trial=<id>` if `agy` was
        killed mid-turn before writing step records).
     """
 
-    _HOST_BRIDGE_STATS_URL: str = "http://127.0.0.1:4142/__bridge_stats"
+    _HOST_BRIDGE_STATS_URL = os.environ.get("AGY_BRIDGE_STATS_URL", "http://127.0.0.1:4142/__bridge_stats")
 
     @staticmethod
     @override
@@ -219,10 +220,7 @@ class AgyNativeAgent(_HarborAntigravityCli):
                 "mkdir -p \"$HOME/.local/bin\"; "
                 "if [ -x /opt/agy/agy ] && /opt/agy/agy --version >/dev/null 2>&1; then "
                 "  ln -sf /opt/agy/agy \"$HOME/.local/bin/agy\"; "
-                "elif [ -x /opt/agy/agy-musl ] && /opt/agy/agy-musl --version >/dev/null 2>&1; then "
-                "  ln -sf /opt/agy/agy-musl \"$HOME/.local/bin/agy\"; "
-                "else "
-                "  curl -fsSL https://antigravity.google/cli/install.sh | bash; "
+                "else echo 'Missing pinned Antigravity CLI' >&2; exit 1; "
                 "fi; "
                 "\"$HOME/.local/bin/agy\" --version"
             ),
@@ -272,7 +270,7 @@ class AgyNativeAgent(_HarborAntigravityCli):
             await self.exec_as_agent(environment, command=skills_command)
 
         # Write initial settings.json without customModels registration:
-        # `gemini-4-hydrogen` is built into `agy 1.5.9`'s catalog (`gemini-4-hydrogen-xhigh`, etc.)
+        # `gemini-4-hydrogen` is built into `agy 1.5.30`'s catalog (`gemini-4-hydrogen-xhigh`, etc.)
         # and MUST use its native request path rather than customModels!
         await self.exec_as_agent(
             environment,
@@ -407,7 +405,7 @@ class AgyNativeAgent(_HarborAntigravityCli):
                         )
                     )
 
-                # In `agy 1.5.9`:
+                # In `agy 1.5.30`:
                 # - `input_tokens` is uncached fresh prompt tokens (`promptTokenCount - cachedContentTokenCount`)
                 # - `cache_read_tokens` is `cachedContentTokenCount`
                 # - `output_tokens` is `candidatesTokenCount + thoughtsTokenCount`
@@ -487,7 +485,7 @@ class AgyNativeAgent(_HarborAntigravityCli):
             session_id=self.session_id,
             agent=Agent(
                 name=self.name(),
-                version=self.version() or "1.5.9",
+                version=self.version() or "1.5.30",
                 model_name=(self.model_name or "gemini-4-hydrogen").split("/")[-1],
             ),
             steps=steps,
@@ -563,7 +561,7 @@ class _BaseDshHarborAgent(BaseInstalledAgent):
     _PATCH_PATH: str = "/opt/dsh-agy-mode/headless.patch.yml"
     _PROXY_PATCH_PATH: str = "/opt/dsh-agy-mode/eval/local-proxy.patch.yml"
     _AGENT_NAME: str = "dsh"
-    _DEFAULT_VERSION: str = "0.2.2-rc.1"
+    _DEFAULT_VERSION: str = "0.2.3-alpha.4"
 
     def __init__(
         self,
@@ -581,7 +579,7 @@ class _BaseDshHarborAgent(BaseInstalledAgent):
         return (
             "LD_LIBRARY_PATH=/opt/host-libs:${LD_LIBRARY_PATH:-} "
             "PATH=/opt/node/bin:$PATH "
-            "node /opt/dsh-runtime/node_modules/.bin/dsh --version"
+            "node /opt/dsh-runtime/lib/bin.js --version"
         )
 
     @override
@@ -643,6 +641,11 @@ class _BaseDshHarborAgent(BaseInstalledAgent):
             ),
         }
 
+        trial = self.logs_dir.parent.name
+        # Harbor owns OPENAI_BASE_URL. Keep the per-trial prefix on an
+        # independent variable to survive model-connection overlays.
+        base = env["OPENAI_BASE_URL"].rstrip("/").removesuffix("/v1")
+        env["DSH_TRIAL_BASE_URL"] = f"{base}/trial/{trial}/v1"
         export_script_quoted = shlex.quote(_DECOMPRESS_JS)
 
         try:
@@ -653,7 +656,7 @@ class _BaseDshHarborAgent(BaseInstalledAgent):
                     "export PATH=/opt/node/bin:$PATH; "
                     f"mkdir -p {shlex.quote(agent_dir)} {shlex.quote(remote_dsh_home)}; "
                     f"printf %s {escaped_instruction} > /tmp/dsh-instruction.txt; "
-                    "node /opt/dsh-runtime/node_modules/.bin/dsh "
+                    "node /opt/dsh-runtime/lib/bin.js "
                     "--profile headless "
                     f"--patch {shlex.quote(self._patch_path)} "
                     f"--patch {shlex.quote(self._PROXY_PATCH_PATH)} "

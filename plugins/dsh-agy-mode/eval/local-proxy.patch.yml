@@ -11,7 +11,7 @@
         apiKeyEnv: OPENAI_API_KEY
         api: !!js "(process.env.DSH_EVAL_MODEL ?? 'gemini-4-hydrogen').startsWith('gpt-') ? 'openai-responses' : 'openai-completions'"
         transport: sse
-        baseURL: !!js process.env.OPENAI_BASE_URL ?? 'http://localhost:4141/v1'
+        baseURL: !!js process.env.DSH_TRIAL_BASE_URL ?? process.env.OPENAI_BASE_URL ?? 'http://localhost:4141/v1'
         maxRequestImages: 10
         models:
           - id: !!js process.env.DSH_EVAL_MODEL ?? 'gemini-4-hydrogen'

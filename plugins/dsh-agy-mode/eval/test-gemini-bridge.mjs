@@ -6,7 +6,7 @@
  *      `role: "model"` functionResponse, thought + thoughtSignature, inlineData image & PDF fallback,
  *      10-image cap), and `convertOpenAIUsageToGemini` (no thought double-counting).
  *   2. Live SSE & Non-Streaming round-trip tests against `http://localhost:4141/v1` (`gemini-4-hydrogen`).
- *   3. Real closed-source `agy 1.5.9` binary end-to-end multi-step agent test (parallel file read,
+ *   3. Real closed-source `agy 1.5.30` binary end-to-end multi-step agent test (parallel file read,
  *      PNG multimodal read, file edit/write, shell command execution, thoughtSignature preservation,
  *      and `transcript_full.jsonl` + `/__bridge_stats` token reconciliation) against `localhost:4141`!
  */
@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import {
   normalizeModelAndEffort,
   convertGeminiSchemaToJsonSchema,
@@ -327,11 +327,12 @@ async function runLiveBridgeAndRealAgyTests() {
     assert.ok(syncJson.usageMetadata.promptTokenCount > 0);
     console.log('✓ Live :generateContent passed:', syncText.trim(), syncJson.usageMetadata);
 
-    // 2b. Real closed-source `agy 1.5.9` multi-step execution against `gemini-4-hydrogen` (xhigh)!
+    // 2b. Real closed-source `agy 1.5.30` multi-step execution against `gemini-4-hydrogen` (xhigh)!
     console.log(
-      '=== [3/3] Running Real Closed-Source `agy 1.5.9` Multi-Step Probe via Bridge -> localhost:4141 (gemini-4-hydrogen xhigh) ==='
+      '=== [3/3] Running Real Closed-Source `agy 1.5.30` Multi-Step Probe via Bridge -> localhost:4141 (gemini-4-hydrogen xhigh) ==='
     );
     const agyBin = process.env.AGY_BIN || path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '.re-artifacts', 'agy-cli', 'agy');
+    assert.equal(execFileSync(agyBin, ['--version'], { encoding: 'utf8' }).trim(), '1.5.30');
     const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-live-home-'));
     const tmpWs = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-live-ws-'));
 
@@ -384,6 +385,7 @@ async function runLiveBridgeAndRealAgyTests() {
             ],
             {
               cwd: tmpWs,
+              detached: process.platform !== 'win32',
               env: {
                 ...process.env,
                 HOME: tmpHome,
@@ -397,7 +399,7 @@ async function runLiveBridgeAndRealAgyTests() {
           let out = '';
           let err = '';
           const timer = setTimeout(() => {
-            child.kill('SIGKILL');
+            try { process.kill(-child.pid, 'SIGKILL'); } catch { child.kill('SIGKILL'); }
             reject(new Error(`agy timed out. stdout=${out} stderr=${err}`));
           }, 180_000);
           child.stdout.on('data', (d) => (out += d.toString('utf8')));
@@ -440,7 +442,7 @@ async function runLiveBridgeAndRealAgyTests() {
       assert.ok(trialStats.prompt_tokens > 0);
       assert.ok(trialStats.output_tokens > 0);
 
-      // Verify `transcript_full.jsonl` written by `agy 1.5.9` matches bridge token counts
+      // Verify `transcript_full.jsonl` written by `agy 1.5.30` matches bridge token counts
       const brainDir = path.join(agyCfgDir, 'brain');
       const uuids = fs.readdirSync(brainDir);
       assert.ok(uuids.length >= 1);

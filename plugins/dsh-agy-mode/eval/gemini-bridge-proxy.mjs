@@ -653,7 +653,7 @@ export function mapFinishReasonToGemini(reason) {
     case 'content_filter':
       return 'SAFETY';
     default:
-      return 'STOP';
+      return String(reason || 'STOP').toUpperCase();
   }
 }
 
@@ -812,12 +812,13 @@ function parseGeminiActionPath(pathname) {
   return { trialIdFromPath, kind: 'other', rest };
 }
 
-function requestUpstream(targetUrl, method, headers, bodyStr) {
+function requestUpstream(targetUrl, method, headers, bodyStr, agent) {
   return new Promise((resolve, reject) => {
     const u = new URL(targetUrl);
     const lib = u.protocol === 'https:' ? https : http;
     const req = lib.request(
       {
+        agent,
         protocol: u.protocol,
         hostname: u.hostname,
         port: u.port || (u.protocol === 'https:' ? 443 : 80),
@@ -894,6 +895,9 @@ export function createGeminiBridgeServer(config = {}) {
     fs.mkdirSync(captureDir, { recursive: true });
   }
 
+  const maxSockets = Number(process.env.BRIDGE_MAX_SOCKETS || 0);
+  const Agent = upstreamBaseUrl.startsWith('https:') ? https.Agent : http.Agent;
+  const agent = maxSockets > 0 ? new Agent({keepAlive: true, maxSockets}) : undefined;
   let reqSeq = 0;
   const stats = {
     started_at: new Date().toISOString(),
@@ -1121,7 +1125,7 @@ export function createGeminiBridgeServer(config = {}) {
           Authorization: `Bearer ${incomingKey}`,
           Accept: isStreamAction ? 'text/event-stream' : 'application/json',
         },
-        upstreamPayloadStr
+        upstreamPayloadStr, agent
       );
     } catch (err) {
       stats.total_errors += 1;
@@ -1148,7 +1152,7 @@ export function createGeminiBridgeServer(config = {}) {
             reqId,
             ts: new Date().toISOString(),
             trialId: effectiveTrialId,
-            path: req.url,
+            path: reqUrl.pathname,
             geminiRequest: geminiBody,
             openAIRequest: openAIBody,
             errorStatus: code,
@@ -1187,8 +1191,8 @@ export function createGeminiBridgeServer(config = {}) {
             reqId,
             ts: new Date().toISOString(),
             trialId: effectiveTrialId,
-            path: req.url,
-            headers: req.headers,
+            path: reqUrl.pathname,
+            headers: { "content-type": req.headers["content-type"] },
             geminiRequest: geminiBody,
             openAIRequest: openAIBody,
             geminiResponse: geminiResp,
@@ -1212,6 +1216,7 @@ export function createGeminiBridgeServer(config = {}) {
     });
 
     const emittedGeminiChunks = [];
+    let streamError = false;
     const writeGeminiChunk = (chunkObj) => {
       emittedGeminiChunks.push(chunkObj);
       res.write(`data: ${JSON.stringify(chunkObj)}\r\n\r\n`);
@@ -1291,7 +1296,7 @@ export function createGeminiBridgeServer(config = {}) {
       const dataStr = trimmed.slice(5).trim();
       if (!dataStr) return;
       if (dataStr === '[DONE]') {
-        flushPendingAndFinish(finishReason || 'stop');
+        flushPendingAndFinish(finishReason || (emittedAnyPart || toolCallsAcc.size ? 'MALFORMED_RESPONSE' : 'stop'));
         return;
       }
 
@@ -1306,6 +1311,7 @@ export function createGeminiBridgeServer(config = {}) {
       if (evt.model) modelVersion = evt.model;
 
       if (evt.error) {
+        streamError = true;
         const errMsg = evt.error.message || JSON.stringify(evt.error);
         writeGeminiChunk({
           error: {
@@ -1421,8 +1427,9 @@ export function createGeminiBridgeServer(config = {}) {
       if (!upstreamRes.destroyed) upstreamRes.destroy();
     });
 
+    upstreamRes.setEncoding('utf8');
     upstreamRes.on('data', (buf) => {
-      sseBuffer += buf.toString('utf8');
+      sseBuffer += buf;
       let nlIdx;
       while ((nlIdx = sseBuffer.indexOf('\n')) !== -1) {
         const line = sseBuffer.slice(0, nlIdx);
@@ -1437,7 +1444,7 @@ export function createGeminiBridgeServer(config = {}) {
         sseBuffer = '';
       }
       if (!flushedFinal) {
-        flushPendingAndFinish(finishReason || 'stop');
+        flushPendingAndFinish(finishReason || (emittedAnyPart || toolCallsAcc.size ? 'MALFORMED_RESPONSE' : 'stop'));
       }
       recordUsage(effectiveTrialId, openAIBody.model, latestUsage);
 
@@ -1449,11 +1456,13 @@ export function createGeminiBridgeServer(config = {}) {
               reqId,
               ts: new Date().toISOString(),
               trialId: effectiveTrialId,
-              path: req.url,
-              headers: req.headers,
+              path: reqUrl.pathname,
+              headers: { "content-type": req.headers["content-type"] },
               geminiRequest: geminiBody,
               openAIRequest: openAIBody,
               geminiStreamChunksCount: emittedGeminiChunks.length,
+              finishReason, streamError,
+              toolCalls: [...toolCallsAcc.values()].map(t => ({id: t.id, name: t.name})),
               finalUsageMetadata: latestUsage,
             }) + '\n'
           );
