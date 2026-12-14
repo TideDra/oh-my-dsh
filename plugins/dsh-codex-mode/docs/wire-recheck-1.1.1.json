@@ -1,0 +1,1032 @@
+{
+  "gpt-6.3-astra-tools": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "05aa275158990c1ed03265b29bd3c65eb6c42ee332bbfc99ed5e30aa18db57e2",
+        "82d533c745d888e4aeadc1e58462e25b55d2c08797ecc1abe0eee00f5bec15c7"
+      ],
+      [
+        "64080835784010a446450ee55a25c984fa4be46d2387657b0316c37f85888152",
+        "59ccf9f8dddb60abc1a1548d57d512837f2122c70f0c3a485c13cbaffb03bf6d"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.3-astra-single": {
+    "requests": 1,
+    "body_hashes": [
+      [
+        "2d6e87d9709481f34191dbb3ab36e91d14f203acd1dd2fc40607c6a5316f2056"
+      ],
+      [
+        "82a9ec27bf653815812b79d997eff30c4e9b40568ec9426c7dc1e2652f2e50de"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.3-astra-exec": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "8809c9c04f756ff3e90380e63916997664aa87139ca7daf57cc4f3a99c3ee0fb",
+        "31ae30a15e4938bd940cd672c47da5df7584d554375c2acebd1e480aac88263e"
+      ],
+      [
+        "cf9357a52c742de90ecea65930f7005fe2b8aa85af9b34760385e3d5f4101ea9",
+        "66b05d91700e6282418854b7e5980de3af6fb9a3e4fdab12bd599c1b448abee3"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.3-astra-nested": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "cedf831b5c6e94f94039c4f4e9b9ebad9599244af4d979b517016a3538b87cc9",
+        "65e29d5eebf01fe230f5c2bc45da252bf58bfc52219c64e924602768c0f4c901"
+      ],
+      [
+        "6651b10d18a193bef57c9870e2829783631fb1883e151c3277e825c44ce6431b",
+        "979079305ab90299a559430c948f2ee5778ec8b876e8f2a7a347dda4085dd6bb"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.3-astra-phase": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "6773d75891d226f6d8ab800c96c91d8680f03ccd3d32cf89f13d86dff6ad539d",
+        "0ea3202680562c1c4abb40e6cc60f6a723a7d361a935a73b325f251120102bc3"
+      ],
+      [
+        "a483896f3570a9c2d1541bea0cc189c1aceaae4c437c0ce24da026be76c48fbd",
+        "7a3d7124bea088b969a01659f5c9dcf61ab7f685d534a26d9c326ef7c38d35e4"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.3-astra-reason": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "82a929fe8acd892dcd0c80ee91aabf89171718b143a3e91d82f558920bfb9896",
+        "fa02dc344f37fa4501addf4f26f8c239cc8a9283b21511435c91ef00ba22beed"
+      ],
+      [
+        "3525d1e987356ef90063384f21d4967e0166f6e426c3c25ecfdfa9f149fcd039",
+        "5998567e1ff5239715005b9ca89cc7b888a17d9e3eed605bda5ba1d4c59e9c83"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.3-astra-trunc": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "5cd45d7bc8b5c2b9a514d99837340d498bb40c4ec312f12e779110b0257a8982",
+        "d101051b0b6944c1065243e8962cca26cc031df60f0c24217c85624e8fbeaec8"
+      ],
+      [
+        "54717964b464609a146d0610c823601588b8adbe84a8180af9609964a9af60d8",
+        "c9a4545b3fc28fe2cf08944127b380db1a297986f0cd62b5d8883bedf5ec6134"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.3-astra-module": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "3e2ba531a749bf90f674fde1508860c34a0400e1123d7ae180fb78e676de8282",
+        "6a13963ee959026c07379528036a4d4837ddafc6fb6025867ca36b3e964b967a"
+      ],
+      [
+        "64e5b4d51fcea6add758565373a54c537429b796d995f40bdef5945c46aa89df",
+        "8be7279818de9fb76091bc909e226cf01a640aa4ead06dcabe4ead5c49c9003c"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.3-astra-error": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "251d6a8d77890ed06d15e8145b0d38cc60564e26a7e67e0e943d732554a6e7d3",
+        "12c5e8d6711c7d6790df0f6a667620dffbba09b12fbf98d34b1466adb8f1f8be"
+      ],
+      [
+        "d213da177a8d0874bc17379f033a633cb4bab109964a6cd301a8773e302cb466",
+        "866183cecb78e7597cf013623f765703327cb770842e22ce56c465258e1d965c"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.3-astra-list": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "96e067ef9939ae45657f7fd977c069e7b230a20074da05046046b081b3947490",
+        "0c09b15367d1f5a006b830e1bc64832209646ef451a59abeec80fcaf216d06a7"
+      ],
+      [
+        "852b66b5bb8400d2bb699f424e0360a05df40c4d8e6758396d562067b69ae5d9",
+        "e2a660e813c245c0b3f173ba5b363ea9782ec6a58584817fa6b76790705671a5"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.3-astra-clock": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "4d5514a0ac7916ece5dca98a7a57768382d7f68aad687c6a07507e39ad2312ff",
+        "8cfaede8c0b09ae984d63ebd960dacf8d4a86ee990761068ce425a42a1cc66ce"
+      ],
+      [
+        "3f11ac77f4e1707a8d29160d291c51ef32d82fe36af96686a46409aae0da6b92",
+        "3018ed6b4ada4fdc97f41034783abeb243c6d813f304d2e87ae2a7bed4775a54"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.3-astra-image": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "b7a564f57e0e9f811e10e4a882a7d853d09bf73ff7171065c2a5c8d48fce5330",
+        "2319f612163f485019a54f1e211608dd557230940cd394fe434df67c6a7ae51e"
+      ],
+      [
+        "3e7849194633a7f40218ad735dfaccc304ff1b8648609b3e3892907dd2363efe",
+        "1f5f45cda882b88fd3336a581076947b91417e63a78dd869d2aa52279aabb9de"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.3-astra-patch": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "5ece4600fb7815666315c578c8581618f0f068cdf12ce22dcc0c06d41d3242a5",
+        "8d5436e86f37037848caf1f84e2ef4594c3e778afb66eb84e95d0b9f168cf47c"
+      ],
+      [
+        "01abd1002bfbcaa6b27dac90cb1a7e8a26b8c5ac438990be393aa64cdc2cbab7",
+        "f2648beb5701f550249cc64781b07b7b6c2b000aeb55533ec6e18f7e85f9488d"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.3-astra-settle": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "f2179aa8622a4fda524b3103e872a49e3234b3db39ab6e8eda089b20b94a8a76",
+        "b36b0d7233a0c42239adf456a25a98f2957a0308daf5efb5aabd472aaa41a3bf"
+      ],
+      [
+        "156d92ed88c489bf54f1ee199e28bf5d3b002e4f6d26098af278ed4d0e6eb457",
+        "a95bd104790e71d425a71b7b4a15e6fc8ab0311c4b09ac2c0561ac7b997fa9c5"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.3-astra-workspace": {
+    "requests": 1,
+    "body_hashes": [
+      [
+        "468a2e2e66e72b044b7b1ed7cfa6eaeb374a763936213a01942266ac69589426"
+      ],
+      [
+        "32e80ccca71792c48993f11327b381d0c4ac636129fdb8e5ee03c44c91e274c6"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.3-astra-ultra": {
+    "requests": 1,
+    "body_hashes": [
+      [
+        "36349bc57b3649863b21d21b80a03004b1d8e1d5287a1d8126cf3dfca49d8619"
+      ],
+      [
+        "fa056ba95c7d3dce0e18f491d3a04b0218cd1fe67ee827196285cb6c00e609f2"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.3-astra-persistent": {
+    "requests": 1,
+    "body_hashes": [
+      [
+        "dfc97f02bfc43f6f09934a392e193dd601107f6d014d2a4f04640f8e43087806"
+      ],
+      [
+        "048659566b49a9653dcb5ad9c775b85bbbb4d9b34e964e8696a617158d7638cb"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.3-astra-encrypted": {
+    "requests": 3,
+    "body_hashes": [
+      [
+        "f3c8c6f566de32fadab96b8b7c362f9aeae86327374aa7bb1f3097d2544a4885",
+        "0d90af4469f88b0eee64e4ac361f460f3f9a50db19af3948eac759a124298948",
+        "91cdf838527e568586b5d5f4498b32f6b3215d2482f06add8b16f823f9d717fb"
+      ],
+      [
+        "1f3d3912aa454d287c17a6240558cfab5ac96692a18e2e3515ffdca574a005f2",
+        "e01a5eb166b06a6dac1c0082a931a199bc683ff245681940dcf8ba450d4b211d",
+        "27a4feb5353cfd282aed459800bdf7f173a75f2ebe4ff0030738b05344ac8ace"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.3-astra-question": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "610218d258286a31b17776b271afad5e716d09f0c71f7c02e9e8e6d775a3c155",
+        "6daffc176d585f7a9ceffb10bbbc19fc503906445b69b7d66093314abe026dcb"
+      ],
+      [
+        "9ebf61f68591328e834bedf0d703ef81a7d2cc81dbdf2cc4d8eeac255fb685bf",
+        "41e658fb9c788a6f3577ece2c3442a767e6cb7e3614aede6132c90b10378e936"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.3-astra-notify": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "24d16c17fc7c2e6369477fe52de028862a153b64739129157cc17f3a196be50f",
+        "516b52175ee07b1dbb82a1a45a40381f0e17834958f8b6c88c99e50838b49c21"
+      ],
+      [
+        "d2e21d8c1fc52ac0f39b59209288b0c7930c776d2562d3cbf588f6bc8fb38ec0",
+        "f1641c95cf2d0176973d445eb80c34d526ab48802ace9762110d3e0c477d370d"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-sol-tools": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "00b26e1ca44aeae5bb93f350b969a442e85d118563b407b64b778acdee623513",
+        "436c75d372c1be323736741f91b8f2ac84f9c4ae54cb189e3e25e2c18d39bb50"
+      ],
+      [
+        "ae6bb0e1593a29268852fbbcee51f41f26f43afd3d6226ba1cc60420297cb358",
+        "d301ed8dab6233f1637721973bbb52bc450c16cf9020a3bb5cbb67e1ef260aa3"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-sol-single": {
+    "requests": 1,
+    "body_hashes": [
+      [
+        "1c1743b8fa3fad83098f7bff4c913bb9bed417fee2bb488d694d367a42f40d5d"
+      ],
+      [
+        "88fd461e3eb15f408087004598aef648534d36d318a0d344e956f3b6fba9d0e6"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-sol-exec": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "eead626a1deb2fefcaae67a44a6d68e6ebc7e153b52da9096b556ed0259dc2a5",
+        "a17cc60b6672f217d704b00387fcdc46c95818e7f2a784fca530f385e8c61fd5"
+      ],
+      [
+        "d4ffaca24269237f180170cd834bd44a4831574d26cb846b947567d4663c982d",
+        "aecf1d445930dc8229324e224fb7d8071cf3bc944b6ef38f74be27c4c4dfc7e0"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-sol-nested": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "02d2c4f780e89a7c5952992a6bd6d3b0226d36386238874cb8bf4759fde76acd",
+        "a6a35cec8ec2210d85c480dbc93f4a6d3560511105096402abfdba58165ec491"
+      ],
+      [
+        "c270e1044e1d65568518a1b538e567063e9ba46c62369cc1e1968d9cedbbce69",
+        "4b9edb42eb1698094a7a2927630adf235641d53188fb30b835d2211e9ce54e24"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-sol-phase": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "dede832d2fc60557679f89a53a921d3f5b803c6388e45cd590b8cc7cd9027ac8",
+        "ac11cb9911016bcbc259656b89357eeb17e68d1bf18498de6e9cc156e3208954"
+      ],
+      [
+        "9e6ed3f01b0fe91f3b8ae6b4ffe496df2cb0820cae2c9920a12bb32957b90678",
+        "f8d3e035bcac7002fe7e8d6dcef75094aed2c25732e5a476cce5db2f4b400afb"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-sol-reason": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "56fddc28ca12da683419fe77c0fc1b7dbe59d2351dc16d8e32e01eee94c49eac",
+        "01427ba12cb5e97ae14f10e2de5d6b3b2f32dd2449e1cbfa96bcad1bc37fa09d"
+      ],
+      [
+        "0a17d2c4f1f1872151f9337cc579bb70e9772dda969c0837fdd2d5c7b8ea7b61",
+        "4569f43300bce801c523d2c481cdefb0ebfe50c43b600236c96cc0c5166eef3e"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-sol-trunc": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "c1e07bc44e49743ecd2fd08f88173a874dcbe38ee60b6e65eb65b85ac22ca4f2",
+        "5ad821bcf14f1f088c39835f13f9b0c2a3662370b7a4be3ab5ba4986d0d12d32"
+      ],
+      [
+        "2f1833fc33e34d6f5e2f5ff7eab908546d69ce6da67b2e41314a5cc6035445ed",
+        "0e42b07f21aa787bb801f3185505884c05703fc95d8b51717a105f2879612f48"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-sol-module": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "a1e4eeec399a6c5931082106f6b269e5d1e31dcb460a44ecafc740ef7e13ed45",
+        "e2edbff96bd59f6a89a1f0bddf20b7cde86630621ca429a26bee5a659514f139"
+      ],
+      [
+        "8d55cd6f56fa6f1d5e7a0e38eab09083a2e27592a7a937f957e897272f345623",
+        "779a2e5cb8a7e1b564954ccdebaabab2f6feaeb1da002f91f6c5ea18ed8c4392"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-sol-error": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "dc9d4a7b750b7c7aaa922d70ef3f6338e42b7add0b17a63bc851e0fd6d101d00",
+        "b6cb0da2c57fc4bfa2d6bba9c13f4f660e828edc64ca0498d1e092e5144da694"
+      ],
+      [
+        "2324c83e21ceb4d058a2593d9bd85d8ed58106ec5c4c41ec657788b986fa516a",
+        "2806930d1d8a98ae323d0e95acedf587bb36000ed4df1d7d2e43fdb3eefc50c5"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-sol-list": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "860dafa5e6a848b441028f0dd404dcf9c3d4f396992fb23c254e10b5d5f19b0e",
+        "df32b42f95f15a703b752a692988148f89dffaa0898be32b79ea96226860d170"
+      ],
+      [
+        "de8bbbdd0303083728e1f514a90cb6b94ebccdec0fafab5143675dde0caefac6",
+        "fe4877c40c9c74eb976f2eec6dd3aa1dff238105ecf542c73cd7db0ce1bb77d8"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-sol-clock": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "e53d776839803a513647c864abe4c29f198e309cde5797118617fbfc126b8a2a",
+        "a90b9ba9a5b52e0649f34763acc2d08bb04d701985c54699da52841ff70a0ccf"
+      ],
+      [
+        "70266d717d61b91db3661270685ccce0881b53a916b4f019d3c5b936831baa0c",
+        "518f9eb7b545560f0ed4b182ccfdc11a32c4f7b86562a998838926794afbf0ea"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-sol-image": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "3629aaa2a3b4f085db72821009a3db254d8da617f4b263cd3eb71498cb5fbd2c",
+        "0a6b971f97bf2a100713023afe3ab54cf97eb6596158d62b5834698e8e064287"
+      ],
+      [
+        "d40d7140b258728b9c68a559df7ef215914ac1823d95a0a07b3306eff4ee8d48",
+        "2cbeb9d5d9b2c0248b566e4ac41e2d30ea57da3197ebe1e01b1beb25a7c93a88"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-sol-patch": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "9796db230f9f25355159c399462dd69215ed8bfebfa0ed85a315ebfc781d6160",
+        "e4192a318da63aae05b572efb714f6fcf9c2e420a0b79238a86f5bac4029d126"
+      ],
+      [
+        "46b6fe3d2535f42f67c5b2fc9daeb15462b4058855a3a465de64b8ec3f8059e0",
+        "2e205a748d79b55b51cb71174c0f8b815b560a4c70fa3abbb310b8e2cdff5f41"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-sol-settle": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "805c42b15ae2b18e499985c2c7b5c9bf73a2b8a226f5b51ae40a4849a8588686",
+        "e6ca54116481c6808546ade30c7b1e0966ca21fe88b403eccabf90a0dd283361"
+      ],
+      [
+        "1485e17b972d59592ac9b8897683bd5c1e6767d95202d538cebe44836e78da3b",
+        "68cc86eeda0f457da9ca573405384bf9f8b0bf524c73e856c306b4372b0c3655"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-sol-workspace": {
+    "requests": 1,
+    "body_hashes": [
+      [
+        "011016caabd3e896ed87ec5b8fc8fcbf6254ffd47ebf7595174a46f0596ef678"
+      ],
+      [
+        "d05d1dfe93c36f86d16004e281ddc03d7154ec115e85f08816472bcc303ed533"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-sol-ultra": {
+    "requests": 1,
+    "body_hashes": [
+      [
+        "d149dd7aad712bd963e1a933f75b4a8d2f613d508950d04bb2cbdc5abea198ac"
+      ],
+      [
+        "a0acfde93014dd6aa683fb45d5e534429de72150c79c09d80e6e21b46eb37aec"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-sol-encrypted": {
+    "requests": 3,
+    "body_hashes": [
+      [
+        "3a0c3df6cd45ac8b9dc3ec58d6a2d9aee2d4e0e63a87f6a1209186b5b4d4df4c",
+        "88b5b6400b68d83a90f94b94384682393a501f45db32f8b49573ee107487eb3e",
+        "da2f16f22982528e63e97fb5e708b021a32b6cb930104c97b6b045f7e03c72e0"
+      ],
+      [
+        "6937b35d0d74635bd076ecf82fab116fc923f6e7e2beee32ee3b3aaf3dd0ddb1",
+        "8f118d0262d88afe07f223f223a42b119fd77ba65617f5016ee4a080691a6027",
+        "f35d66c0b180ef318d1edb2541def84633881eea2dd3f02963cbf8520eab83bb"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-sol-question": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "0fd57e4275e5edbaa1f4a251bb122fff7a72355a5657235736619984fc458e28",
+        "82493860442df96839f3216e4483dd3f56a8a513e33f89600cf785a085f47e92"
+      ],
+      [
+        "d2ea1ab28fa4f9995f4db19df180932d36386b7a8fba5800cbc83e31a60ecf60",
+        "9379b40d1a22eb309c13bac092852babf7340ae8b9077de7fa5004b7296ebdda"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-sol-notify": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "2b339af0f9bfd2c64aa72677c9598f414b213e25915c9ff85d8ec6c8b900e9b3",
+        "0db200cb10a5108f65e57c2db343cedc4c2115a0fe285a40cc60aea5597ab280"
+      ],
+      [
+        "c0202fff08b4a348f9333f1ced20903f9ec690b3d75c8aba7449460c4225b681",
+        "0b9d834f21b7e36454769b326d32ffdda629b364b4f9850d1241044e919b34e3"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-terra-tools": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "26529df41e0935df12222c3cb7fc0499805f07e726fcb1ec4be79b72d2d4e3b0",
+        "a0df9adcdf2975e51fbaa5f9537378c446621a45af6af61d0452989fc86e734d"
+      ],
+      [
+        "24e8efbab98233d9fc6095ae5731b61d14b0d41f86c6058916765d8107e41293",
+        "584c54821cbbd70a2fb141e287ab8e9a974516a3225338729203b85f314645d0"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-terra-single": {
+    "requests": 1,
+    "body_hashes": [
+      [
+        "4e9191217fbd91a28c7933b33850a428536e927ea939bba0aca61ad31359ffa5"
+      ],
+      [
+        "bc5376e641c6a8c00b69f667b3a1f12c08be9b1eeaf4f023c3cdf8248c4cbc7c"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-terra-exec": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "5955d954b69e067db9f1184661294849b3b4087feecd38a58bb49e13667f1bff",
+        "a1c9068865df571970bd21ade236e50475ea903027210a9df2034117dca3c683"
+      ],
+      [
+        "e3bd77ba025f3b08e963661066de1eedbd3e45bb7b385f734de4db037eeccd9b",
+        "0100daf0a273f309901ebb1ff8125363d876082171c4a0cd28cb8e549d5337bb"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-terra-nested": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "37858f9f2e925db526121c8f6a63257df7d212b1b3adb7a0e6b4a0d374041340",
+        "a7e6322e36a22f059cba7a0951a6386fe46c158884db2d2de6cda194ea00e45a"
+      ],
+      [
+        "593e48dd29569d5c3749daab6965196253d67b80dc92be09e3b2060b8ac077ba",
+        "9b7b3c2f80dbd02fbb05d54b0e571a86767485af9c70c37d15b5d9c55b3c75fd"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-terra-phase": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "e34a64cf70b02798cf29cf5221675f276ef8eeb1db51859a02f8041d08959652",
+        "f1460a64237c44523291670d34099b5a3b659d2ba6c8ed2de3c008c4bd0e527e"
+      ],
+      [
+        "dd2b2303bb9b42b5307c0cc9951c5951a4de54cdc5b8a8ea06d14bb4acd652b1",
+        "9eff49ceff904d18e535f1fb95115900060a4303e4958db90388f4067cbb7b97"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-terra-reason": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "c058a2092859e70101e06531329aa864c3323ea6ad398419288477e165dab640",
+        "fc14ec767b18b3cb852fd52cb3b2f4b35a6a1c3dc234e814ce531d49e9df00db"
+      ],
+      [
+        "1d9ebc04b50c11edbc1d15dd0127531de923824113084df2a55afe27af313332",
+        "ad9028c957720a7c891a38faee732712ea4626ae0f9394d941d857faa0ea098b"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-terra-trunc": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "c5a423085b816208fe425e106f216678efc3d1e9b1545eaca3e1dad354be57a4",
+        "8341fada4125e6ae7a83c8354ccf09193fefa95c8f51fb33946a54e3cc3a691d"
+      ],
+      [
+        "9e0381bbc19660bfe0eb3f08ceb5b64b79b606fdbe8cfbec2713c39b2d0e252c",
+        "cc0d05959e730af33007de3d1ce0fff25df0e218d0d723ed91b56d1e403879ad"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-terra-module": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "90e3c1112b9f89a1edd2511bfa835c3fe1a2aa36db64dc61baee23a089e2aa6a",
+        "4c781731eab14f4511cf4f65a53f1e2ce3a91980c6ef8ac32bdc86f5108cd5af"
+      ],
+      [
+        "ff5900360def8489413f5c1bfedd797bc00961d45f0f97fcb50283038105f025",
+        "04f87720e671a72c2cc1180876d01f13502181724fc74eecf552b4375fc92786"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-terra-error": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "2e82072daba180b09c5bfa7321d28551b8f87d0754f216645b30acf07aac38d2",
+        "19c8605a7edf38baf30db3199f55498595cbdd0fc80d666abffccf63c2b81d9d"
+      ],
+      [
+        "f3f135c9eb3a523650431f48ab89cefc200a899ad09a463e820d9f4f986c4f13",
+        "c82ce93504782df5a2375824511f4204d0f3c2afbceb4d82bf4438da465af7b7"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-terra-list": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "8c1087424c6a29b3bb621274a1192744b99bdf69c666c5bb7f5b1dfd4be8c8e3",
+        "c63aa4a5d2ce66a1fa9b2276b9bd0f9d39f4d735b582e3f9e68938ada7422855"
+      ],
+      [
+        "a8f48d8ff7522aa84721f44a2c9eb5994f8e064f6fb4a739ee1309b34d917d86",
+        "5e2e10fc109e94bb27e096f2abf3ac15b00a179fe1819fa4f9982849f6ffe4e5"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-terra-clock": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "c427174cec66c73ac5ba07081c53b8f7a9d47ffa1f284e78570afdfba64ba84a",
+        "590b28abc12f91108547a775c2c8fdbe48c1d44815e0fd68cbb063843a6e4718"
+      ],
+      [
+        "439e3e7b5775c24b781889d07f6249e096cda744db8c21470f4b12df87bb59f7",
+        "ed1358704867fae2fb55acc4335e8ec7fd7a43871ca8beebcb28cf300236eec8"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-terra-image": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "e0e074441ae6c00c6713948b9b4336f7b327f0185d8fd8d321e49e3502b577ac",
+        "7cf6aa362cdcd5e12ce73cd4b39e058833841c23035d876551af1536829bbbc0"
+      ],
+      [
+        "f1c08038decfa424ff8d27f5584fcf2436542d5107d8a189abbc9554f1bffaf2",
+        "4793ba1752fd0c0d908b2f67cf396b9c2b96f230ae3bcbf08c6f4268e8c5e98a"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-terra-patch": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "3b6ac7ba79a44dc502d177f9b06a83cc5e9a0011c4feee983983274b5e3b2129",
+        "d53e7207b5953b1339e6b251d48edf6943ad0125d74cb65c8b867f8fd71eb1a1"
+      ],
+      [
+        "34a21e0a79f85ccc95ea8ea0a341c795086dec25bd342cd26a74685b15917d85",
+        "c84a069409aa68436e547635b8499f4272b258b459707ff4e7413d2d77dfb977"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-terra-settle": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "8675decbc21ab8b911556a2b7dc9d159b0f49d42d2cdd3acbd65f199ea8506f0",
+        "03321ed5e854bbd9e4048ab6bd1fbd0156c7f045c3239373e6d3477fdcad924c"
+      ],
+      [
+        "a5f4885ad207ccaae87c33d8dd46c363cd82aae227484c3538b09ec4a91a07d1",
+        "61dcf06b18f52ecbc4a1cf65f6c1d0f7c3c61681ce2ed6526466ea3e8c048f5e"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-terra-workspace": {
+    "requests": 1,
+    "body_hashes": [
+      [
+        "725df577733213980299d4367529ebc781cd0e29a3f21f366a646962f5b350cf"
+      ],
+      [
+        "67897d619a4ac972b839c766a7d358d5afae7ed59e9d632683e6ce7f986df1b9"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-terra-ultra": {
+    "requests": 1,
+    "body_hashes": [
+      [
+        "f2df7cf0f0754c2110a4f4cb17477e27207787781085ec6911502a137e17d504"
+      ],
+      [
+        "12a1d5f34bff0febabf2df7a04faa266d446d13ceb841262266447a243957003"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-terra-encrypted": {
+    "requests": 3,
+    "body_hashes": [
+      [
+        "8e19b303a5804ab3f84b03389971be058ff73c45b5d88a7178f9ccd15a8ae468",
+        "2ec5e84dc4fcb62c9a950f344ba346f39ae674f0629c76f2fc26817d902fd9b1",
+        "5d551545d0f54917af7630238fec2fb9e014e1bff93846b40b3d3db12f5af9a2"
+      ],
+      [
+        "553f4193ffe2fde4f3db83a7aebff5a13aefc36ff47e028ca2c79e26a41f1ee8",
+        "9c3b0f904ade4db137d8d59c1ac91babdb86695efc7bf084a244dcd7c5fe94e8",
+        "781f556b6a438e6880d110606a8ec9e69ab21165c984b53bfab5b415c1906e46"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-terra-question": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "79c80f97109b7176ccf8db4607fa8bc7e35ea3786298b0eeddc4ae2851eeb76e",
+        "d2a7aaf89f78eb3389ac292bb3a6dd10e21c2c7021e8ff5dd624edcfc98fd366"
+      ],
+      [
+        "a87eb2d3dc825615fb9b4d9c63cdb0900cbaa68998c4ef0b87f2270533fcb72b",
+        "45217a57c46e750cb61eaadf8d861f9ac6244a72000ef1e090a2e3c1d07dfe76"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  },
+  "gpt-6.1-terra-notify": {
+    "requests": 2,
+    "body_hashes": [
+      [
+        "fae06aa17eec2434c11634e529152307a922bb731cc5ee0b32201338f9f6dcc5",
+        "8c4d4919e991f965332f5c76070a1ebf87e26982f7576f5fc6a576a48b18ca9b"
+      ],
+      [
+        "eba49e37335687b57ba291f67e49878b351246bdcf4755fe9b66b7e88f415942",
+        "e2007dd858d4abe0516d0193fc221b9fbc42fda65d7512f9b562fc4156d13c81"
+      ]
+    ],
+    "base": true,
+    "tools": true,
+    "reasoning": true,
+    "raw_input": false,
+    "differences": []
+  }
+}

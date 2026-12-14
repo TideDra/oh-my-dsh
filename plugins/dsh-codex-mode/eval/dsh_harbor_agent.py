@@ -5,7 +5,7 @@
 Both adapters:
 1. Run `dsh --profile headless --patch ... --permission-mode danger-full-access --approval-policy never`
    inside the isolated task container using the mounted Node.js + DSH runtime (or auto-provisioned Node 22 fallback).
-2. Route model requests to `OPENAI_BASE_URL` (`http://host.docker.internal:4141/v1`) + `gpt-6-luna` + `reasoningEffort: high`.
+2. Route model requests to `OPENAI_BASE_URL` (`http://host.docker.internal:4141/v1`) + `gpt-6.3-astra` + `reasoningEffort: high`.
 3. Export both the live NDJSON stream (`/logs/agent/dsh-stream.jsonl`), the decompressed full DSH v4 session log
    (`/logs/agent/dsh-session.jsonl` — compatible with FrontierHarness `usage_details.py:_dsh`), and an ATIF v1.7
    `trajectory.json` with token metrics in `AgentContext` (even if the agent times out mid-run!).
@@ -488,7 +488,7 @@ class _BaseDshHarborAgent(BaseInstalledAgent):
                             step_id=step_idx,
                             timestamp=ts,
                             source="agent",
-                            model_name=(self.model_name or "gpt-6-luna").split("/")[-1],
+                            model_name=(self.model_name or "gpt-6.3-astra").split("/")[-1],
                             reasoning_effort=self._reasoning_effort,
                             message=txt,
                             reasoning_content=reasoning,
@@ -597,7 +597,7 @@ class _BaseDshHarborAgent(BaseInstalledAgent):
                 agent=Agent(
                     name=self.name(),
                     version=self.version() or self._DEFAULT_VERSION,
-                    model_name=(self.model_name or "gpt-6-luna").split("/")[-1],
+                    model_name=(self.model_name or "gpt-6.3-astra").split("/")[-1],
                 ),
                 steps=steps,
                 final_metrics=final_metrics,

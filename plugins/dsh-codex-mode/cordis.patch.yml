@@ -15,7 +15,7 @@
       config:
         id: codex
         name: Codex
-        description: Exact OpenAI Codex CLI replica (CodeModeOnly for GPT-6, Direct tools for general models, Multi-Agent V2 with Ultra toggle).
+        description: OpenAI Codex CLI compatible preset (CodeModeOnly for GPT-6, Direct tools for general models, Multi-Agent V2 with Ultra toggle).
         order: 5
         plugins:
           - id: agent-instructions
@@ -40,7 +40,7 @@
               - id: compaction-basic
                 name: '@deepseek-ai/dsh-compaction-basic'
                 config:
-                  thresholdRatio: 0.95
+                  thresholdRatio: 0.90
                   headroomTokens: 13600
                   retainTokens: 20000
               - id: command-compact

@@ -25,14 +25,10 @@ import {
 import { resolveBundledRipgrepDir } from '../src/dsh-deps.js'
 import {
   FALLBACK_BASE_INSTRUCTIONS,
-  GPT_5_5_BASE_INSTRUCTIONS,
-  GPT_5_6_BASE_INSTRUCTIONS,
   GPT_6_3_ASTRA_BASE_INSTRUCTIONS,
-  GPT_6_2_BASE_INSTRUCTIONS,
   GPT_6_1_SOL_BASE_INSTRUCTIONS,
-  GPT_6_ASTRA_BASE_INSTRUCTIONS,
+  GPT_6_1_TERRA_BASE_INSTRUCTIONS,
   GPT_6_BASE_INSTRUCTIONS,
-  GPT_6_SOL_BASE_INSTRUCTIONS,
   MULTI_AGENT_CHILD_FORK_HANDOFF_TEXT,
   renderCollaborationModeInstructions,
   renderMultiAgentModeInstructions,
@@ -176,7 +172,7 @@ console.log('5. Verifying 100% verbatim byte-for-byte parity with ref-codex-30 r
     ),
   )
   assert.equal(
-    renderCollaborationModeInstructions('gpt-6-luna'),
+    renderCollaborationModeInstructions('gpt-6.3-astra'),
     rollout[4].payload.content[2].text,
   )
   assert.equal(
@@ -191,8 +187,6 @@ console.log('5. Verifying 100% verbatim byte-for-byte parity with ref-codex-30 r
   // Ensure ZERO custom v1/v2 sentences remain anywhere in templates
   for (const tpl of [
     GPT_6_BASE_INSTRUCTIONS,
-    GPT_5_6_BASE_INSTRUCTIONS,
-    GPT_5_5_BASE_INSTRUCTIONS,
     FALLBACK_BASE_INSTRUCTIONS,
   ]) {
     assert.ok(!tpl.includes('Persistent daemons & servers'))
@@ -201,15 +195,12 @@ console.log('5. Verifying 100% verbatim byte-for-byte parity with ref-codex-30 r
   }
 
   // Model routing & sub-family template checks (P1-3)
-  assert.equal(resolveCodexToolMode('gpt-6-luna'), 'code_mode_only')
+  assert.equal(resolveCodexToolMode('gpt-6.3-astra'), 'code_mode_only')
   assert.equal(resolveCodexToolMode('gpt-6.1-sol'), 'code_mode_only')
-  assert.equal(resolveCodexToolMode('gpt-5.6-sol'), 'code_mode_only')
-  assert.equal(resolveCodexToolMode('gpt-5.5'), 'direct')
+  assert.equal(resolveCodexToolMode('generic-direct'), 'direct')
   assert.equal(resolveCodexToolMode('deepseek-chat'), 'direct')
-  assert.equal(selectCodexBaseInstructions('gpt-6-luna'), GPT_6_BASE_INSTRUCTIONS)
+  assert.equal(selectCodexBaseInstructions('gpt-6.3-astra'), GPT_6_BASE_INSTRUCTIONS)
   assert.equal(selectCodexBaseInstructions('gpt-6.1-sol'), GPT_6_1_SOL_BASE_INSTRUCTIONS)
-  assert.equal(selectCodexBaseInstructions('gpt-6-astra'), GPT_6_ASTRA_BASE_INSTRUCTIONS)
-  assert.equal(selectCodexBaseInstructions('gpt-6-sol'), GPT_6_SOL_BASE_INSTRUCTIONS)
   assert.equal(
     selectCodexBaseInstructions('deepseek-reasoner', { includeUpdatePlan: false }),
     withoutUpdatePlanInstructions(FALLBACK_BASE_INSTRUCTIONS),
@@ -250,20 +241,14 @@ console.log('6. Testing normalizeRequestedSandboxMode & bundled rg / subtree hel
 
 console.log('All unit assertions passed!')
 
-console.log('7. Testing Codex CLI rust-v0.177.4 regressions (GPT-6.2/6.3, CodeMode Structured/Budget/Deferred, Multi-Agent V2, Compaction, Env, CapturedStream, Hunk::paths)...')
+console.log('7. Testing Codex CLI rust-v0.177.4 regressions (GPT-6.1/6.3, CodeMode Structured/Budget/Deferred, Multi-Agent V2, Compaction, Env, CapturedStream, Hunk::paths)...')
 {
-  // 7.1 Model routing for GPT-6.3-Astra, GPT-6.2-Sol/Astra, GPT-6.1-Terra
+  // 7.1 Model routing for GPT-6.3-Astra, GPT-6.1-Sol, GPT-6.1-Terra
   assert.equal(resolveCodexToolMode('gpt-6.3-astra'), 'code_mode_only')
-  assert.equal(resolveCodexToolMode('gpt-6.2-sol'), 'code_mode_only')
-  assert.equal(resolveCodexToolMode('gpt-6.2-astra'), 'code_mode_only')
   assert.equal(resolveCodexToolMode('gpt-6.1-terra'), 'code_mode_only')
   assert.equal(selectCodexBaseInstructions('gpt-6.3-astra'), GPT_6_3_ASTRA_BASE_INSTRUCTIONS)
-  assert.equal(selectCodexBaseInstructions('gpt-6.2-sol'), GPT_6_2_BASE_INSTRUCTIONS)
-  assert.equal(selectCodexBaseInstructions('gpt-6.2-astra'), GPT_6_2_BASE_INSTRUCTIONS)
-  assert.equal(selectCodexBaseInstructions('gpt-6.1-terra'), GPT_6_ASTRA_BASE_INSTRUCTIONS)
+  assert.equal(selectCodexBaseInstructions('gpt-6.1-terra'), GPT_6_1_TERRA_BASE_INSTRUCTIONS)
   assert.equal(modelSupportsMultiAgentInCodeMode('gpt-6.3-astra'), true)
-  assert.equal(modelSupportsMultiAgentInCodeMode('gpt-6.2-sol'), true)
-  assert.equal(modelSupportsMultiAgentInCodeMode('gpt-6.2-astra'), true)
   assert.equal(modelSupportsMultiAgentInCodeMode('gpt-6.1-sol'), false)
   assert.equal(isMultiAgentInCodeModeModel('gpt-6.3-astra'), true)
   assert.equal(isMultiAgentInCodeModeModel('gpt-6.1-sol'), false)
@@ -277,7 +262,7 @@ console.log('7. Testing Codex CLI rust-v0.177.4 regressions (GPT-6.2/6.3, CodeMo
   assert.ok(typeof budget === 'string' && budget.includes('24-hour time budget') && budget.includes('2026-12-15 00:00:00 UTC'))
   assert.equal(renderPersistentTurnBudgetInstructions({ modelId: 'gpt-6.1-sol', deadline: '2026-12-15 00:00:00 UTC' }), '')
 
-  // 7.3 Multi-Agent role instructions for Astra 6.2/6.3 + multi_agent_v2_in_code_mode
+  // 7.3 Multi-Agent role instructions for Astra 6.3 + multi_agent_v2_in_code_mode
   const roleInCodeMode = renderMultiAgentRoleInstructions({
     modelId: 'gpt-6.3-astra',
     isSubagent: false,
@@ -560,9 +545,8 @@ console.log('9. Testing P1 wire-alignment regressions (lossless PNG registry, 21
 
   // 9.3 list_agent_models model gating & 1,130-char spawn_agent description
   assert.equal(modelSupportsListAgentModels('gpt-6.3-astra'), true)
-  assert.equal(modelSupportsListAgentModels('gpt-6.2-sol'), true)
-  assert.equal(modelSupportsListAgentModels('gpt-6-luna'), false)
-  assert.equal(modelSupportsListAgentModels('gpt-5.5'), false)
+  assert.equal(modelSupportsListAgentModels('gpt-6.1-sol'), true)
+  assert.equal(modelSupportsListAgentModels('generic-direct'), false)
   const collabNs = VERBATIM_CODEX_ADDITIONAL_TOOLS.find((ns) => ns.name === 'collaboration')
   const spawnSpec = collabNs?.tools?.find((t) => t.name === 'spawn_agent')
   assert.equal(spawnSpec?.description?.length, 1130)
@@ -628,13 +612,13 @@ console.log('9. Testing P1 wire-alignment regressions (lossless PNG registry, 21
   assert.equal(decorated[2].parameters.properties.message.encrypted, true)
   assert.equal(decorated[3].parameters.properties.message.encrypted, true)
 
-  // 9.5 BASE_CODE_MODE_TOOLS native 0.177.4 declarations & ordering (clock__curr_time last)
+  // 9.5 BASE_CODE_MODE_TOOLS native 0.177.4 declarations & catalog ordering
   const baseAll = buildAllToolsMetadata({ catalogFormat: 'structured' })
   assert.deepEqual(
     baseAll.map((t) => t.name),
-    ['apply_patch', 'exec_command', 'view_image', 'write_stdin', 'clock__curr_time'],
+    ['apply_patch', 'clock__curr_time', 'exec_command', 'list_mcp_resource_templates', 'list_mcp_resources', 'read_mcp_resource', 'view_image', 'write_stdin'],
   )
   assert.equal(baseAll[0].signature, 'apply_patch(input: string): Promise<unknown>;')
-  assert.ok(baseAll[1].signature.includes('sandbox_permissions?: "use_default" | "require_escalated";'))
-  assert.ok(baseAll[2].signature.includes('image_url: string;') && !baseAll[2].signature.includes('detail?:'))
+  assert.ok(baseAll[2].signature.includes('sandbox_permissions?: "use_default" | "require_escalated";'))
+  assert.ok(baseAll[6].signature.includes('image_url: string;') && !baseAll[6].signature.includes('detail?:'))
 }

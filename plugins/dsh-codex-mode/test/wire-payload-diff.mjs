@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { createServer } from 'node:http'
+import { startMockResponsesServer } from './mock-responses.mjs'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -44,186 +44,6 @@ function extractEmbeddedCodexModelsJson() {
   return JSON.parse(buf.subarray(start, end).toString('utf8'))
 }
 
-/**
- * Start a mock OpenAI Responses SSE server that captures every incoming `/v1/responses` HTTP JSON payload
- * and returns a minimal valid SSE assistant response (or custom scripted tool call).
- */
-async function startMockResponsesServer(scriptedResponder) {
-  const capturedRequests = []
-  const server = createServer((req, res) => {
-    let rawBody = ''
-    req.setEncoding('utf8')
-    req.on('data', (chunk) => {
-      rawBody += chunk
-    })
-    req.on('end', () => {
-      let body = null
-      try {
-        body = JSON.parse(rawBody)
-      } catch {
-        body = { rawBody }
-      }
-      capturedRequests.push({
-        method: req.method,
-        url: req.url,
-        headers: req.headers,
-        body,
-      })
-
-      const scripted = scriptedResponder
-        ? scriptedResponder(body, capturedRequests.length - 1)
-        : { kind: 'final_text', text: 'Done.' }
-
-      res.writeHead(200, {
-        'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache',
-        Connection: 'keep-alive',
-      })
-
-      const respId = `resp_mock_${capturedRequests.length}`
-      const sendEvent = (event, data) => {
-        res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
-      }
-
-      sendEvent('response.created', {
-        type: 'response.created',
-        response: {
-          id: respId,
-          object: 'response',
-          status: 'in_progress',
-          model: body?.model ?? 'gpt-6-luna',
-          output: [],
-        },
-      })
-
-      if (scripted.kind === 'tool_calls') {
-        const outputItems = []
-        scripted.calls.forEach((c, idx) => {
-          const itemId = `fc_mock_${capturedRequests.length}_${idx}`
-          const callId = `call_mock_${capturedRequests.length}_${idx}`
-          const argsStr = JSON.stringify(c.args)
-          const item = {
-            id: itemId,
-            type: 'function_call',
-            status: 'completed',
-            call_id: callId,
-            name: c.name,
-            arguments: argsStr,
-          }
-          outputItems.push(item)
-          sendEvent('response.output_item.added', {
-            type: 'response.output_item.added',
-            output_index: idx,
-            item: { ...item, status: 'in_progress', arguments: '' },
-          })
-          sendEvent('response.function_call_arguments.delta', {
-            type: 'response.function_call_arguments.delta',
-            item_id: itemId,
-            output_index: idx,
-            delta: argsStr,
-          })
-          sendEvent('response.function_call_arguments.done', {
-            type: 'response.function_call_arguments.done',
-            item_id: itemId,
-            output_index: idx,
-            arguments: argsStr,
-          })
-          sendEvent('response.output_item.done', {
-            type: 'response.output_item.done',
-            output_index: idx,
-            item,
-          })
-        })
-        sendEvent('response.completed', {
-          type: 'response.completed',
-          response: {
-            id: respId,
-            object: 'response',
-            status: 'completed',
-            model: body?.model ?? 'gpt-6-luna',
-            output: outputItems,
-            usage: {
-              input_tokens: 100,
-              input_tokens_details: { cached_tokens: 0 },
-              output_tokens: 20,
-              output_tokens_details: { reasoning_tokens: 0 },
-              total_tokens: 120,
-            },
-          },
-        })
-      } else {
-        const msgId = `msg_mock_${capturedRequests.length}`
-        const text = scripted.text ?? 'Done.'
-        const msgItem = {
-          id: msgId,
-          type: 'message',
-          role: 'assistant',
-          status: 'completed',
-          phase: 'final_answer',
-          content: [{ type: 'output_text', text, annotations: [] }],
-        }
-        sendEvent('response.output_item.added', {
-          type: 'response.output_item.added',
-          output_index: 0,
-          item: { ...msgItem, status: 'in_progress', content: [] },
-        })
-        sendEvent('response.content_part.added', {
-          type: 'response.content_part.added',
-          item_id: msgId,
-          output_index: 0,
-          content_index: 0,
-          part: { type: 'output_text', text: '', annotations: [] },
-        })
-        sendEvent('response.output_text.delta', {
-          type: 'response.output_text.delta',
-          item_id: msgId,
-          output_index: 0,
-          content_index: 0,
-          delta: text,
-        })
-        sendEvent('response.output_text.done', {
-          type: 'response.output_text.done',
-          item_id: msgId,
-          output_index: 0,
-          content_index: 0,
-          text,
-        })
-        sendEvent('response.output_item.done', {
-          type: 'response.output_item.done',
-          output_index: 0,
-          item: msgItem,
-        })
-        sendEvent('response.completed', {
-          type: 'response.completed',
-          response: {
-            id: respId,
-            object: 'response',
-            status: 'completed',
-            model: body?.model ?? 'gpt-6-luna',
-            output: [msgItem],
-            usage: {
-              input_tokens: 100,
-              input_tokens_details: { cached_tokens: 0 },
-              output_tokens: 10,
-              output_tokens_details: { reasoning_tokens: 0 },
-              total_tokens: 110,
-            },
-          },
-        })
-      }
-      res.end()
-    })
-  })
-
-  await new Promise((r) => server.listen(0, '127.0.0.1', r))
-  const port = server.address().port
-  return {
-    baseUrl: `http://127.0.0.1:${port}/v1`,
-    capturedRequests,
-    close: () => new Promise((r) => server.close(r)),
-  }
-}
-
 console.log('=== Wire-Level Audit 1: Binary `models.json` & Rollout Verbatim Byte-Diff ===')
 const prompts = await import('../src/prompts.js')
 
@@ -233,21 +53,12 @@ const prompts = await import('../src/prompts.js')
     const catalogBySlug = Object.fromEntries(embeddedCatalog.models.map((m) => [m.slug, m]))
     // 1.1 When local codex binary is 0.177.4+ (contains gpt-6.3-astra), verify every embedded template byte-for-byte
     if (catalogBySlug['gpt-6.3-astra']) {
-      const expectedPairs = [
-        ['gpt-6.3-astra', prompts.selectCodexBaseInstructions('gpt-6.3-astra'), catalogBySlug['gpt-6.3-astra'].model_messages.instructions_template],
-        ['gpt-6.2-sol', prompts.selectCodexBaseInstructions('gpt-6.2-sol'), catalogBySlug['gpt-6.2-sol'].model_messages.instructions_template],
-        ['gpt-6.2-astra', prompts.selectCodexBaseInstructions('gpt-6.2-astra'), catalogBySlug['gpt-6.2-astra'].model_messages.instructions_template],
-        ['gpt-6.1-terra', prompts.selectCodexBaseInstructions('gpt-6.1-terra'), catalogBySlug['gpt-6.1-terra'].model_messages.instructions_template],
-      ['gpt-6-luna', prompts.selectCodexBaseInstructions('gpt-6-luna'), catalogBySlug['gpt-6-luna'].model_messages.instructions_template],
-      ['gpt-6-sol', prompts.selectCodexBaseInstructions('gpt-6-sol'), catalogBySlug['gpt-6-sol'].model_messages.instructions_template],
-      ['gpt-6-astra', prompts.selectCodexBaseInstructions('gpt-6-astra'), catalogBySlug['gpt-6-astra'].model_messages.instructions_template],
-      ['gpt-6.1-sol', prompts.selectCodexBaseInstructions('gpt-6.1-sol'), catalogBySlug['gpt-6.1-sol'].model_messages.instructions_template],
-      ['gpt-5.6-sol', prompts.selectCodexBaseInstructions('gpt-5.6-sol'), catalogBySlug['gpt-5.6-sol'].model_messages.instructions_template],
-      ['gpt-5.6-luna', prompts.selectCodexBaseInstructions('gpt-5.6-luna'), catalogBySlug['gpt-5.6-luna'].model_messages.instructions_template],
-      ['gpt-5.5 (with update_plan)', prompts.selectCodexBaseInstructions('gpt-5.5', { includeUpdatePlan: true }), catalogBySlug['gpt-5.5'].model_messages.instructions_template],
-      ['gpt-6 persistent_instructions', prompts.PERSISTENT_MODE_GPT6_INSTRUCTIONS, catalogBySlug['gpt-6-luna'].model_messages.persistent_instructions],
-      ['gpt-6 collaboration default', prompts.COLLABORATION_MODE_DEFAULT_GPT6, catalogBySlug['gpt-6-luna'].model_messages.collaboration_modes.default],
-    ]
+      const expectedPairs = prompts.CODEX_MODEL_CATALOG.map(({ slug }) => [
+        slug, prompts.selectCodexBaseInstructions(slug), catalogBySlug[slug].model_messages.instructions_template,
+      ])
+      const messages = catalogBySlug['gpt-6.1-sol'].model_messages
+      expectedPairs.push(['collaboration default', prompts.COLLABORATION_MODE_DEFAULT_GPT6, messages.collaboration_modes.default])
+      expectedPairs.push(['persistent instructions', prompts.PERSISTENT_MODE_GPT6_INSTRUCTIONS, messages.persistent_instructions])
       for (const [name, actual, expected] of expectedPairs) {
         assert.equal(actual, expected, `Byte mismatch on verbatim Codex template: ${name}`)
       }
@@ -255,7 +66,7 @@ const prompts = await import('../src/prompts.js')
   }
 
   // 1.2 `personality: "none"` strips `# Personality` H1 section cleanly
-  const stripped = prompts.selectCodexBaseInstructions('gpt-6-luna', { personality: 'none' })
+  const stripped = prompts.selectCodexBaseInstructions('gpt-6.1-sol', { personality: 'none' })
   assert.ok(!stripped.includes('\n# Personality\n'), 'personality: "none" must strip # Personality')
   assert.ok(
     stripped.includes('# When to ask the user for permission'),
@@ -320,7 +131,7 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
         return { kind: 'final_text', text: 'AUDIT_WORKER_RESULT_OK' }
       }
       // Next parent step -> call wait_agent + list_agents
-      if (!inputStr.includes('FINAL_ANSWER')) {
+      if (!inputStr.includes('Message Type: FINAL_ANSWER')) {
         return {
           kind: 'tool_calls',
           calls: [
@@ -372,14 +183,14 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
         '        transport: sse',
         `        baseURL: ${JSON.stringify(mockServer.baseUrl)}`,
         '        models:',
-        '          - id: gpt-6-luna',
-        '            name: GPT-6 Luna',
+        '          - id: gpt-6.1-sol',
+        '            name: GPT-6.1 Sol',
         '            contextWindow: 272000',
         '            maxTokens: 128000',
         '            input: [text, image]',
         '            reasoningEfforts: { off: none, low: low, medium: medium, high: high, xhigh: xhigh, max: max }',
-        '          - id: gpt-5.5',
-        '            name: GPT-5.5',
+        '          - id: generic-direct',
+        '            name: fallback',
         '            contextWindow: 272000',
         '            maxTokens: 128000',
         '            input: [text, image]',
@@ -396,7 +207,7 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
     const { ctx } = booted
 
     // -------------------------------------------------------------------------
-    // Case A: `gpt-6-luna` + `high` (Standard Benchmark Configuration)
+    // Case A: `gpt-6.1-sol` + `high` (Standard Benchmark Configuration)
     // -------------------------------------------------------------------------
     const { setSandboxMode } = await import(`${DSH_ROOT}/@deepseek-ai/dsh-sandbox-policy/lib/index.js`)
     const { setApprovalPolicy } = await import(`${DSH_ROOT}/@deepseek-ai/dsh-user-approval/lib/index.js`)
@@ -409,7 +220,7 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
       meta: { cwd: tempWork },
       agentOptions: {
         provider: 'codex-wire-proxy',
-        model: 'gpt-6-luna',
+        model: 'gpt-6.1-sol',
         reasoningEffort: ReasoningEffortId('high'),
       },
     })
@@ -421,9 +232,9 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
     await hHigh.agent.whenIdle()
     await hHigh.dispose()
 
-    assert.equal(mockServer.capturedRequests.length, 1, 'Expected 1 LLM request for gpt-6-luna high')
+    assert.equal(mockServer.capturedRequests.length, 1, 'Expected 1 LLM request for gpt-6.1-sol high')
     const reqHigh = mockServer.capturedRequests[0].body
-    assert.equal(reqHigh.model, 'gpt-6-luna')
+    assert.equal(reqHigh.model, 'gpt-6.1-sol')
     assert.equal(reqHigh.reasoning?.effort, 'high')
     assert.equal(reqHigh.reasoning?.context, 'all_turns', 'Wire request must set reasoning.context="all_turns"')
     assert.equal(reqHigh.reasoning?.summary, undefined, 'Wire request must NOT emit stray reasoning.summary')
@@ -456,10 +267,10 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
       return ''
     }
 
-    // input[0] is additional_tools; input[1] is base developer instructions byte-for-byte `GPT_6_LUNA_BASE_INSTRUCTIONS`!
+    // input[0] is additional_tools; input[1] is base developer instructions byte-for-byte `GPT_6_1_SOL_BASE_INSTRUCTIONS`!
     assert.equal(reqHigh.input[0].type, 'additional_tools')
     assert.equal(reqHigh.input[1].role, 'developer')
-    assert.equal(extractMessageText(reqHigh.input[1]).trimEnd(), prompts.GPT_6_LUNA_BASE_INSTRUCTIONS.trimEnd())
+    assert.equal(extractMessageText(reqHigh.input[1]).trimEnd(), prompts.GPT_6_1_SOL_BASE_INSTRUCTIONS.trimEnd())
 
     // WorldState blocks must be split with developer-role policy/mode/role items and user-role <environment_context>!
     const devItemsHigh = reqHigh.input.slice(2).filter((i) => i?.role === 'developer')
@@ -469,7 +280,7 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
     assert.ok(devJoinedHigh.includes('<permissions instructions>\nFilesystem sandboxing defines'))
     assert.ok(devJoinedHigh.includes('`sandbox_mode` is `danger-full-access`'))
     assert.ok(devJoinedHigh.includes('Approval policy is currently never.'))
-    assert.ok(devJoinedHigh.includes(`<collaboration_mode>${prompts.COLLABORATION_MODE_DEFAULT_GPT6}</collaboration_mode>`))
+    assert.ok(!devJoinedHigh.includes(`<collaboration_mode>${prompts.COLLABORATION_MODE_DEFAULT_GPT6}</collaboration_mode>`))
     assert.ok(devJoinedHigh.includes('<multi_agent_role>You are `/root`'))
     assert.ok(
       devJoinedHigh.includes(`<multi_agent_mode>${prompts.MULTI_AGENT_MODE_DEFAULT_TEXT}</multi_agent_mode>`),
@@ -487,11 +298,12 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
       'additional_tools must expose functions, clock, and collaboration namespaces',
     )
     const wireToolNamesHigh = wireToolsHigh.map((t) => t.name).sort()
-    console.log('  Wire tools (gpt-6-luna + high):', wireToolNamesHigh)
+    console.log('  Wire tools (gpt-6.1-sol + high):', wireToolNamesHigh)
     assert.deepEqual(wireToolNamesHigh, [
       'exec',
       'followup_task',
       'interrupt_agent',
+      'list_agent_models',
       'list_agents',
       'request_user_input_async',
       'send_message',
@@ -514,7 +326,7 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
 
     // Verify every function tool description & parameter property set matches native `VERBATIM_CODEX_ADDITIONAL_TOOLS`!
     const flatNativeTools = new Map()
-    for (const entry of prompts.VERBATIM_CODEX_ADDITIONAL_TOOLS) {
+    for (const entry of JSON.parse(readFileSync(join(WORKSPACE_ROOT, 'test/fixtures/native-tools-0.177.4.json'), 'utf8'))) {
       if (entry.type === 'namespace') {
         for (const sub of entry.tools) flatNativeTools.set(sub.name, sub)
       } else {
@@ -523,8 +335,8 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
     }
     assert.equal(
       wireToolNamesHigh.length,
-      flatNativeTools.size - 1,
-      'Wire tool count on gpt-6-luna root hides sync request_user_input when request_user_input_async is active (10 tools)!',
+      flatNativeTools.size,
+      'Wire tool count on gpt-6.1-sol root hides sync request_user_input when request_user_input_async is active (11 tools)!',
     )
     for (const wireTool of wireToolsHigh) {
       const nativeSpec = flatNativeTools.get(wireTool.name)
@@ -540,7 +352,7 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
         assert.ok(wireTool.description.includes('### `view_image`'), 'exec description must declare view_image')
         assert.ok(wireTool.description.includes('## clock\nTools for reading and waiting on time.'), 'exec description must declare clock namespace')
         assert.ok(wireTool.description.includes('### `clock__curr_time`'), 'exec description must declare clock__curr_time')
-        assert.ok(!wireTool.description.includes('list_mcp_resources'), 'exec description must not include unconfigured MCP declarations')
+        assert.ok(wireTool.description.includes('list_mcp_resources'), 'exec description must declare MCP resource listing')
         assert.ok(!wireTool.description.includes('update_goal'), 'exec description must not include unconfigured update_goal')
       } else {
         assert.equal(
@@ -564,7 +376,7 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
     }
 
     // -------------------------------------------------------------------------
-    // Case B: `gpt-6-luna` + `ultra` + Live Multi-Agent V2 Fork & Wait!
+    // Case B: `gpt-6.1-sol` + `ultra` + Live Multi-Agent V2 Fork & Wait!
     // -------------------------------------------------------------------------
     process.env.DSH_REASONING_EFFORT = 'ultra'
     stepScriptMode = 'multi_agent_v2'
@@ -575,7 +387,7 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
       meta: { cwd: tempWork },
       agentOptions: {
         provider: 'codex-wire-proxy',
-        model: 'gpt-6-luna',
+        model: 'gpt-6.1-sol',
         reasoningEffort: ReasoningEffortId('xhigh'), // Wire effort mapped from `ultra -> xhigh`
       },
     })
@@ -637,7 +449,7 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
     )
 
     // -------------------------------------------------------------------------
-    // Case C: Generic Direct Model (`gpt-5.5`) Wire Payload Verification
+    // Case C: Generic Direct Model (`generic-direct`) Wire Payload Verification
     // -------------------------------------------------------------------------
     mockServer.capturedRequests.length = 0
     const hDirect = await ctx.agents.create({
@@ -645,7 +457,7 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
       meta: { cwd: tempWork },
       agentOptions: {
         provider: 'codex-wire-proxy',
-        model: 'gpt-5.5',
+        model: 'generic-direct',
         reasoningEffort: ReasoningEffortId('high'),
       },
     })
@@ -659,11 +471,11 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
     const reqDirect = mockServer.capturedRequests[0].body
     assert.equal(
       extractMessageText(reqDirect.input[1]).trimEnd(),
-      prompts.withoutUpdatePlanInstructions(prompts.GPT_5_5_BASE_INSTRUCTIONS).trimEnd(),
-      'gpt-5.5 must emit verbatim GPT-5.5 instructions with update_plan stripped when disabled',
+      prompts.withoutUpdatePlanInstructions(prompts.FALLBACK_BASE_INSTRUCTIONS).trimEnd(),
+      'generic-direct must emit verbatim fallback instructions with update_plan stripped when disabled',
     )
     const directWireTools = flattenAdditionalTools(reqDirect).tools.map((t) => t.name).sort()
-    console.log('  Wire tools (gpt-5.5 Direct):', directWireTools)
+    console.log('  Wire tools (generic-direct Direct):', directWireTools)
     assert.deepEqual(directWireTools, [
       'apply_patch',
       'exec_command',
@@ -685,7 +497,7 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
     // -------------------------------------------------------------------------
     const compactionSvc = ctx.get('compaction')
     assert.ok(compactionSvc, 'compaction service must be active')
-    assert.equal(compactionSvc.config.thresholdRatio, 0.95, 'Compaction thresholdRatio must equal 0.95 (95% effective window)')
+    assert.equal(compactionSvc.config.thresholdRatio, 0.90, 'Compaction thresholdRatio must equal 0.90 (90% effective window)')
     assert.equal(compactionSvc.config.retainTokens, 20000, 'Compaction retainTokens must equal 20000 (Codex COMPACT_USER_MESSAGE_MAX_TOKENS)')
 
     mockServer.capturedRequests.length = 0
@@ -694,7 +506,7 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
       meta: { cwd: tempWork },
       agentOptions: {
         provider: 'codex-wire-proxy',
-        model: 'gpt-6-luna',
+        model: 'gpt-6.1-sol',
         reasoningEffort: ReasoningEffortId('high'),
       },
     })
@@ -733,7 +545,7 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
         meta: { cwd: tempWork },
         agentOptions: {
           provider: 'codex-wire-proxy',
-          model: 'gpt-6-luna',
+          model: 'gpt-6.1-sol',
           reasoningEffort: ReasoningEffortId('high'),
         },
       })
@@ -847,7 +659,7 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
         const checkpointBeforeAux = getSessionSampledThrough(hR3.agent.session.id)
         for await (const _chunk of ctx.llm.stream({
           provider: 'codex-wire-proxy',
-          model: 'gpt-6-luna',
+          model: 'gpt-6.1-sol',
           sessionId: hR3.agent.session.id,
           purpose: 'session-title',
           messages: [
@@ -876,6 +688,10 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
         )
         await hR3.agent.whenIdle()
 
+        const rebuilt = JSON.stringify(mockServer.capturedRequests.at(-1).body.input)
+        assert.ok(rebuilt.includes('Initial long context:'), 'Repeated compression must retain the original user request')
+        assert.ok(rebuilt.includes(prompts.CODEX_COMPACTION_SUMMARY_PREFIX.slice(0, 40)))
+        assert.ok(!rebuilt.includes('<compacted-summary>'), 'Only the Codex checkpoint should reach Responses')
         const sampledAfterTurn2 = getSessionSampledThrough(hR3.agent.session.id)
         assert.ok(
           sampledAfterTurn2 >= mailSeqBeforeSampling,
@@ -963,12 +779,12 @@ console.log('=== Wire-Level Audit 2: Actual HTTP `/v1/responses` Wire Payload Ca
     const hPlan = await ctx.agents.create({
       sessionId: SessionId('wire-plan-persist'),
       meta: { cwd: tempWork },
-      agentOptions: { provider: 'codex-wire-proxy', model: 'gpt-6-luna', reasoningEffort: ReasoningEffortId('high') },
+      agentOptions: { provider: 'codex-wire-proxy', model: 'gpt-6.1-sol', reasoningEffort: ReasoningEffortId('high') },
     })
     const snapPlanPersist = (await import('../src/env-context.js')).buildWorldStateSnapshot(
       ctx,
       hPlan.agent,
-      { provider: 'codex-wire-proxy', model: 'gpt-6-luna', reasoningEffort: 'persistent' },
+      { provider: 'codex-wire-proxy', model: 'gpt-6.1-sol', reasoningEffort: 'persistent' },
       () => [],
       { collaborationMode: 'plan', enableUpdatePlan: false },
     )
@@ -1025,8 +841,8 @@ console.log('=== Wire-Level Audit 3: Web `preset-codex` vs Headless 100% Byte-fo
       '        transport: sse',
       '        baseURL: "http://127.0.0.1:9/v1"',
       '        models:',
-      '          - id: gpt-6-luna',
-      '            name: GPT-6 Luna',
+      '          - id: gpt-6.1-sol',
+      '            name: GPT-6.1 Sol',
       '            contextWindow: 1000000',
       '            maxTokens: 128000',
       '            input: [text, image]',
@@ -1046,7 +862,7 @@ console.log('=== Wire-Level Audit 3: Web `preset-codex` vs Headless 100% Byte-fo
     sessionId: SessionId('iso-web-agent'),
     cwd: WORKSPACE_ROOT,
     provider: 'codex-local-proxy',
-    model: 'gpt-6-luna',
+    model: 'gpt-6.1-sol',
     setup: async (agentCtx) => {
       await agentPresets.mount(agentCtx, 'codex')
     },
@@ -1055,7 +871,7 @@ console.log('=== Wire-Level Audit 3: Web `preset-codex` vs Headless 100% Byte-fo
   const webGpt6Asm = await webBoot.ctx.systemPrompt.assemble({
     scope: webAgent.agent,
     agent: webAgent.agent,
-    modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6-luna' },
+    modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6.1-sol' },
     signal: sig,
   })
   const webDirectAsm = await webBoot.ctx.systemPrompt.assemble({
@@ -1092,12 +908,12 @@ console.log('=== Wire-Level Audit 3: Web `preset-codex` vs Headless 100% Byte-fo
     sessionId: SessionId('iso-hl-agent'),
     cwd: WORKSPACE_ROOT,
     provider: 'codex-local-proxy',
-    model: 'gpt-6-luna',
+    model: 'gpt-6.1-sol',
   })
   const hlGpt6Asm = await hlBoot.ctx.systemPrompt.assemble({
     scope: hlAgent.agent,
     agent: hlAgent.agent,
-    modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6-luna' },
+    modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6.1-sol' },
     signal: sig,
   })
   const hlDirectAsm = await hlBoot.ctx.systemPrompt.assemble({

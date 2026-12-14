@@ -1,7 +1,7 @@
 # Headless / CLI overlay patch for @local/dsh-codex-mode:
 # Mount directly via `dsh --profile headless --patch /path/to/headless.patch.yml ...`
 # 100% isomorphic replica of OpenAI Codex CLI rust-v0.177.4 matching Web `preset-codex`:
-# - Auto-routes `gpt-6*` / `gpt-5.6*` to `CodeModeOnly` (`exec` + `wait` + `collaboration` tools)
+# - Auto-routes `gpt-6.1-*` / `gpt-6.3-*` to `CodeModeOnly` (`exec` + `wait` + `collaboration` tools)
 #   and verbatim `GPT_6_BASE_INSTRUCTIONS`;
 # - Auto-routes non-CodeMode models to `Direct` tools and verbatim `prompt.md`;
 # - Dynamically activates proactive multi-agent delegation when `DSH_REASONING_EFFORT=ultra`.
@@ -82,12 +82,12 @@
       - AGENTS.local.md
       - CLAUDE.local.md
 
-# 3. Align `compaction-basic` (95% effective context window + 20k retained tail) and `tool-result-pruner`
+# 3. Align `compaction-basic` (90% effective context window + 20k retained tail) and `tool-result-pruner`
 #    (10,000-token / ~40,000-char symmetric head/tail budget) with Codex CLI
 - id: compaction-basic
   name: '@deepseek-ai/dsh-compaction-basic'
   config:
-    thresholdRatio: 0.95
+    thresholdRatio: 0.90
     headroomTokens: 13600
     retainTokens: 20000
 
@@ -121,6 +121,7 @@
     - id: codex-mode
       name: './src/index.js'
       config:
+        interactive: false
         toolMode: !!js process.env.DSH_CODEX_TOOL_MODE ?? 'auto'
         enableCodeMode: true
         enableRequestUserInput: true

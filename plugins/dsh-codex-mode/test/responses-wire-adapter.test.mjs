@@ -23,13 +23,8 @@ const PLUGIN_ROOT = join(__dirname, '..')
 
 console.log('1. Verifying exact byte-for-byte Lark grammar parity with native codex-cli 0.177.4 capture...')
 {
-  const capturePath = join(
-    PLUGIN_ROOT,
-    'eval/results/codex-01774-10/wire-captures/cancel-async-tasks.jsonl',
-  )
-  const firstLine = readFileSync(capturePath, 'utf8').split('\n')[0]
-  const record = JSON.parse(firstLine)
-  const nativeExec = record.request_body.input[0].tools[0].tools.find((t) => t.name === 'exec')
+  const nativeTools = JSON.parse(readFileSync(join(__dirname, 'fixtures/native-tools-0.177.4.json'), 'utf8'))
+  const nativeExec = nativeTools[0].tools.find(t => t.name === 'exec')
   assert.equal(nativeExec.type, 'custom')
   assert.equal(nativeExec.format.type, 'grammar')
   assert.equal(nativeExec.format.syntax, 'lark')

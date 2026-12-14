@@ -168,7 +168,7 @@ export function decodeValidUtf8Suffix(buf) {
  */
 function countLines(text) {
   if (text.length === 0) return 0
-  let lines = 1
+  let lines = text.endsWith('\n') ? 0 : 1
   for (let i = 0; i < text.length; i++) {
     if (text.charCodeAt(i) === 10) lines++
   }

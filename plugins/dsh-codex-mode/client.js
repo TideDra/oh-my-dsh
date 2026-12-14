@@ -64,6 +64,7 @@ window.__ModuleLoader__.load({
     ].join('\n')
 
     const EN_DICT = {
+      'notice.close': 'Close', 'notice.reply': 'Reply', 'notice.custom': 'Type an answer',
       'ultra.label': 'Ultra',
       'ultra.on.title': 'Codex Ultra mode is ON (proactive multi-agent delegation) — click to turn off (/ultra off)',
       'ultra.off.title': 'Codex Ultra mode is OFF (single-agent / explicit delegation only) — click to turn on (/ultra on)',
@@ -72,6 +73,7 @@ window.__ModuleLoader__.load({
     }
 
     const ZH_DICT = {
+      'notice.close': '关闭', 'notice.reply': '发送回复', 'notice.custom': '输入回答',
       'ultra.label': 'Ultra',
       'ultra.on.title': 'Codex Ultra 多智能体主动协作已开启 — 点击关闭（/ultra off）',
       'ultra.off.title': 'Codex Ultra 多智能体主动协作已关闭 — 点击开启（/ultra on）',
@@ -97,10 +99,75 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function AsyncNotice({ notice, sessionId, reply, removed, translate }) {
+      const storageKey = 'dsh:codex:notice:' + sessionId
+      const [hidden, setHidden] = React.useState(() => {
+        try { return localStorage.getItem(storageKey) === notice.id } catch { return false }
+      })
+      const [answers, setAnswers] = React.useState({})
+      const [sending, setSending] = React.useState(false)
+      const [error, setError] = React.useState('')
+      const inflight = React.useRef(false)
+      const questions = notice.questions ?? []
+      function close() {
+        try { localStorage.setItem(storageKey, notice.id) } catch {}
+        setHidden(true)
+      }
+      async function submit() {
+        if (inflight.current || removed) return
+        inflight.current = true
+        setSending(true)
+        setError('')
+        try {
+          const text = questions.map((q, i) => q.title + '\n' + answers[i].trim()).join('\n\n')
+          await reply(text)
+          close()
+        } catch (err) {
+          setError(err.message ?? String(err))
+        } finally {
+          inflight.current = false
+          setSending(false)
+        }
+      }
+      if (hidden) return null
+      return h('span', {
+        role: 'status', className: 'codexNotice',
+        style: {
+          position: 'absolute', bottom: 'calc(100% + 8px)', left: 0, zIndex: 5,
+          width: 'min(340px, 65vw)', maxHeight: '40vh', overflow: 'auto',
+          padding: '12px', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere',
+          background: 'var(--dsw-alias-bg-l1, Canvas)', color: 'var(--dsw-alias-label-primary, CanvasText)',
+          border: '1px solid var(--dsw-alias-border-l1)', borderRadius: '8px',
+        },
+      }, h('button', { type: 'button', style: { float: 'right' }, 'aria-label': translate('notice.close'),
+        onClick: close }, '×'),
+      questions.length === 0 ? notice.text : questions.map((q, i) =>
+        h('span', { key: i, style: { display: 'block', marginBottom: '8px' } },
+          h('strong', { style: { display: 'block' } }, q.title),
+          ...(q.options ?? []).map((label, j) => h('button', {
+            key: j, type: 'button', className: 'codexUltra_btn', disabled: removed || sending,
+            'aria-pressed': answers[i] === label,
+            style: { margin: '5px 4px 4px 0', height: 'auto', padding: '4px 8px' },
+            onClick: () => setAnswers(prev => ({ ...prev, [i]: label })),
+          }, label)),
+          h('input', { 'aria-label': q.title, value: answers[i] ?? '', disabled: removed || sending,
+            style: { display: 'block', width: '100%', boxSizing: 'border-box', marginTop: '4px' },
+            placeholder: translate('notice.custom'), onKeyDown: e => {
+              e.stopPropagation()
+              if (e.key === 'Enter') e.preventDefault()
+            },
+            onChange: e => { const value = e.target.value; setAnswers(prev => ({ ...prev, [i]: value })) },
+          }))),
+      questions.length > 0 && h('button', { type: 'button', className: 'codexUltra_btn', onClick: submit,
+        disabled: removed || sending || questions.some((_, i) => !answers[i]?.trim()) }, translate('notice.reply')),
+      error && h('span', { role: 'alert' }, error))
+    }
+
     function CodexUltraToggle(props) {
       const { useProjection, useSession, toggleUltra, t } = props
       const agentPreset = useProjection('agentPreset')
       const ultraState = useProjection('codexUltra')
+      const notice = useProjection('codexAsyncNotice')
       const subagent = useSession ? useSession((s) => s.subagent) : null
       const removed = useSession ? useSession((s) => s.removed) : false
 
@@ -147,7 +214,9 @@ window.__ModuleLoader__.load({
 
       return h(
         'span',
-        { className: 'codexUltra_wrap' },
+        { className: 'codexUltra_wrap', style: { position: 'relative' } },
+        notice && h(AsyncNotice, { key: props.noticeSessionId + ':' + notice.id, notice,
+          sessionId: props.noticeSessionId, reply: props.replyToNotice, removed, translate }),
         h(
           'button',
           {
@@ -180,7 +249,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'locale', 'remote', 'remote.commands'],
+      inject: ['slots', 'locale', 'remote', 'remote.commands', 'remote.session'],
       apply(ctx) {
         ctx.effect(() => {
           if (typeof document === 'undefined') return () => {}
@@ -223,6 +292,15 @@ window.__ModuleLoader__.load({
               label: () => tBound('ultra.label'),
               locale: LOCALE_NS,
               inject: (sessionId) => ({
+                noticeSessionId: sessionId,
+                replyToNotice: async text => {
+                  const request = { requestId: crypto.randomUUID(), sessionId, content: [{ type: 'text', text }] }
+                  let result = await ctx.remote.session.prompt({ ...request, mode: 'steer' })
+                  if (!result.ok && result.error.code === 'session/steer-unavailable') {
+                    result = await ctx.remote.session.prompt({ ...request, mode: 'queue' })
+                  }
+                  if (!result.ok) throw new Error(result.error.message)
+                },
                 toggleUltra: async (nextActive) => {
                   const cmdLine = nextActive ? '/ultra on' : '/ultra off'
                   const res = await ctx.remote.commands.execute(sessionId, cmdLine, [])

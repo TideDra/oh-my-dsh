@@ -1,0 +1,5149 @@
+{
+ "cases": {
+  "gpt-6.1-sol-clock": {
+   "model": "gpt-6.1-sol",
+   "case": "clock",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "hashes": [
+    {
+     "body": [
+      "2ab7db4d19293e4812ebd5a2927a2e7780ae2201a1d077ecec51bcee2c78bd70",
+      "fd023d0658e1f2c5bbb3e1d50e2c118a2517955464b0dc3be46b091dafa5cd90"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "9a4def5a1491c3cee73319a14c345500d19ac0110b3ac920dff83e0512345e88",
+      "b4bfa90b154b12b8a193fb6a9036b7de0a70d60f8033f57011287677395eb6f4"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-sol-encrypted": {
+   "model": "gpt-6.1-sol",
+   "case": "encrypted",
+   "counts": [
+    3,
+    4
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "mail": [
+    [
+     {
+      "type": "agent_message",
+      "id": "amsg_01a2742a-61b9-79d0-aa17-c964827f96a1",
+      "author": "/root",
+      "recipient": "/root/audit",
+      "content": [
+       {
+        "type": "input_text",
+        "text": "Message Type: NEW_TASK\nTask name: /root/audit\nSender: /root\nPayload:\n"
+       },
+       {
+        "type": "encrypted_content",
+        "encrypted_content": "opaque_fixture_42"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "type": "agent_message",
+      "author": "/root",
+      "recipient": "/root/audit",
+      "content": [
+       {
+        "type": "input_text",
+        "text": "Message Type: NEW_TASK\nTask name: /root/audit\nSender: /root\nPayload:\n"
+       },
+       {
+        "type": "encrypted_content",
+        "encrypted_content": "opaque_fixture_42"
+       }
+      ]
+     }
+    ]
+   ],
+   "last_types": [
+    [
+     "message",
+     "function_call_output",
+     "agent_message"
+    ],
+    [
+     "message",
+     "message",
+     "agent_message",
+     "message"
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "23cd0270c51664cfb10ba453012db9d4ab37e2cf626bb0c5205ac6ca47b60cd8",
+      "a60e5576aee895c3432ca4ef50f6c595b3ed8bc61d62ac8f5495b9712326bd08",
+      "007b6a3a2164117c47bf718089fb110dcdaa8c0776534de1bff5fcb8b6510a61"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "2ae0bc99c814f413266efcd28608f721db34993bf1696222c4d9b973a0fd1c25",
+      "c77d216e1528bbb4058afcf02f7994071c8e9f60a7878a86458d5c827b99e7f0",
+      "1da3264b24b08357949150f41bc93c04f0748e8cf0f466a1560f44cf2b282b6a",
+      "7fc586fd68343935871dd0877c623193a47394e0776748ed028e53cbf54cf5f8"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ],
+   "last_message": [
+    {
+     "type": "agent_message",
+     "id": "amsg_01a2742a-61b9-79d0-aa17-c964827f96a1",
+     "author": "/root",
+     "recipient": "/root/audit",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "Message Type: NEW_TASK\nTask name: /root/audit\nSender: /root\nPayload:\n"
+      },
+      {
+       "type": "encrypted_content",
+       "encrypted_content": "opaque_fixture_42"
+      }
+     ]
+    },
+    {
+     "type": "message",
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "Message Type: FINAL_ANSWER\nTask name: /root\nSender: /root/audit\nPayload:\nWire check ok."
+      }
+     ]
+    }
+   ]
+  },
+  "gpt-6.1-sol-error": {
+   "model": "gpt-6.1-sol",
+   "case": "error",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "tail": [
+    [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "throw new Error(\"sample\")"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a2742a-2d6a-7581-8c03-cb369b80c81d",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script failed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "Script error:\nError: sample\n    at exec_main.mjs:1:7"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "throw new Error(\"sample\")",
+      "id": "ctc_123"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script failed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "Script error:\nError: sample\n    at exec_main.mjs:1:7"
+       }
+      ]
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "2c6e67144de69a51b5c7e1e672f7cf583653f8840e153ac9773b0ad3265d4c0e",
+      "1f911537326cbda7d74b1d60e0d7bf1e05296e3109c53af80e14a536867f31fb"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "331bea26e8b908d31e4ce15983efaf3305cb109ffbe16aa4b70d0d169e554d01",
+      "59125f45c09fa73adffbc33c7dd61341da91472839db265b52614522c76923b8"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-sol-exec": {
+   "model": "gpt-6.1-sol",
+   "case": "exec",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "hashes": [
+    {
+     "body": [
+      "05cad3597fd7c89ed749f76535bbc55851be4fef5fc57c697122251f58596199",
+      "7d0f25c0ef0fdb33a94f3288f434bfdbed6f556173f7240862045f4ea0f4a514"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "3c3e474f2adb29bd404d674866b42e5bfa224f4760ef7cc39489809eb2ed80ba",
+      "11b2b09ea57373da6916dd6fb465c4e647a9b37484f3acf90844b15f625a81bb"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-sol-image": {
+   "model": "gpt-6.1-sol",
+   "case": "image",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "hashes": [
+    {
+     "body": [
+      "7385b398585f87458f5d8972a46b8301ce5912d67df4e050f4e9e16da649d9ba",
+      "0affc462b25f63dc9591872fefe1e886d2b45287edfdf9ae0a3a3f82c2e9cc1c"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "9f9491a044143b556ce85e9b7454676c6486b12b2591b85940ce568005fafa34",
+      "22c2b7b702163324e3fec2993d0a0dd91e6ee7047c3b4f647c8228e2ce36ec26"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-sol-list": {
+   "model": "gpt-6.1-sol",
+   "case": "list",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "tail": [
+    [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(ALL_TOOLS.map(t=>t.name))"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a2742a-2c6d-7333-9445-09e297891c68",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "[\"apply_patch\",\"clock__curr_time\",\"exec_command\",\"list_mcp_resource_templates\",\"list_mcp_resources\",\"message_user__request_user_input\",\"read_mcp_resource\",\"view_image\",\"write_stdin\"]"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(ALL_TOOLS.map(t=>t.name))",
+      "id": "ctc_123"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "[\"apply_patch\",\"clock__curr_time\",\"exec_command\",\"list_mcp_resource_templates\",\"list_mcp_resources\",\"message_user__request_user_input\",\"read_mcp_resource\",\"view_image\",\"write_stdin\"]"
+       }
+      ]
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "518ef269edaa5e0cbfb7425e0ca8a60080f5e9da3d843dab036b02aca1f30ecd",
+      "5904f0a536b0d0b2adcb427b9894a6ed903a45958fae0585dcecdf851add2bb8"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "a3dc43f2c1b828ef6e4c7fad7cf0aa471e1a9b79d4bfd61e6116327205c829fc",
+      "cc70e98a86290f859573ad3fce826d27fb55117814215053f9f7a6f48a43a161"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-sol-module": {
+   "model": "gpt-6.1-sol",
+   "case": "module",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "tail": [
+    [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "export const answer = 42; text(answer)"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a2742a-2c40-73c2-8f08-8d5c7349336a",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "42"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "export const answer = 42; text(answer)",
+      "id": "ctc_123"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "42"
+       }
+      ]
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "9a7df7cae20f932c66fa735c1571003b5d4f493c7d38fe6516aa7be0de884ea2",
+      "abae7b0d0ecf77c1ff71d28c4b532320af73088c03108469f8cf9ba1d0ecd372"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "d8888d7b0fd7f0ede10c4f06b168a214081434d7093d532976efd56aed068ac3",
+      "1fdbe323959251c6b31fdfae7f252e718a8faac63f3f9d83f4a25ad20703341b"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-sol-nested": {
+   "model": "gpt-6.1-sol",
+   "case": "nested",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "hashes": [
+    {
+     "body": [
+      "9b272c6e4eae75a6ab8c120f50846268f72a45ff4be512719be96799bdd78996",
+      "749be12af2a64f16b7e0fdcab93c9e58e2a2f51043fd3009564d1f9713e19093"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "296e9b0bdacd9a51e4c2433a555aa91367027351c6e2298a1d5f190279eefbfc",
+      "04cbf6aaf274864a0cb8fad3d0db0a95df1b5d1b96b72f91b0a3e058561d65b8"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-sol-notify": {
+   "model": "gpt-6.1-sol",
+   "case": "notify",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": false,
+   "tail": [
+    [
+     {
+      "type": "function_call",
+      "status": "completed",
+      "id": "fc_mock_1_0",
+      "name": "send_message_to_user_async",
+      "namespace": "functions",
+      "arguments": "{\"message\":\"Fixture notification\"}",
+      "call_id": "call_mock_1_0"
+     },
+     {
+      "type": "function_call_output",
+      "id": "fco_01a2742a-69a0-7df3-b586-06b9c423b905",
+      "call_id": "call_mock_1_0",
+      "output": "unsupported call: send_message_to_user_async"
+     }
+    ],
+    [
+     {
+      "type": "function_call",
+      "id": "fc_mock_1_0",
+      "call_id": "call_mock_1_0",
+      "name": "send_message_to_user_async",
+      "status": "completed",
+      "namespace": "functions",
+      "arguments": "{\"message\":\"Fixture notification\"}"
+     },
+     {
+      "type": "function_call_output",
+      "call_id": "call_mock_1_0",
+      "output": "Error: unknown tool \"send_message_to_user_async\"",
+      "id": "fco_03b73958-7321-1699-da6d-eece7aa3540e"
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "b6e3a9c4e3331ef82411c44be71c7bf4868ce035ecd46a1e6f10578578d22a7d",
+      "94f03971373f085520e3975aa62bc9c10b9a0dab1b30cb337bdda589dba87082"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "a2d526a4bc25ebea36ff4a9bff2617165c20affa951fee60bd690c999940c557",
+      "c3bef06230637619e3c2c6981e72a1a709b43cf2f35cf7545f2258285f4d934e"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-sol-patch": {
+   "model": "gpt-6.1-sol",
+   "case": "patch",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "tail": [
+    [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(await tools.apply_patch(\"*** Begin Patch\\n*** Add File: probe.txt\\n+ok\\n*** End Patch\"))"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a2742a-34f0-7021-b857-cc1941a4d95d",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "{}"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(await tools.apply_patch(\"*** Begin Patch\\n*** Add File: probe.txt\\n+ok\\n*** End Patch\"))",
+      "id": "ctc_123"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "{}"
+       }
+      ]
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "e7893179127c11c695c559d6cb17dd24351bdc692068e32e17c6fc16863f6c8b",
+      "6b0c2c9c9c64e08afec1e0dcae49c41841756b84dcfabbd4f49b428f558db20a"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "bfce0bb11f27b8a3e7009bb8c0d2b58cc312d5045d2e4b1d5562e2210d3b360b",
+      "c461bc0c201dd0552f8b6523c0721bfb3f540727fb5a7609c7c768a8cf97c316"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-sol-phase": {
+   "model": "gpt-6.1-sol",
+   "case": "phase",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "hashes": [
+    {
+     "body": [
+      "5d1e9e833a92abead4d4db68ef0f3e49cfcaf085682550980e757a279a24106d",
+      "fdc9dd7122714d11fca876af3060a32db00a9a5d225873ade96e73661b13d0a4"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "4c48b87b73e3b763446ce68198a2154d8e388569c92ca3e0d08cf9254e68c498",
+      "8e250918f57141de79b991664cb6dac821cee622b2c9283d34714855fbc6889d"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-sol-question": {
+   "model": "gpt-6.1-sol",
+   "case": "question",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "tail": [
+    [
+     {
+      "type": "function_call",
+      "status": "completed",
+      "id": "fc_mock_1_0",
+      "name": "request_user_input_async",
+      "namespace": "functions",
+      "arguments": "{\"questions\":[{\"title\":\"Select colour\",\"options\":[\"Blue\",\"Green\"]}]}",
+      "call_id": "call_mock_1_0"
+     },
+     {
+      "type": "function_call_output",
+      "id": "fco_01a2742a-69a7-7e71-a872-3bda69e873db",
+      "call_id": "call_mock_1_0",
+      "output": "{\"accepted\":true}"
+     }
+    ],
+    [
+     {
+      "type": "function_call",
+      "id": "fc_mock_1_0",
+      "call_id": "call_mock_1_0",
+      "name": "request_user_input_async",
+      "status": "completed",
+      "namespace": "functions",
+      "arguments": "{\"questions\":[{\"title\":\"Select colour\",\"options\":[\"Blue\",\"Green\"]}]}"
+     },
+     {
+      "type": "function_call_output",
+      "call_id": "call_mock_1_0",
+      "output": "{\"accepted\":true}",
+      "id": "fco_03b73958-7321-1699-da6d-eece7aa3540e"
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "094bc501f27500ed99d411141958f6f557607e975e348bfeb00c1a55037f6a0f",
+      "cf5e5a4b072f990b053433d3275dfb234885c2c3e0a4ebef1172ee4c7e3eef55"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "c3e8cd339638e27f36ca1266101da41d331b703c0d164b08a9507afa733a1074",
+      "336fb2fdf68d1f96842c6b7961e05f0bce7bdbd3a486fda1e89972e97a8d1a23"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-sol-reason": {
+   "model": "gpt-6.1-sol",
+   "case": "reason",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "hashes": [
+    {
+     "body": [
+      "82ce8c3cb47e87e6bb34afe93bf38afc1757b22963fa665d067014d0df80b925",
+      "054bc0f5e313c9d63555e9771931835a009b61e328a2e429d6aa37b282f3200c"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "677fa4cc784ab0b4796d34334b8fbf3649e9a9a4ee827bac227c06ae8d90775b",
+      "6cd47c6ae9574d92ef45f87d9fdaaf44313d6b5beb2636cc9cdf1d0ac46b211e"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-sol-settle": {
+   "model": "gpt-6.1-sol",
+   "case": "settle",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "hashes": [
+    {
+     "body": [
+      "5cc87efe82e6bf839aab0949195b90b3c15964661733c2f1b5c1852b2deb732b",
+      "659d03cfe56de677877f8ad283b0e1705ba11af13c652c09d918afdef3163717"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "894a65785af725619faf7be198cd60dda3ae05c7973f70f7fd1c71929abe08bf",
+      "d4c4ecc5d551cb0422b690df2e21122ed4282c0d0e50e06d2b158955c98efd18"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-sol-single": {
+   "model": "gpt-6.1-sol",
+   "case": "single",
+   "counts": [
+    1,
+    1
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "context": [
+    [
+     [
+      "<skills_instructions",
+      "<permissions instructions",
+      "<tools"
+     ],
+     [
+      "<multi_agent_role"
+     ],
+     [
+      "<multi_agent_mode"
+     ],
+     [
+      "<environment_context"
+     ],
+     [
+      "Hello high mode"
+     ]
+    ],
+    [
+     [
+      "<permissions instructions"
+     ],
+     [
+      "<collaboration_mode"
+     ],
+     [
+      "<multi_agent_role"
+     ],
+     [
+      "<multi_agent_mode"
+     ],
+     [
+      "<environment_context"
+     ],
+     [
+      "Hello high mode"
+     ]
+    ]
+   ],
+   "metadata_keys": [
+    [
+     "root_turn_id",
+     "session_id",
+     "thread_id",
+     "turn_id",
+     "x-codex-installation-id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id"
+    ],
+    [
+     "session_id",
+     "thread_id",
+     "turn_id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id"
+    ]
+   ],
+   "header_names": [
+    [
+     "x-codex-exclude-stream-fields",
+     "x-codex-exclude",
+     "x-codex-beta-features",
+     "x-codex-window-id",
+     "x-codex-turn-metadata",
+     "x-openai-internal-codex-responses-lite",
+     "x-client-request-id",
+     "session-id",
+     "thread-id",
+     "accept",
+     "content-type",
+     "authorization",
+     "originator",
+     "user-agent",
+     "accept-encoding",
+     "host",
+     "content-length"
+    ],
+    [
+     "host",
+     "connection",
+     "accept",
+     "x-stainless-retry-count",
+     "x-stainless-lang",
+     "x-stainless-package-version",
+     "x-stainless-os",
+     "x-stainless-arch",
+     "x-stainless-runtime",
+     "x-stainless-runtime-version",
+     "authorization",
+     "session-id",
+     "x-client-request-id",
+     "user-agent",
+     "content-type",
+     "thread-id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id",
+     "x-openai-internal-codex-responses-lite",
+     "accept-language",
+     "sec-fetch-mode",
+     "accept-encoding",
+     "content-length"
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "e5805b6eac0b1e7b66d984b17cab612d08a00866526b0fb9dd46f6d81835a043"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "6bccee185b9bf9f7fbdb6805214a8134aa4899ac9a297c54041611c6f45d5365"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-sol-tools": {
+   "model": "gpt-6.1-sol",
+   "case": "tools",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": false,
+   "catalogs": [
+    [
+     "gpt-6.3-astra",
+     "gpt-6.2-sol",
+     "gpt-6.2-astra",
+     "gpt-6.1-terra",
+     "gpt-6.1-sol",
+     "gpt-6-astra",
+     "gpt-6-sol",
+     "gpt-6-luna",
+     "gpt-5.6-sol",
+     "gpt-5.6-terra",
+     "gpt-5.6-luna",
+     "gpt-5.5"
+    ],
+    [
+     "gpt-6.3-astra",
+     "gpt-6.1-sol",
+     "gpt-6.1-terra"
+    ]
+   ],
+   "tail": [
+    [
+     {
+      "type": "function_call",
+      "status": "completed",
+      "id": "fc_mock_1_0",
+      "name": "list_agent_models",
+      "arguments": "{}",
+      "call_id": "call_mock_1_0"
+     },
+     {
+      "type": "function_call_output",
+      "id": "fco_01a2742a-1b83-7720-963a-670b665ce293",
+      "call_id": "call_mock_1_0",
+      "output": "Available model overrides (optional; inherited parent model is preferred):\n- `gpt-6.3-astra`: Our most capable and intuitive model. Reasoning efforts: low (default), medium, high, xhigh, max, ultra, persistent.\n- `gpt-6.2-sol`: Fast, go-to model for coding and everyday work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6.2-astra`: Previous generation model for complex coding and professional work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6.1-terra`: Efficient model that excels at visual understanding and computer use. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6.1-sol`: Previous generation model for coding and everyday work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6-astra`: Previous generation model for complex coding and professional work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6-sol`: Legacy model for coding and everyday work. Reasoning efforts: low, medium (default), high, xhigh, max, ultra.\n- `gpt-6-luna`: Fast and affordable model for easier tasks. Reasoning efforts: low, medium (default), high, xhigh, max.\n- `gpt-5.6-sol`: Legacy model for coding and everyday work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-5.6-terra`: Legacy balanced model for agentic coding. Reasoning efforts: low, medium (default), high, xhigh, max, ultra.\n- `gpt-5.6-luna`: Legacy fast model for simpler tasks. Reasoning efforts: low, medium (default), high, xhigh, max.\n- `gpt-5.5`: Legacy coding model. Reasoning efforts: low, medium (default), high, xhigh."
+     }
+    ],
+    [
+     {
+      "type": "function_call",
+      "id": "fc_mock_1_0",
+      "call_id": "call_mock_1_0",
+      "name": "list_agent_models",
+      "status": "completed",
+      "arguments": "{}"
+     },
+     {
+      "type": "function_call_output",
+      "call_id": "call_mock_1_0",
+      "output": "Available model overrides (optional; inherited parent model is preferred):\n- `gpt-6.3-astra`: Our most capable and intuitive model. Reasoning efforts: low (default), medium, high, xhigh, max, ultra, persistent.\n- `gpt-6.1-sol`: Previous generation model for coding and everyday work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6.1-terra`: Efficient model that excels at visual understanding and computer use. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.",
+      "id": "fco_03b73958-7321-1699-da6d-eece7aa3540e"
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "99b9fc44a3a457bfcd25c75a3c07f4bb2b2a90574b2762a1a39d7972cdf73e30",
+      "d0cc595b4e5a45e044fa6a00e92e6b7684d1a8ca6408a8dc23a1238a2054d886"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "1c10d9720e9f7d0fd82c867a34851f7249b671bebbefa0053d92437b6cc077d4",
+      "f74b0a16dd5ac451b9d7982918b07550271661451105d879bd7e749b239fed38"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-sol-trunc": {
+   "model": "gpt-6.1-sol",
+   "case": "trunc",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "tail": [
+    [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(await tools.exec_command({cmd:\"seq 1 60\",max_output_tokens:12}))"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a2742a-2466-7ba1-a170-3427ab6a15fd",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "{\"chunk_id\":\"87ede4\",\"wall_time_seconds\":0.00000527,\"exit_code\":0,\"original_token_count\":43,\"output\":\"Warning: truncated output (original token count: 43)\\nTotal output lines: 60\\n\\n1\\n2\\n3\\n4\\n5\\n6\\n7\\n8\\n9\\n10\\n11\\n…31 tokens truncated…53\\n54\\n55\\n56\\n57\\n58\\n59\\n60\\n\"}"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(await tools.exec_command({cmd:\"seq 1 60\",max_output_tokens:12}))",
+      "id": "ctc_123"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "{\"chunk_id\":\"da4481\",\"wall_time_seconds\":0.003355601000000206,\"exit_code\":0,\"original_token_count\":43,\"output\":\"Warning: truncated output (original token count: 43)\\nTotal output lines: 60\\n\\n1\\n2\\n3\\n4\\n5\\n6\\n7\\n8\\n9\\n10\\n11\\n…31 tokens truncated…53\\n54\\n55\\n56\\n57\\n58\\n59\\n60\\n\"}"
+       }
+      ]
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "f38e51af3f77b408a67647111171ed3f40f6f253e92ef783a2f23f7c8b381eb9",
+      "08056de1faf426e33d027c331a08ea14066ff98fcb1f5b8f348735917ba687d9"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "b16e690c931ce303ea9b0e3af5be7eada109eff493360c0998f04e607adcb4fa",
+      "3232e664e465a980299547fb1822412732d2acfbfc8bc15fa5b2e129cafa1f08"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-sol-ultra": {
+   "model": "gpt-6.1-sol",
+   "case": "ultra",
+   "counts": [
+    1,
+    1
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "xhigh",
+     "context": "all_turns"
+    },
+    {
+     "effort": "xhigh",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "context": [
+    [
+     [
+      "<skills_instructions",
+      "<permissions instructions",
+      "<tools"
+     ],
+     [
+      "<multi_agent_role"
+     ],
+     [
+      "<multi_agent_mode"
+     ],
+     [
+      "<environment_context"
+     ],
+     [
+      "Hello high mode"
+     ]
+    ],
+    [
+     [
+      "<permissions instructions"
+     ],
+     [
+      "<collaboration_mode"
+     ],
+     [
+      "<multi_agent_role"
+     ],
+     [
+      "<multi_agent_mode"
+     ],
+     [
+      "<environment_context"
+     ],
+     [
+      "Hello high mode"
+     ]
+    ]
+   ],
+   "metadata_keys": [
+    [
+     "root_turn_id",
+     "session_id",
+     "thread_id",
+     "turn_id",
+     "x-codex-installation-id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id"
+    ],
+    [
+     "session_id",
+     "thread_id",
+     "turn_id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id"
+    ]
+   ],
+   "header_names": [
+    [
+     "x-codex-exclude-stream-fields",
+     "x-codex-exclude",
+     "x-codex-beta-features",
+     "x-codex-window-id",
+     "x-codex-turn-metadata",
+     "x-openai-internal-codex-responses-lite",
+     "x-client-request-id",
+     "session-id",
+     "thread-id",
+     "accept",
+     "content-type",
+     "authorization",
+     "originator",
+     "user-agent",
+     "accept-encoding",
+     "host",
+     "content-length"
+    ],
+    [
+     "host",
+     "connection",
+     "accept",
+     "x-stainless-retry-count",
+     "x-stainless-lang",
+     "x-stainless-package-version",
+     "x-stainless-os",
+     "x-stainless-arch",
+     "x-stainless-runtime",
+     "x-stainless-runtime-version",
+     "authorization",
+     "session-id",
+     "x-client-request-id",
+     "user-agent",
+     "content-type",
+     "thread-id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id",
+     "x-openai-internal-codex-responses-lite",
+     "accept-language",
+     "sec-fetch-mode",
+     "accept-encoding",
+     "content-length"
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "56980c1a8229da8c292bd8ba3701892bdee459161e1b112be88dcd82cf5a5ae0"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "6bf26d89aed39b18d613273c5b89b90d5b019744f5fe9f47ef847906e5317109"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-sol-workspace": {
+   "model": "gpt-6.1-sol",
+   "case": "workspace",
+   "counts": [
+    1,
+    1
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "context": [
+    [
+     [
+      "<skills_instructions",
+      "<permissions instructions",
+      "<tools"
+     ],
+     [
+      "<multi_agent_role"
+     ],
+     [
+      "<multi_agent_mode"
+     ],
+     [
+      "<environment_context"
+     ],
+     [
+      "Hello high mode"
+     ]
+    ],
+    [
+     [
+      "<permissions instructions"
+     ],
+     [
+      "<collaboration_mode"
+     ],
+     [
+      "<multi_agent_role"
+     ],
+     [
+      "<multi_agent_mode"
+     ],
+     [
+      "<environment_context"
+     ],
+     [
+      "Hello high mode"
+     ]
+    ]
+   ],
+   "metadata_keys": [
+    [
+     "root_turn_id",
+     "session_id",
+     "thread_id",
+     "turn_id",
+     "x-codex-installation-id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id"
+    ],
+    [
+     "session_id",
+     "thread_id",
+     "turn_id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id"
+    ]
+   ],
+   "header_names": [
+    [
+     "x-codex-exclude-stream-fields",
+     "x-codex-exclude",
+     "x-codex-beta-features",
+     "x-codex-window-id",
+     "x-codex-turn-metadata",
+     "x-openai-internal-codex-responses-lite",
+     "x-client-request-id",
+     "session-id",
+     "thread-id",
+     "accept",
+     "content-type",
+     "authorization",
+     "originator",
+     "user-agent",
+     "accept-encoding",
+     "host",
+     "content-length"
+    ],
+    [
+     "host",
+     "connection",
+     "accept",
+     "x-stainless-retry-count",
+     "x-stainless-lang",
+     "x-stainless-package-version",
+     "x-stainless-os",
+     "x-stainless-arch",
+     "x-stainless-runtime",
+     "x-stainless-runtime-version",
+     "authorization",
+     "session-id",
+     "x-client-request-id",
+     "user-agent",
+     "content-type",
+     "thread-id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id",
+     "x-openai-internal-codex-responses-lite",
+     "accept-language",
+     "sec-fetch-mode",
+     "accept-encoding",
+     "content-length"
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "41d0e112b9d858c28477b9418ac75b6c86ff36d7a394cfc632f653b8e65345db"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "72d51e8fc659654eec0b5413016b5bad9a2ef84dec222b5cdf4561e2dfda1992"
+     ],
+     "base": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-terra-clock": {
+   "model": "gpt-6.1-terra",
+   "case": "clock",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "hashes": [
+    {
+     "body": [
+      "5d1b9ff2b35bdf7047dd86a95f4d020ad745590deb8c3434c11e8242c0381888",
+      "ae1b77f0a4e44b6fc539630417b53347d94dae840eced88f3b5bf0c2377c0253"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "1cc1d63a25e659161c74082f5bed36425a0e642613b8af717c86efca3b52c73f",
+      "330d7bbafc21f21343a7fec44d7933fe57ed15ec191c9dd7fb2a3bd7d9eb78ef"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-terra-encrypted": {
+   "model": "gpt-6.1-terra",
+   "case": "encrypted",
+   "counts": [
+    3,
+    4
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "mail": [
+    [
+     {
+      "type": "agent_message",
+      "id": "amsg_01a2742a-6a4a-7cf2-8067-dbf1139ffde4",
+      "author": "/root",
+      "recipient": "/root/audit",
+      "content": [
+       {
+        "type": "input_text",
+        "text": "Message Type: NEW_TASK\nTask name: /root/audit\nSender: /root\nPayload:\n"
+       },
+       {
+        "type": "encrypted_content",
+        "encrypted_content": "opaque_fixture_42"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "type": "agent_message",
+      "author": "/root",
+      "recipient": "/root/audit",
+      "content": [
+       {
+        "type": "input_text",
+        "text": "Message Type: NEW_TASK\nTask name: /root/audit\nSender: /root\nPayload:\n"
+       },
+       {
+        "type": "encrypted_content",
+        "encrypted_content": "opaque_fixture_42"
+       }
+      ]
+     }
+    ]
+   ],
+   "last_types": [
+    [
+     "message",
+     "function_call_output",
+     "agent_message"
+    ],
+    [
+     "message",
+     "message",
+     "agent_message",
+     "message"
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "db6102baefb0a7632d27f2c36508114a2a478a72abe0ecc4ff08a7f87125d12c",
+      "afa9739c2de27a0e190cbb631b1b7bdb51c6e09f672dc9f2a533f71293b3db7a",
+      "ce4f689ef2990fdf5bed1c9193def02091c606d3e2887480047444e39bfbfc89"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "96ffe961fdf8f28dacb67ea28338effecae7f42e6d80ecc5051baf2335613820",
+      "bf84503378d09122c3e7ec3ccc7a34f3633d5a8ebe24e726d2541f319e0141c2",
+      "57d84016d587a6ee25ebe781c95d8444d7ada1c2ba68b8ed2d0b75db08a3d8c1",
+      "dc8f0a136eee7b2c31b307d99325ef71b83a1e8d724e3da25525e6cdff0d155a"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ],
+   "last_message": [
+    {
+     "type": "agent_message",
+     "id": "amsg_01a2742a-6a4a-7cf2-8067-dbf1139ffde4",
+     "author": "/root",
+     "recipient": "/root/audit",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "Message Type: NEW_TASK\nTask name: /root/audit\nSender: /root\nPayload:\n"
+      },
+      {
+       "type": "encrypted_content",
+       "encrypted_content": "opaque_fixture_42"
+      }
+     ]
+    },
+    {
+     "type": "message",
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "Message Type: FINAL_ANSWER\nTask name: /root\nSender: /root/audit\nPayload:\nWire check ok."
+      }
+     ]
+    }
+   ]
+  },
+  "gpt-6.1-terra-error": {
+   "model": "gpt-6.1-terra",
+   "case": "error",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "tail": [
+    [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "throw new Error(\"sample\")"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a2742a-4e4f-7923-bbe7-8aee7728dcd7",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script failed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "Script error:\nError: sample\n    at exec_main.mjs:1:7"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "throw new Error(\"sample\")",
+      "id": "ctc_123"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script failed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "Script error:\nError: sample\n    at exec_main.mjs:1:7"
+       }
+      ]
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "afdf1acab745d67507ad345a812e1c2e1c8f32f4cac59bd2719827879d9f24ed",
+      "75f1b75eb6075a2984a412e5b59b012b734399fec7c040c11f3d0ecb1294924a"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "0343d73aeab9909ee734c75f35d48ee3a548dc2d0d192449482c96cc625d1016",
+      "75ea25bbc6e2a8297ae488aa4cfd212177e9306e5eb8b949e005286e0e6ffbd7"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-terra-exec": {
+   "model": "gpt-6.1-terra",
+   "case": "exec",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "hashes": [
+    {
+     "body": [
+      "da04e23156ac41a63482394e8f86945fdf8c242b4f6e36ddb2041cac4ad6d9c4",
+      "6ed0d2f94ba2f3518fb5d844cf6736eb4aaf1680265fe780278b8f80dedcf1f8"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "121d3795258e79326b9b7f509c33b23190d7e704165cfd102786a809b1c240c4",
+      "5565a6c211b405c52a82cfd5e770800ae80e52b8f7d039d537b97e89b2ad9296"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-terra-image": {
+   "model": "gpt-6.1-terra",
+   "case": "image",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "hashes": [
+    {
+     "body": [
+      "b4a131d58b0b36674f97e280b081df47ec99c32eef44a7a32c941f8f8c619e11",
+      "c7672a6498c74647ba8974e72938445152170e916f69e5705dee55d1fa03d6b8"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "0808f9251200b578fac7ef545c9d1616c175efedee56b2855b3f7453603bcc09",
+      "7d60fe97d9ed31fa3261e589faf4cc4946f1b50e118b5af9a00c70f9dc952aba"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-terra-list": {
+   "model": "gpt-6.1-terra",
+   "case": "list",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "tail": [
+    [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(ALL_TOOLS.map(t=>t.name))"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a2742a-4e8b-7a72-ac25-0ba60cb6edef",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "[\"apply_patch\",\"clock__curr_time\",\"exec_command\",\"list_mcp_resource_templates\",\"list_mcp_resources\",\"message_user__request_user_input\",\"read_mcp_resource\",\"view_image\",\"write_stdin\"]"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(ALL_TOOLS.map(t=>t.name))",
+      "id": "ctc_123"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "[\"apply_patch\",\"clock__curr_time\",\"exec_command\",\"list_mcp_resource_templates\",\"list_mcp_resources\",\"message_user__request_user_input\",\"read_mcp_resource\",\"view_image\",\"write_stdin\"]"
+       }
+      ]
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "dd6e1dfb7e0d5ec37a13482a811e3e844c90c6e51af84c0f4078302028d77a59",
+      "41759d370aa9afe083adb98be6425bae9cc86acbdc1e0e4322c16f7128c87e67"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "f2c419584e6c7713da3671713b485cfdc45a12c6159b36042f3a9a818e2a65cf",
+      "eade24a71a315f876ccc7d87e44c300c66b169ec60e53d6d357c5b4f6a50e7b4"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-terra-module": {
+   "model": "gpt-6.1-terra",
+   "case": "module",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "tail": [
+    [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "export const answer = 42; text(answer)"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a2742a-4ddd-7412-80ec-459257fc4653",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "42"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "export const answer = 42; text(answer)",
+      "id": "ctc_123"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "42"
+       }
+      ]
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "b110c703c28fbc9c7ab6648a797eced6f91393be4152c04c5fe0a109ef9c2eac",
+      "70bdf381bfe7503f44c3fe9a60caba9e4180699a49dccffe421882888414c108"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "d99ff96b167180b73acfb0f8fc09c0f219609bc846f9f34ae7ea71bac3d1f59f",
+      "055c868c6a0df0113fa1d4fa6ee4966504a536c2e6fa273276fa25ff5618e4a1"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-terra-nested": {
+   "model": "gpt-6.1-terra",
+   "case": "nested",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "hashes": [
+    {
+     "body": [
+      "a9ee27638d71c74961793eef64a593f22b6ac777e7380912bc8c397705876cd9",
+      "e7691415d4c0b18d6c609b2b5b4eb8dd898407fff26c41e993ee2eda22ec6142"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "501e7b9e009e77d67c2e0a94474e2f1d1ef1d438b61fd97b66a70837ab0997ca",
+      "4291799d2e505a86c6013f70847260c7c3375b1626357a19c18f11310747f7f2"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-terra-notify": {
+   "model": "gpt-6.1-terra",
+   "case": "notify",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": false,
+   "tail": [
+    [
+     {
+      "type": "function_call",
+      "status": "completed",
+      "id": "fc_mock_1_0",
+      "name": "send_message_to_user_async",
+      "namespace": "functions",
+      "arguments": "{\"message\":\"Fixture notification\"}",
+      "call_id": "call_mock_1_0"
+     },
+     {
+      "type": "function_call_output",
+      "id": "fco_01a2742a-71c0-7ed0-8ff9-ed037d71f210",
+      "call_id": "call_mock_1_0",
+      "output": "unsupported call: send_message_to_user_async"
+     }
+    ],
+    [
+     {
+      "type": "function_call",
+      "id": "fc_mock_1_0",
+      "call_id": "call_mock_1_0",
+      "name": "send_message_to_user_async",
+      "status": "completed",
+      "namespace": "functions",
+      "arguments": "{\"message\":\"Fixture notification\"}"
+     },
+     {
+      "type": "function_call_output",
+      "call_id": "call_mock_1_0",
+      "output": "Error: unknown tool \"send_message_to_user_async\"",
+      "id": "fco_03b73958-7321-1699-da6d-eece7aa3540e"
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "7363b1d93acea810cbbe3c439b4dc7e442fc64d7477d3ce36ae610cb0e7c4afa",
+      "cf1d48b07af0cf1aa893584854a39efe5e4cd82ba7403bb576ace9c752d71797"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "187aaf58242da7bea299c7a7d3e76699687c8e48d7a30bb022502dda31645a0d",
+      "9b6c249a721a79d69b4184fb71b30b43e02b7721b65bf6c889f78e979bfbc44a"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-terra-patch": {
+   "model": "gpt-6.1-terra",
+   "case": "patch",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "tail": [
+    [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(await tools.apply_patch(\"*** Begin Patch\\n*** Add File: probe.txt\\n+ok\\n*** End Patch\"))"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a2742a-56d5-72a0-a2a8-a4a07e45be45",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "{}"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(await tools.apply_patch(\"*** Begin Patch\\n*** Add File: probe.txt\\n+ok\\n*** End Patch\"))",
+      "id": "ctc_123"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "{}"
+       }
+      ]
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "f5b6d067af3d35dd7d469e39f532d05ef75d009b9e1e4a4c9de623f1e82f9211",
+      "376410177cf784135d4c6e5415d331d1e8fc0eced63c72f582695f2a73901de2"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "bcc1e5e802137e8a7ee366c6417dbfc06c974d97d2f3db666996b1ee4c0bc990",
+      "5a802059c0cbe8d207edf471bf31d1f6a54bd2f385b2b0108c650738b163a2e0"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-terra-phase": {
+   "model": "gpt-6.1-terra",
+   "case": "phase",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "hashes": [
+    {
+     "body": [
+      "4cc6bb8a5ab8556cc4fc92aa8a533958ad3a9565041fe8d3f6652757c97b175e",
+      "db9bfe8835ac23e56248370eb9772af58662b556e43a8b8d0df752749c80a284"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "e31142f1e6f2cef5c27b14f19dfcca44f704dd4ab4d6aabacc48a9bb3e87084d",
+      "3bb6e69068e9fe378750b05096e3b6a259f671e3a13b2aa0d3f7aa21a99b8c32"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-terra-question": {
+   "model": "gpt-6.1-terra",
+   "case": "question",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "tail": [
+    [
+     {
+      "type": "function_call",
+      "status": "completed",
+      "id": "fc_mock_1_0",
+      "name": "request_user_input_async",
+      "namespace": "functions",
+      "arguments": "{\"questions\":[{\"title\":\"Select colour\",\"options\":[\"Blue\",\"Green\"]}]}",
+      "call_id": "call_mock_1_0"
+     },
+     {
+      "type": "function_call_output",
+      "id": "fco_01a2742a-6a46-77f1-8176-400871e569db",
+      "call_id": "call_mock_1_0",
+      "output": "{\"accepted\":true}"
+     }
+    ],
+    [
+     {
+      "type": "function_call",
+      "id": "fc_mock_1_0",
+      "call_id": "call_mock_1_0",
+      "name": "request_user_input_async",
+      "status": "completed",
+      "namespace": "functions",
+      "arguments": "{\"questions\":[{\"title\":\"Select colour\",\"options\":[\"Blue\",\"Green\"]}]}"
+     },
+     {
+      "type": "function_call_output",
+      "call_id": "call_mock_1_0",
+      "output": "{\"accepted\":true}",
+      "id": "fco_03b73958-7321-1699-da6d-eece7aa3540e"
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "2590e38733d24ce566564193daf5e5d76acbf452db5cbf4bd3b450185801e3ad",
+      "f6e7dff4dbdb29c5dbb818fa00b9275a08109cb3a504e51db01d2528d96f0513"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "4e635b3513ccc06f6ff88d30d9720f4c4e70875ad88a5dad788b3bec2e70265d",
+      "436a9f8e5ec251dcf51019ce68d740ede4b5b03593622c435541ac39906c90ea"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-terra-reason": {
+   "model": "gpt-6.1-terra",
+   "case": "reason",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "hashes": [
+    {
+     "body": [
+      "a7837fd3406607573b601eb41921bca7d4cde69de5e581aa0f402622da84b993",
+      "b3a89ed898d0b3e6f5cf3fae3156c8eb2462b4a96427bd21635cd903f0badae3"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "deb4164a975a28212ebdbdc2aa73b5923b405210b5e09039f4aade79989a39a7",
+      "67e55343eecc86d6b6b3bfce6cbdf18047f6b604fc355b035d822942d5144e3e"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-terra-settle": {
+   "model": "gpt-6.1-terra",
+   "case": "settle",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "hashes": [
+    {
+     "body": [
+      "be8e0e9db110893d224cb585d93dfe7cf911fecf5b728c8fe35458bd687745b5",
+      "f9c19b3d148713e9b6832ebfbc817d494e288f6205d61363d28cf34a1ab88ccf"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "8d0a749bcdcd447d9e30b7c01cd31ef3e3f8906481b4c97b89556eec585fb810",
+      "2983121ece4612bccbc4ea1956e59370c2395b8b19e6d0b19aab68f0f8ba106a"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-terra-single": {
+   "model": "gpt-6.1-terra",
+   "case": "single",
+   "counts": [
+    1,
+    1
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "context": [
+    [
+     [
+      "<skills_instructions",
+      "<permissions instructions",
+      "<tools"
+     ],
+     [
+      "<multi_agent_role"
+     ],
+     [
+      "<multi_agent_mode"
+     ],
+     [
+      "<environment_context"
+     ],
+     [
+      "Hello high mode"
+     ]
+    ],
+    [
+     [
+      "<permissions instructions"
+     ],
+     [
+      "<collaboration_mode"
+     ],
+     [
+      "<multi_agent_role"
+     ],
+     [
+      "<multi_agent_mode"
+     ],
+     [
+      "<environment_context"
+     ],
+     [
+      "Hello high mode"
+     ]
+    ]
+   ],
+   "metadata_keys": [
+    [
+     "root_turn_id",
+     "session_id",
+     "thread_id",
+     "turn_id",
+     "x-codex-installation-id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id"
+    ],
+    [
+     "session_id",
+     "thread_id",
+     "turn_id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id"
+    ]
+   ],
+   "header_names": [
+    [
+     "x-codex-exclude-stream-fields",
+     "x-codex-exclude",
+     "x-codex-beta-features",
+     "x-codex-window-id",
+     "x-codex-turn-metadata",
+     "x-openai-internal-codex-responses-lite",
+     "x-client-request-id",
+     "session-id",
+     "thread-id",
+     "accept",
+     "content-type",
+     "authorization",
+     "originator",
+     "user-agent",
+     "accept-encoding",
+     "host",
+     "content-length"
+    ],
+    [
+     "host",
+     "connection",
+     "accept",
+     "x-stainless-retry-count",
+     "x-stainless-lang",
+     "x-stainless-package-version",
+     "x-stainless-os",
+     "x-stainless-arch",
+     "x-stainless-runtime",
+     "x-stainless-runtime-version",
+     "authorization",
+     "session-id",
+     "x-client-request-id",
+     "user-agent",
+     "content-type",
+     "thread-id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id",
+     "x-openai-internal-codex-responses-lite",
+     "accept-language",
+     "sec-fetch-mode",
+     "accept-encoding",
+     "content-length"
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "8ad07aa22479a90e5bdec3c8c55a306dd0ebe0d0e920024db886662cad472a3a"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "b69228c29f77539efa1e3e26725721196a8b7bcc35d68bcb258dc24c3ca229de"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-terra-tools": {
+   "model": "gpt-6.1-terra",
+   "case": "tools",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": false,
+   "catalogs": [
+    [
+     "gpt-6.3-astra",
+     "gpt-6.2-sol",
+     "gpt-6.2-astra",
+     "gpt-6.1-terra",
+     "gpt-6.1-sol",
+     "gpt-6-astra",
+     "gpt-6-sol",
+     "gpt-6-luna",
+     "gpt-5.6-sol",
+     "gpt-5.6-terra",
+     "gpt-5.6-luna",
+     "gpt-5.5"
+    ],
+    [
+     "gpt-6.3-astra",
+     "gpt-6.1-sol",
+     "gpt-6.1-terra"
+    ]
+   ],
+   "tail": [
+    [
+     {
+      "type": "function_call",
+      "status": "completed",
+      "id": "fc_mock_1_0",
+      "name": "list_agent_models",
+      "arguments": "{}",
+      "call_id": "call_mock_1_0"
+     },
+     {
+      "type": "function_call_output",
+      "id": "fco_01a2742a-3d8e-7802-83d4-a9f4c17694ba",
+      "call_id": "call_mock_1_0",
+      "output": "Available model overrides (optional; inherited parent model is preferred):\n- `gpt-6.3-astra`: Our most capable and intuitive model. Reasoning efforts: low (default), medium, high, xhigh, max, ultra, persistent.\n- `gpt-6.2-sol`: Fast, go-to model for coding and everyday work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6.2-astra`: Previous generation model for complex coding and professional work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6.1-terra`: Efficient model that excels at visual understanding and computer use. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6.1-sol`: Previous generation model for coding and everyday work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6-astra`: Previous generation model for complex coding and professional work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6-sol`: Legacy model for coding and everyday work. Reasoning efforts: low, medium (default), high, xhigh, max, ultra.\n- `gpt-6-luna`: Fast and affordable model for easier tasks. Reasoning efforts: low, medium (default), high, xhigh, max.\n- `gpt-5.6-sol`: Legacy model for coding and everyday work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-5.6-terra`: Legacy balanced model for agentic coding. Reasoning efforts: low, medium (default), high, xhigh, max, ultra.\n- `gpt-5.6-luna`: Legacy fast model for simpler tasks. Reasoning efforts: low, medium (default), high, xhigh, max.\n- `gpt-5.5`: Legacy coding model. Reasoning efforts: low, medium (default), high, xhigh."
+     }
+    ],
+    [
+     {
+      "type": "function_call",
+      "id": "fc_mock_1_0",
+      "call_id": "call_mock_1_0",
+      "name": "list_agent_models",
+      "status": "completed",
+      "arguments": "{}"
+     },
+     {
+      "type": "function_call_output",
+      "call_id": "call_mock_1_0",
+      "output": "Available model overrides (optional; inherited parent model is preferred):\n- `gpt-6.3-astra`: Our most capable and intuitive model. Reasoning efforts: low (default), medium, high, xhigh, max, ultra, persistent.\n- `gpt-6.1-sol`: Previous generation model for coding and everyday work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6.1-terra`: Efficient model that excels at visual understanding and computer use. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.",
+      "id": "fco_03b73958-7321-1699-da6d-eece7aa3540e"
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "e46e1dd8daec49279ff6b3f54595cacaf28097e2a2c17a322f93503b2ebdc971",
+      "186aabc8fbf71d2fe77f10f3ac624287fc5caab6e396960660a0c2040f0d8205"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "e34ab16aac243463624bb0d0e2bee0324b8aae2eec8b48e75698c24dc0e4be74",
+      "1925630c9f65f2c79fa0aa623302dd89e6eb2713f2966ecb9a91e26d7207245e"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-terra-trunc": {
+   "model": "gpt-6.1-terra",
+   "case": "trunc",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "tail": [
+    [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(await tools.exec_command({cmd:\"seq 1 60\",max_output_tokens:12}))"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a2742a-4677-71f0-93d6-5ffe555c3e51",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "{\"chunk_id\":\"387ead\",\"wall_time_seconds\":0.00000527,\"exit_code\":0,\"original_token_count\":43,\"output\":\"Warning: truncated output (original token count: 43)\\nTotal output lines: 60\\n\\n1\\n2\\n3\\n4\\n5\\n6\\n7\\n8\\n9\\n10\\n11\\n…31 tokens truncated…53\\n54\\n55\\n56\\n57\\n58\\n59\\n60\\n\"}"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(await tools.exec_command({cmd:\"seq 1 60\",max_output_tokens:12}))",
+      "id": "ctc_123"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "{\"chunk_id\":\"1e10d5\",\"wall_time_seconds\":0.004154679000000215,\"exit_code\":0,\"original_token_count\":43,\"output\":\"Warning: truncated output (original token count: 43)\\nTotal output lines: 60\\n\\n1\\n2\\n3\\n4\\n5\\n6\\n7\\n8\\n9\\n10\\n11\\n…31 tokens truncated…53\\n54\\n55\\n56\\n57\\n58\\n59\\n60\\n\"}"
+       }
+      ]
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "5fe535b274289571a4cfbb5efcf3cbe95ac1f9eb297b3d71c47d02e357c11db8",
+      "88a98303f13d3e8cb68062f45d196e73ec420d40d1733a0588b7331b588337d5"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "834abd3a202fca9dbe64d32d432fb8166eb1931e929454e53fbd6c39ab662664",
+      "de6cddb8ef3c7ef005ab21997b964e08db4a7e1bbc4210e789570b3bf826ea52"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-terra-ultra": {
+   "model": "gpt-6.1-terra",
+   "case": "ultra",
+   "counts": [
+    1,
+    1
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "xhigh",
+     "context": "all_turns"
+    },
+    {
+     "effort": "xhigh",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "context": [
+    [
+     [
+      "<skills_instructions",
+      "<permissions instructions",
+      "<tools"
+     ],
+     [
+      "<multi_agent_role"
+     ],
+     [
+      "<multi_agent_mode"
+     ],
+     [
+      "<environment_context"
+     ],
+     [
+      "Hello high mode"
+     ]
+    ],
+    [
+     [
+      "<permissions instructions"
+     ],
+     [
+      "<collaboration_mode"
+     ],
+     [
+      "<multi_agent_role"
+     ],
+     [
+      "<multi_agent_mode"
+     ],
+     [
+      "<environment_context"
+     ],
+     [
+      "Hello high mode"
+     ]
+    ]
+   ],
+   "metadata_keys": [
+    [
+     "root_turn_id",
+     "session_id",
+     "thread_id",
+     "turn_id",
+     "x-codex-installation-id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id"
+    ],
+    [
+     "session_id",
+     "thread_id",
+     "turn_id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id"
+    ]
+   ],
+   "header_names": [
+    [
+     "x-codex-exclude-stream-fields",
+     "x-codex-exclude",
+     "x-codex-beta-features",
+     "x-codex-window-id",
+     "x-codex-turn-metadata",
+     "x-openai-internal-codex-responses-lite",
+     "x-client-request-id",
+     "session-id",
+     "thread-id",
+     "accept",
+     "content-type",
+     "authorization",
+     "originator",
+     "user-agent",
+     "accept-encoding",
+     "host",
+     "content-length"
+    ],
+    [
+     "host",
+     "connection",
+     "accept",
+     "x-stainless-retry-count",
+     "x-stainless-lang",
+     "x-stainless-package-version",
+     "x-stainless-os",
+     "x-stainless-arch",
+     "x-stainless-runtime",
+     "x-stainless-runtime-version",
+     "authorization",
+     "session-id",
+     "x-client-request-id",
+     "user-agent",
+     "content-type",
+     "thread-id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id",
+     "x-openai-internal-codex-responses-lite",
+     "accept-language",
+     "sec-fetch-mode",
+     "accept-encoding",
+     "content-length"
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "d5d0849cb252736211f2bb34625861ddf33d30ed5196614c02844cf1ca342c1a"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "c3f4e71d76d777ecf34236820501b206a9ac450822d893f9678c5196dcef2041"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.1-terra-workspace": {
+   "model": "gpt-6.1-terra",
+   "case": "workspace",
+   "counts": [
+    1,
+    1
+   ],
+   "tool_count": [
+    11,
+    11
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "context": [
+    [
+     [
+      "<skills_instructions",
+      "<permissions instructions",
+      "<tools"
+     ],
+     [
+      "<multi_agent_role"
+     ],
+     [
+      "<multi_agent_mode"
+     ],
+     [
+      "<environment_context"
+     ],
+     [
+      "Hello high mode"
+     ]
+    ],
+    [
+     [
+      "<permissions instructions"
+     ],
+     [
+      "<collaboration_mode"
+     ],
+     [
+      "<multi_agent_role"
+     ],
+     [
+      "<multi_agent_mode"
+     ],
+     [
+      "<environment_context"
+     ],
+     [
+      "Hello high mode"
+     ]
+    ]
+   ],
+   "metadata_keys": [
+    [
+     "root_turn_id",
+     "session_id",
+     "thread_id",
+     "turn_id",
+     "x-codex-installation-id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id"
+    ],
+    [
+     "session_id",
+     "thread_id",
+     "turn_id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id"
+    ]
+   ],
+   "header_names": [
+    [
+     "x-codex-exclude-stream-fields",
+     "x-codex-exclude",
+     "x-codex-beta-features",
+     "x-codex-window-id",
+     "x-codex-turn-metadata",
+     "x-openai-internal-codex-responses-lite",
+     "x-client-request-id",
+     "session-id",
+     "thread-id",
+     "accept",
+     "content-type",
+     "authorization",
+     "originator",
+     "user-agent",
+     "accept-encoding",
+     "host",
+     "content-length"
+    ],
+    [
+     "host",
+     "connection",
+     "accept",
+     "x-stainless-retry-count",
+     "x-stainless-lang",
+     "x-stainless-package-version",
+     "x-stainless-os",
+     "x-stainless-arch",
+     "x-stainless-runtime",
+     "x-stainless-runtime-version",
+     "authorization",
+     "session-id",
+     "x-client-request-id",
+     "user-agent",
+     "content-type",
+     "thread-id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id",
+     "x-openai-internal-codex-responses-lite",
+     "accept-language",
+     "sec-fetch-mode",
+     "accept-encoding",
+     "content-length"
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "6181763b2e35362139ad2428acd0395687e13a3a2aef0def788e2e0dd790aa8b"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    },
+    {
+     "body": [
+      "6f372a29fb5b52eb5ad4e8989b31ea3f0143a7f5ef84d6d496c64f9eb9ed6036"
+     ],
+     "base": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+     "tools": "509e2fe2ee39384dcc348e3da613cb350b6997d678b458802dc329d65d01e3f3"
+    }
+   ]
+  },
+  "gpt-6.3-astra-clock": {
+   "model": "gpt-6.3-astra",
+   "case": "clock",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    12,
+    12
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "hashes": [
+    {
+     "body": [
+      "81e770fba63dc39349d87c8707518452e11fa664c745a8935ea9b6e9186b163e",
+      "98fa0ea49d28ba8d49e650585ee152e5c50b8547be0d04de86d50632942f581f"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    },
+    {
+     "body": [
+      "2a203056af133a2f9476538e99ccf43d448d474f9cd07e76b86cb57c518866e0",
+      "fb1b9d455c73a91eb439db5a680480ce3181211ac005606c8707a1fa6f3753ea"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    }
+   ]
+  },
+  "gpt-6.3-astra-encrypted": {
+   "model": "gpt-6.3-astra",
+   "case": "encrypted",
+   "counts": [
+    3,
+    4
+   ],
+   "tool_count": [
+    12,
+    12
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "mail": [
+    [
+     {
+      "type": "agent_message",
+      "id": "amsg_01a2742a-6169-7a60-8352-f02288629cf6",
+      "author": "/root",
+      "recipient": "/root/audit",
+      "content": [
+       {
+        "type": "input_text",
+        "text": "Message Type: NEW_TASK\nTask name: /root/audit\nSender: /root\nPayload:\n"
+       },
+       {
+        "type": "encrypted_content",
+        "encrypted_content": "opaque_fixture_42"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "type": "agent_message",
+      "author": "/root",
+      "recipient": "/root/audit",
+      "content": [
+       {
+        "type": "input_text",
+        "text": "Message Type: NEW_TASK\nTask name: /root/audit\nSender: /root\nPayload:\n"
+       },
+       {
+        "type": "encrypted_content",
+        "encrypted_content": "opaque_fixture_42"
+       }
+      ]
+     }
+    ]
+   ],
+   "last_types": [
+    [
+     "message",
+     "function_call_output",
+     "agent_message"
+    ],
+    [
+     "message",
+     "message",
+     "agent_message",
+     "message"
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "f2218ebc18403bcadd5f359cd39fb3e16d5e7602cb0ef5579b1a5fefc29865f9",
+      "be14ad5a745d3660285c5b5c9fe09a7c07bf03cee0a80dd8f2c546fc88ba512f",
+      "f32c160608c2cfaa39f00b031ad09a61fa6b6cb9d5b4113fa688c1fc893dd1e0"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    },
+    {
+     "body": [
+      "e246abcabf66be6e1ca86bfbd88c665b3c4bc447df59d11b6a3a5a95f513e703",
+      "ce1677b1aead36f554579069ff7e7da479fb55980b84461ef67c9450dfb3dc17",
+      "1d49f573df15db738b963efabbf07ca38dce47d3846ae113916781fc8083a35e",
+      "bbd576edafbff5f331d97c3afd7c06f05713cdae16abd919567018707c5525e9"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    }
+   ],
+   "last_message": [
+    {
+     "type": "agent_message",
+     "id": "amsg_01a2742a-6169-7a60-8352-f02288629cf6",
+     "author": "/root",
+     "recipient": "/root/audit",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "Message Type: NEW_TASK\nTask name: /root/audit\nSender: /root\nPayload:\n"
+      },
+      {
+       "type": "encrypted_content",
+       "encrypted_content": "opaque_fixture_42"
+      }
+     ]
+    },
+    {
+     "type": "message",
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "Message Type: FINAL_ANSWER\nTask name: /root\nSender: /root/audit\nPayload:\nWire check ok."
+      }
+     ]
+    }
+   ]
+  },
+  "gpt-6.3-astra-error": {
+   "model": "gpt-6.3-astra",
+   "case": "error",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    12,
+    12
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "tail": [
+    [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "throw new Error(\"sample\")"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a2742a-0a6e-7503-9056-575a2adf2851",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script failed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "Script error:\nError: sample\n    at exec_main.mjs:1:7"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "throw new Error(\"sample\")",
+      "id": "ctc_123"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script failed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "Script error:\nError: sample\n    at exec_main.mjs:1:7"
+       }
+      ]
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "a51f1251527a961046b76fee134c9390c6c1d17c15641d41456796facc5b5953",
+      "7356dfe36eaf9c354c253a7a9510b91359536a803c90da7c21dba335c9d9a2db"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    },
+    {
+     "body": [
+      "984d3e1dce6037531309c89042c6a1274d9950e4fe57cd5b9cd05b6bde1a2205",
+      "e7572f566560e260d69d8a52d30b52afbf03d214bf77b70a6c12fa7b8a674ecc"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    }
+   ]
+  },
+  "gpt-6.3-astra-exec": {
+   "model": "gpt-6.3-astra",
+   "case": "exec",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    12,
+    12
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "hashes": [
+    {
+     "body": [
+      "2de77aa001bd9bd5ea8a9ecb9ed9071d22e4e5b66cd1a537c2594d88ce534ee1",
+      "983e1124aaa26f1f3052b8f8b54f5541cd4f5a84687f1da0f804c1a689557e58"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    },
+    {
+     "body": [
+      "06b1ad372d13508db9c58c79ea2ec18480d8db5bdcc0e686d93504ea8bb5a2d8",
+      "89eb936fdf12f9e74860d6528158973480ae15e39b0562d418f0551709c0ddc6"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    }
+   ]
+  },
+  "gpt-6.3-astra-image": {
+   "model": "gpt-6.3-astra",
+   "case": "image",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    12,
+    12
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "hashes": [
+    {
+     "body": [
+      "60266ad9a4aebdc8244e829b2a309424d91a078219bd91c980e7d8fdae987be2",
+      "7b7ed063f9b9bad1ff5f0984a8220505b805169bb8f3e0b8ae7c15793b3d902e"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    },
+    {
+     "body": [
+      "ebf194ff1cf4367d4e84387c1b632c7bd53f508b4340fa7110f8e2ffb24ce5fe",
+      "ead67ecb0515bffed1e1611e96f2e36d3ab9d801fdf08b5d1f6162a82e10113a"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    }
+   ]
+  },
+  "gpt-6.3-astra-list": {
+   "model": "gpt-6.3-astra",
+   "case": "list",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    12,
+    12
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "tail": [
+    [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(ALL_TOOLS.map(t=>t.name))"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a2742a-0a9a-73a1-a39a-5e7bb70d1636",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "[\"apply_patch\",\"clock__curr_time\",\"exec_command\",\"list_mcp_resource_templates\",\"list_mcp_resources\",\"message_user__request_user_input\",\"read_mcp_resource\",\"view_image\",\"write_stdin\"]"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(ALL_TOOLS.map(t=>t.name))",
+      "id": "ctc_123"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "[\"apply_patch\",\"clock__curr_time\",\"exec_command\",\"list_mcp_resource_templates\",\"list_mcp_resources\",\"message_user__request_user_input\",\"read_mcp_resource\",\"view_image\",\"write_stdin\"]"
+       }
+      ]
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "3956fd94e1577a2a71256117cd056d16a9ad0a7aba4e92bd3546baf867e0b67c",
+      "da38563422db85168b9644f1847c5592ad7bf775c8db5381e7df5aa57ef6eb7b"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    },
+    {
+     "body": [
+      "0df4f850e5997a10c483603c6f9e5d1abe6cb1ecbfe5299b958e0affde4a7b13",
+      "975949ff2d888e6be77c09afddd0539abe44faac9abca691615fdee1fccafd47"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    }
+   ]
+  },
+  "gpt-6.3-astra-module": {
+   "model": "gpt-6.3-astra",
+   "case": "module",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    12,
+    12
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "tail": [
+    [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "export const answer = 42; text(answer)"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a2742a-0297-7592-9f34-c7fd05f15990",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "42"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "export const answer = 42; text(answer)",
+      "id": "ctc_123"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "42"
+       }
+      ]
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "c816c1b981478a0803d9c1fcd06a9b13ec8162307ec0d960227b61810d0b367f",
+      "a4aea6868ac66c273a3c5471573f99d21481b1e84f609c065fa7a93f637d8916"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    },
+    {
+     "body": [
+      "1cd0d13edef0bf6ec3c0e1d2daf30a148ec9bbf01b73f65f0fbf9444925d8833",
+      "957435bac3fe38cfc82cd71c02b742d86e87bbde5fee6a8822770c874b474207"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    }
+   ]
+  },
+  "gpt-6.3-astra-nested": {
+   "model": "gpt-6.3-astra",
+   "case": "nested",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    12,
+    12
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "hashes": [
+    {
+     "body": [
+      "a5ff581633f1718a7db9f14a2743c1294f350b3a9a744f17ae59c1f56693d851",
+      "66e5e75df4f42efd37ca4eaf5ed604fa37524bd63d01e96e68538c34aef161f7"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    },
+    {
+     "body": [
+      "b4a6f77f83aadd8c68cc9a8b25bcf17ae9565898f69c60b1e400515412bd9601",
+      "b08328304be39be04c49c9234da06b7278230ee962eacf750614dc3421491ed2"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    }
+   ]
+  },
+  "gpt-6.3-astra-notify": {
+   "model": "gpt-6.3-astra",
+   "case": "notify",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    12,
+    12
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "tail": [
+    [
+     {
+      "type": "function_call",
+      "status": "completed",
+      "id": "fc_mock_1_0",
+      "name": "send_message_to_user_async",
+      "namespace": "functions",
+      "arguments": "{\"message\":\"Fixture notification\"}",
+      "call_id": "call_mock_1_0"
+     },
+     {
+      "type": "function_call_output",
+      "id": "fco_01a2742a-6181-7a60-9cc0-cd477dcfc258",
+      "call_id": "call_mock_1_0",
+      "output": "{\"accepted\":true}"
+     }
+    ],
+    [
+     {
+      "type": "function_call",
+      "id": "fc_mock_1_0",
+      "call_id": "call_mock_1_0",
+      "name": "send_message_to_user_async",
+      "status": "completed",
+      "namespace": "functions",
+      "arguments": "{\"message\":\"Fixture notification\"}"
+     },
+     {
+      "type": "function_call_output",
+      "call_id": "call_mock_1_0",
+      "output": "{\"accepted\":true}",
+      "id": "fco_03b73958-7321-1699-da6d-eece7aa3540e"
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "010ad5418c34c333d411f95a3e12dd375f2c0a119b4ac2f5545a32f395ad238d",
+      "464c3436717eee0be0beeffa156d5ad5f978a571d6a10069e2e32bf9da0b3b88"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    },
+    {
+     "body": [
+      "38863df1f29e1347b2e90b6dc30267f07ffb29a62f8de5a05afb885a3af457c3",
+      "d41908c958c689efa86ddead3c08166111f4d3ddeae23fc67d3a8b432dcefb75"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    }
+   ]
+  },
+  "gpt-6.3-astra-patch": {
+   "model": "gpt-6.3-astra",
+   "case": "patch",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    12,
+    12
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "tail": [
+    [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(await tools.apply_patch(\"*** Begin Patch\\n*** Add File: probe.txt\\n+ok\\n*** End Patch\"))"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a2742a-12f6-7b32-bb71-5e60d9bf233a",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "{}"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(await tools.apply_patch(\"*** Begin Patch\\n*** Add File: probe.txt\\n+ok\\n*** End Patch\"))",
+      "id": "ctc_123"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "{}"
+       }
+      ]
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "6bc82d2fa55db389d51276fa56124b59dd37e27ef1c73b30f34373b7a29c7c24",
+      "3a4dbfa5c2d482bac38d2ad26800138c7a2f8b9e3a80d83f70ec05b5f04508cc"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    },
+    {
+     "body": [
+      "622e7052ce96467dff6e6fee9b704f998fcd133ee5dbbbc3c6d29330a1a603bc",
+      "deb0d28110a42ddb2171b1ae1256b8f998fbb59be0f974ddf3fadafb6141e6a8"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    }
+   ]
+  },
+  "gpt-6.3-astra-persistent": {
+   "model": "gpt-6.3-astra",
+   "case": "persistent",
+   "counts": [
+    1,
+    1
+   ],
+   "tool_count": [
+    12,
+    12
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "disabled",
+     "context": "all_turns"
+    },
+    {
+     "effort": "disabled",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "context": [
+    [
+     [
+      "<skills_instructions",
+      "<permissions instructions",
+      "<persistent_mode",
+      "<tools"
+     ],
+     [
+      "<multi_agent_role"
+     ],
+     [
+      "<multi_agent_mode"
+     ],
+     [
+      "<environment_context"
+     ],
+     [
+      "<developer_instructions"
+     ],
+     [
+      "Hello high mode"
+     ],
+     [
+      "<current_time_reminder"
+     ]
+    ],
+    [
+     [
+      "<permissions instructions"
+     ],
+     [
+      "<collaboration_mode"
+     ],
+     [
+      "<persistent_mode"
+     ],
+     [
+      "<developer_instructions"
+     ],
+     [
+      "<multi_agent_role"
+     ],
+     [
+      "<multi_agent_mode"
+     ],
+     [
+      "<environment_context"
+     ],
+     [
+      "Hello high mode"
+     ]
+    ]
+   ],
+   "metadata_keys": [
+    [
+     "root_turn_id",
+     "session_id",
+     "thread_id",
+     "turn_id",
+     "x-codex-installation-id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id"
+    ],
+    [
+     "session_id",
+     "thread_id",
+     "turn_id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id"
+    ]
+   ],
+   "header_names": [
+    [
+     "x-codex-exclude-stream-fields",
+     "x-codex-exclude",
+     "x-codex-beta-features",
+     "x-codex-window-id",
+     "x-codex-turn-metadata",
+     "x-openai-internal-codex-responses-lite",
+     "x-client-request-id",
+     "session-id",
+     "thread-id",
+     "accept",
+     "content-type",
+     "authorization",
+     "originator",
+     "user-agent",
+     "accept-encoding",
+     "host",
+     "content-length"
+    ],
+    [
+     "host",
+     "connection",
+     "accept",
+     "x-stainless-retry-count",
+     "x-stainless-lang",
+     "x-stainless-package-version",
+     "x-stainless-os",
+     "x-stainless-arch",
+     "x-stainless-runtime",
+     "x-stainless-runtime-version",
+     "authorization",
+     "session-id",
+     "x-client-request-id",
+     "user-agent",
+     "content-type",
+     "thread-id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id",
+     "x-openai-internal-codex-responses-lite",
+     "accept-language",
+     "sec-fetch-mode",
+     "accept-encoding",
+     "content-length"
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "c92fcf2edbc872bf14a136189f68278721883af0d565487d4b5707d41aa8e1b1"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    },
+    {
+     "body": [
+      "be57b40cd311c25a1293a97535a16cf80ba0de2d1dc5df7afc59707609a24fb3"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    }
+   ]
+  },
+  "gpt-6.3-astra-phase": {
+   "model": "gpt-6.3-astra",
+   "case": "phase",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    12,
+    12
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "hashes": [
+    {
+     "body": [
+      "568e5da7c26b0b7487ba93a5a189b29714e61a9c307d44d3973b04279f86172b",
+      "2fadc6a93da86c15c15ecd3d5d08657fc8adcf5e0a3fbaed9fc30519f55119ec"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    },
+    {
+     "body": [
+      "f7fa4dcfa8f6cb14e701e6ca575533e2635e74b4ceab6044431a33c007d5f334",
+      "fb89f9a3b1d0e5658691f1a7c7342dc1af3340a9d788f66e3b481bdc141899ba"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    }
+   ]
+  },
+  "gpt-6.3-astra-question": {
+   "model": "gpt-6.3-astra",
+   "case": "question",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    12,
+    12
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "tail": [
+    [
+     {
+      "type": "function_call",
+      "status": "completed",
+      "id": "fc_mock_1_0",
+      "name": "request_user_input_async",
+      "namespace": "functions",
+      "arguments": "{\"questions\":[{\"title\":\"Select colour\",\"options\":[\"Blue\",\"Green\"]}]}",
+      "call_id": "call_mock_1_0"
+     },
+     {
+      "type": "function_call_output",
+      "id": "fco_01a2742a-6173-7e81-8d7e-823afe5a2701",
+      "call_id": "call_mock_1_0",
+      "output": "{\"accepted\":true}"
+     }
+    ],
+    [
+     {
+      "type": "function_call",
+      "id": "fc_mock_1_0",
+      "call_id": "call_mock_1_0",
+      "name": "request_user_input_async",
+      "status": "completed",
+      "namespace": "functions",
+      "arguments": "{\"questions\":[{\"title\":\"Select colour\",\"options\":[\"Blue\",\"Green\"]}]}"
+     },
+     {
+      "type": "function_call_output",
+      "call_id": "call_mock_1_0",
+      "output": "{\"accepted\":true}",
+      "id": "fco_03b73958-7321-1699-da6d-eece7aa3540e"
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "7dca6452b51b9010e4862e326842a61e31f6c6ef3e1926baaca8bcec8d0b099a",
+      "970732109f059a71f634d70dda105b755ac5d35d3ca1dd790eb8ec62abb8bb84"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    },
+    {
+     "body": [
+      "b751572689878658cb9392534ff266bec9208a8a1a62cbcf5b1841cb3367952f",
+      "1ef5bdf244dd70afd97a5bef3ac0258c23385021c4c867c7d3c93c0d5957fe04"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    }
+   ]
+  },
+  "gpt-6.3-astra-reason": {
+   "model": "gpt-6.3-astra",
+   "case": "reason",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    12,
+    12
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "hashes": [
+    {
+     "body": [
+      "79a43fd5c6357b0270a1b18b3f168df74e6dc98a3608a4c7f51079846b0dc49f",
+      "9b8bc24067364fc63d706e83192d8c9a1a5de4f0473d0d20c894d3b50154575f"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    },
+    {
+     "body": [
+      "bc952140c2651ff2f0a9c4dadb044325ea6e37b55a86bf3330bbba904b6e8db3",
+      "943d67a6c8a6aa7c07d2df4100a406008a2436fa2aca4f2af568cfaa90de3d27"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    }
+   ]
+  },
+  "gpt-6.3-astra-settle": {
+   "model": "gpt-6.3-astra",
+   "case": "settle",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    12,
+    12
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "hashes": [
+    {
+     "body": [
+      "aaf63e67bdc9b1cc05a0dfa210936f6e91702bfbd2fd7958d16740ced2abf264",
+      "f86743f9a8791c44fe9ea843cd400c2c34a1d3d30e42ec44555ee9a446b272f9"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    },
+    {
+     "body": [
+      "9ea05af0995d08d5440f0325b046930071dc44e33e2aa704ce53d68de7354718",
+      "f635b6ef41a5f32cf1d73539e4ec8146964038edbd39adf121e14f7d37c1631b"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    }
+   ]
+  },
+  "gpt-6.3-astra-single": {
+   "model": "gpt-6.3-astra",
+   "case": "single",
+   "counts": [
+    1,
+    1
+   ],
+   "tool_count": [
+    12,
+    12
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "context": [
+    [
+     [
+      "<skills_instructions",
+      "<permissions instructions",
+      "<tools"
+     ],
+     [
+      "<multi_agent_role"
+     ],
+     [
+      "<multi_agent_mode"
+     ],
+     [
+      "<environment_context"
+     ],
+     [
+      "Hello high mode"
+     ]
+    ],
+    [
+     [
+      "<permissions instructions"
+     ],
+     [
+      "<collaboration_mode"
+     ],
+     [
+      "<multi_agent_role"
+     ],
+     [
+      "<multi_agent_mode"
+     ],
+     [
+      "<environment_context"
+     ],
+     [
+      "Hello high mode"
+     ]
+    ]
+   ],
+   "metadata_keys": [
+    [
+     "root_turn_id",
+     "session_id",
+     "thread_id",
+     "turn_id",
+     "x-codex-installation-id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id"
+    ],
+    [
+     "session_id",
+     "thread_id",
+     "turn_id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id"
+    ]
+   ],
+   "header_names": [
+    [
+     "x-codex-exclude-stream-fields",
+     "x-codex-exclude",
+     "x-codex-beta-features",
+     "x-codex-window-id",
+     "x-codex-turn-metadata",
+     "x-openai-internal-codex-responses-lite",
+     "x-client-request-id",
+     "session-id",
+     "thread-id",
+     "accept",
+     "content-type",
+     "authorization",
+     "originator",
+     "user-agent",
+     "accept-encoding",
+     "host",
+     "content-length"
+    ],
+    [
+     "host",
+     "connection",
+     "accept",
+     "x-stainless-retry-count",
+     "x-stainless-lang",
+     "x-stainless-package-version",
+     "x-stainless-os",
+     "x-stainless-arch",
+     "x-stainless-runtime",
+     "x-stainless-runtime-version",
+     "authorization",
+     "session-id",
+     "x-client-request-id",
+     "user-agent",
+     "content-type",
+     "thread-id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id",
+     "x-openai-internal-codex-responses-lite",
+     "accept-language",
+     "sec-fetch-mode",
+     "accept-encoding",
+     "content-length"
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "07996e4efeb09ce470452d8e7c19afededc860ecd7ffc085b9722dd3f6eca9a9"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    },
+    {
+     "body": [
+      "599cf8ce71b198da5d9624817e742cc8b5c2d7901f8783057275ade5d2bee753"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    }
+   ]
+  },
+  "gpt-6.3-astra-tools": {
+   "model": "gpt-6.3-astra",
+   "case": "tools",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    12,
+    12
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": false,
+   "catalogs": [
+    [
+     "gpt-6.3-astra",
+     "gpt-6.2-sol",
+     "gpt-6.2-astra",
+     "gpt-6.1-terra",
+     "gpt-6.1-sol",
+     "gpt-6-astra",
+     "gpt-6-sol",
+     "gpt-6-luna",
+     "gpt-5.6-sol",
+     "gpt-5.6-terra",
+     "gpt-5.6-luna",
+     "gpt-5.5"
+    ],
+    [
+     "gpt-6.3-astra",
+     "gpt-6.1-sol",
+     "gpt-6.1-terra"
+    ]
+   ],
+   "tail": [
+    [
+     {
+      "type": "function_call",
+      "status": "completed",
+      "id": "fc_mock_1_0",
+      "name": "list_agent_models",
+      "arguments": "{}",
+      "call_id": "call_mock_1_0"
+     },
+     {
+      "type": "function_call_output",
+      "id": "fco_01a27429-f9f0-7801-8182-439801e30e8c",
+      "call_id": "call_mock_1_0",
+      "output": "Available model overrides (optional; inherited parent model is preferred):\n- `gpt-6.3-astra`: Our most capable and intuitive model. Reasoning efforts: low (default), medium, high, xhigh, max, ultra, persistent.\n- `gpt-6.2-sol`: Fast, go-to model for coding and everyday work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6.2-astra`: Previous generation model for complex coding and professional work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6.1-terra`: Efficient model that excels at visual understanding and computer use. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6.1-sol`: Previous generation model for coding and everyday work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6-astra`: Previous generation model for complex coding and professional work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6-sol`: Legacy model for coding and everyday work. Reasoning efforts: low, medium (default), high, xhigh, max, ultra.\n- `gpt-6-luna`: Fast and affordable model for easier tasks. Reasoning efforts: low, medium (default), high, xhigh, max.\n- `gpt-5.6-sol`: Legacy model for coding and everyday work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-5.6-terra`: Legacy balanced model for agentic coding. Reasoning efforts: low, medium (default), high, xhigh, max, ultra.\n- `gpt-5.6-luna`: Legacy fast model for simpler tasks. Reasoning efforts: low, medium (default), high, xhigh, max.\n- `gpt-5.5`: Legacy coding model. Reasoning efforts: low, medium (default), high, xhigh."
+     }
+    ],
+    [
+     {
+      "type": "function_call",
+      "id": "fc_mock_1_0",
+      "call_id": "call_mock_1_0",
+      "name": "list_agent_models",
+      "status": "completed",
+      "arguments": "{}"
+     },
+     {
+      "type": "function_call_output",
+      "call_id": "call_mock_1_0",
+      "output": "Available model overrides (optional; inherited parent model is preferred):\n- `gpt-6.3-astra`: Our most capable and intuitive model. Reasoning efforts: low (default), medium, high, xhigh, max, ultra, persistent.\n- `gpt-6.1-sol`: Previous generation model for coding and everyday work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6.1-terra`: Efficient model that excels at visual understanding and computer use. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.",
+      "id": "fco_03b73958-7321-1699-da6d-eece7aa3540e"
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "a7af447025d8f36e1ced33736897b25dc908a892951d2128118eeee733f47783",
+      "7c3653efeb2dc2d9c37bd408d4042f97dbebf7ff5772d81c302036152247f36f"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    },
+    {
+     "body": [
+      "fbdc7ba63179218832795a874d58fad30ecb3cc2f5d1c8f2587bd42fc69f8e70",
+      "8c28f66a8319d263cfd0e58bbb80e1f139d8eb5eba1891208f6443bbb165e7c5"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    }
+   ]
+  },
+  "gpt-6.3-astra-trunc": {
+   "model": "gpt-6.3-astra",
+   "case": "trunc",
+   "counts": [
+    2,
+    2
+   ],
+   "tool_count": [
+    12,
+    12
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "replay_equal": true,
+   "tail": [
+    [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(await tools.exec_command({cmd:\"seq 1 60\",max_output_tokens:12}))"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a2742a-0282-7b32-8121-e3369e99be0a",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "{\"chunk_id\":\"ba7197\",\"wall_time_seconds\":0.00000529,\"exit_code\":0,\"original_token_count\":43,\"output\":\"Warning: truncated output (original token count: 43)\\nTotal output lines: 60\\n\\n1\\n2\\n3\\n4\\n5\\n6\\n7\\n8\\n9\\n10\\n11\\n…31 tokens truncated…53\\n54\\n55\\n56\\n57\\n58\\n59\\n60\\n\"}"
+       }
+      ]
+     }
+    ],
+    [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(await tools.exec_command({cmd:\"seq 1 60\",max_output_tokens:12}))",
+      "id": "ctc_123"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "{\"chunk_id\":\"b96eb0\",\"wall_time_seconds\":0.003921484000000418,\"exit_code\":0,\"original_token_count\":43,\"output\":\"Warning: truncated output (original token count: 43)\\nTotal output lines: 60\\n\\n1\\n2\\n3\\n4\\n5\\n6\\n7\\n8\\n9\\n10\\n11\\n…31 tokens truncated…53\\n54\\n55\\n56\\n57\\n58\\n59\\n60\\n\"}"
+       }
+      ]
+     }
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "205a27a8473fca2730f303041ba1d414431f0d4ee16b89d184fc8583c6fe22f1",
+      "2ba044df600760cce4bcb7b89c943c0071342e4a9d4198a5b68ac0e0b936000e"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    },
+    {
+     "body": [
+      "20e50d70088e581bb026fca1441c5c03b7c3064c0f3def8f7cb1c6be1ca2a0aa",
+      "db639e9b847106b9231c6fcc070f4651615407eb80cd2b662ef3a1f294ce63c0"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    }
+   ]
+  },
+  "gpt-6.3-astra-ultra": {
+   "model": "gpt-6.3-astra",
+   "case": "ultra",
+   "counts": [
+    1,
+    1
+   ],
+   "tool_count": [
+    12,
+    12
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "xhigh",
+     "context": "all_turns"
+    },
+    {
+     "effort": "xhigh",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "context": [
+    [
+     [
+      "<skills_instructions",
+      "<permissions instructions",
+      "<tools"
+     ],
+     [
+      "<multi_agent_role"
+     ],
+     [
+      "<multi_agent_mode"
+     ],
+     [
+      "<environment_context"
+     ],
+     [
+      "Hello high mode"
+     ]
+    ],
+    [
+     [
+      "<permissions instructions"
+     ],
+     [
+      "<collaboration_mode"
+     ],
+     [
+      "<multi_agent_role"
+     ],
+     [
+      "<multi_agent_mode"
+     ],
+     [
+      "<environment_context"
+     ],
+     [
+      "Hello high mode"
+     ]
+    ]
+   ],
+   "metadata_keys": [
+    [
+     "root_turn_id",
+     "session_id",
+     "thread_id",
+     "turn_id",
+     "x-codex-installation-id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id"
+    ],
+    [
+     "session_id",
+     "thread_id",
+     "turn_id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id"
+    ]
+   ],
+   "header_names": [
+    [
+     "x-codex-exclude-stream-fields",
+     "x-codex-exclude",
+     "x-codex-beta-features",
+     "x-codex-window-id",
+     "x-codex-turn-metadata",
+     "x-openai-internal-codex-responses-lite",
+     "x-client-request-id",
+     "session-id",
+     "thread-id",
+     "accept",
+     "content-type",
+     "authorization",
+     "originator",
+     "user-agent",
+     "accept-encoding",
+     "host",
+     "content-length"
+    ],
+    [
+     "host",
+     "connection",
+     "accept",
+     "x-stainless-retry-count",
+     "x-stainless-lang",
+     "x-stainless-package-version",
+     "x-stainless-os",
+     "x-stainless-arch",
+     "x-stainless-runtime",
+     "x-stainless-runtime-version",
+     "authorization",
+     "session-id",
+     "x-client-request-id",
+     "user-agent",
+     "content-type",
+     "thread-id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id",
+     "x-openai-internal-codex-responses-lite",
+     "accept-language",
+     "sec-fetch-mode",
+     "accept-encoding",
+     "content-length"
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "00697a6a4df994efc2e642206c98ec62e88059878c9a3c86aca1dd7bfdfc16a9"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    },
+    {
+     "body": [
+      "80d92d0eaa658c148bc89684d395b14edfa4deb919dd740d27fc6b007b971e22"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    }
+   ]
+  },
+  "gpt-6.3-astra-workspace": {
+   "model": "gpt-6.3-astra",
+   "case": "workspace",
+   "counts": [
+    1,
+    1
+   ],
+   "tool_count": [
+    12,
+    12
+   ],
+   "tools_equal": true,
+   "base_equal": true,
+   "reasoning": [
+    {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    {
+     "effort": "high",
+     "context": "all_turns"
+    }
+   ],
+   "input_equal": false,
+   "body_equal": false,
+   "context": [
+    [
+     [
+      "<skills_instructions",
+      "<permissions instructions",
+      "<tools"
+     ],
+     [
+      "<multi_agent_role"
+     ],
+     [
+      "<multi_agent_mode"
+     ],
+     [
+      "<environment_context"
+     ],
+     [
+      "Hello high mode"
+     ]
+    ],
+    [
+     [
+      "<permissions instructions"
+     ],
+     [
+      "<collaboration_mode"
+     ],
+     [
+      "<multi_agent_role"
+     ],
+     [
+      "<multi_agent_mode"
+     ],
+     [
+      "<environment_context"
+     ],
+     [
+      "Hello high mode"
+     ]
+    ]
+   ],
+   "metadata_keys": [
+    [
+     "root_turn_id",
+     "session_id",
+     "thread_id",
+     "turn_id",
+     "x-codex-installation-id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id"
+    ],
+    [
+     "session_id",
+     "thread_id",
+     "turn_id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id"
+    ]
+   ],
+   "header_names": [
+    [
+     "x-codex-exclude-stream-fields",
+     "x-codex-exclude",
+     "x-codex-beta-features",
+     "x-codex-window-id",
+     "x-codex-turn-metadata",
+     "x-openai-internal-codex-responses-lite",
+     "x-client-request-id",
+     "session-id",
+     "thread-id",
+     "accept",
+     "content-type",
+     "authorization",
+     "originator",
+     "user-agent",
+     "accept-encoding",
+     "host",
+     "content-length"
+    ],
+    [
+     "host",
+     "connection",
+     "accept",
+     "x-stainless-retry-count",
+     "x-stainless-lang",
+     "x-stainless-package-version",
+     "x-stainless-os",
+     "x-stainless-arch",
+     "x-stainless-runtime",
+     "x-stainless-runtime-version",
+     "authorization",
+     "session-id",
+     "x-client-request-id",
+     "user-agent",
+     "content-type",
+     "thread-id",
+     "x-codex-turn-metadata",
+     "x-codex-window-id",
+     "x-openai-internal-codex-responses-lite",
+     "accept-language",
+     "sec-fetch-mode",
+     "accept-encoding",
+     "content-length"
+    ]
+   ],
+   "hashes": [
+    {
+     "body": [
+      "a3cc0fc14337d396b2d0f524dee4c4adcc7fa2563f5cfc92a4a2d11b2087b047"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    },
+    {
+     "body": [
+      "e0d22d2544331711be2a45d9609d5293c7b047b69a5e90eb05125164918093f6"
+     ],
+     "base": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+     "tools": "4a1fd8179e8e8a170e1f58535985e5c78b55d2aa421198cc38ccb3ac65a3d92a"
+    }
+   ]
+  }
+ },
+ "web": {
+  "notify": "×\nFixture notification",
+  "question": "×\nSelect colour\n- Blue\n- Green",
+  "closed": true,
+  "returnedAfterRemount": true,
+  "standardHidden": true
+ },
+ "projection": {
+  "before": {
+   "id": "call_mock_1_0|fc_mock_1_0",
+   "text": "Fixture notification"
+  },
+  "after": null
+ },
+ "socket": {
+  "inputs": [
+   [
+    "additional_tools",
+    "message"
+   ],
+   [
+    "custom_tool_call_output"
+   ]
+  ],
+  "previous": "resp_1",
+  "restored": true
+ },
+ "files": {
+  "src/cell-worker.js": "2069d3c4b3745ec8cb06bf55f263eaa50b523d3ae3f42a15cdd89b2cc31a1f76",
+  "src/code-mode.js": "5fae1dff151e59dc4d4a26ba8581c5c7d07851110a404c471cca3a3a699b7988",
+  "src/collab-tools.js": "48e007d97691fcac64285b75e33fad9d4a0e7cfd7cc55b24c21da52774cef858",
+  "src/compaction-hook.js": "824d8f20dea5febfc552ba0c25e902dba3a85f25cec50e4838eb34ed96347423",
+  "src/dsh-deps.js": "defb4aae62d2d16468d6e2278c9067feaf6ea6e363ab6df5fea6ecf1216f0c0c",
+  "src/env-context.js": "100b441643d1e8eeee355fbd25e744988a856a6bcee6e7f5ad3b78c1f6340658",
+  "src/index.js": "58e4db94ef63df07e2627de3030622ef0b3116a147d06c72553b6ce09e9bbd47",
+  "src/patch-tool.js": "099ff3c71ca3b3b1fab839577634856d7445f51dbb99506e7079a7b1f93eb075",
+  "src/plan-tool.js": "7f8573bf621b03d38f679a54914dc889c47a4f46f6909e4336b23e7309c3262e",
+  "src/prompts.js": "c9347d5e0776355d8cf8ae70877770c71e58351be6ace869d2c33aeee219a07d",
+  "src/responses-history.js": "29bff31c88efdea7d72654460a641ab4775345beb3d0675787712ef6dd083a9c",
+  "src/responses-wire-adapter.js": "4f3833d0eb2baaa5b862246928d1019dce9e2e81c03cd8dfe44bf3257f663f23",
+  "src/truncation.js": "a3e6518fa1c01fbca6ff8f3687d9279e8f4029878ad4c03c8435252e07c88124",
+  "src/ui-entry.js": "c518ce33ddb61c1ecc806e0dbfcdf7c222178c6502fe627152f7d1be2e7a8dfd",
+  "src/ultra-control.js": "4e7e385cf70817e9147e49dca63a99e14c70fc505c4ba8341a30043395e60663",
+  "src/unified-exec.js": "b4af4b1f0fd661332bf5de622ed6d1e177605cb5acc75a77ef3a4e359b8190d0",
+  "src/view-image.js": "1726a0d36ffb3a3f833ccf23d37ae6fae41c5ed5486c366d6ba9ea075885fe07",
+  "client.js": "f631099531ddcbb449b9ab0ff1d5c53be0d7c48c54f21e47c1db7b316609a614",
+  "package.json": "94d6f5ef68fa0cffd26b9605dbab44d0c39bd1d693a3b7d301657ab02a00184d",
+  "headless.patch.yml": "081effad55ef31cc1b31a5d7411a9440a2eda9cd7118f984e413892d53ff59cd",
+  "cordis.patch.yml": "9e4c35b472b4eee082aadc68b2b2a8b18f037418228e163b385bf5bbda3a8570"
+ },
+ "results": {
+  "order": [
+   "native",
+   "dsh"
+  ],
+  "baseline": "codex-cli 0.177.4",
+  "dsh": "0.2.3-alpha.4",
+  "plugin": "1.1.1",
+  "samples": 58,
+  "requests": [
+   109,
+   112
+  ],
+  "local_tests_exit_codes": {
+   "unit-test": 0,
+   "verify-web-preset": 0,
+   "qa-verification-suite": 0,
+   "wire-payload-diff": 0,
+   "responses-wire-adapter.test": 0
+  }
+ }
+}

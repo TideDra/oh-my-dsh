@@ -11,7 +11,7 @@ const { runProfile } = await import(`${DSH_ROOT}/@deepseek-ai/dsh/lib/profile-bo
 const { loadLayeredEnv } = await import(`${DSH_ROOT}/@deepseek-ai/dsh-app-boot/lib/index.js`)
 const { SessionId } = await import(`${DSH_ROOT}/@deepseek-ai/dsh-session/lib/index.js`)
 const { createUserMessage, ReasoningEffortId } = await import(`${DSH_ROOT}/@deepseek-ai/dsh-llm/lib/index.js`)
-const { FALLBACK_BASE_INSTRUCTIONS, GPT_6_3_ASTRA_BASE_INSTRUCTIONS, GPT_6_BASE_INSTRUCTIONS, withoutUpdatePlanInstructions } =
+const { FALLBACK_BASE_INSTRUCTIONS, GPT_6_3_ASTRA_BASE_INSTRUCTIONS, GPT_6_1_TERRA_BASE_INSTRUCTIONS, withoutUpdatePlanInstructions } =
   await import('../src/prompts.js')
 
 const tempHome = mkdtempSync(join(tmpdir(), 'dsh-web-preset-test-'))
@@ -65,8 +65,8 @@ try {
       '        api: openai-responses',
       `        baseURL: ${JSON.stringify(mockBaseUrl)}`,
       '        models:',
-      '          - id: gpt-6-luna',
-      '            name: GPT-6 Luna',
+      '          - id: gpt-6.1-terra',
+      '            name: GPT-6.1 Terra',
       '            contextWindow: 1000000',
       '            maxTokens: 128000',
       '            input: [text, image]',
@@ -125,13 +125,13 @@ try {
   assert.ok(codexPreset, 'Preset "codex" must be registered in agentPresets')
   assert.equal(codexPreset.diagnostic, undefined)
 
-  // Verify step-time admission on a real `codex` preset Agent for BOTH `gpt-6-luna` (CodeModeOnly)
+  // Verify step-time admission on a real `codex` preset Agent for BOTH `gpt-6.1-terra` (CodeModeOnly)
   // and `deepseek-chat` (Direct Mode)!
   const agentHandle = await ctx.agentLoop.createAgent(ctx, {
     sessionId: SessionId('session-web-codex-preset-check'),
     cwd: process.cwd(),
     provider: 'codex-local-proxy',
-    model: 'gpt-6-luna',
+    model: 'gpt-6.1-terra',
     setup: async (agentCtx) => {
       await agentPresets.mount(agentCtx, 'codex')
     },
@@ -139,21 +139,22 @@ try {
   const signal = new AbortController().signal
 
   try {
-    // (A) GPT-6 route -> CodeModeOnly (`exec`, `wait`, + 6 collaboration tools) + verbatim GPT_6_BASE_INSTRUCTIONS
+    // (A) GPT-6 route -> CodeModeOnly (`exec`, `wait`, + 6 collaboration tools) + verbatim GPT_6_1_TERRA_BASE_INSTRUCTIONS
     const gpt6Assembly = await ctx.systemPrompt.assemble({
       scope: agentHandle.agent,
       agent: agentHandle.agent,
-      modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6-luna' },
+      modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6.1-terra' },
       signal,
     })
     const gpt6Tools = gpt6Assembly.tools.map((t) => t.name)
-    console.log('Web preset-codex admitted tools on gpt-6-luna:', gpt6Tools)
+    console.log('Web preset-codex admitted tools on gpt-6.1-terra:', gpt6Tools)
     assert.deepEqual(
       gpt6Tools,
       [
         'exec',
         'followup_task',
         'interrupt_agent',
+        'list_agent_models',
         'list_agents',
         'request_user_input_async',
         'send_message',
@@ -166,8 +167,8 @@ try {
     assert.equal(gpt6Assembly.sections.length, 1)
     assert.equal(
       gpt6Assembly.sections[0].text,
-      GPT_6_BASE_INSTRUCTIONS,
-      'GPT-6 route must assemble exact verbatim 0.177.4 GPT_6_BASE_INSTRUCTIONS',
+      GPT_6_1_TERRA_BASE_INSTRUCTIONS,
+      'GPT-6 route must assemble exact verbatim 0.177.4 GPT_6_1_TERRA_BASE_INSTRUCTIONS',
     )
 
     // (A2) GPT-6.3-Astra route -> CodeModeOnly + send_message_to_user_async + GPT_6_3_ASTRA_BASE_INSTRUCTIONS
@@ -221,7 +222,7 @@ try {
         }),
       }],
     })
-    const probe63Text = probe63.results[0].result.content[0].text
+    const probe63Text = probe63.results[0].result.content.map(b => b.text).join('')
     assert.ok(probe63Text.includes('Script completed'), 'gpt-6.3-astra CodeMode discovery probe must succeed')
     assert.ok(!probe63Text.includes('"type":"undefined"'), 'every ALL_TOOLS entry must be callable on tools.*')
     assert.ok(!probe63Text.includes('spawn_agent'), 'collab tools must be absent from ALL_TOOLS by default')

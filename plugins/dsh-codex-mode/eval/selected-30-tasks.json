@@ -9,7 +9,7 @@
     "base_url_container": "http://host.docker.internal:4141/v1",
     "api_protocol": "openai-responses",
     "api_key": "sk-1234",
-    "model": "gpt-6-luna",
+    "model": "gpt-6.3-astra",
     "reasoning_effort": "high",
     "temperature": "model-default (responses API high reasoning)",
     "sandbox_and_approvals": "disabled inside isolated Docker task container (--dangerously-bypass-approvals-and-sandbox / --permission-mode danger-full-access --approval-policy never)",

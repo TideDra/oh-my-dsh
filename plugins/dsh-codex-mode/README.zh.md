@@ -2,17 +2,21 @@
 
 [English](./README.md) | 简体中文
 
-面向 **DeepSeek Harness (DSH)** 的 **OpenAI Codex CLI (`codex-rs` `rust-v0.177.4`) 1:1 纯原版复刻预设包**。同时提供 Web / Desktop 独立预设模式（`preset-codex`）与 100% 字节级同构的 CLI 无头覆盖补丁（`headless.patch.yml`）。
+面向 **DeepSeek Harness (DSH)** 的 **OpenAI Codex CLI (`codex-rs` `rust-v0.177.4`) 适配预设包**。同时提供 Web / Desktop 独立预设模式（`preset-codex`）与 配套的 CLI 无头覆盖补丁（`headless.patch.yml`）。
 
 安装本插件包后，只会在 DSH 中新增一个与 `Standard`、`Creator` 平级隔离的 **`Codex`** 模式——**完全不改动全局模型下拉框，也不影响任何原有预设模式的行为**。
+
+维护范围为 `gpt-6.1-sol`、`gpt-6.1-terra` 和 `gpt-6.3-astra`。以下旧版评测只作历史记录。Ultra 在这三个型号上使用 `xhigh`，GPT‑6.3 的 Persistent 使用 `disabled` 和独立的任务预算。WebSocket 连接、重试与回退由 DSH 的模型提供商负责。
+
+[1.1.1 协议对照结果与复跑方法](docs/wire-recheck-1.1.1.md)
 
 ---
 
 ## 核心特性
 
 - **按模型自动路由双工具形态（`CodeModeOnly` & `Direct`）**：
-  - **GPT-6 / GPT-5.6 系列（`CodeModeOnly`）**：复刻原版 `exec` 异步 JS 编排沙箱 + `wait` + `sleep` + `request_user_input*`，内部挂载 `tools.exec_command`、`tools.write_stdin`、`tools.apply_patch`、`tools.view_image`、`tools.clock__curr_time`，支持单步内 `Promise.all` 并发读写与批量验证。
-  - **其他通用模型（`Direct` 模式）**：针对 DeepSeek、Claude、Gemini、GPT-5.5 等模型自动路由至正交精简的直接工具集（`exec_command`、`write_stdin`、`apply_patch`、`view_image`）与原版 `prompt.md`。
+  - **GPT-6.1 / GPT-6.3 系列（`CodeModeOnly`）**：复刻原版 `exec` 异步 JS 编排沙箱 + `wait` + `sleep` + `request_user_input*`，内部挂载 `tools.exec_command`、`tools.write_stdin`、`tools.apply_patch`、`tools.view_image`、`tools.clock__curr_time`，支持单步内 `Promise.all` 并发读写与批量验证。
+  - **其他通用模型（`Direct` 模式）**：针对 DeepSeek、Claude、Gemini 等模型自动路由至正交精简的直接工具集（`exec_command`、`write_stdin`、`apply_patch`、`view_image`）与原版 `prompt.md`。
 - **完整 Multi-Agent V2 (`collaboration.*`) + 专属 `Ultra` 开关（默认关闭）**：
   - 完整复刻 `spawn_agent`（支持 `fork_turns: "all" | "none"` 共享前缀 KV Cache 与二级子委托）、`send_message`、`followup_task`（冷恢复续派）、`wait_agent`（父子/兄弟对称双向唤醒）、`interrupt_agent`、`list_agents`，并实现与 `codex-rs` 一致的 **Step 边界非阻塞自动排空邮箱（`agent/pre-step`）**，彻底消除盲目状态轮询。
   - 在输入框左下角工具栏提供 **`Codex` 模式专属的 `⚡ Ultra` 胶囊开关**（切回 `Standard`/`Creator` 自动隐藏）：**默认关闭（OFF）**，支持随时点击按钮或通过 `/ultra [on|off|status]` 动态切换主动多智能体协作模式。
@@ -21,8 +25,8 @@
 - **无行号 V4A 四级模糊匹配补丁（`apply_patch`）**：
   - 直接驱动 DSH 内置的 `@deepseek-ai/dsh-fs-patch` 四级递进模糊行匹配与多文件原子预检，并自动兼容拦截终端 `apply_patch <<'EOF'` 调用。
 - **高缓存命中增量 `WorldState` 与双层对称截断**：
-  - 100% 字节级复刻 Codex 原版模型家族指令模板与增量哈希 Diff 的五段 `WorldState`（Prompt Cache 命中率稳定 `>95%`）；
-  - 1 MiB `HeadTailBuffer`（前 512 KiB + 后 512 KiB）+ 10,000 tokens 50%/50% 头尾对称截断，配合 Codex 原版 95% 自动上下文压缩提示词。
+  - 采用 Codex 原版模型家族指令模板与增量哈希 Diff 的五段 `WorldState`（Prompt Cache 命中率稳定 `>90%`）；
+  - 1 MiB `HeadTailBuffer`（前 512 KiB + 后 512 KiB）+ 10,000 tokens 50%/50% 头尾对称截断，配合 Codex 原版 90% 自动上下文压缩提示词。
 
 ---
 

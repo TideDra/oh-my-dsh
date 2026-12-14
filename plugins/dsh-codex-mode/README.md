@@ -2,17 +2,21 @@
 
 English | [简体中文](./README.zh.md)
 
-A 1:1 verbatim replica of the **OpenAI Codex CLI (`codex-rs` `rust-v0.177.4`)** agent harness packaged as an isolated **DeepSeek Harness (DSH)** Agent Preset bundle (`preset-codex`) and isomorphic CLI headless overlay (`headless.patch.yml`).
+An adaptation of the **OpenAI Codex CLI (`codex-rs` `rust-v0.177.4`)** agent harness packaged as an isolated **DeepSeek Harness (DSH)** Agent Preset bundle (`preset-codex`) and isomorphic CLI headless overlay (`headless.patch.yml`).
 
 Installing this bundle adds a first-class **`Codex`** preset alongside `Standard` and `Creator` — with **zero modifications** to global model selectors or other presets.
+
+Maintained models: `gpt-6.1-sol`, `gpt-6.1-terra` and `gpt-6.3-astra`. Earlier benchmarks below are historical. Ultra maps to `xhigh` for these models. Persistent on GPT-6.3 maps to `disabled` with a separate turn budget. The DSH provider owns WebSocket connection management, retries and fallback.
+
+[Wire comparison and replay instructions](docs/wire-recheck-1.1.1.md)
 
 ---
 
 ## Key Features
 
 - **Model-Aware Dual Tool Modes (`CodeModeOnly` & `Direct`)**:
-  - **GPT-6 / GPT-5.6 (`CodeModeOnly`)**: Exposes Codex's async JavaScript orchestration cell (`exec`, `wait`, `sleep`, `request_user_input`, `request_user_input_async`) with nested `tools.exec_command`, `tools.write_stdin`, `tools.apply_patch`, `tools.view_image`, and `tools.clock__curr_time` — enabling single-step `Promise.all` parallel reads and edits.
-  - **General Models (`Direct` Mode)**: Automatically routes non-CodeMode models (DeepSeek, Claude, Gemini, GPT-5.5, etc.) to Codex's clean orthogonal direct toolset (`exec_command`, `write_stdin`, `apply_patch`, `view_image`) + verbatim `prompt.md`.
+  - **GPT-6.1 / GPT-6.3 (`CodeModeOnly`)**: Exposes Codex's async JavaScript orchestration cell (`exec`, `wait`, `sleep`, `request_user_input`, `request_user_input_async`) with nested `tools.exec_command`, `tools.write_stdin`, `tools.apply_patch`, `tools.view_image`, and `tools.clock__curr_time` — enabling single-step `Promise.all` parallel reads and edits.
+  - **General Models (`Direct` Mode)**: Automatically routes non-CodeMode models (DeepSeek, Claude, Gemini, etc.) to Codex's clean orthogonal direct toolset (`exec_command`, `write_stdin`, `apply_patch`, `view_image`) + verbatim `prompt.md`.
 - **Multi-Agent V2 (`collaboration.*`) + Scoped `Ultra` Switch (Default OFF)**:
   - Full implementation of `spawn_agent` (`fork_turns: "all" | "none"`), `send_message`, `followup_task` (cold-resume), `wait_agent` (bidirectional parent/child/sibling wake), `interrupt_agent`, and `list_agents` with automatic non-blocking step-boundary mailbox draining (`agent/pre-step`).
   - Renders a dedicated **`⚡ Ultra`** pill switch in the DSH Web composer bar **exclusively when the `Codex` preset is active** (default **OFF**, toggleable via UI click or `/ultra [on|off|status]`).
@@ -21,8 +25,8 @@ Installing this bundle adds a first-class **`Codex`** preset alongside `Standard
 - **V4A Fuzzy Patch Editing (`apply_patch`)**:
   - Powered by DSH's built-in 4-pass fuzzy line matcher (`@deepseek-ai/dsh-fs-patch`), atomic multi-file preflight verification, and automatic interception of shell `apply_patch <<'EOF'` heredocs.
 - **Cache-Preserving Incremental `WorldState` & Symmetric Truncation**:
-  - Verbatim Codex system prompts + hash-diffed `<permissions instructions>`, `<collaboration_mode>`, `<multi_agent_role>`, `<multi_agent_mode>`, and `<environment_context>` (>95% Prompt Cache hit rate).
-  - 1 MiB `HeadTailBuffer` (512 KiB head + 512 KiB tail) + 10,000-token 50%/50% middle truncation, paired with Codex's 95% context compaction prompt.
+  - Verbatim Codex system prompts + hash-diffed `<permissions instructions>`, `<collaboration_mode>`, `<multi_agent_role>`, `<multi_agent_mode>`, and `<environment_context>` (>90% Prompt Cache hit rate).
+  - 1 MiB `HeadTailBuffer` (512 KiB head + 512 KiB tail) + 10,000-token 50%/50% middle truncation, paired with Codex's 90% context compaction prompt.
 
 ---
 
@@ -92,7 +96,7 @@ DSH_REASONING_EFFORT=ultra dsh --profile headless --patch ./headless.patch.yml "
 │   ├── unified-exec.js     # `exec_command` + `write_stdin` (pipes, `node-pty`, `killpg` cleanup)
 │   ├── patch-tool.js       # V4A `apply_patch` tool over `@deepseek-ai/dsh-fs-patch`
 │   ├── truncation.js       # 1 MiB `HeadTailBuffer` + 10k-token 50%/50% middle truncation
-│   ├── compaction-hook.js  # Verbatim Codex 95% context compaction prompt hook
+│   ├── compaction-hook.js  # Verbatim Codex 90% context compaction prompt hook
 │   ├── plan-tool.js        # Optional `update_plan` checklist tool
 │   ├── view-image.js       # `view_image` multimodal image loader
 │   └── dsh-deps.js         # Runtime package resolver across installed & `--patch` modes

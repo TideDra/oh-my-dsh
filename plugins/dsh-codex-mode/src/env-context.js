@@ -267,10 +267,18 @@ export function renderFilesystemXml(policy, cwd, options = {}) {
   if (policy.mode === 'danger-full-access') {
     return `<filesystem>${rootsXml}<permission_profile type="disabled"><file_system type="unrestricted" /></permission_profile></filesystem>`
   }
-  if (policy.mode === 'read-only') {
-    return `<filesystem>${rootsXml}<permission_profile type="managed"><file_system type="restricted" /></permission_profile></filesystem>`
+  const entries = ['<entry access="read"><special>:root</special></entry>']
+  if (policy.mode === 'workspace-write') {
+    for (const root of uniqueRoots) entries.push('<entry access="write"><path>' + xmlEscape(root) + '</path></entry>')
+    entries.push('<entry access="write"><special>:slash_tmp</special></entry>')
+    for (const root of uniqueRoots) {
+      for (const name of PROTECTED_METADATA_PATH_NAMES) {
+        entries.push('<entry access="read"><path>' + xmlEscape(root.replace(/\/+$/u, '') + '/' + name) + '</path></entry>')
+      }
+    }
   }
-  return `<filesystem>${rootsXml}<permission_profile type="managed"><file_system type="restricted"><entry access="write"><special>:workspace_roots</special></entry><entry access="write"><special>:slash_tmp</special></entry><entry access="deny" escalatable="false"><special>:workspace_roots/.git</special></entry></file_system></permission_profile></filesystem>`
+  return '<filesystem>' + rootsXml + '<permission_profile type="managed"><file_system type="restricted">' +
+    entries.join('') + '</file_system></permission_profile></filesystem>'
 }
 
 /**
@@ -456,7 +464,8 @@ export function buildWorldStateSnapshot(
     approvalSvc?.overrideOf(session) ?? (policy.mode === 'danger-full-access' ? 'never' : 'ask')
 
   const shell = resolveShellName()
-  const timeZone = resolveTimeZone()
+  const zone = resolveTimeZone()
+  const timeZone = zone === 'UTC' ? 'Etc/UTC' : zone
   const nowMs = resolveNowMs(pluginConfig)
 
   let roots = []
@@ -474,7 +483,7 @@ export function buildWorldStateSnapshot(
     modelSelection?.model ??
     session.requestHeader()?.config?.model ??
     agent.options?.model ??
-    'gpt-6-luna'
+    'gpt-6.3-astra'
 
   const toolMode = resolveCodexToolMode(modelId, pluginConfig.toolMode ?? 'auto')
   const isCodeMode = toolMode === 'code_mode_only'
@@ -494,7 +503,7 @@ export function buildWorldStateSnapshot(
   const multiAgentInCodeMode = pluginConfig.multiAgentToolsInCodeMode === true
   const configToolsEnabled = Boolean(pluginConfig.configToolsEnabled ?? false)
   const multiAgentVersion = pluginConfig.multiAgentVersion ?? 'v2'
-  const filesystemFormat = pluginConfig.filesystemFormat ?? 'compact'
+  const filesystemFormat = pluginConfig.filesystemFormat ?? 'xml'
 
   const permissionsText = renderPermissionsInstructions({
     sandboxMode: policy.mode,
@@ -562,7 +571,8 @@ export function buildWorldStateSnapshot(
     shell,
     sandboxMode: policy.mode,
     filesystemFormat,
-    activeSubagents,
+    // Child activity alone does not start a new environment snapshot.
+    dateStr, timeZone, fsXml,
   })
   const permKey = JSON.stringify({ sandboxMode: policy.mode, approvalPolicy, roots })
   const collabKey = JSON.stringify({ mode: collaborationMode, modelId, includeUpdatePlan })
@@ -691,6 +701,7 @@ export async function registerEnvironmentContext(ctx, pluginConfig = {}) {
     .default(null)
 
   const worldStateSchema = z.object({
+    reminderAt: z.number().nullable().default(null),
     envKey: z.string().nullable(),
     permKey: z.string().nullable(),
     collabKey: z.string().nullable(),
@@ -703,9 +714,10 @@ export async function registerEnvironmentContext(ctx, pluginConfig = {}) {
 
   const projectionReady = ctx.sessionProjections.register({
     key: 'codexWorldState',
-    stateVersion: 6,
+    stateVersion: 7,
     stateSchema: worldStateSchema,
     init: () => ({
+      reminderAt: null,
       envKey: null,
       permKey: null,
       collabKey: null,
@@ -716,6 +728,14 @@ export async function registerEnvironmentContext(ctx, pluginConfig = {}) {
       maModeKey: null,
     }),
     apply(state, event) {
+      if (event.type === 'user/message' && event.data.source?.kind === 'compact-checkpoint') {
+        // A new context window needs the full environment, but the same turn deadline.
+        return { ...state, envKey: null, collabKey: null, permKey: null, persistKey: null,
+          roleKey: null, maModeKey: null, reminderAt: null }
+      }
+      if (event.type === 'user/message' && event.data.source?.kind === 'codex-time-reminder') {
+        return { ...state, reminderAt: event.data.source.at }
+      }
       if (
         event.type === 'user/message' &&
         event.data.source?.kind === WORLD_STATE_SOURCE_KIND &&
@@ -765,18 +785,24 @@ export async function registerEnvironmentContext(ctx, pluginConfig = {}) {
       current,
     )
 
+    const now = resolveNowMs(pluginConfig)
+    const persistent = snap.keys.persistKey !== null
+    const due = (pluginConfig.currentTimeReminder ?? persistent) &&
+      (current.reminderAt === null || now - current.reminderAt >= (pluginConfig.reminderIntervalSeconds ?? 1) * 1000)
     const deltaBlocks = []
     if (current.permKey !== snap.keys.permKey) {
       deltaBlocks.push({ type: 'text', text: snap.sections.permissionsText })
     }
-    if (current.collabKey !== snap.keys.collabKey) {
+    if (current.collabKey !== snap.keys.collabKey &&
+        (pluginConfig.interactive !== false || pluginConfig.collaborationMode === 'plan')) {
       deltaBlocks.push({ type: 'text', text: snap.sections.collabText })
     }
     if (snap.keys.persistKey !== null && current.persistKey !== snap.keys.persistKey) {
       deltaBlocks.push({ type: 'text', text: snap.sections.persistentText })
     }
-    if (snap.budgetTransition.changed && snap.sections.persistentBudgetText.length > 0) {
-      deltaBlocks.push({ type: 'text', text: snap.sections.persistentBudgetText })
+    if (current.permKey !== snap.keys.permKey && pluginConfig.enableRequestUserInput !== false &&
+        resolveCodexToolMode(modelSelection?.model ?? agent.options?.model, pluginConfig.toolMode) === 'code_mode_only') {
+      deltaBlocks.push({ type: 'text', text: '<tools>\nDeferred tool namespaces:\n- message_user: Ask the user questions.\n</tools>' })
     }
     if (snap.keys.roleKey !== null && current.roleKey !== snap.keys.roleKey) {
       deltaBlocks.push({ type: 'text', text: snap.sections.multiAgentRoleText })
@@ -788,32 +814,31 @@ export async function registerEnvironmentContext(ctx, pluginConfig = {}) {
       deltaBlocks.push({ type: 'text', text: snap.sections.envXml })
     }
 
-    const filteredMessages = Array.isArray(decision.messages)
-      ? decision.messages.filter((m) => m?.source?.kind !== 'runtime-context')
-      : decision.messages
-
-    if (deltaBlocks.length === 0) {
-      return filteredMessages === decision.messages
-        ? decision
-        : { ...decision, messages: filteredMessages }
+    if (snap.budgetTransition.changed && snap.sections.persistentBudgetText) {
+      deltaBlocks.push({ type: 'text', text: snap.sections.persistentBudgetText })
+    } else if (current.envKey === null && snap.keys.persistBudgetState) {
+      deltaBlocks.push({ type: 'text', text: renderPersistentTurnBudgetInstructions({
+        modelId: snap.keys.persistBudgetState.modelId, deadline: snap.keys.persistBudgetState.deadline,
+      }) })
     }
 
-    const worldMsg = createUserMessage({
-      content: [
-        {
-          type: 'text',
-          text: deltaBlocks.map((b) => b.text).join('\n'),
+    const messages = (decision.messages ?? []).filter(m => m?.source?.kind !== 'runtime-context')
+    if (deltaBlocks.length) {
+      messages.unshift(createUserMessage({
+        content: [{ type: 'text', text: deltaBlocks.map(b => b.text).join('\n') }],
+        source: {
+          kind: WORLD_STATE_SOURCE_KIND,
+          parts: deltaBlocks.map(block => block.text.length),
+          keys: snap.keys,
         },
-      ],
-      source: {
-        kind: WORLD_STATE_SOURCE_KIND,
-        keys: snap.keys,
-      },
-    })
-
-    return {
-      ...decision,
-      messages: [worldMsg, ...filteredMessages],
+      }))
     }
+    if (due) {
+      messages.push(createUserMessage({
+        content: [{ type: 'text', text: '<current_time_reminder>It is ' + formatUtcTimestamp(now) + '.</current_time_reminder>' }],
+        source: { kind: 'codex-time-reminder', at: now },
+      }))
+    }
+    return { ...decision, messages }
   })
 }

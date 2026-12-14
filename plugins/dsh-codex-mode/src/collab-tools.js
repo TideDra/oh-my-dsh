@@ -1,6 +1,8 @@
+import { messagePayload } from './responses-history.js'
 import { importDshPackage } from './dsh-deps.js'
 import {
   MULTI_AGENT_CHILD_FORK_HANDOFF_TEXT,
+  CODEX_MODEL_CATALOG,
   VERBATIM_CODEX_ADDITIONAL_TOOLS,
 } from './prompts.js'
 
@@ -52,7 +54,6 @@ const GLOBAL_PATH_BY_SESSION = new Map()
  *   agentType: string,
  *   status: string,
  *   lastTurnSummary: string | null,
- *   queuedMessages: string[],
  *   currentEpochId: number,
  *   lastSettledTurnNumber: number | null,
  *   settledEpochIds: Set<number>,
@@ -120,84 +121,9 @@ export function getPendingEnvelopesSnapshot(sessionId) {
 const MAX_SPAWN_AGENT_MODEL_OVERRIDES = 20
 const MAX_REASONING_EFFORT_CHARS_IN_SPAWN_AGENT_DESCRIPTION = 64
 
-/**
- * Verbatim `rust-v0.177.4` picker-visible GPT-6 model catalog extracted from
- * `codex-rs/models-manager/models.json`, used by `list_agent_models`.
- */
-export const DEFAULT_SPAWN_AGENT_MODELS_0177 = Object.freeze([
-  Object.freeze({
-    model: 'gpt-6.3-astra',
-    description: 'Our most capable and intuitive model.',
-    defaultReasoningEffort: 'low',
-    supportedReasoningEfforts: Object.freeze(['low', 'medium', 'high', 'xhigh', 'max', 'ultra', 'persistent']),
-    serviceTiers: Object.freeze(['priority']),
-    showInPicker: true,
-    multiAgentVersion: 'v2',
-  }),
-  Object.freeze({
-    model: 'gpt-6.2-sol',
-    description: 'Fast, go-to model for coding and everyday work.',
-    defaultReasoningEffort: 'low',
-    supportedReasoningEfforts: Object.freeze(['low', 'medium', 'high', 'xhigh', 'max', 'ultra']),
-    serviceTiers: Object.freeze(['priority']),
-    showInPicker: true,
-    multiAgentVersion: 'v2',
-  }),
-  Object.freeze({
-    model: 'gpt-6.2-astra',
-    description: 'Previous generation model for complex coding and professional work.',
-    defaultReasoningEffort: 'low',
-    supportedReasoningEfforts: Object.freeze(['low', 'medium', 'high', 'xhigh', 'max', 'ultra']),
-    serviceTiers: Object.freeze(['priority']),
-    showInPicker: true,
-    multiAgentVersion: 'v2',
-  }),
-  Object.freeze({
-    model: 'gpt-6.1-terra',
-    description: 'Efficient model that excels at visual understanding and computer use.',
-    defaultReasoningEffort: 'low',
-    supportedReasoningEfforts: Object.freeze(['low', 'medium', 'high', 'xhigh', 'max', 'ultra']),
-    serviceTiers: Object.freeze(['priority']),
-    showInPicker: true,
-    multiAgentVersion: 'v2',
-  }),
-  Object.freeze({
-    model: 'gpt-6.1-sol',
-    description: 'Previous generation model for coding and everyday work.',
-    defaultReasoningEffort: 'low',
-    supportedReasoningEfforts: Object.freeze(['low', 'medium', 'high', 'xhigh', 'max', 'ultra']),
-    serviceTiers: Object.freeze(['priority']),
-    showInPicker: true,
-    multiAgentVersion: 'v2',
-  }),
-  Object.freeze({
-    model: 'gpt-6-astra',
-    description: 'Previous generation model for complex coding and professional work.',
-    defaultReasoningEffort: 'low',
-    supportedReasoningEfforts: Object.freeze(['low', 'medium', 'high', 'xhigh', 'max', 'ultra']),
-    serviceTiers: Object.freeze(['priority']),
-    showInPicker: true,
-    multiAgentVersion: 'v2',
-  }),
-  Object.freeze({
-    model: 'gpt-6-sol',
-    description: 'Legacy model for coding and everyday work.',
-    defaultReasoningEffort: 'medium',
-    supportedReasoningEfforts: Object.freeze(['low', 'medium', 'high', 'xhigh', 'max', 'ultra']),
-    serviceTiers: Object.freeze(['priority']),
-    showInPicker: true,
-    multiAgentVersion: 'v2',
-  }),
-  Object.freeze({
-    model: 'gpt-6-luna',
-    description: 'Fast and affordable model for easier tasks.',
-    defaultReasoningEffort: 'medium',
-    supportedReasoningEfforts: Object.freeze(['low', 'medium', 'high', 'xhigh', 'max']),
-    serviceTiers: Object.freeze(['priority']),
-    showInPicker: true,
-    multiAgentVersion: 'v2',
-  }),
-])
+export const DEFAULT_SPAWN_AGENT_MODELS_0177 = Object.freeze(
+  CODEX_MODEL_CATALOG.map(({ slug, ...model }) => Object.freeze({ ...model, model: slug, showInPicker: true })),
+)
 
 /**
  * Format available `spawn_agent` model overrides matching
@@ -489,6 +415,19 @@ export async function registerClockCurrTimeTool(ctx, options = {}) {
  * Register Codex CLI's `DirectModelOnly` interactive tools (`request_user_input` and
  * `request_user_input_async`) matching `codex-rs/core/src/tools/handlers/request_user_input*.rs`.
  */
+function asyncMessageText(args) {
+  if (typeof args.message === 'string') return args.message.trim()
+  return args.questions.map(q => [q.title, ...(q.options ?? []).map(o => '- ' + o)].join('\n')).join('\n\n')
+}
+
+// Use the durable tool/result event as the delivery boundary. Keep the user-facing
+// message out of the model's tool output and retain it when the client reconnects.
+function presentAsyncMessage(args, result) {
+  if (result.isError) return undefined
+  const text = asyncMessageText(args)
+  return { card: 'generic', title: text.split('\n')[0], content: [{ type: 'text', text }] }
+}
+
 export async function registerRequestUserInputTools(ctx, options = {}) {
   const { defineTool } = await importDshPackage('@deepseek-ai/dsh-tools', ctx)
   const collaborationMode = options.collaborationMode === 'plan' ? 'plan' : 'default'
@@ -655,7 +594,9 @@ export async function registerRequestUserInputTools(ctx, options = {}) {
           },
         },
         render: () => [{ type: 'text', text: '{"accepted":true}' }],
+        presentationMeta: args => ({ codexAsyncMessage: asyncMessageText(args), questions: args.questions }),
       },
+      presentResult: presentAsyncMessage,
       async execute(args, exec) {
         if (!Array.isArray(args.questions) || args.questions.length === 0) {
           throw new Error('questions must not be empty')
@@ -669,24 +610,6 @@ export async function registerRequestUserInputTools(ctx, options = {}) {
               throw new Error('options must contain at least one non-empty answer')
             }
           }
-        }
-        // Non-blocking fire-and-forget notification via userQuestions if available in interactive Web mode
-        const userQuestionsSvc = ctx.get('userQuestions')
-        if (userQuestionsSvc !== undefined && exec.agent !== undefined) {
-          userQuestionsSvc
-            .askTimed(
-              {
-                agent: exec.agent,
-                questions: args.questions.map((q, idx) => ({
-                  id: `async_q_${idx + 1}`,
-                  question: q.title,
-                  ...(q.options ? { options: q.options.map((label) => ({ label })) } : {}),
-                })),
-              },
-              exec.callId,
-              50,
-            )
-            .catch(() => {})
         }
         return { accepted: true }
       },
@@ -732,7 +655,9 @@ export async function registerSendMessageToUserAsyncTool(ctx, options = {}) {
           },
         },
         render: () => [{ type: 'text', text: '{"accepted":true}' }],
+        presentationMeta: args => ({ codexAsyncMessage: asyncMessageText(args) }),
       },
+      presentResult: presentAsyncMessage,
       isConcurrencySafe: () => true,
       async execute(args) {
         const message = typeof args.message === 'string' ? args.message.trim() : ''
@@ -803,11 +728,12 @@ export async function registerCollaborationTools(ctx, options = {}) {
     return
   }
 
-  const [{ defineTool }, { brandString }, { createUserMessage, ReasoningEffortId }] =
+  const [{ defineTool }, { brandString }, { createUserMessage, ReasoningEffortId }, { appendPluginRecord }] =
     await Promise.all([
       importDshPackage('@deepseek-ai/dsh-tools', ctx),
       importDshPackage('@deepseek-ai/dsh-brand', ctx),
       importDshPackage('@deepseek-ai/dsh-llm', ctx),
+      importDshPackage('@deepseek-ai/dsh-session-store', ctx),
     ])
 
   ctx.inject(['subagents'], (subCtx) => {
@@ -816,6 +742,7 @@ export async function registerCollaborationTools(ctx, options = {}) {
       brandString,
       createUserMessage,
       ReasoningEffortId,
+      appendPluginRecord,
     })
   })
 }
@@ -823,7 +750,7 @@ export async function registerCollaborationTools(ctx, options = {}) {
 function mountCollaborationTools(
   ctx,
   options,
-  { defineTool, brandString, createUserMessage, ReasoningEffortId },
+  { defineTool, brandString, createUserMessage, ReasoningEffortId, appendPluginRecord },
 ) {
   const maxConcurrencySlots = options.concurrencySlots ?? 4
 
@@ -904,6 +831,7 @@ function mountCollaborationTools(
       GLOBAL_PATH_BY_SESSION.set(agent.id, '/root')
       GLOBAL_PATH_BY_SESSION.set(selfId, '/root')
       const snapEvents = agent.session?.snapshotEvents?.()
+      restoreMail(selfId, snapEvents)
       if (Array.isArray(snapEvents) && !snapEvents.some((ev) => ev?.type === 'subagent/catalog')) {
         HYDRATED_ROOT_SESSIONS.add(selfId)
         return
@@ -1006,7 +934,6 @@ function mountCollaborationTools(
                   agentType: 'default',
                   status,
                   lastTurnSummary,
-                  queuedMessages: [],
                   currentEpochId: 1,
                   activeTurnNumber: null,
                   lastSettledTurnNumber,
@@ -1053,43 +980,42 @@ function mountCollaborationTools(
     return latestText
   }
 
-  function deliverUnreadEnvelopesToIdleParent(parentSessionId) {
-    const queue = getPendingEnvelopes(parentSessionId)
-    if (queue.length === 0 || hasActiveWaitAgent(parentSessionId)) {
-      return
+  // Store pending delivery in the root log, including mail for a parked child.
+  // Receiving a result must never create a turn. Only the next real step or
+  // wait_agent consumes mail. A committed user/message is the receipt.
+  const mailRecord = 'plugin:codex-mode/mail'
+  function rootSession(rootId) {
+    return ctx.get('agents')?.get(brandString(rootId))?.session ?? ctx.get('sessions')?.get(brandString(rootId))
+  }
+
+  function enqueueMail(rootId, targetId, message) {
+    const root = rootSession(rootId)
+    const envelope = { ...message, rootId, targetId: String(targetId), id: 'amsg_' + crypto.randomUUID() }
+    if (root) appendPluginRecord(root, mailRecord, envelope)
+    getPendingEnvelopes(targetId).push(envelope)
+    notifyMailbox(String(targetId))
+    return envelope.id
+  }
+
+  function restoreMail(rootId, events) {
+    const unread = new Map()
+    for (const event of events ?? []) {
+      if (event.type === mailRecord && event.ignorable && event.data?.rootId === rootId) {
+        const m = event.data
+        if (typeof m.ack === 'string') unread.delete(m.ack)
+        else if (typeof m.targetId === 'string' && typeof m.id === 'string' &&
+          typeof m.payload === 'string' && typeof m.senderPath === 'string' &&
+          typeof m.recipientPath === 'string' && ['FINAL_ANSWER', 'MESSAGE'].includes(m.messageType)) {
+          unread.set(m.id, m)
+        }
+      }
+      if (event.type === 'user/message') {
+        for (const id of event.data?.source?.codexMailIds ?? []) unread.delete(id)
+      }
     }
-    const liveParent = ctx.get('agents')?.get(brandString(parentSessionId))
-    if (liveParent === undefined || liveParent.status !== 'idle') {
-      return
-    }
-    // Only auto-wake an idle parent via `followup(...)` if the parent has actually run at least
-    // one LLM turn in the AgentLoop (`turnBoundaryOf(session).lastTurn > 0`). In unit-test
-    // harnesses that invoke `ctx.tools.execute` directly on an idle Agent without starting
-    // the LLM driver, `lastTurn === 0`, so keeping envelopes in `pendingEnvelopes` allows
-    // a subsequent direct `wait_agent` call to consume them!
-    const lastTurn = ctx.get('agents')?.turnBoundaryOf?.(liveParent.session)?.lastTurn ?? 0
-    if (lastTurn === 0 || typeof liveParent.followup !== 'function') {
-      return
-    }
-    const envelopes = queue.splice(0)
-    for (const env of envelopes) {
-      const formatted = formatEnvelope({
-        messageType: env.messageType,
-        recipient: env.recipientPath,
-        author: env.senderPath,
-        payload: env.payload,
-      })
-      liveParent.followup(
-        createUserMessage({
-          content: [{ type: 'text', text: formatted }],
-          source: {
-            kind:
-              env.messageType === 'FINAL_ANSWER'
-                ? 'codex-collab-final-answer'
-                : 'codex-collab-message',
-          },
-        }),
-      )
+    for (const m of unread.values()) {
+      const queue = getPendingEnvelopes(m.targetId)
+      if (!queue.some(item => item.id === m.id)) queue.push(m)
     }
   }
 
@@ -1132,29 +1058,16 @@ function mountCollaborationTools(
       rec.lastTurnSummary = finalText
     }
 
-    const parentQueue = getPendingEnvelopes(rec.parentSessionId)
-    parentQueue.push({
+    // The child turn/end callback runs during session event publication.
+    // Defer writing the root record until that publication has unwound.
+    queueMicrotask(() => enqueueMail(rec.rootSessionId, rec.parentSessionId, {
       messageType: 'FINAL_ANSWER',
       senderPath: rec.taskName,
       recipientPath: rec.parentPath,
       payload: summaryText,
-    })
-
-    notifyMailbox(rec.parentSessionId)
-
-    // If the parent is already completely idle (not running a step and not blocked in `wait_agent`),
-    // schedule a microtask check to wake the idle parent via `followup(...)` with the unconsumed
-    // `FINAL_ANSWER` envelope so background completions after turn-end are never lost while
-    // avoiding DSH V1 `"Background subagent <uuid> finished..."` duplicate notifications!
-    queueMicrotask(() => {
-      deliverUnreadEnvelopesToIdleParent(rec.parentSessionId)
-    })
+    }))
   }
 
-  // If an agent attempts to end its turn without calling `wait_agent` while its mailbox still holds
-  // unconsumed `MESSAGE` or `FINAL_ANSWER` envelopes (for example, while the agent was busy running
-  // `exec` steps), steer those envelopes into `next-step` at `agent/turn-stopping` so they are never
-  // dropped AND never compete with an explicit `wait_agent` call inside the turn!
   // Suppress DSH's legacy V1 `"Background subagent <uuid> finished..."` (`source.kind === 'subagent-settled'`)
   // settlement notices on all Codex Multi-Agent V2 parents! Note that `dsh-subagent/lib/index.js:2181`
   // `coldResume` omits `delivery: 'caller'` when re-materializing a resumed child, which would otherwise
@@ -1213,6 +1126,7 @@ function mountCollaborationTools(
             },
           ],
           source: {
+            codexMailRoot: env.rootId, codexMailIds: [env.id],
             kind:
               env.messageType === 'FINAL_ANSWER'
                 ? 'codex-collab-final-answer'
@@ -1229,50 +1143,19 @@ function mountCollaborationTools(
   )
 
   ctx.on(
-    'agent/turn-stopping',
-    ({ agent, signal }) => {
-      if (!agent || signal?.aborted) return
-      const sid = String(agent.id)
-      const agentPath = GLOBAL_PATH_BY_SESSION.get(agent.id) ?? GLOBAL_PATH_BY_SESSION.get(sid)
-      const isKnownCollabParticipant =
-        agentPath !== undefined || agent.session?.header?.origin === 'subagent'
-      if (!isKnownCollabParticipant && GLOBAL_PENDING_ENVELOPES_BY_SESSION.get(sid) === undefined) {
-        return
-      }
-      if (hasActiveWaitAgent(sid)) return
-      const queue = GLOBAL_PENDING_ENVELOPES_BY_SESSION.get(sid)
-      if (!queue || queue.length === 0 || typeof agent.steer !== 'function') return
-      const drained = queue.splice(0)
-      for (const env of drained) {
-        agent.steer(
-          createUserMessage({
-            content: [
-              {
-                type: 'text',
-                text: formatEnvelope({
-                  messageType: env.messageType,
-                  recipient: env.recipientPath,
-                  author: env.senderPath,
-                  payload: env.payload,
-                }),
-              },
-            ],
-            source: {
-              kind:
-                env.messageType === 'FINAL_ANSWER'
-                  ? 'codex-collab-final-answer'
-                  : 'codex-collab-message',
-            },
-          }),
-        )
-      }
-    },
-    { global: true },
-  )
-  ctx.on(
     'session/event',
     (session, event) => {
       const sid = String(session?.id ?? '')
+      if (event.type === 'user/message') {
+        const source = event.data?.source
+        if (source?.codexMailRoot && source.codexMailRoot !== sid && source.codexMailIds?.length) {
+          const root = rootSession(source.codexMailRoot)
+          if (root) queueMicrotask(() => {
+            for (const ack of source.codexMailIds) appendPluginRecord(root, mailRecord, { rootId: source.codexMailRoot, ack })
+          })
+        }
+        return
+      }
       const taskPath = GLOBAL_PATH_BY_SESSION.get(session?.id) ?? GLOBAL_PATH_BY_SESSION.get(sid)
       if (taskPath === undefined || taskPath === '/root') return
       const rec = GLOBAL_RECORD_BY_PATH.get(taskPath)
@@ -1387,7 +1270,7 @@ function mountCollaborationTools(
         if (!rec) {
           throw new Error(`followup_task: unknown target agent "${targetPath}"`)
         }
-        const payload = typeof args.message === 'string' ? args.message : ''
+        const payload = typeof args.message === 'string' ? messagePayload(sender, args.message) : ''
 
         const formatted = formatEnvelope({
           messageType: 'NEW_TASK',
@@ -1395,8 +1278,8 @@ function mountCollaborationTools(
           author: senderPath,
           payload,
         })
-        const targetPendingEnvelopes = getPendingEnvelopes(rec.sessionId)
-          .splice(0)
+        const pending = getPendingEnvelopes(rec.sessionId).slice()
+        const targetPendingEnvelopes = pending
           .map((env) => ({
             type: 'text',
             text: formatEnvelope({
@@ -1406,10 +1289,7 @@ function mountCollaborationTools(
               payload: env.payload,
             }),
           }))
-        const pendingBlocks = [
-          ...rec.queuedMessages.splice(0).map((text) => ({ type: 'text', text })),
-          ...targetPendingEnvelopes,
-        ]
+        const pendingBlocks = targetPendingEnvelopes
         rec.currentEpochId += 1
         rec.status = 'running'
         const deliverySender =
@@ -1423,7 +1303,7 @@ function mountCollaborationTools(
             deliverySender,
             brandString(rec.sessionId),
             [...pendingBlocks, { type: 'text', text: formatted }],
-            { kind: 'codex-collab-followup' },
+            { kind: 'codex-collab-followup', codexMailRoot: rec.rootSessionId, codexMailIds: pending.map(m => m.id) },
             exec.signal,
             'queue',
           )
@@ -1435,6 +1315,7 @@ function mountCollaborationTools(
             { signal: exec.signal },
           )
         }
+        getPendingEnvelopes(rec.sessionId).splice(0, pending.length)
         return { submission_id: String(msgId) }
       },
     }),
@@ -1633,7 +1514,7 @@ function mountCollaborationTools(
         await ensureCollaborationTreeHydrated(sender, exec.signal)
         const senderPath = pathOfAgent(sender)
         const targetPath = resolveCanonicalTaskPath(senderPath, args.target)
-        const payload = typeof args.message === 'string' ? args.message : ''
+        const payload = typeof args.message === 'string' ? messagePayload(sender, args.message) : ''
 
         let targetSessionId
         const senderRec = GLOBAL_RECORD_BY_PATH.get(senderPath)
@@ -1650,47 +1531,11 @@ function mountCollaborationTools(
           throw new Error(`send_message: unknown target agent "${targetPath}"`)
         }
 
-        const formatted = formatEnvelope({
-          messageType: 'MESSAGE',
-          recipient: targetPath,
-          author: senderPath,
-          payload,
+        const rootId = await resolveRootSessionId(sender, exec.signal)
+        const submission_id = enqueueMail(rootId, targetSessionId, {
+          messageType: 'MESSAGE', senderPath, recipientPath: targetPath, payload,
         })
-        const submissionId = `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
-
-        // Codex Multi-Agent V2 `send_message` contract (`codex-rs`):
-        // "pass a message to a running agent without triggering a turn".
-        // Unified single-source-of-truth mailbox (`pendingEnvelopes`):
-        // - If target child has already settled on disk (`liveTarget === undefined`), buffer in
-        //   `targetRec.queuedMessages` for the next `followup_task` without cold-resuming!
-        // - For any live target (`/root`, parent, child, or sibling): push `{ messageType: 'MESSAGE' }`
-        //   into `pendingEnvelopes` and `notifyMailbox(targetSessionId)`:
-        //   * If target is blocked in `wait_agent`, `wait_agent` wakes immediately and injects it;
-        //   * If target is busy running `exec` / other tools, our `agent/pre-step` hook drains and
-        //     surfaces it automatically at the very next step boundary (exact `codex-rs` behavior!);
-        //   * If target is about to end its turn, `agent/turn-stopping` steers it before turn exit;
-        //   * If target is idle, it stays queued without triggering a turn until `followup_task` / `wait_agent`.
-        const liveTarget = ctx.get('agents')?.get(brandString(targetSessionId))
-        const targetRec = GLOBAL_RECORD_BY_PATH.get(targetPath)
-
-        if (liveTarget === undefined && targetRec !== undefined) {
-          // Target child already settled and is parked on disk: buffer for next `followup_task` without cold-resuming!
-          targetRec.queuedMessages.push(formatted)
-          return { submission_id: submissionId }
-        }
-
-        if (liveTarget !== undefined || targetPath === '/root') {
-          getPendingEnvelopes(targetSessionId).push({
-            messageType: 'MESSAGE',
-            senderPath,
-            recipientPath: targetPath,
-            payload,
-          })
-          notifyMailbox(String(targetSessionId))
-          return { submission_id: submissionId }
-        }
-
-        throw new Error(`send_message: target agent "${targetPath}" is not available`)
+        return { submission_id }
       },
     }),
   )
@@ -1867,7 +1712,7 @@ function mountCollaborationTools(
               const info = await llmSvc.resolveModelInfo(targetProvider, targetModel, exec.signal)
               const supportedIds = (info.reasoning?.efforts ?? []).map((e) => e.id)
               if (!supportedIds.includes('ultra') && supportedIds.length > 0) {
-                mappedRequestedEffort = supportedIds[supportedIds.length - 1]
+                mappedRequestedEffort = supportedIds.includes('xhigh') ? 'xhigh' : supportedIds.at(-1)
               }
             } catch {
               mappedRequestedEffort = 'xhigh'
@@ -1902,7 +1747,7 @@ function mountCollaborationTools(
           messageType: 'NEW_TASK',
           recipient: canonicalPath,
           author: callerPath,
-          payload: promptText,
+          payload: messagePayload(parent, promptText),
         })
 
         // When forking parent history (`fork_turns == "all"`), prepend Codex's verbatim child fork
@@ -1938,7 +1783,6 @@ function mountCollaborationTools(
             agentType: args.agent_type ?? 'default',
             status: 'running',
             lastTurnSummary: null,
-            queuedMessages: [],
             currentEpochId: 1,
             activeTurnNumber: null,
             lastSettledTurnNumber: null,
@@ -1964,7 +1808,7 @@ function mountCollaborationTools(
             // `subagent/descriptor` and `subagent/catalog` for local continuable `coldResume`, while
             // skipping DSH's non-Codex V1 `"Background subagent <uuid> finished..."` settlement notice
             // (`lib/index.js:2062`)! Unconsumed background results arriving after parent turn-end are
-            // delivered cleanly via `deliverUnreadEnvelopesToIdleParent`.
+            // delivered from the journal at the next normal step.
             delivery: 'caller',
           })
         } catch (err) {
@@ -1989,7 +1833,6 @@ function mountCollaborationTools(
             agentType: args.agent_type ?? 'default',
             status: 'running',
             lastTurnSummary: null,
-            queuedMessages: [],
             currentEpochId: 1,
             activeTurnNumber: null,
             lastSettledTurnNumber: null,
@@ -2125,7 +1968,7 @@ function mountCollaborationTools(
           }
         }
 
-        const drained = mailbox.splice(0)
+        const drained = typeof exec.deferContext === 'function' ? mailbox.splice(0) : []
         if (typeof exec.deferContext === 'function') {
           for (const env of drained) {
             exec.deferContext(
@@ -2142,6 +1985,7 @@ function mountCollaborationTools(
                   },
                 ],
                 source: {
+                  codexMailRoot: env.rootId, codexMailIds: [env.id],
                   kind:
                     env.messageType === 'FINAL_ANSWER'
                       ? 'codex-collab-final-answer'
@@ -2291,6 +2135,8 @@ export function decorateCodexWireToolSchemas(tools) {
       ...tool,
       parameters: {
         ...params,
+        ...(CODEX_ENCRYPTED_MESSAGE_TOOLS.has(tool.name) && Array.isArray(params.required)
+          ? { required: [...params.required.filter(key => key !== 'message'), 'message'] } : {}),
         properties: nextProps,
         additionalProperties: false,
       },

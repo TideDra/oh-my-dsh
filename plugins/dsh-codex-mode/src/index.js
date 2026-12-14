@@ -44,7 +44,7 @@ function resolveModelIdFromStepContext(ctx, stepCtx) {
     stepCtx?.agent?.session?.requestHeader()?.config?.model ??
     stepCtx?.agent?.options?.model ??
     ctx.get('agentDefaultModel')?.currentSelection?.()?.model ??
-    'gpt-6-luna'
+    'gpt-6.3-astra'
   )
 }
 
@@ -53,10 +53,10 @@ function resolveModelIdFromStepContext(ctx, stepCtx) {
  * a Web Agent Preset scope (`preset-codex`) or a Headless Host plane (`headless.patch.yml`).
  *
  * Mirrors Codex CLI's exact `spec_plan.rs` & `models.json` routing:
- * - `gpt-6*` / `gpt-5.6*`: Verbatim sub-family `base_instructions` + `CodeModeOnly`
+ * - `gpt-6*`: Verbatim sub-family `base_instructions` + `CodeModeOnly`
  *   (`exec`, `wait`, `sleep` [on GPT-6], plus `collaboration` tools `spawn_agent`,
  *   `send_message`, `followup_task`, `wait_agent`, `interrupt_agent`, `list_agents`).
- * - Non-CodeMode models (`gpt-5.5`, `deepseek*`, `claude*`, etc.): Verbatim `prompt.md` / `gpt-5.5`
+ * - Non-CodeMode models : Generic `prompt.md`
  *   instructions + `Direct` tools (`exec_command`, `write_stdin`, `apply_patch`, `view_image`,
  *   optional `update_plan`, plus `collaboration` tools).
  * - `reasoningEffort === "ultra"` (and ONLY `"ultra"`, never `"max"`): Dynamically activates
@@ -172,6 +172,7 @@ export async function apply(ctx, config = {}) {
   // 1. CodeModeOnly top-level tools (`exec` + `wait`)
   if (enableCodeMode && configuredToolMode !== 'direct') {
     await registerCodeModeTools(ctx, {
+      enableRequestUserInput,
       toolHost,
       when: configuredToolMode === 'code_mode_only' ? undefined : isCodeModeStep,
       catalogFormat: config.catalogFormat,
@@ -184,14 +185,14 @@ export async function apply(ctx, config = {}) {
   }
 
   // 1b. `DirectModelOnly` interactive tools (`request_user_input`, GPT-6 root-only `request_user_input_async`,
-  //     and GPT-6.2/6.3 root-only `send_message_to_user_async`)
+  //     and GPT-6.3 root-only `send_message_to_user_async`)
   if (enableRequestUserInput) {
     const isAsyncUserInputSupportedStep = (stepCtx) =>
       isClockSupportedStep(stepCtx) && isRootStep(stepCtx)
     await registerRequestUserInputTools(ctx, {
       toolHost,
       collaborationMode,
-      whenRequestUserInput: (stepCtx) => !isAsyncUserInputSupportedStep(stepCtx),
+      whenRequestUserInput: (stepCtx) => !isClockSupportedStep(stepCtx) && isRootStep(stepCtx),
       whenRequestUserInputAsync: isAsyncUserInputSupportedStep,
     })
     if (config.enableSendMessageToUserAsync ?? true) {
@@ -375,6 +376,7 @@ export async function apply(ctx, config = {}) {
   // 5c. Verbatim Codex Context Compaction prompt hook (`SUMMARIZATION_PROMPT` + `SUMMARY_PREFIX` + `compact_pending_input`)
   if (config.enableCodexCompactionPrompt ?? true) {
     await installCodexCompactionPromptHook(ctx, {
+      nativePressure: config.enableResponsesWireAdapter !== false && !config.preserveMaxOutputTokens && !config.maxOutputTokens,
       getPendingMailboxItems: (agent) => {
         if (!agent?.id) return []
         return getPendingEnvelopesSnapshot(agent.id).map((env) => ({
@@ -394,7 +396,7 @@ export async function apply(ctx, config = {}) {
   // 5d. Scoped OpenAI Responses wire adapter (P0 custom exec Lark grammar & additional_tools,
   //     P1 top-level params / developer-role WorldState / lossless PNG, P2 immediate abort)
   if (config.enableResponsesWireAdapter ?? true) {
-    await installCodexResponsesWireAdapter(ctx, config)
+    await installCodexResponsesWireAdapter(ctx, { ...config, ultraProjectionHandle })
   }
 
   // 6. Hide legacy host-level `working_directory` in scoped preset contexts (no-op on DSH >=0.2.2-rc.3)

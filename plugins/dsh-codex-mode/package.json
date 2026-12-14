@@ -1,9 +1,9 @@
 {
   "name": "@local/dsh-codex-mode",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "type": "module",
-  "description": "1:1 OpenAI Codex CLI (rust-v0.177.4) agent preset for DeepSeek Harness — GPT-6.3/6.2/6.1 CodeMode, Direct tools, V4A fuzzy patch editing, unified PTY execution, and Multi-Agent V2 with an Ultra toggle.",
+  "description": "OpenAI Codex CLI (rust-v0.177.4) agent preset for DeepSeek Harness — GPT-6.3/6.1 CodeMode, Direct tools, V4A fuzzy patch editing, unified PTY execution, and Multi-Agent V2 with an Ultra toggle.",
   "license": "MIT",
   "author": "TideDra",
   "repository": {
@@ -83,6 +83,7 @@
     "@deepseek-ai/dsh-llm": "*",
     "@deepseek-ai/dsh-sandbox": "*",
     "@deepseek-ai/dsh-scope": "*",
+    "@deepseek-ai/dsh-session-store": "*",
     "@deepseek-ai/dsh-subprocess": "*",
     "@deepseek-ai/dsh-subprocess-local": "*",
     "@deepseek-ai/dsh-system-prompt": "*",

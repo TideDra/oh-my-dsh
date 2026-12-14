@@ -1,4 +1,4 @@
-import { runInNewContext } from 'node:vm'
+import { Worker } from 'node:worker_threads'
 import { basename, extname } from 'node:path'
 import { Buffer } from 'node:buffer'
 import { importDshPackage } from './dsh-deps.js'
@@ -445,7 +445,30 @@ const VIEW_IMAGE_UNIFIED_SIGNATURE = `view_image(args: {
 const VIEW_IMAGE_LEGACY_SIGNATURE =
   'view_image(args: { path: string; detail?: "high" | "original" }): Promise<{ detail: "high" | "original"; image_url: string }>;'
 
+// Resource operations are always discoverable in native CodeMode, even with no servers.
+const RESOURCE_TOOLS = [
+  {
+    "name": "list_mcp_resource_templates",
+    "kind": "function",
+    "description": "Lists resource templates provided by MCP servers. Parameterized resource templates allow servers to share data that takes parameters and provides context to language models, such as files, database schemas, or application-specific information. Prefer resource templates over web search when possible.",
+    "signature": "list_mcp_resource_templates(args: {\n  // Opaque cursor from a previous list_mcp_resource_templates call; omit for the first page.\n  cursor?: string;\n  // MCP server name. Omit to list resource templates from every configured server.\n  server?: string;\n}): Promise<unknown>;"
+  },
+  {
+    "name": "list_mcp_resources",
+    "kind": "function",
+    "description": "Lists resources provided by MCP servers. Resources allow servers to share data that provides context to language models, such as files, database schemas, or application-specific information. Prefer resources over web search when possible.",
+    "signature": "list_mcp_resources(args: {\n  // Opaque cursor from a previous list_mcp_resources call; omit for the first page.\n  cursor?: string;\n  // MCP server name. Omit to list resources from every configured server.\n  server?: string;\n}): Promise<unknown>;"
+  },
+  {
+    "name": "read_mcp_resource",
+    "kind": "function",
+    "description": "Read a specific resource from an MCP server given the server name and resource URI.",
+    "signature": "read_mcp_resource(args: {\n  // MCP server name exactly as configured. Must match the 'server' field returned by list_mcp_resources.\n  server: string;\n  // Resource URI to read. Must be one of the URIs returned by list_mcp_resources.\n  uri: string;\n}): Promise<unknown>;"
+  }
+]
+
 const BASE_CODE_MODE_TOOLS = Object.freeze([
+  ...RESOURCE_TOOLS,
   Object.freeze({
     name: 'apply_patch',
     kind: 'freeform',
@@ -662,9 +685,7 @@ export function isMultiAgentInCodeModeModel(modelId) {
   if (typeof modelId !== 'string') return false
   const lower = modelId.trim().toLowerCase()
   return (
-    lower.includes('gpt-6.3-astra') ||
-    lower.includes('gpt-6.2-sol') ||
-    lower.includes('gpt-6.2-astra')
+    lower.includes('gpt-6.3-astra')
   )
 }
 
@@ -703,16 +724,7 @@ export function buildAllToolsMetadata({
       entries.push(STOP_AGENT_CODE_MODE_TOOL)
     }
   }
-  entries.sort((a, b) => {
-    const nsA = a.namespace ?? ''
-    const nsB = b.namespace ?? ''
-    if (nsA !== nsB) {
-      if (nsA === '') return -1
-      if (nsB === '') return 1
-      return nsA.localeCompare(nsB)
-    }
-    return a.name.localeCompare(b.name)
-  })
+  entries.sort((a, b) => a.name.localeCompare(b.name))
   return Object.freeze(
     entries.map((entry) =>
       Object.freeze(
@@ -811,12 +823,6 @@ function formatUtcCurrentTime(date = new Date()) {
   return `${date.toISOString().slice(0, 19).replace('T', ' ')} UTC`
 }
 
-class EarlyExitSignal {
-  constructor() {
-    this.isEarlyExit = true
-  }
-}
-
 /**
  * Return a fresh unreferenced Promise that never settles. Used to park async continuations
  * inside a `CodeModeCell` after `terminate()` so loops (`while (session) { try { await tools.write_stdin(...) } catch {} }`)
@@ -854,11 +860,7 @@ class CodeModeCell {
     this.errorText = null
     /** @type {Set<() => void>} */
     this.waiters = new Set()
-    /** @type {Set<ReturnType<typeof setTimeout>>} */
-    this.timers = new Set()
-    this.nextTimerId = 1
-    /** @type {Map<number, ReturnType<typeof setTimeout>>} */
-    this.timerById = new Map()
+    this.worker = null
   }
 
   isAlive() {
@@ -869,295 +871,46 @@ class CodeModeCell {
     for (const w of this.waiters) w()
   }
 
-  clearAllTimers() {
-    for (const t of this.timers) clearTimeout(t)
-    this.timers.clear()
-    this.timerById.clear()
-  }
-
-  terminate() {
+  finish(status, error = null) {
     if (this.status !== 'running') return
-    this.status = 'terminated'
-    this.clearAllTimers()
-    this.abortController.abort(new Error('Script terminated'))
+    this.status = status
+    this.errorText = error
+    this.abortController.abort(new Error('Script ' + status))
+    void this.worker?.terminate()
+    this.worker = null
     this.wakeWaiters()
   }
 
+  terminate() {
+    this.finish('terminated')
+  }
+
   start() {
-    const cell = this
-    const sandboxGlobal = Object.create(null)
-
-    const textFn = (value) => {
-      if (cell.status !== 'running') return
-      cell.pendingItems.push({ kind: 'text', text: stringifyTextValue(value) })
-    }
-
-    const notifyFn = (value) => {
-      const s = stringifyTextValue(value)
-      if (s.length === 0) throw new Error('notify expects non-empty text')
-      if (cell.status !== 'running') return
-      cell.pendingItems.push({ kind: 'text', text: s })
-    }
-
-    const imageFn = (imageUrlOrItem, detailOverride) => {
-      if (cell.status !== 'running') return
-      let imageUrl
-      let detail = null
-      if (typeof imageUrlOrItem === 'string') {
-        imageUrl = imageUrlOrItem
-      } else if (typeof imageUrlOrItem === 'object' && imageUrlOrItem !== null) {
-        if (typeof imageUrlOrItem.image_url === 'string') {
-          imageUrl = imageUrlOrItem.image_url
-          if (typeof imageUrlOrItem.detail === 'string') detail = imageUrlOrItem.detail
-        } else if (imageUrlOrItem.type === 'image' && typeof imageUrlOrItem.data === 'string') {
-          const mime = imageUrlOrItem.mimeType || 'image/png'
-          imageUrl = imageUrlOrItem.data.startsWith('data:')
-            ? imageUrlOrItem.data
-            : `data:${mime};base64,${imageUrlOrItem.data}`
-          if (typeof imageUrlOrItem._meta?.['codex/imageDetail'] === 'string') {
-            detail = imageUrlOrItem._meta['codex/imageDetail']
-          }
-        }
-      }
-      if (typeof detailOverride === 'string') {
-        detail = detailOverride
-      }
-      if (typeof imageUrl !== 'string' || !imageUrl.startsWith('data:')) {
-        throw new Error('image() expects a base64-encoded `data:` URL or ImageContent item')
-      }
-      cell.pendingItems.push({ kind: 'image_url', imageUrl, detail })
-    }
-
-    const generatedImageFn = (result) => {
-      if (typeof result !== 'object' || result === null || typeof result.image_url !== 'string') {
-        throw new Error('generatedImage expects an image generation result object')
-      }
-      if (/^https?:/iu.test(result.image_url)) {
-        throw new Error('HTTP(S) URLs are not supported in generatedImage')
-      }
-      if (result.output_hint !== undefined && typeof result.output_hint !== 'string') {
-        throw new Error('generatedImage output_hint must be a string when provided')
-      }
-      imageFn(result.image_url, 'auto')
-      if (result.output_hint) textFn(result.output_hint)
-    }
-
-    const audioFn = () => {
-      throw new Error('audio output is not supported by this model endpoint')
-    }
-
-    const storeFn = (key, value) => {
-      if (typeof key !== 'string') throw new TypeError('store key must be a string')
-      const serialized = JSON.stringify(value)
-      if (serialized === undefined) {
-        cell.sessionStore.set(key, undefined)
-      } else {
-        cell.sessionStore.set(key, JSON.parse(serialized))
-      }
-    }
-
-    const loadFn = (key) => {
-      if (typeof key !== 'string') throw new TypeError('load key must be a string')
-      if (!cell.sessionStore.has(key)) return undefined
-      const raw = cell.sessionStore.get(key)
-      return raw === undefined ? undefined : structuredClone(raw)
-    }
-
-    const exitFn = () => {
-      throw new EarlyExitSignal()
-    }
-
-    const yieldControlFn = () => {
-      cell.yieldRequested = true
-      cell.wakeWaiters()
-    }
-
-    const setTimeoutFn = (cb, delayMs = 0) => {
-      if (typeof cb !== 'function') throw new TypeError('setTimeout requires a callback function')
-      const id = cell.nextTimerId++
-      const handle = setTimeout(() => {
-        cell.timers.delete(handle)
-        cell.timerById.delete(id)
-        if (cell.status === 'running') {
-          try {
-            cb()
-          } catch (err) {
-            if (!(err instanceof EarlyExitSignal) && cell.status === 'running') {
-              cell.status = 'failed'
-              cell.errorText = err instanceof Error ? (err.stack || err.message) : String(err)
-              cell.clearAllTimers()
-              cell.wakeWaiters()
-            }
-          }
-        }
-      }, Math.max(0, Number(delayMs) || 0))
-      handle.unref?.()
-      cell.timers.add(handle)
-      cell.timerById.set(id, handle)
-      return id
-    }
-
-    const clearTimeoutFn = (id) => {
-      if (typeof id !== 'number') return
-      const handle = cell.timerById.get(id)
-      if (handle !== undefined) {
-        clearTimeout(handle)
-        cell.timers.delete(handle)
-        cell.timerById.delete(id)
-      }
-    }
-
-    // Verbatim promise combinators from `codex-code-mode-host`
-    function as_settled(promises) {
-      let ready = []
-      let pending = 0
-      let wake
-      let closed = false
-
-      function settle(result) {
-        pending--
-        if (closed) return
-        ready.push(result)
-        if (wake) {
-          const resolve = wake
-          wake = undefined
-          resolve()
-        }
-      }
-
-      const keyed = promises instanceof Map
-      let position = 0
-      try {
-        for (const entry of promises) {
-          const [index, promise] = keyed ? entry : [position++, entry]
-          pending++
-          Promise.resolve(promise).then(
-            (value) => settle({ index, status: 'fulfilled', value }),
-            (reason) => settle({ index, status: 'rejected', reason }),
-          )
-        }
-      } catch (error) {
-        closed = true
-        throw error
-      }
-
-      return (async function* () {
-        const onCellAbort = () => {
-          closed = true
-          ready = []
-          if (wake) {
-            const resolve = wake
-            wake = undefined
-            resolve()
-          }
-        }
-        cell.abortController.signal.addEventListener('abort', onCellAbort, { once: true })
-        try {
-          while (pending > 0 || ready.length > 0) {
-            if (!cell.isAlive()) {
-              await createNeverSettledPromise()
-            }
-            if (ready.length === 0) {
-              await new Promise((resolve) => {
-                wake = resolve
-              })
-            }
-            if (!cell.isAlive()) {
-              await createNeverSettledPromise()
-            }
-            const batch = ready
-            ready = []
-            yield* batch
-          }
-        } finally {
-          cell.abortController.signal.removeEventListener('abort', onCellAbort)
-          closed = true
-          ready = []
-        }
-      })()
-    }
-
-    async function stream_settled(promises, emit) {
-      if (typeof emit !== 'function') {
-        throw new TypeError('stream_settled requires a callback')
-      }
-      for await (const result of as_settled(promises)) {
-        if (!cell.isAlive()) {
-          await createNeverSettledPromise()
-        }
-        await emit(result)
-      }
-    }
-
-    const nestedTools = this.createNestedTools(
-      () => cell.abortController.signal,
-      () => cell.isAlive(),
-    )
-
-    Object.assign(sandboxGlobal, {
-      tools: nestedTools,
-      ALL_TOOLS: this.allTools,
-      text: textFn,
-      image: imageFn,
-      audio: audioFn,
-      generatedImage: generatedImageFn,
-      store: storeFn,
-      load: loadFn,
-      notify: notifyFn,
-      exit: exitFn,
-      yield_control: yieldControlFn,
-      setTimeout: setTimeoutFn,
-      clearTimeout: clearTimeoutFn,
-      as_settled,
-      stream_settled,
-      URL,
-      URLSearchParams,
-      TextEncoder,
-      TextDecoder,
-      atob,
-      btoa,
-      structuredClone,
+    const tools = this.createNestedTools(() => this.abortController.signal, () => this.isAlive())
+    const worker = new Worker(new URL('./cell-worker.js', import.meta.url), {
+      execArgv: ['--experimental-vm-modules', '--no-warnings'],
+      workerData: { source: this.source, names: Object.keys(tools), allTools: this.allTools, store: this.sessionStore },
     })
-
-    const wrappedSource = `(async () => {\n${this.source}\n})()`
-    let promise
-    try {
-      promise = runInNewContext(wrappedSource, sandboxGlobal, {
-        filename: `codex-exec-cell-${this.cellId}.mjs`,
-        timeout: MAX_CELL_YIELD_MS,
-      })
-    } catch (syncErr) {
-      if (syncErr instanceof EarlyExitSignal || syncErr?.isEarlyExit) {
-        this.status = 'completed'
-      } else {
-        this.status = 'failed'
-        this.errorText = syncErr instanceof Error ? (syncErr.stack || syncErr.message) : String(syncErr)
+    this.worker = worker
+    worker.on('error', error => this.finish('failed', String(error)))
+    worker.on('exit', code => this.finish('failed', 'Cell worker exited: ' + code))
+    worker.on('message', async event => {
+      if (!this.isAlive()) return
+      switch (event.type) {
+        case 'item': this.pendingItems.push(event.item); break
+        case 'store': this.sessionStore.set(event.key, event.value); break
+        case 'yield': this.wakeWaiters(); break
+        case 'done': this.finish('completed'); break
+        case 'failed': this.finish('failed', event.error); break
+        case 'call':
+          try {
+            const value = await tools[event.name](...event.args)
+            if (this.isAlive()) worker.postMessage({ id: event.id, value })
+          } catch (err) {
+            if (this.isAlive()) worker.postMessage({ id: event.id, error: err?.message ?? String(err) })
+          }
       }
-      this.clearAllTimers()
-      this.wakeWaiters()
-      return
-    }
-
-    Promise.resolve(promise).then(
-      () => {
-        if (this.status === 'running') {
-          this.status = 'completed'
-          this.clearAllTimers()
-          this.wakeWaiters()
-        }
-      },
-      (err) => {
-        if (this.status !== 'running') return
-        if (err instanceof EarlyExitSignal || err?.isEarlyExit) {
-          this.status = 'completed'
-        } else {
-          this.status = 'failed'
-          this.errorText = err instanceof Error ? err.message || String(err) : String(err)
-        }
-        this.clearAllTimers()
-        this.wakeWaiters()
-      },
-    )
+    })
   }
 
   /**
@@ -1165,7 +918,6 @@ class CodeModeCell {
    */
   async waitSlice(yieldTimeMs, callerSignal) {
     const start = performance.now()
-    this.yieldRequested = false
     if (this.status === 'running' && yieldTimeMs > 0) {
       await new Promise((resolve) => {
         let done = false
@@ -1178,14 +930,12 @@ class CodeModeCell {
           callerSignal?.removeEventListener('abort', onAbort)
           resolve()
         }
-        const onWake = () => {
-          if (this.status !== 'running' || this.yieldRequested) finish()
-        }
-        const onAbort = () => finish()
+        const onWake = finish
+        const onAbort = () => this.terminate()
         this.waiters.add(onWake)
         if (callerSignal !== undefined) {
           if (callerSignal.aborted) {
-            finish()
+            this.terminate()
             return
           }
           callerSignal.addEventListener('abort', onAbort, { once: true })
@@ -1236,62 +986,28 @@ async function renderCodeModeSlice({ slice, cellId, maxOutputTokens, onImageUrl 
   /** @type {Array<{ type: 'text', text: string } | { type: 'image', attachment: any }>} */
   const blocks = []
 
-  // Collect text runs and preserve ordering around images, truncating total text to maxOutputTokens
-  const combinedTexts = []
-  const imageEntries = []
+  blocks.push({ type: 'text', text: headerText })
+  let remaining = maxOutputTokens
   for (const item of slice.items) {
     if (item.kind === 'text') {
-      combinedTexts.push(item.text)
+      const part = truncateMiddleByTokens(item.text, remaining)
+      remaining = Math.max(0, remaining - part.originalTokenCount)
+      blocks.push({ type: 'text', text: part.text })
     } else if (item.kind === 'image_url') {
       const attachment = await onImageUrl(item.imageUrl, item.detail)
-      if (attachment !== null) {
-        imageEntries.push(attachment)
-      }
+      if (attachment) blocks.push({ type: 'image', attachment })
     }
   }
-
-  let bodyText = combinedTexts.join('\n')
-  if (combinedTexts.length > 0 && !bodyText.endsWith('\n')) {
-    bodyText += '\n'
-  }
-  if (bodyText.length > 0) {
-    const truncated = truncateMiddleByTokens(bodyText, maxOutputTokens)
-    blocks.push({ type: 'text', text: headerText + truncated.text })
-  } else {
-    blocks.push({ type: 'text', text: headerText })
-  }
-
   if (slice.status === 'failed' && slice.errorText) {
-    blocks.push({
-      type: 'text',
-      text: `\nScript error:\n${slice.errorText}`,
-    })
+    blocks.push({ type: 'text', text: 'Script error:\n' + slice.errorText })
   }
-
-  for (const attachment of imageEntries) {
-    blocks.push({
-      type: 'image',
-      attachment,
-    })
-  }
-
-  // Merge adjacent text blocks cleanly for DSH tool output rendering
-  const merged = []
-  for (const b of blocks) {
-    const prev = merged.at(-1)
-    if (b.type === 'text' && prev?.type === 'text') {
-      prev.text += b.text
-    } else {
-      merged.push(b)
-    }
-  }
-  return merged
+  return blocks
 }
 
 /**
  * Register Codex CLI's `CodeModeOnly` tools (`exec` + `wait`) on `ctx.tools`.
  * When `whenCondition` is supplied, these tools activate only for matching model routes
- * (e.g. `gpt-6*`, `gpt-5.6*`).
+ * (e.g. `gpt-6.1-*`, `gpt-6.3-*`).
  *
  * @param {import('@deepseek-ai/cordis').Context} ctx
  * @param {{ when?: (context: any) => boolean }} [options]
@@ -1459,6 +1175,37 @@ export async function registerCodeModeTools(ctx, options = {}) {
     }
 
     const toolsObj = Object.create(null)
+    for (const { name } of RESOURCE_TOOLS) {
+      toolsObj[name] = guardCellAsync(async (args = {}) => {
+        const def = ctx.tools.get(name, exec.agent)
+        const server = args.server?.trim()
+        if (name === 'read_mcp_resource') {
+          if (!server || !args.uri) throw new Error('server and uri are required')
+          if (!def) throw new Error('Unknown MCP server: ' + server)
+          return def.execute({ server, uri: args.uri }, subExec())
+        }
+        const field = name === 'list_mcp_resources' ? 'resources' : 'resourceTemplates'
+        if (!server && args.cursor) throw new Error('cursor requires a server')
+        const resources = ctx.get('mcpResources')
+        const servers = server ? [server] :
+          [...(resources?.layers?.merge(exec.agent, layer => layer.servers)?.keys() ?? [])].sort()
+        const results = await Promise.all(servers.map(async key => {
+          if (!def) throw new Error('Unknown MCP server: ' + key)
+          const value = await def.execute({ server: key, ...(args.cursor ? { cursor: args.cursor } : {}) }, subExec())
+          return { ...value, [field]: value[field].map(item => ({ ...item, server: key })) }
+        }))
+        if (server) return results[0]
+        return { [field]: results.flatMap(result => result[field]) }
+      })
+    }
+    if (options.enableRequestUserInput !== false) {
+      toolsObj.message_user__request_user_input = guardCellAsync(async args => {
+        const def = options.toolHost?.getLocalTool?.('request_user_input')
+        if (!def) throw new Error('request_user_input is unavailable')
+        const answer = await def.execute(args, subExec())
+        return JSON.parse(answer.json)
+      })
+    }
 
     toolsObj.apply_patch = guardCellAsync(async (arg) => {
       let patchText
@@ -1474,12 +1221,8 @@ export async function registerCodeModeTools(ctx, options = {}) {
       if (patchDef === undefined) {
         throw new Error('nested tool `apply_patch` is unavailable')
       }
-      const val = await patchDef.execute({ input: patchText }, subExec())
-      const rendered = patchDef.output.render({ input: patchText }, val)
-      return rendered
-        .filter((b) => b.type === 'text')
-        .map((b) => b.text)
-        .join('\n')
+      await patchDef.execute({ input: patchText }, subExec())
+      return {}
     })
 
     toolsObj.exec_command = guardCellAsync(
@@ -1764,9 +1507,7 @@ export async function registerCodeModeTools(ctx, options = {}) {
 
   const execToolDescription = buildDynamicExecDescription({})
 
-  // Dynamically refresh the `exec` tool description per step/model (so `gpt-6.3-astra`,
-  // `gpt-6.2-sol`, and `gpt-6.2-astra` automatically advertise the exact registered
-  // Multi-Agent V2 tools in `exec`, while `gpt-6-luna` / `gpt-6.1-sol` stay byte-identical).
+  // Refresh the description after resolving the model and mounted tools.
   if (ctx.systemPrompt && typeof ctx.systemPrompt.assemble === 'function') {
     const origAssembleForCodeMode = ctx.systemPrompt.assemble.bind(ctx.systemPrompt)
     const wrappedCodeModeAssemble = async function codexCodeModeExecDescriptionAssemble(assembleCtx = {}) {
@@ -1836,7 +1577,12 @@ export async function registerCodeModeTools(ctx, options = {}) {
           : []
         const cellAllTools = buildAllToolsMetadata({
           catalogFormat: effectiveCatalogFormat,
-          extraTools: registeredCollabTools,
+          extraTools: options.enableRequestUserInput === false ? registeredCollabTools : [
+            ...registeredCollabTools,
+            { name: 'message_user__request_user_input', namespace: 'message_user',
+              description: options.toolHost?.getLocalTool?.('request_user_input')?.description ?? '',
+              signature: 'message_user__request_user_input(args: { questions: unknown[] }): Promise<unknown>;' },
+          ],
         })
         const cell = new CodeModeCell({
           cellId,
@@ -1848,13 +1594,10 @@ export async function registerCodeModeTools(ctx, options = {}) {
           abortController: cellAbort,
         })
 
-        cell.start()
+        state.cells.set(cellId, cell)
+        try { cell.start() } catch (error) { state.cells.delete(cellId); throw error }
         const slice = await cell.waitSlice(yieldTimeMs, exec.signal)
-        if (slice.status === 'running') {
-          state.cells.set(cellId, cell)
-        } else {
-          cell.clearAllTimers()
-        }
+        if (slice.status !== 'running') state.cells.delete(cellId)
 
         const renderedBlocks = await renderCodeModeSlice({
           slice,

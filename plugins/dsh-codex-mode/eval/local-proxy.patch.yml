@@ -30,4 +30,4 @@
   config:
     provider: codex-local-proxy
     model: !!js process.env.DSH_EVAL_MODEL ?? 'gpt-6.3-astra'
-    reasoningEffort: !!js process.env.DSH_REASONING_EFFORT ?? 'high'
+    reasoningEffort: !!js "({ ultra: 'xhigh', persistent: 'off' })[process.env.DSH_REASONING_EFFORT] ?? process.env.DSH_REASONING_EFFORT ?? 'high'"

@@ -8,7 +8,7 @@ import { HeadTailBuffer, truncateMiddleByTokens } from '../src/truncation.js'
 import { resetCollaborationRegistryForTests } from '../src/collab-tools.js'
 import {
   FALLBACK_BASE_INSTRUCTIONS,
-  GPT_6_BASE_INSTRUCTIONS,
+  GPT_6_1_SOL_BASE_INSTRUCTIONS,
   withoutUpdatePlanInstructions,
 } from '../src/prompts.js'
 
@@ -136,7 +136,7 @@ console.log('=== Suite 3: Verbatim Codex Runtime Simulation (CodeModeOnly `exec`
       sessionId: SessionId('session-qa-verification-0001'),
       cwd: tempWork,
       provider: 'codex-local-proxy',
-      model: 'gpt-6-luna',
+      model: 'gpt-6.1-sol',
     })
     const agent = handle.agent
     const signal = new AbortController().signal
@@ -145,7 +145,7 @@ console.log('=== Suite 3: Verbatim Codex Runtime Simulation (CodeModeOnly `exec`
     const codeModeAssembly = await ctx.systemPrompt.assemble({
       scope: agent,
       agent,
-      modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6-luna' },
+      modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6.1-sol' },
       signal,
     })
     const codeModeTools = codeModeAssembly.tools.map((t) => t.name)
@@ -154,6 +154,7 @@ console.log('=== Suite 3: Verbatim Codex Runtime Simulation (CodeModeOnly `exec`
       'exec',
       'followup_task',
       'interrupt_agent',
+      'list_agent_models',
       'list_agents',
       'request_user_input_async',
       'send_message',
@@ -163,7 +164,7 @@ console.log('=== Suite 3: Verbatim Codex Runtime Simulation (CodeModeOnly `exec`
       'wait_agent',
     ])
     assert.equal(codeModeAssembly.sections.length, 1)
-    assert.equal(codeModeAssembly.sections[0].text, GPT_6_BASE_INSTRUCTIONS)
+    assert.equal(codeModeAssembly.sections[0].text, GPT_6_1_SOL_BASE_INSTRUCTIONS)
 
     // Verify Direct Mode step admission on non-GPT-6 model
     const directAssembly = await ctx.systemPrompt.assemble({
@@ -194,7 +195,7 @@ console.log('=== Suite 3: Verbatim Codex Runtime Simulation (CodeModeOnly `exec`
       await ctx.systemPrompt.assemble({
         scope: agent,
         agent,
-        modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6-luna' },
+        modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6.1-sol' },
         signal,
       })
       const batch = await ctx.tools.execute({
@@ -249,9 +250,9 @@ console.log('=== Suite 3: Verbatim Codex Runtime Simulation (CodeModeOnly `exec`
     })
     assert.equal(execScript1.isError, false, `execScript1 failed: ${execScript1.content[0]?.text}`)
     assert.ok(execScript1.content[0].text.startsWith('Script completed\nWall time '))
-    assert.ok(execScript1.content[0].text.includes('"hasRg":true'))
-    assert.ok(execScript1.content[0].text.includes('"utcOk":true'), `Expected tools.clock__curr_time() to return { current_time: "... UTC" }: ${execScript1.content[0].text}`)
-    assert.ok(execScript1.content[0].text.includes('Success. Updated the following files:'))
+    assert.ok(execScript1.content[2].text.includes('"hasRg":true'))
+    assert.ok(execScript1.content[2].text.includes('"utcOk":true'), `Expected tools.clock__curr_time() to return { current_time: "... UTC" }: ${execScript1.content[0].text}`)
+    assert.ok(execScript1.content[2].text.includes('"patchOut":{}'))
     assert.equal(execScript1.content[1]?.type, 'image', 'image(r.image_url) inside exec must attach an ImageBlock')
     assert.ok(readFileSync(join(tempWork, 'sample.py'), 'utf8').includes('return a + b'))
 
@@ -266,7 +267,7 @@ console.log('=== Suite 3: Verbatim Codex Runtime Simulation (CodeModeOnly `exec`
     assert.equal(bgCellRes.isError, false)
     const cellMatch = /Script running with cell ID (\d+)/.exec(bgCellRes.content[0].text)
     assert.ok(cellMatch, `Expected running cell ID, got: ${bgCellRes.content[0].text}`)
-    assert.ok(bgCellRes.content[0].text.includes('stored=0'))
+    assert.ok(bgCellRes.content[1].text.includes('stored=0'))
     const cellId = cellMatch[1]
 
     const termRes = await runCodeModeTool('wait', {
@@ -370,13 +371,13 @@ console.log('=== Suite 3: Verbatim Codex Runtime Simulation (CodeModeOnly `exec`
         turn: 1,
         step: 1,
         signal,
-        modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6-luna', reasoningEffort: 'high' },
+        modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6.1-sol', reasoningEffort: 'high' },
       },
       async () => ({ kind: 'proceed', messages: [userMsg1], startsRequestSeries: true }),
     )
     const texts1 = preStep1.messages.flatMap((m) => m.content.filter((b) => b.type === 'text').map((b) => b.text)).join('\n')
     assert.ok(texts1.includes('<permissions instructions>'))
-    assert.ok(texts1.includes('<collaboration_mode># Collaboration Mode: Default'))
+    assert.ok(!texts1.includes('<collaboration_mode># Collaboration Mode: Default'))
     assert.ok(texts1.includes('<multi_agent_role>You are `/root`'))
     assert.ok(texts1.includes('<multi_agent_mode>Any earlier instruction enabling proactive multi-agent delegation no longer applies.'))
     assert.ok(texts1.includes('<environment_context>'))
@@ -400,7 +401,7 @@ console.log('=== Suite 3: Verbatim Codex Runtime Simulation (CodeModeOnly `exec`
         turn: 1,
         step: 2,
         signal,
-        modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6-luna', reasoningEffort: 'high' },
+        modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6.1-sol', reasoningEffort: 'high' },
       },
       async () => ({ kind: 'proceed', messages: [userMsg2], startsRequestSeries: false }),
     )
@@ -418,7 +419,7 @@ console.log('=== Suite 3: Verbatim Codex Runtime Simulation (CodeModeOnly `exec`
         turn: 1,
         step: 3,
         signal,
-        modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6-luna', reasoningEffort: 'max' },
+        modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6.1-sol', reasoningEffort: 'max' },
       },
       async () => ({ kind: 'proceed', messages: [userMsg2], startsRequestSeries: false }),
     )
@@ -435,7 +436,7 @@ console.log('=== Suite 3: Verbatim Codex Runtime Simulation (CodeModeOnly `exec`
         turn: 2,
         step: 1,
         signal,
-        modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6-luna', reasoningEffort: 'ultra' },
+        modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6.1-sol', reasoningEffort: 'ultra' },
       },
       async () => ({ kind: 'proceed', messages: [userMsg2], startsRequestSeries: false }),
     )
@@ -1032,7 +1033,7 @@ console.log('=== Suite 4: Multi-Agent V2 Multi-Turn & Bidirectional Mailbox Simu
     assert.equal(reviewEntry.last_task_message, 'REVIEW_RECHECK_PASSED_FINAL_OK')
 
     // 8. Verify late background child completion when parent is already `idle` (no active `wait_agent`)
-    //    auto-wakes parent via `followup(...)` with `FINAL_ANSWER` and ZERO V1 notices!
+    //    must be journaled without waking the parent.
     const lateSignal = new AbortController().signal
     await ctx.systemPrompt.assemble({
       scope: rootHandle.agent,
@@ -1057,7 +1058,7 @@ console.log('=== Suite 4: Multi-Agent V2 Multi-Turn & Bidirectional Mailbox Simu
         },
       ],
     })
-    // Root is currently `idle` (and `lastTurn > 0`). Wait for child + woken root turn to settle!
+    // Root is currently `idle` (and `lastTurn > 0`). Wait for child settlement.
     while (true) {
       await rootHandle.agent.whenIdle()
       const seqBefore = rootHandle.agent.session.seq
@@ -1069,18 +1070,20 @@ console.log('=== Suite 4: Multi-Agent V2 Multi-Turn & Bidirectional Mailbox Simu
         break
       }
     }
-    assert.ok(
-      capturedRequests.length >= prevReqCount + 2,
-      `Expected late child request + woken idle parent request, got delta ${capturedRequests.length - prevReqCount}`,
-    )
+    assert.equal(capturedRequests.length, prevReqCount + 1, 'idle parent must not sample on child completion')
+    resetCollaborationRegistryForTests()
+    rootHandle.agent.followup(createUserMessage({
+      content: [{ type: 'text', text: 'Read late child results.' }], source: { kind: 'user' },
+    }))
+    await rootHandle.agent.whenIdle()
     const wokenParentWire = JSON.stringify(capturedRequests.at(-1)?.input ?? [])
     assert.ok(
       wokenParentWire.includes('Sender: /root/worker_v2_late\\nPayload:\\nWORKER_TURN_2_COLD_RESUME_FINAL_OK'),
-      'Idle parent must be auto-woken via followup(...) with unconsumed FINAL_ANSWER envelope!',
+      'Next real turn must recover the pending FINAL_ANSWER after registry reset',
     )
     assert.ok(
       !wokenParentWire.includes('Background subagent '),
-      'Idle parent auto-wake must still contain ZERO V1 Background subagent notices!',
+      'Next turn must still contain ZERO V1 Background subagent notices!',
     )
 
     // 9. Regression: Cold-resume collaboration tree hydration after host restart / HMR reload!
@@ -1111,7 +1114,7 @@ console.log('=== Suite 4: Multi-Agent V2 Multi-Turn & Bidirectional Mailbox Simu
     assert.equal(coldWorker.agent_status, 'completed')
     assert.equal(coldWorker.last_task_message, 'WORKER_TURN_2_COLD_RESUME_FINAL_OK')
 
-    console.log('  Multi-Agent V2 multi-turn + cold-resume + bidirectional wait_agent + idle wake + cold catalog hydration ALL VERIFIED!')
+    console.log('  Multi-Agent V2 multi-turn + cold-resume + bidirectional wait_agent + idle mailbox + cold catalog hydration ALL VERIFIED!')
     await rootHandle.dispose()
   } finally {
     delete process.env.DSH_REASONING_EFFORT

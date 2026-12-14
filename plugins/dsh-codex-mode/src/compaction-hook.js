@@ -2,6 +2,7 @@ import { importDshPackage } from './dsh-deps.js'
 import {
   CODEX_COMPACTION_SUMMARIZATION_PROMPT,
   CODEX_COMPACTION_SUMMARY_PREFIX,
+  getModelCatalogEntry,
 } from './prompts.js'
 
 /**
@@ -366,7 +367,7 @@ export function collectCoordinatedLiveMailboxItems(agent, options = {}) {
  * (`@deepseek-ai/dsh-compaction-basic`).
  *
  * When `ctx.compaction` runs `summarize(input, agent, signal)` at the configured threshold
- * (`thresholdRatio: 0.95` matching Codex's `effective_context_window_percent = 95`), this overrides
+ * (90% of the resolved context window), this overrides
  * `summarize` so the auxiliary LLM call uses Codex's exact `SUMMARIZATION_PROMPT`, prefixes the
  * handoff summary with Codex's exact `SUMMARY_PREFIX`, and retains bounded unsampled subagent mail
  * and queued user steer messages (up to 10,000 tokens each) as distinct items positioned after the
@@ -442,6 +443,23 @@ export async function installCodexCompactionPromptHook(ctx, options = {}) {
   const patchCompactionInstance = (compactionSvc) => {
     if (!compactionSvc || typeof compactionSvc.summarize !== 'function') return undefined
     const originalSummarize = compactionSvc.summarize.bind(compactionSvc)
+    // Only gate ordinary pressure checks. Keep provider-confirmed overflows and
+    // route changes on DSH's own recovery path, without changing request headers.
+    const originalCheck = compactionSvc.compactIfNeeded
+    if (typeof originalCheck === 'function' && options.nativePressure !== false) {
+      compactionSvc.compactIfNeeded = async function (agent, trigger, signal) {
+        const session = agent.session
+        const header = session.requestHeader()
+        const target = header?.config
+        const model = getModelCatalogEntry(target?.model)
+        if (trigger === 'pressure' && model && this.ctx?.tokenMeter && this.ctx?.llm) {
+          const info = await this.ctx.llm.resolveModelInfo(target.provider, target.model, signal)
+          const window = info.context?.contextWindow
+          if (window && this.ctx.tokenMeter.measure(session, header).totalTokens < Math.floor(window * 0.9)) return null
+        }
+        return originalCheck.call(this, agent, trigger, signal)
+      }
+    }
 
     compactionSvc.summarize = async function codexVerbatimSummarize(input, agent, signal) {
       const latest = agent.session.requestHeader()?.config
@@ -677,6 +695,7 @@ export async function installCodexCompactionPromptHook(ctx, options = {}) {
     }
 
     return () => {
+      if (originalCheck) compactionSvc.compactIfNeeded = originalCheck
       compactionSvc.summarize = originalSummarize
       if (originalCompactRegion) compactionSvc.compactRegion = originalCompactRegion
       if (originalCompactNow) compactionSvc.compactNow = originalCompactNow

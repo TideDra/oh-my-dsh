@@ -1,3 +1,6 @@
+import { captureCalls, clearSessionCalls, historyOf, rememberResponseEvent, restoreMail } from './responses-history.js'
+import { getModelCatalogEntry, selectCodexBaseInstructions } from './prompts.js'
+import { isPersistentModeActive, isProactiveMultiAgentActive } from './env-context.js'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { createHash, randomUUID } from 'node:crypto'
 import { importDshPackage } from './dsh-deps.js'
@@ -103,6 +106,8 @@ const COLLABORATION_NAMESPACE_TOOLS = new Set([
 const DEVELOPER_WORLD_STATE_TAGS = new Set([
   'permissions instructions',
   'skills_instructions',
+  'persistent_mode',
+  'developer_instructions',
   'collaboration_mode',
   'multi_agent_role',
   'multi_agent_mode',
@@ -266,7 +271,7 @@ export function buildCodexAdditionalToolsItem(tools, options = {}) {
 
   const id =
     options.stableId ??
-    (options.sessionKey ? stablePrefixedId('at', options.sessionKey) : `at_${randomUUID()}`)
+    (options.sessionKey ? stablePrefixedId('at', options.sessionKey + ':' + JSON.stringify(namespaces)) : `at_${randomUUID()}`)
 
   return {
     type: 'additional_tools',
@@ -533,6 +538,30 @@ export function transformResponsesRequestBody(body, options = {}) {
   }
 
   const next = { ...body }
+  const model = getModelCatalogEntry(body.model)
+  const history = options.history
+  const base = model && selectCodexBaseInstructions(body.model)
+  if (model && options.turnId) {
+    const threadId = options.sessionKey?.replace(/^session-/, '')
+    const sessionId = options.rootSessionId ?? threadId
+    const parent = options.parentTurnId ? {
+      parent_turn_id: options.parentTurnId,
+      'x-codex-parent-thread-id': options.parentThreadId,
+      'x-openai-subagent': 'collab_spawn',
+    } : {}
+    const windowId = threadId && threadId + ':' + (options.windowNumber ?? 0)
+    const metadata = {
+      thread_id: threadId, session_id: sessionId, window_id: windowId,
+      turn_id: options.turnId, root_turn_id: options.rootTurnId ?? options.turnId, model: body.model,
+      reasoning_effort: options.effort ?? body.reasoning?.effort,
+      turn_started_at_unix_ms: options.startedAt,
+    }
+    next.client_metadata = {
+      ...parent, session_id: sessionId, thread_id: threadId, turn_id: options.turnId, root_turn_id: metadata.root_turn_id,
+      'x-codex-window-id': windowId, 'x-codex-turn-metadata': JSON.stringify(metadata),
+      ...next.client_metadata,
+    }
+  }
   const sessionKey =
     options.sessionKey ??
     (typeof next.prompt_cache_key === 'string' && next.prompt_cache_key.length > 0
@@ -541,10 +570,32 @@ export function transformResponsesRequestBody(body, options = {}) {
 
   // 1. Transform `input` items
   const execCallIds = new Set()
+  if (next.previous_response_id && history) {
+    for (const [id, call] of history.calls) if (call.name === 'exec') execCallIds.add(id)
+  }
   const transformedInput = []
   let hasAdditionalTools = false
 
-  for (const item of next.input) {
+  for (let item of next.input) {
+    if (item?.type === 'function_call' || item?.type === 'custom_tool_call') {
+      const original = history?.calls.get(item.call_id)
+      if (original && original.name === item.name) {
+        // encrypted_function_args is inbound routing metadata. Keep it in the
+        // replay state without sending it back as a function-call parameter.
+        const { encrypted_function_args, ...replay } = original
+        item = { ...item, ...replay }
+      }
+    }
+    if (item?.type === 'function_call_output' && !item.id && item.call_id && !execCallIds.has(item.call_id)) {
+      item = { ...item, id: stablePrefixedId('fco', item.call_id) }
+    }
+    if (model && item?.type === 'reasoning' && item.content === undefined) item = { ...item, content: null }
+    if (item?.role === 'developer' && base) {
+      if (typeof item.content === 'string' && item.content.trimEnd() === base.trimEnd()) item = { ...item, content: base }
+      else if (item.content?.[0]?.text?.trimEnd() === base.trimEnd()) {
+        item = { ...item, content: [{ ...item.content[0], text: base }, ...item.content.slice(1)] }
+      }
+    }
     if (!item || typeof item !== 'object') {
       transformedInput.push(item)
       continue
@@ -568,14 +619,36 @@ export function transformResponsesRequestBody(body, options = {}) {
 
     // Check `role: "user"` messages for Codex WorldState blocks or stray DSH `<system-reminder>`
     if (item.role === 'user') {
+      item = { type: 'message', ...item }
       const plainText = extractPlainMessageText(item)
+      const checkpoint = history?.checkpoints.get(plainText)
+      if (checkpoint) {
+        for (const text of checkpoint) {
+          transformedInput.push({ type: 'message', role: 'user', content: [{ type: 'input_text', text }] })
+        }
+        continue
+      }
+      const mail = plainText && restoreMail(plainText, history?.envelopes)
+      if (mail) {
+        transformedInput.push(...mail)
+        continue
+      }
       if (plainText !== null) {
         if (STRAY_CWD_SYSTEM_REMINDER_RE.test(plainText)) {
           continue
         }
-        const worldBlocks = splitCodexWorldStateBlocks(plainText)
+        const parts = history?.worldState.get(plainText)
+        const worldBlocks = parts?.map(text => ({
+          role: text.startsWith('<environment_context>') ? 'user' : 'developer', text,
+        })) ?? (!history || history.worldState.has(plainText) ? splitCodexWorldStateBlocks(plainText) : null)
         if (worldBlocks) {
+          const grouped = []
           for (const wb of worldBlocks) {
+            if (parts && /^<(skills_instructions|permissions instructions|persistent_mode|tools)>/u.test(wb.text)) {
+              if (!grouped.length) transformedInput.push({ type: 'message', role: 'developer', content: grouped })
+              grouped.push({ type: 'input_text', text: wb.text })
+              continue
+            }
             transformedInput.push({
               type: 'message',
               role: wb.role,
@@ -606,6 +679,7 @@ export function transformResponsesRequestBody(body, options = {}) {
         status: item.status ?? 'completed',
         call_id: item.call_id,
         name: 'exec',
+        ...(item.namespace ? { namespace: item.namespace } : {}),
         input: extractExecRawInput(item.arguments),
       }
       if (typeof item.id === 'string' && item.id.startsWith('ctc_')) {
@@ -622,11 +696,20 @@ export function transformResponsesRequestBody(body, options = {}) {
     }
 
     // Convert replayed `exec` `function_call_output` -> `custom_tool_call_output`
-    if (item.type === 'function_call_output' && execCallIds.has(item.call_id)) {
+    if (['function_call_output', 'custom_tool_call_output'].includes(item.type) && execCallIds.has(item.call_id)) {
       const rawOutput = item.output
-      const outputParts = Array.isArray(rawOutput)
+      const blocks = history?.outputs.get(item.call_id)
+      let outputParts = Array.isArray(rawOutput)
         ? restoreOriginalImagesInParts(rawOutput)
-        : [{ type: 'input_text', text: typeof rawOutput === 'string' ? rawOutput : String(rawOutput ?? '') }]
+        : [{ type: 'input_text', text: String(rawOutput ?? '') }]
+      const images = outputParts.filter(p => p.type === 'input_image')
+      if (blocks?.length && blocks.every(b => b.type === 'text' || b.type === 'image') &&
+          images.length === blocks.filter(b => b.type === 'image').length) {
+        let imageIndex = 0
+        outputParts = blocks.map(b => b.type === 'text'
+          ? { type: 'input_text', text: b.text }
+          : images[imageIndex++])
+      }
       transformedInput.push({
         type: 'custom_tool_call_output',
         id:
@@ -660,11 +743,27 @@ export function transformResponsesRequestBody(body, options = {}) {
   if (hasTools) {
     if (useAdditionalTools && !hasAdditionalTools) {
       const additionalToolsItem = buildCodexAdditionalToolsItem(next.tools, { sessionKey })
-      transformedInput.unshift(additionalToolsItem)
+      if (!next.previous_response_id || options.previousToolsId !== additionalToolsItem.id) {
+        transformedInput.unshift(additionalToolsItem)
+      }
       delete next.tools
       hasAdditionalTools = true
     } else {
       next.tools = next.tools.map(convertCodexResponsesTool)
+    }
+  }
+  // Responses Lite assigns IDs to user and developer items as well. Retain
+  // upstream IDs, and distinguish repeated texts without depending on the
+  // number of unrelated items prepended by a previous compaction.
+  if (model && sessionKey) {
+    const counts = new Map()
+    for (const [index, item] of transformedInput.entries()) {
+      if (item?.type !== 'message' || item.id || item.role === 'assistant') continue
+      const digest = createHash('sha256').update(JSON.stringify(item.content)).digest('hex')
+      const occurrence = counts.get(digest) ?? 0
+      counts.set(digest, occurrence + 1)
+      const id = stablePrefixedId('msg', [sessionKey, item.role, digest, occurrence].join(':'))
+      transformedInput[index] = { ...item, id }
     }
   }
   next.input = transformedInput
@@ -678,6 +777,9 @@ export function transformResponsesRequestBody(body, options = {}) {
     }
   }
 
+  if (model && options.effort) {
+    next.reasoning = { ...next.reasoning, effort: options.effort }
+  }
   if (next.reasoning && typeof next.reasoning === 'object') {
     const reasoning = { ...next.reasoning }
     const hasActiveEffort =
@@ -744,6 +846,11 @@ export async function* wrapExecCustomToolCallChunks(source, hooks = {}) {
       const chunk = step.value
       if (!chunk || typeof chunk !== 'object') {
         yield chunk
+        continue
+      }
+
+      if (chunk.type === 'finish' && hooks.calls?.size && chunk.replayState?.response?.kind === 'pi-ai') {
+        yield { ...chunk, replayState: { ...chunk.replayState, codexCalls: [...hooks.calls.values()] } }
         continue
       }
 
@@ -852,9 +959,53 @@ function decodeBodyToString(body) {
   return null
 }
 
+// pi-ai owns connection pooling, previous_response_id selection, retries and SSE
+// fallback. Only decorate Responses sockets created by this preset. Resolve the
+// active request again on each send because a socket can span many turns.
+function hookResponsesSockets(state) {
+  const Original = globalThis.WebSocket
+  if (typeof Original !== 'function') return
+  const Wrapped = new Proxy(Original, {
+    construct(target, args, newTarget) {
+      const socket = Reflect.construct(target, args, newTarget === Wrapped ? target : newTarget)
+      if (!state.als.getStore() || !isResponsesEndpointUrl(socket.url)) return socket
+      const send = socket.send.bind(socket)
+      let previousToolsId
+      let active
+      socket.addEventListener('message', event => {
+        if (!active || typeof event.data !== 'string') return
+        let data
+        try { data = JSON.parse(event.data) } catch { return }
+        rememberResponseEvent(data, active.calls, active.sessionId)
+        if (['response.completed', 'response.failed', 'response.incomplete', 'error'].includes(data.type)) {
+          active = undefined
+        }
+      })
+      socket.send = function (raw) {
+        const store = state.als.getStore()
+        if (!store || typeof raw !== 'string') return send(raw)
+        let body
+        try { body = JSON.parse(raw) } catch { return send(raw) }
+        if (body.type !== 'response.create' || !Array.isArray(body.input)) return send(raw)
+        const next = transformResponsesRequestBody(body, { ...store.options, previousToolsId })
+        const toolsId = next.input.find(item => item.type === 'additional_tools')?.id
+        previousToolsId = toolsId ?? (body.previous_response_id ? previousToolsId : undefined)
+        active = { calls: store.calls, sessionId: store.options.sessionKey }
+        return send(JSON.stringify(next))
+      }
+      return socket
+    },
+  })
+  globalThis.WebSocket = Wrapped
+  return () => {
+    if (globalThis.WebSocket === Wrapped) globalThis.WebSocket = Original
+  }
+}
+
 function retainGlobalFetchHook() {
   const state = getFetchHookState()
   if (state.refCount === 0 && typeof globalThis.fetch === 'function') {
+    state.releaseSockets = hookResponsesSockets(state)
     const originalFetch = globalThis.fetch
     const wrappedFetch = async function codexResponsesWireFetch(input, init) {
       const store = state.als.getStore()
@@ -868,30 +1019,27 @@ function retainGlobalFetchHook() {
       }
 
       let nextInit = init ? { ...init } : {}
-      const rawBody = decodeBodyToString(nextInit.body)
+      const rawBody = nextInit.body == null && input instanceof Request
+        ? await input.clone().text()
+        : decodeBodyToString(nextInit.body)
       if (rawBody !== null) {
         try {
           const parsed = JSON.parse(rawBody)
           if (parsed && typeof parsed === 'object' && Array.isArray(parsed.input)) {
             const transformed = transformResponsesRequestBody(parsed, store.options)
             nextInit.body = JSON.stringify(transformed)
-            // Drop stale content-length if present so undici recomputes it for the new body
-            if (nextInit.headers) {
-              if (nextInit.headers instanceof Headers) {
-                nextInit.headers = new Headers(nextInit.headers)
-                nextInit.headers.delete('content-length')
-              } else if (Array.isArray(nextInit.headers)) {
-                nextInit.headers = nextInit.headers.filter(
-                  ([k]) => String(k).toLowerCase() !== 'content-length',
-                )
-              } else if (typeof nextInit.headers === 'object') {
-                const cloned = {}
-                for (const [k, v] of Object.entries(nextInit.headers)) {
-                  if (k.toLowerCase() !== 'content-length') cloned[k] = v
-                }
-                nextInit.headers = cloned
+            const headers = new Headers(nextInit.headers ?? input?.headers)
+            headers.delete('content-length')
+            if (getModelCatalogEntry(parsed.model)) {
+              const metadata = transformed.client_metadata
+              if (metadata?.thread_id) headers.set('thread-id', metadata.thread_id)
+              for (const key of ['x-codex-turn-metadata', 'x-codex-window-id', 'x-openai-subagent', 'x-codex-parent-thread-id']) {
+                if (metadata?.[key]) headers.set(key, metadata[key])
               }
+              headers.set('x-openai-internal-codex-responses-lite', 'true')
+              if (store.turn?.state) headers.set('x-codex-turn-state', store.turn.state)
             }
+            nextInit.headers = headers
           }
         } catch {
           // Leave non-JSON bodies untouched
@@ -906,7 +1054,7 @@ function retainGlobalFetchHook() {
       store.instanceEntries.add(entry)
 
       const signals = [streamController.signal]
-      if (nextInit.signal) signals.push(nextInit.signal)
+      if (nextInit.signal ?? input?.signal) signals.push(nextInit.signal ?? input.signal)
       if (store.requestSignal) signals.push(store.requestSignal)
       const combinedSignal = signals.length === 1 ? signals[0] : AbortSignal.any(signals)
       nextInit.signal = combinedSignal
@@ -924,13 +1072,15 @@ function retainGlobalFetchHook() {
 
       try {
         const response = await originalFetch.call(this, input, nextInit)
+        const turnState = response.headers?.get?.('x-codex-turn-state')
+        if (turnState && store.turn) store.turn.state = turnState
         entry.response = response
         if (combinedSignal.aborted) {
           try {
             response.body?.cancel?.().catch(() => {})
           } catch {}
         }
-        return response
+        return store.calls ? captureCalls(response, store.calls, store.options.sessionKey) : response
       } catch (err) {
         combinedSignal.removeEventListener('abort', onCombinedAbort)
         store.activeEntries.delete(entry)
@@ -954,6 +1104,8 @@ function retainGlobalFetchHook() {
       if (globalThis.fetch === state.wrappedFetch) {
         globalThis.fetch = state.originalFetch
       }
+      state.releaseSockets?.()
+      state.releaseSockets = null
       state.originalFetch = null
       state.wrappedFetch = null
     }
@@ -993,9 +1145,12 @@ export async function installCodexResponsesWireAdapter(ctx, config = {}) {
   const myScope = scopeOf(ctx)
   const isScoped = myScope !== undefined
 
+  const state = getFetchHookState()
+  const turns = state.turns ??= new WeakMap()
   const ownedSessionIds = new Set()
   const instanceEntries = new Set()
 
+  ctx.on('agent/disposed', ({ agent }) => clearSessionCalls(agent.session?.id ?? agent.id))
   if (isScoped) {
     ctx.on('agent/created', ({ agent }) => {
       if (agent?.session?.id !== undefined) {
@@ -1011,8 +1166,8 @@ export async function installCodexResponsesWireAdapter(ctx, config = {}) {
 
   const isOwnedCodexRequest = (request) => {
     if (!request || typeof request !== 'object') return false
-    // Never rewrite auxiliary calls like session-title or compaction summarizers
-    if (request.purpose !== undefined) return false
+    // Compaction also replays model history. Exclude unrelated auxiliary calls.
+    if (request.purpose !== undefined && request.purpose !== 'compaction') return false
     if (!isScoped) return true
     if (request.sessionId !== undefined && ownedSessionIds.has(String(request.sessionId))) {
       return true
@@ -1026,7 +1181,6 @@ export async function installCodexResponsesWireAdapter(ctx, config = {}) {
     return false
   }
 
-  const state = getFetchHookState()
   const releaseFetchHook = retainGlobalFetchHook()
 
   const wireOptionsBase = {
@@ -1045,10 +1199,43 @@ export async function installCodexResponsesWireAdapter(ctx, config = {}) {
         return next()
       }
 
+      const agent = request.sessionId && ctx.get('agents')?.get?.(request.sessionId)
+      const session = agent?.session
+      const selection = { model: request.model, reasoningEffort: request.reasoningEffort ?? agent?.model?.current?.()?.reasoningEffort }
+      const ultra = session && config.ultraProjectionHandle?.stateOf(session)
+      const model = getModelCatalogEntry(request.model ?? selection.model)
+      const persistent = model?.supportedReasoningEfforts.includes('persistent') && isPersistentModeActive(selection, config)
+      const proactive = isProactiveMultiAgentActive(selection, config, ultra?.pendingCommand?.nextActive ?? ultra?.active)
+      const effort = persistent ? 'disabled' : proactive ? model?.multiAgentReasoningEffort : undefined
+      const number = session && ctx.get('agents')?.turnBoundaryOf?.(session)?.lastTurn
+      let turn = session && turns.get(session)
+      if (!turn || number == null || turn.number !== number || request.purpose) {
+        const parentId = session?.header?.parentSession ?? session?.header?.parentSessionId
+        const parent = parentId && ctx.get('agents')?.get?.(parentId)
+        const id = randomUUID()
+        const ancestor = turns.get(parent?.session)
+        turn = {
+          number, id, startedAt: Date.now(), rootId: ancestor?.rootId ?? id,
+          rootSessionId: ancestor?.rootSessionId ?? String(request.sessionId ?? '').replace(/^session-/, ''),
+          parentTurnId: ancestor?.id, parentThreadId: parentId && String(parentId).replace(/^session-/, ''),
+        }
+        if (session && !request.purpose) turns.set(session, turn)
+      }
       const activeEntries = new Set()
       const store = {
+        turn,
+        calls: new Map(),
         options: {
           ...wireOptionsBase,
+          ...(request.purpose === 'compaction' ? { preserveMaxOutputTokens: true } : {}),
+          history: historyOf(request.messages, session),
+          effort,
+          turnId: turn.id,
+          rootTurnId: turn.rootId,
+          rootSessionId: turn.rootSessionId || undefined,
+          parentTurnId: turn.parentTurnId,
+          parentThreadId: turn.parentThreadId,
+          startedAt: turn.startedAt,
           ...(request.sessionId !== undefined ? { sessionKey: String(request.sessionId) } : {}),
         },
         requestSignal: request.signal,
@@ -1076,6 +1263,7 @@ export async function installCodexResponsesWireAdapter(ctx, config = {}) {
 
       return wrapExecCustomToolCallChunks(underlying, {
         runInContext,
+        calls: store.calls,
         onFinish: (streamFinished) => {
           if (request.signal) {
             request.signal.removeEventListener('abort', onRequestAbort)
