@@ -8,6 +8,45 @@ import {
 import { getAgySessionByAgentId } from './session-state.js'
 import { formatAgyTimestamp } from './truncation.js'
 
+export function resolveCompactOverride(input, capacity) {
+  if (!Number.isSafeInteger(capacity) || capacity <= 0) return null
+  const match = /^([0-9]+(?:\.[0-9]+)?)\s*([KM%]?)$/i.exec(String(input ?? '').trim())
+  if (!match) return null
+  const unit = match[2].toUpperCase()
+  const value = Number(match[1])
+  const tokens = Math.floor(unit === '%' ? capacity * value / 100 :
+    value * (unit === 'K' ? 1000 : unit === 'M' ? 1000000 : 1))
+  return tokens > 0 && tokens <= capacity ? tokens : null
+}
+
+// Keep DSH's meter, tail selection, output headroom and overflow recovery.
+// Resolve the optional native limit against the actual step's model, without
+// modifying shared configuration or retaining one model's window on a switch.
+function installPressureOverride(service, input) {
+  const original = service.compactPressure
+  if (!input || typeof original !== 'function') return () => {}
+  const wrapper = async function (agent, header, signal, requireBelow) {
+    const args = [agent, header, signal, requireBelow]
+    if (!getAgySessionByAgentId(agent.id)) return original.apply(this, args)
+    const { provider, model } = header.config
+    const info = await this.ctx.llm.resolveModelInfo(provider, model, signal)
+    const capacity = info.context?.contextWindow
+    const tokens = resolveCompactOverride(input, capacity)
+    if (tokens == null) return original.apply(this, args)
+    const scoped = Object.create(this, {
+      config: { value: {
+        ...this.config, thresholdRatio: tokens / capacity,
+        retainTokens: Math.min(this.config.retainTokens ?? 16384, Math.floor(tokens / 2)),
+      } },
+    })
+    return original.apply(scoped, args)
+  }
+  service.compactPressure = wrapper
+  return () => {
+    if (service.compactPressure === wrapper) service.compactPressure = original
+  }
+}
+
 /**
  * Install Antigravity's verbatim Checkpointer / `/compact` two-stage summarization hook
  * (`agy_1.5.9_compaction_summarizer_prompt.txt` -> `<CONTEXT_SUMMARY>...</CONTEXT_SUMMARY>`)
@@ -25,6 +64,7 @@ export async function installAgyCompactionHook(ctx) {
 
   const patchCompactionInstance = (compactionSvc) => {
     if (!compactionSvc || typeof compactionSvc.summarize !== 'function') return undefined
+    const restorePressure = installPressureOverride(compactionSvc, process.env.AGY_CLI_AUTO_COMPACT_OVERRIDE)
     const originalSummarize = compactionSvc.summarize.bind(compactionSvc)
 
     compactionSvc.summarize = async function agyCheckpointerSummarize(input, agent, signal) {
@@ -58,7 +98,7 @@ export async function installAgyCompactionHook(ctx) {
       const time = formatAgyTimestamp(opening?.time ?? Date.now())
       const summarizerPrompt = isManualCompact
         ? `${AGY_COMPACTION_SUMMARIZER_PROMPT_BASE}${AGY_COMPACTION_ON_DEMAND_SUFFIX}`
-        : AGY_COMPACTION_SUMMARIZER_PROMPT_BASE
+        : AGY_COMPACTION_SUMMARIZER_PROMPT_BASE + '\n'
 
       // Reuse the same model, reasoning effort, system prefix and tools as
       // the native checkpointer. DSH consumes the summary as text only.
@@ -75,7 +115,7 @@ export async function installAgyCompactionHook(ctx) {
           content: [{ type: 'text', text: summarizerPrompt }],
         }),
       ]
-      const maxTokens = Math.min(cfg.maxTokens ?? 32768, isManualCompact ? 16384 : 32768)
+      const maxTokens = Math.min(cfg.maxTokens ?? 16384, 16384)
       const options = {
         provider: target.provider,
         model: target.model,
@@ -139,6 +179,7 @@ export async function installAgyCompactionHook(ctx) {
     }
 
     return () => {
+      restorePressure()
       compactionSvc.summarize = originalSummarize
     }
   }

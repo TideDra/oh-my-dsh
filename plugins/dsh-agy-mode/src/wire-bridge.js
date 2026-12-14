@@ -227,7 +227,7 @@ export function installEnvelopeProjection(ctx) {
 
 /**
  * Install the zero-`fetch`-patching Antigravity Wire Bridge using ONLY official DSH & public `pi-ai` hooks:
- * 1. Orders assembled tool schemas in `agy 1.5.9`'s exact native 14-tool order (`read_file` .. `ask_question`,
+ * 1. Orders assembled tool schemas in `agy 1.5.30`'s native order (`read_file` .. `ask_question`,
  *    or `research` 6 tools) AND strips host `working-directory:current` runtime-context (`contexts: []`, `FG-06`)
  *    at `ctx.systemPrompt.assemble` + `ctx.systemPrompt.refreshContext` strictly for owned Antigravity agents!
  * 2. NEVER monkey-patches `globalThis.fetch` and NEVER touches `CopilotLiveAdapter` (`dsh-copilot-live`).
@@ -306,7 +306,8 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
         return
       }
       patchedModelsCollections.add(models)
-      const origStreamSimple = models.streamSimple.bind(models)
+      const rawStreamSimple = models.streamSimple
+      const origStreamSimple = rawStreamSimple.bind(models)
 
       const wrappedStreamSimple = function agyPiAiStreamSimple(model, context, streamOptions) {
         if (
@@ -467,7 +468,7 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
       models.streamSimple = wrappedStreamSimple
       cleanups.push(() => {
         if (models.streamSimple === wrappedStreamSimple) {
-          models.streamSimple = origStreamSimple
+          models.streamSimple = rawStreamSimple
         }
       })
     }
@@ -487,7 +488,8 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
           continue
         }
         patchedPiAiAdapters.add(adapter)
-        const origCurrent = adapter.current.bind(adapter)
+        const rawCurrent = adapter.current
+        const origCurrent = rawCurrent.bind(adapter)
         const wrappedCurrent = function agyPiAiCurrent() {
           const snapshot = origCurrent()
           if (bridgeActive && snapshot?.models) {
@@ -498,7 +500,7 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
         adapter.current = wrappedCurrent
         cleanups.push(() => {
           if (adapter.current === wrappedCurrent) {
-            adapter.current = origCurrent
+            adapter.current = rawCurrent
           }
         })
         try {

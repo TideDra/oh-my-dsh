@@ -95,7 +95,12 @@ function prepareChildWorkspace(parentState, childConvId, workspaceMode = 'inheri
     }
   }
 
-  cpSync(parentState.cwd, targetDir, { recursive: true })
+  try {
+    cpSync(parentState.cwd, targetDir, { recursive: true })
+  } catch (error) {
+    rmSync(wsBase, { recursive: true, force: true })
+    throw error
+  }
   return {
     cwd: targetDir,
     workspaces: [targetDir],
@@ -653,7 +658,7 @@ export async function registerAgySubagentTools(ctx, pluginConfig = {}, toolHost 
           },
           null,
           2,
-        )
+        ).replace(/^(  "[A-Za-z]+":) /gm, '$1  ')
         const body =
           `Created the following subagent:\n${payloadJson}\n` +
           `The subagent will send you a message when it has completed its task or requires guidance. There is no need to poll for its response.`

@@ -25,7 +25,7 @@ export const inject = [
 ]
 
 /**
- * Mount the 100% verbatim Google Antigravity CLI (`agy 1.5.30`, internal engine `jetski/cortex`)
+ * Mount the Google Antigravity CLI (`agy 1.5.30`, internal engine `jetski/cortex`)
  * Harness composition into either:
  * 1) A strictly isolated Web Agent Preset scope (`preset-agy` in `cordis.patch.yml`), OR
  * 2) A Headless CLI / Harbor benchmark plane (`headless.patch.yml`).
@@ -60,7 +60,7 @@ export async function apply(ctx, config = {}) {
   const isOwnedAgyAgent = (agent) => {
     if (!agent) return false
     if (!isScopedPreset) return true
-    if (getAgySessionByAgentId(agent.id) !== undefined) return true
+    if (getAgySessionByAgentId(agent.id)?.agent === agent) return true
     try {
       for (const s of scopeChainOf(agent)) {
         if (s === mountScope) return true
@@ -73,7 +73,7 @@ export async function apply(ctx, config = {}) {
     return false
   }
 
-  // 1. Register all 15 verbatim `agy 1.5.16` tools (+ conditional `finish` when `jsonSchema` is set)
+  // 1. Register all 15 verbatim `agy 1.5.30` tools (+ conditional `finish` when `jsonSchema` is set)
   //    using DSH 0.2.3+ `AgentToolRegistry` (with fallback to legacy `ctx.tools.register` if absent)
   const AgentToolRegistryCtor = toolsPipeline?.AgentToolRegistry ?? null
   const useAgentToolRegistry =
@@ -234,7 +234,7 @@ export async function apply(ctx, config = {}) {
   //    while keeping `IsDaemon: true` background servers detached and alive!
   ctx.on('agent/disposed', ({ agent }) => {
     const state = agent ? getAgySessionByAgentId(agent.id) : undefined
-    if (state) {
+    if (state?.agent === agent) {
       void cleanupAgySessionState(state, { killNonDaemonTasks: true })
     }
   })

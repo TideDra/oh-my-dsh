@@ -168,7 +168,6 @@ export async function registerAgyStepsTool(ctx, pluginConfig = {}, toolHost = nu
       },
       isConcurrencySafe: () => true,
       async execute(rawArgs, exec) {
-        const createdAt = Date.now()
         const issues = validateUpdateStepsArgs(rawArgs)
         if (issues.length > 0) {
           return { text: formatAgyToolValidationErrorWire(issues) }

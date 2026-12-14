@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   discoverAgyRules,
@@ -70,11 +70,19 @@ export function ensureAgySessionState(ctx, agent, pluginConfig = {}, overrideSpe
     Array.isArray(overrideSpec?.workspaces) && overrideSpec.workspaces.length > 0
       ? [...overrideSpec.workspaces]
       : [cwd]
-  const appDataDir = resolveAgyAppDataDir(overrideSpec?.appDataDir ?? pluginConfig.appDataDir)
+  const explicitDir = overrideSpec?.appDataDir ?? pluginConfig.appDataDir ??
+    process.env.AGY_APP_DATA_DIR ?? process.env.DSH_AGY_APP_DATA_DIR
+  const profile = ctx.get?.('profileContext')
+  const legacyDir = resolveAgyAppDataDir()
+  // Avoid refreshing built-ins inside a user's independent native install.
+  // Leave prior sessions on their existing paths; children inherit the root.
+  const isolated = ['web', 'desktop'].includes(profile?.name) && profile.dir &&
+    !existsSync(join(legacyDir, 'brain', conversationId))
+  const appDataDir = resolveAgyAppDataDir(explicitDir || (isolated ? join(profile.dir, 'agy') : legacyDir))
   const osVersion = resolveAgyOsName()
   const enableSkills = overrideSpec?.enableSkills ?? (pluginConfig.enableSkills ?? true)
 
-  ensureBuiltinSkillsMaterialized(appDataDir)
+  if (!enableSkills) ensureBuiltinSkillsMaterialized(appDataDir)
   const artifactDir = join(appDataDir, 'brain', conversationId)
   try {
     mkdirSync(join(artifactDir, 'scratch'), { recursive: true })
@@ -144,8 +152,8 @@ export function ensureAgySessionState(ctx, agent, pluginConfig = {}, overrideSpe
 
   const transcript = new AgyTranscriptLogger({ appDataDir, conversationId })
 
-  // Restore only retained human prompts and model decisions. Replaying the
-  // transcript would duplicate queued input and revive discarded fork turns.
+  // Restore human prompts and model labels from committed DSH events.
+  // Queued messages remain owned by the DSH inbox.
   const recentUserRequests = []
   let lastModelLabel = null
   if (!overrideSpec && typeof agent.session?.snapshotEvents === 'function') {
@@ -209,6 +217,18 @@ export function ensureAgySessionState(ctx, agent, pluginConfig = {}, overrideSpe
   SESSION_BY_AGENT_ID.set(agentKey, state)
   SESSION_BY_CONV_ID.set(conversationId, state)
   return state
+}
+
+// Native task IDs use the index in the Cortex transcript: one planner
+// step, then one slot per requested tool in declaration order. A direct DSH
+// invocation has no planner slot and uses a fresh sequence number instead.
+export function allocateTaskIndex(state, callId) {
+  const planned = state.activeStepIndexes?.get(callId)
+  const index = planned != null && !state.tasks.has(`${state.conversationId}/task-${planned}`)
+    ? planned
+    : state.nextTaskSeq
+  state.nextTaskSeq = Math.max(index + 1, state.nextTaskSeq)
+  return index
 }
 
 export function notifySessionWakeup(state) {

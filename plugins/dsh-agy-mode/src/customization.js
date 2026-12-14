@@ -8,7 +8,7 @@ import {
   statSync,
 } from 'node:fs'
 import { homedir } from 'node:os'
-import { dirname, isAbsolute, join, resolve } from 'node:path'
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { utf8SafeHead } from './truncation.js'
 
@@ -25,7 +25,7 @@ const DEFAULT_MOUNTED_BUILTIN_SKILL_DIRS = [
   'swarm_pane',
 ]
 
-const CUSTOMIZATION_DIR_NAMES = ['.antigravity', '.agents', '.agent', '_agents', '_agent']
+const CUSTOMIZATION_DIR_NAMES = ['.agent', '.agents', '_agent', '_agents']
 const RULE_FILENAMES = ['AGENTS.md', 'GEMINI.md']
 const MAX_RULE_FILE_BYTES = 24_000
 const DEFAULT_RULES_TOKEN_BUDGET = 20_000
@@ -96,7 +96,7 @@ export function ensureBuiltinSkillsMaterialized(appDataDir) {
  * Parse YAML frontmatter (`name` and `description`, supporting single-line, quoted, and `>-` / `>`
  * folded or `|` block scalars) from a `SKILL.md` file.
  */
-export function parseSkillFrontmatter(markdownText, fallbackName = '') {
+function parseFields(markdownText) {
   const match = String(markdownText || '').match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)
   if (!match) return null
   const lines = match[1].split(/\r?\n/)
@@ -143,6 +143,12 @@ export function parseSkillFrontmatter(markdownText, fallbackName = '') {
     i++
   }
 
+  return fields
+}
+
+export function parseSkillFrontmatter(markdownText, fallbackName = '') {
+  const fields = parseFields(markdownText)
+  if (!fields) return null
   const name = fields.name || fallbackName
   const description = (fields.description || '').replace(/\s*\r?\n\s*/g, ' ').trim()
   const rawDisable = String(
@@ -279,17 +285,7 @@ export function discoverAgyRules({
       addCandidate(join(dir, fname))
     }
     for (const customRoot of CUSTOMIZATION_DIR_NAMES) {
-      // Support both `.antigravity` as a standalone markdown rule file OR customization directory!
       const rootCandidate = join(dir, customRoot)
-      if (existsSync(rootCandidate)) {
-        try {
-          const st = statSync(rootCandidate)
-          if (st.isFile()) {
-            addCandidate(rootCandidate)
-            continue
-          }
-        } catch {}
-      }
       const rulesDir = join(rootCandidate, 'rules')
       if (existsSync(rulesDir)) {
         try {
@@ -307,12 +303,19 @@ export function discoverAgyRules({
     try {
       const raw = readFileSync(absPath, 'utf8')
       if (raw.trim().length === 0) continue
-      // Skip conditional `trigger: model_decision` rules if declared in frontmatter
-      const fm = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/)
-      if (fm && /^\s*trigger:\s*model_decision\b/m.test(fm[1])) {
-        continue
+      // Directory rules use activation frontmatter. Standalone AGENTS.md
+      // and GEMINI.md keep their entire text, including any YAML preamble.
+      let body = raw
+      if (basename(dirname(absPath)) === 'rules' && !RULE_FILENAMES.includes(basename(absPath))) {
+        const meta = parseFields(raw)
+        if (meta?.trigger === 'model_decision') {
+          loadedRules.push({ path: absPath, conditional: true, description: meta.description ?? '' })
+          continue
+        }
+        if (meta?.trigger !== 'always_on') continue
+        body = raw.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, '')
       }
-      const expanded = expandRuleIncludes(raw, dirname(absPath), new Set([safeRealpath(absPath)]))
+      const expanded = expandRuleIncludes(body, dirname(absPath), new Set([safeRealpath(absPath)]))
       const capped = capRuleBytesOnLineBoundary(expanded, MAX_RULE_FILE_BYTES)
       const estTokens = Math.ceil(Buffer.byteLength(capped, 'utf8') / 4)
       if (usedTokens + estTokens <= tokenBudget) {
@@ -359,39 +362,76 @@ function scanSkillsFolder(skillsDir, sinkMap, claimedNames) {
   } catch {}
 }
 
-function loadDeclaredSkillsJson(jsonPath, sinkMap, claimedNames, visited = new Set()) {
-  if (!jsonPath) return
+function contained(path, root) {
+  const rel = relative(safeRealpath(root), safeRealpath(path))
+  return !isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + sep)
+}
+
+function chooseVersion(entries) {
+  const stable = entries.find(e => e === 'stable')
+  if (stable) return stable
+  return entries.filter(e => /^v?\d+(?:\.\d+){0,2}$/.test(e))
+    .sort((a, b) => b.replace(/^v/, '').localeCompare(a.replace(/^v/, ''), 'en', { numeric: true }))[0]
+}
+
+function loadDeclaredSkillsJson(jsonPath, sink, claimed, { home, root, workspace }, visited = new Set(), accepts = () => true) {
   const real = safeRealpath(jsonPath)
-  if (visited.has(real) || !existsSync(jsonPath)) return
-  visited.add(real)
-  try {
-    const cfg = JSON.parse(readFileSync(jsonPath, 'utf8'))
-    const baseDir = dirname(jsonPath)
-    if (Array.isArray(cfg.entries)) {
-      for (const item of cfg.entries) {
-        const relPath = typeof item === 'string' ? item : item?.path
-        if (typeof relPath !== 'string' || !relPath) continue
-        const resolved = resolve(baseDir, relPath)
-        const skillMd = resolved.endsWith('SKILL.md') ? resolved : join(resolved, 'SKILL.md')
-        if (!existsSync(skillMd)) continue
-        const parsed = parseSkillFrontmatter(readFileSync(skillMd, 'utf8'))
-        recordDiscoveredSkill(parsed, skillMd, sinkMap, claimedNames)
+  if (visited.has(real) || !existsSync(real) || (root && !contained(real, root))) return
+  const nextVisited = new Set(visited).add(real)
+  const resolveEntry = raw => {
+    if (raw === '~') return home
+    if (raw.startsWith('~/')) return resolve(home, raw.slice(2))
+    const local = resolve(workspace ?? dirname(jsonPath), raw)
+    return root && !existsSync(local) ? resolve(root, raw) : local
+  }
+  let cfg
+  try { cfg = JSON.parse(readFileSync(real, 'utf8')) } catch { return }
+  const list = value => Array.isArray(value) ? value : []
+  for (const kind of ['entries', 'inherits']) {
+    for (const entry of list(cfg?.[kind])) {
+      const raw = typeof entry === 'string' ? entry : entry?.path
+      if (typeof raw !== 'string' || !raw) continue
+      const path = resolveEntry(raw)
+      if (!existsSync(path) || (root && !contained(path, root))) continue
+      const includes = list(entry.include_only)
+      const excludes = list(entry.exclude)
+      const matches = (dir, item, include) => {
+        if (typeof item !== 'string') return false
+        if (!item.includes('/')) return basename(dir) === item
+        return include && kind === 'entries'
+          ? relative(path, dir).split(sep).join('/') === item
+          : dir.split(sep).join('/').endsWith(item)
       }
-    }
-    if (Array.isArray(cfg.inherits)) {
-      for (const parentRel of cfg.inherits) {
-        if (typeof parentRel === 'string' && parentRel) {
-          loadDeclaredSkillsJson(resolve(baseDir, parentRel), sinkMap, claimedNames, visited)
+      const allowed = dir => accepts(dir) && !excludes.some(x => matches(dir, x, false)) &&
+        (!includes.length || includes.some(x => matches(dir, x, true)))
+      if (kind === 'inherits') {
+        loadDeclaredSkillsJson(path, sink, claimed, { home, root }, nextVisited, allowed)
+        continue
+      }
+      try {
+        const direct = basename(path) === 'SKILL.md' ? dirname(path) : path
+        let dirs = [direct]
+        if (!existsSync(join(direct, 'SKILL.md'))) {
+          const children = readdirSync(direct, { withFileTypes: true })
+            .filter(e => e.isDirectory() || e.isSymbolicLink()).map(e => e.name)
+          const version = chooseVersion(children)
+          dirs = (version ? [version] : children).map(name => join(direct, name))
         }
-      }
+        for (const dir of dirs) {
+          const file = join(dir, 'SKILL.md')
+          if (!allowed(dir) || !existsSync(file) || (root && !contained(file, root))) continue
+          if (!statSync(file).isFile()) continue
+          recordDiscoveredSkill(parseSkillFrontmatter(readFileSync(file, 'utf8'), basename(dir)), file, sink, claimed)
+        }
+      } catch { /* Ignore unavailable customization packages. */ }
     }
-  } catch {}
+  }
 }
 
 /**
  * Discover Skills in `agy 1.5.16`'s exact precedence order (highest priority wins on name collision,
  * skipping any skill with `disable-model-invocation: true`, final list sorted alphabetically):
- * 1. Workspace hierarchical discovery (`CWD -> Repo Root`: `.antigravity/skills`, `.agents/skills`, etc.)
+ * 1. Workspace hierarchical discovery (`CWD -> Repo Root`: `.agent/skills`, `.agents/skills`, etc.)
  * 2. Workspace declared `skills.json`
  * 3. Global `~/.gemini/skills/`
  * 4. Global `~/.gemini/config/skills/`
@@ -442,7 +482,9 @@ export function discoverAgySkills({
   // 2. Workspace declared skills.json
   for (const dir of chainCwdToRoot) {
     for (const customRoot of CUSTOMIZATION_DIR_NAMES) {
-      loadDeclaredSkillsJson(join(dir, customRoot, 'skills.json'), byName, claimedNames)
+      loadDeclaredSkillsJson(join(dir, customRoot, 'skills.json'), byName, claimedNames, {
+        home: resolvedHome, root: chainCwdToRoot.at(-1), workspace: dir,
+      })
     }
   }
 
@@ -476,7 +518,7 @@ export function discoverAgySkills({
 
   // 7. Global declared `~/.gemini/config/skills.json`
   if (effGlobalConfigDir) {
-    loadDeclaredSkillsJson(join(effGlobalConfigDir, 'skills.json'), byName, claimedNames)
+    loadDeclaredSkillsJson(join(effGlobalConfigDir, 'skills.json'), byName, claimedNames, { home: resolvedHome })
   }
 
   return [...byName.values()].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))

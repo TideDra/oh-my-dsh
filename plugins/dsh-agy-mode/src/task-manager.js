@@ -18,6 +18,7 @@ import {
 } from './dsh-deps.js'
 import { getAgyMainToolSpecMap } from './schemas.js'
 import {
+  allocateTaskIndex,
   deliverAgySystemMessage,
   ensureAgySessionState,
   notifySessionWakeup,
@@ -361,7 +362,7 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
           ? ensureAgySessionState(ctx, exec.agent, pluginConfig)
           : ensureAgySessionState(ctx, { id: 'ephemeral', session: {} }, pluginConfig)
 
-        const taskSeq = state.nextTaskSeq++
+        const taskSeq = allocateTaskIndex(state, exec.callId)
         const taskId = `${state.conversationId}/task-${taskSeq}`
         const taskLogPath = join(
           state.artifactDir,
@@ -948,7 +949,7 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
           return { text: formatAgyToolErrorWire('no active conversation state') }
         }
 
-        const taskSeq = state.nextTaskSeq++
+        const taskSeq = allocateTaskIndex(state, exec.callId)
         const taskId = `${state.conversationId}/task-${taskSeq}`
         const taskLogPath = join(
           state.artifactDir,

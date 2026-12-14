@@ -476,38 +476,37 @@ function detectOtherBinaryMime(buf, ext) {
   return null
 }
 
-function checkWriteAllowedBySandbox(ctx, exec, targetAbsPath, sessionState) {
-  const sandboxPolicySvc = ctx.get('sandboxPolicy')
-  if (!sandboxPolicySvc || !exec?.agent) return null
-  let policy
-  try {
-    policy = sandboxPolicySvc.resolve({ session: exec.agent.session })
-  } catch {
-    return null
+// Keep the native error text, and let DSH check the physical target again
+// at publication. The only AGY data directory eligible for model writes is
+// this session's artifact directory. Never grant the entire CLI home.
+async function prepareWrite(ctx, exec, path, state) {
+  const policy = ctx.get('sandboxPolicy')?.resolve({ session: exec.agent.session })
+  if (!policy || policy.mode === 'danger-full-access') {
+    return async (content, append = false, create = false) => {
+      exec.signal?.throwIfAborted()
+      mkdirSync(dirname(path), { recursive: true })
+      if (append) appendFileSync(path, content, 'utf8')
+      else writeFileSync(path, content, { encoding: 'utf8', flag: create ? 'wx' : 'w' })
+    }
   }
-  if (!policy || policy.mode === 'danger-full-access') return null
-  if (policy.mode === 'read-only') {
-    return `write access denied under read-only sandbox mode: ${targetAbsPath}`
+  if (policy.mode === 'read-only') throw new Error(`write access denied under read-only sandbox mode: ${path}`)
+  const fs = ctx.fs
+  const target = await fs.resolve(path, { signal: exec.signal })
+  const roots = [...(policy.additionalWritableRoots ?? [])]
+  if (state?.artifactDir && existsSync(state.artifactDir)) roots.push(state.artifactDir)
+  const permitted = [policy.workspaceRoot, ...roots, '/tmp'].filter(Boolean)
+  const resolved = fs.processPath(target)
+  if (!permitted.some(p => resolved === resolve(p) || resolved.startsWith(resolve(p) + '/'))) {
+    throw new Error(`write access denied outside workspace roots under workspace-write mode: ${path}`)
   }
-  // In workspace-write mode, allow workspaceRoot, additionalWritableRoots, `/tmp`, and `<appDataDir>`
-  const normalizedTarget = resolve(targetAbsPath)
-  const allowedRoots = [
-    policy.workspaceRoot,
-    ...(policy.additionalWritableRoots ?? []),
-    ...(sessionState?.workspaces ?? []),
-    sessionState?.appDataDir,
-    '/tmp',
-  ]
-    .filter((r) => typeof r === 'string' && r.length > 0)
-    .map((r) => resolve(r))
-
-  const isInsideAllowed = allowedRoots.some(
-    (root) => normalizedTarget === root || normalizedTarget.startsWith(`${root}/`),
-  )
-  if (!isInsideAllowed) {
-    return `write access denied outside workspace roots under workspace-write mode: ${targetAbsPath}`
+  const info = await fs.stat(target, exec.signal)
+  if (info?.type === 'other') throw new Error('not a regular file')
+  return async (content, append = false, create = false) => {
+    const intent = create || !info ? { kind: 'createIfAbsent' } : { kind: 'replaceIfVersion', version: info.version }
+    const bytes = Buffer.from(content, 'utf8')
+    const body = append && info ? Buffer.concat([await fs.readBytes(target, exec.signal, info.size + 1), bytes]) : bytes
+    await fs.writeBytes(target, body, intent, exec.signal, { ...policy, additionalWritableRoots: roots })
   }
-  return null
 }
 
 function isToolAdmittedForSession(ctx, stepCtx, toolName, pluginConfig) {
@@ -876,9 +875,11 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
         }
 
         const state = exec?.agent ? getAgySessionByAgentId(exec.agent.id) : null
-        const sandboxErr = checkWriteAllowedBySandbox(ctx, exec, rawPath, state)
-        if (sandboxErr) {
-          return { text: formatAgyToolErrorWire(sandboxErr) }
+        let publish
+        try {
+          publish = await prepareWrite(ctx, exec, rawPath, state)
+        } catch (error) {
+          return { text: formatAgyToolErrorWire(error.message) }
         }
 
         if (existsSync(rawPath)) {
@@ -898,12 +899,7 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
         }
 
         try {
-          mkdirSync(dirname(rawPath), { recursive: true })
-          if (args.Append === true) {
-            appendFileSync(rawPath, content, 'utf8')
-          } else {
-            writeFileSync(rawPath, content, 'utf8')
-          }
+          await publish(content, args.Append === true, !args.Append && !args.Overwrite)
         } catch (err) {
           return {
             text: formatAgyToolErrorWire(err.message || `failed to write ${rawPath}`),
@@ -991,9 +987,11 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
         }
 
         const state = exec?.agent ? getAgySessionByAgentId(exec.agent.id) : null
-        const sandboxErr = checkWriteAllowedBySandbox(ctx, exec, rawPath, state)
-        if (sandboxErr) {
-          return { text: formatAgyToolErrorWire(sandboxErr) }
+        let publish
+        try {
+          publish = await prepareWrite(ctx, exec, rawPath, state)
+        } catch (error) {
+          return { text: formatAgyToolErrorWire(error.message) }
         }
 
         if (!existsSync(rawPath)) {
@@ -1099,7 +1097,7 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
           )
 
           try {
-            writeFileSync(rawPath, updatedText, 'utf8')
+            await publish(updatedText)
           } catch (err) {
             return { text: formatAgyToolErrorWire(err.message || `failed to write ${rawPath}`) }
           }
@@ -1227,7 +1225,7 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
         )
 
         try {
-          writeFileSync(rawPath, updatedText, 'utf8')
+          await publish(updatedText)
         } catch (err) {
           return { text: formatAgyToolErrorWire(err.message || `failed to write ${rawPath}`) }
         }

@@ -57,14 +57,15 @@
     "docs/*.md"
   ],
   "scripts": {
-    "test": "node test/unit-test.mjs && node test/verify-web-preset.mjs && node test/qa-verification-suite.mjs && node test/wire-payload-diff.mjs && node --test test/native-1530.mjs",
-    "test:unit": "node test/unit-test.mjs",
-    "test:wire": "node test/wire-payload-diff.mjs",
-    "test:qa": "node test/qa-verification-suite.mjs",
-    "test:web": "node test/verify-web-preset.mjs",
-    "test:smoke": "node test/e2e-hydrogen-smoke.mjs",
-    "test:native": "AGY_REQUIRE_NATIVE=1 node test/wire-payload-diff.mjs && AGY_REQUIRE_NATIVE=1 node --test test/native-1530.mjs",
-    "test:browser": "node test/web-acceptance.mjs"
+    "test": "node test/isolated.mjs",
+    "test:unit": "node test/isolated.mjs unit-test",
+    "test:wire": "node test/isolated.mjs wire-payload-diff",
+    "test:qa": "node test/isolated.mjs qa-verification-suite workflow-lifecycle",
+    "test:web": "node test/isolated.mjs verify-web-preset",
+    "test:native": "AGY_REQUIRE_NATIVE=1 node test/isolated.mjs wire-payload-diff native-1530",
+    "test:browser": "node test/isolated.mjs web-acceptance",
+    "test:live-web": "AGY_LIVE_WEB=1 node test/isolated.mjs web-acceptance",
+    "test:smoke": "node test/isolated.mjs e2e-hydrogen-smoke"
   },
   "dsh": {
     "bundle": {

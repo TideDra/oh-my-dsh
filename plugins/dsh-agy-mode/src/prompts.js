@@ -1,11 +1,12 @@
 /**
- * 100% Verbatim Google Antigravity (`agy 1.5.26`) System Instructions, Dynamic User/System Envelopes,
+ * 100% Verbatim Google Antigravity (`agy 1.5.30`) System Instructions, Dynamic User/System Envelopes,
  * Subagent Prompts, and Checkpointer Compaction Templates.
  *
  * ZERO custom prompt additions or benchmark-specific heuristics. Every character, newline, and
- * XML tag case matches live `agy 1.5.26` wire captures byte-for-byte.
+ * XML tag case matches live `agy 1.5.30` wire captures byte-for-byte.
  */
 
+import { pathToFileURL } from 'node:url'
 import child from './agy-child.json' with { type: 'json' }
 import swarm from './agy-swarm.json' with { type: 'json' }
 
@@ -95,7 +96,7 @@ Follow these behavioral guidelines at all times:
 
 </guidelines>`
 
-/** @deprecated Removed from main `systemInstruction` in `agy 1.5.26`; kept exported for compatibility. */
+/** @deprecated Removed from main `systemInstruction` in `agy 1.5.30`; kept exported for compatibility. */
 export const AGY_WORK_EFFICIENTLY_SECTION = `<work_efficiently>
 Every turn re-sends the whole conversation, so batch: in each turn, issue in parallel every independent search, read and edit or write you need next. Run all independent search operations at once; read all needed files (data, documents, references, source) in the same turn; read whole files within the max limit of your tool to read files, otherwise substantial ranges per read, plus the top of the file (for headers) if you may edit it; create or edit all files in one turn. In the shell, chain dependent steps with \`&&\` and independent checks with \`;\` so execution, validation, and status or diff checks happen in a single command across all affected targets; when a command fails, fix all reported errors before re-running. Never one call per turn; never repeat a search or re-read content you already know that hasn't changed. Working efficiently never means skipping checks to save turns; don't re-run passing tests or diffs without new edits.
 </work_efficiently>`
@@ -311,13 +312,12 @@ Use the send_message tool to send a message to another agent by its conversation
 **Do NOT use send_message to communicate with the user.** Instead, output visible text to communicate with the user.
 
 Available subagents:
-${lines}
-
+${lines ? lines + '\n' : ''}
 </subagents>`
 }
 
 /**
- * Render `<skills>...</skills>` matching `agy 1.5.26` `systemInstruction`
+ * Render `<skills>...</skills>` matching `agy 1.5.30` `systemInstruction`
  * byte-for-byte (including exact leading/trailing blank lines!).
  */
 export function renderSkillsSection(skills = []) {
@@ -344,14 +344,22 @@ ${items}
  */
 export function renderUserRulesSection(rules = []) {
   if (!Array.isArray(rules) || rules.length === 0) return ''
-  const blocks = rules
-    .map((r) => `<RULE[${r.path}]>\n${r.content}\n</RULE[${r.path}]>`)
-    .join('\n')
-  return `<user_rules>
-The following are user-defined rules that you MUST ALWAYS FOLLOW WITHOUT ANY EXCEPTION. These rules take precedence over any other instructions.
-Review them carefully and always take them into account when you generate responses and code:
-${blocks}
-</user_rules>`
+  const blocks = rules.filter(r => !r.conditional)
+    .map(r => `<RULE[${r.path}]>\n${r.content}\n</RULE[${r.path}]>`)
+  const conditional = rules.filter(r => r.conditional)
+  const lines = ['<user_rules>']
+  if (blocks.length) lines.push(
+    'The following are user-defined rules that you MUST ALWAYS FOLLOW WITHOUT ANY EXCEPTION. These rules take precedence over any other instructions.',
+    'Review them carefully and always take them into account when you generate responses and code:',
+    ...blocks,
+  )
+  if (conditional.length) lines.push(
+    'The following are conditional rules, formatted as: - [absolute path]: [description].',
+    'The description provides conditions under which the rule applies. If you believe a rule should apply, view the file for further instructions.',
+    ...conditional.map(r => `- ${pathToFileURL(r.path).href}: ${r.description}`),
+    '',
+  )
+  return [...lines, '</user_rules>'].join('\n')
 }
 
 /**
@@ -495,7 +503,7 @@ export function buildAgyCustomSubagentSystemInstruction({
     AGY_MESSAGING_SECTION,
     AGY_ARTIFACTS_SECTION,
     ...(imageGenerator ? [] : [AGY_GUIDELINES_SECTION, AGY_COMMUNICATION_STYLE_SECTION]),
-    ...(enableSubagents ? [renderSubagentsSection([]).replace('Available subagents:\n\n\n', 'Available subagents:\n\n')] : []),
+    ...(enableSubagents ? [renderSubagentsSection([])] : []),
     renderSubagentReminderSection({ callerName, callerId }),
   ].join('\n')
 }

@@ -77,7 +77,7 @@
 - id: fs-observation-policy
   disabled: true
 
-# 2. Align Checkpointer compaction (~85% of 1M window, up to 32k checkpoint summary tokens)
+# 2. Align Checkpointer compaction (~85% of 1M window, up to 16k checkpoint summary tokens)
 #    and raise host pruner/spill ceilings above `read_file`'s 46,080-byte pagination limit
 - id: compaction-basic
   name: '@deepseek-ai/dsh-compaction-basic'
@@ -85,7 +85,7 @@
     thresholdRatio: 0.85
     headroomTokens: 65536
     retainTokens: 16384
-    maxTokens: 32768
+    maxTokens: 16384
 
 - id: tool-result-pruner
   name: '@deepseek-ai/dsh-compaction-tool-result-pruner'

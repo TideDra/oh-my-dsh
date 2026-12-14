@@ -464,6 +464,22 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
     }
   })
 
+  // On DSH 0.2.3 an input queued BEFORE cancellation (keepInbox) or
+  // a failed step survives in the durable inbox, but the aborted driver
+  // does not consume it. Wake that driver only after the host reaches idle.
+  // Never dequeue, reorder, or reinsert the user's existing message.
+  ctx.on('agent/status', ({ agent, status }) => {
+    if (status !== 'idle' || !scopeGuardFn(agent)) return
+    const state = getAgySessionByAgentId(agent.id)
+    const retained = state?.queuedAfterFailure
+    if (!retained) return
+    state.queuedAfterFailure = null
+    queueMicrotask(() => {
+      if (state.disposed || agent.status !== 'idle' || agent.lifetimeSignal?.aborted) return
+      if (agent.inbox.nextTurn.some(m => m.id === retained)) agent.wakeDriver?.()
+    })
+  })
+
   // Record `PLANNER_RESPONSE` & `GENERIC` tool outcomes into `<appDataDir>/brain/<convId>/.system_generated/logs/`,
   // handle `FinishReason: MAX_TOKENS` 3-retry continuation (`FG-03`), and detect idle subagents.
   ctx.on('session/event', (session, event) => {
@@ -482,7 +498,10 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
       return
     }
 
+    if (event.type === 'step/start') state.hasStartedStep = true
     if (event.type === 'turn/start') {
+      state.hasStartedStep = false
+      state.queuedAfterFailure = null
       if (state.swarm?.members.size && !state.boardTools) {
         state.boardTools = true
         pluginConfig.syncToolsForAgent?.(state.agent)
@@ -575,6 +594,8 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
         state.outputRetryCount = 0
       }
 
+      const firstToolIndex = state.transcript.peekNextStepIndex() + 1
+      state.activeStepIndexes = new Map(toolCalls.map((tc, index) => [tc.id, firstToolIndex + index]))
       if (toolCalls.length > 0) {
         state.recordedToolCallsById ??= new Map()
         for (const tc of toolCalls) {
@@ -635,6 +656,11 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
 
     if (event.type === 'turn/end') {
       state.turnHitMaxTokens = false
+      const reason = event.data.reason
+      if (state.hasStartedStep && (reason?.kind === 'error' ||
+          (reason?.kind === 'aborted' && reason.reason?.kind === 'user'))) {
+        state.queuedAfterFailure = state.agent.inbox.nextTurn.find(m => m.source?.kind === 'user')?.id
+      }
 
       // If this session is a child subagent, update its status in parent's `directSubagents`
       if (state.callerId) {
