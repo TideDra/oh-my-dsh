@@ -1,5 +1,28 @@
+import { importDshPackage } from "./src/dsh-deps.js";
+import { registerRecentTitleProvider } from "./src/recent-title-provider.js";
+
+const { default: z } = await importDshPackage("@deepseek-ai/schemastery");
+const { extractTextContent } = await importDshPackage("@deepseek-ai/dsh-llm/message");
+const { brandString } = await importDshPackage("@deepseek-ai/dsh-brand");
+const { normalizeSessionTitle } = await importDshPackage("@deepseek-ai/dsh-session-title");
+const {
+  executeSessionTitleLlm,
+  resolveSessionTitleLlmConfig,
+} = await importDshPackage("@deepseek-ai/dsh-session-title-llm");
+
 export const name = "fork-session-title-unpin";
-export const inject = ["sessionTitle", "sessions", "agents"];
+export const inject = ["sessionTitle", "sessions", "agents", "llm"];
+
+export const Config = z.object({
+  maxRecentMessages: z.number().step(1).min(1).default(30),
+  targetWords: z.number().step(1).min(1).default(5),
+  targetCjkCharacters: z.number().step(1).min(1).default(10),
+  maxInputBytes: z.number().step(1).min(1).default(65536),
+  maxOutputTokens: z.number().step(1).min(1).default(4096),
+  timeoutMs: z.number().step(1).min(1).default(60000),
+  provider: z.string(),
+  model: z.string(),
+});
 
 function isEligibleHumanMessage(event) {
   if (event.type !== "user/message" || event.data?.source?.kind !== "user") return false;
@@ -60,7 +83,15 @@ function isAutoForkPinCandidate(session, currentTitle) {
   return true;
 }
 
-export function apply(ctx) {
+export function apply(ctx, config) {
+  registerRecentTitleProvider(ctx, config, {
+    extractTextContent,
+    brandString,
+    normalizeSessionTitle,
+    executeSessionTitleLlm,
+    resolveSessionTitleLlmConfig,
+  });
+
   // Pending unpin refresh per live session, waiting for its main request route
   const pendingSessions = new Map();
   const inFlight = new Set();

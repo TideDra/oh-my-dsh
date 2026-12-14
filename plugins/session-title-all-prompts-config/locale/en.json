@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Dynamic session titles for forks & reasoning models",
-    "description": "Raises maxOutputTokens to 4096 for all-prompts title generation and unpins auto-incremented fork titles when new messages arrive."
+    "title": "Dynamic session titles (latest 30 queries & fork unpin)",
+    "description": "Uses the latest 30 cleaned user queries plus current title to decide whether to update the session title, and unpins auto-incremented fork titles when new messages arrive."
   }
 }
