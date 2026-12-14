@@ -19,7 +19,7 @@ export function resolveCompactOverride(input, capacity) {
   return tokens > 0 && tokens <= capacity ? tokens : null
 }
 
-// Keep DSH's meter, tail selection, output headroom and overflow recovery.
+// Keep DSH's meter, output headroom, balanced ranges and overflow recovery.
 // Resolve the optional native limit against the actual step's model, without
 // modifying shared configuration or retaining one model's window on a switch.
 function installPressureOverride(service, input) {
@@ -33,11 +33,14 @@ function installPressureOverride(service, input) {
     const capacity = info.context?.contextWindow
     const tokens = resolveCompactOverride(input, capacity)
     if (tokens == null) return original.apply(this, args)
+    // The native checkpointer consumes the last completed step too. A
+    // single large response can exceed the override on its own. Retaining
+    // that response would repeatedly compact only the preceding summary.
+    // DSH validates the inclusive range and pairing again on commit.
     const scoped = Object.create(this, {
-      config: { value: {
-        ...this.config, thresholdRatio: tokens / capacity,
-        retainTokens: Math.min(this.config.retainTokens ?? 16384, Math.floor(tokens / 2)),
-      } },
+      config: { value: { ...this.config, thresholdRatio: tokens / capacity, retainTokens: 0 } },
+      compactRegion: { value: (start, end, owner, abort) =>
+        this.compactRegion(start, owner.session.surface.nodes.at(-1) ?? end, owner, abort) },
     })
     return original.apply(scoped, args)
   }
@@ -65,12 +68,12 @@ export async function installAgyCompactionHook(ctx) {
   const patchCompactionInstance = (compactionSvc) => {
     if (!compactionSvc || typeof compactionSvc.summarize !== 'function') return undefined
     const restorePressure = installPressureOverride(compactionSvc, process.env.AGY_CLI_AUTO_COMPACT_OVERRIDE)
-    const originalSummarize = compactionSvc.summarize.bind(compactionSvc)
+    const originalSummarize = compactionSvc.summarize
 
     compactionSvc.summarize = async function agyCheckpointerSummarize(input, agent, signal) {
       const state = getAgySessionByAgentId(agent?.id)
       if (!state) {
-        return originalSummarize(input, agent, signal)
+        return originalSummarize.call(compactionSvc, input, agent, signal)
       }
 
       const latest = agent.session.requestHeader()?.config
@@ -85,12 +88,12 @@ export async function installAgyCompactionHook(ctx) {
           : undefined
       const target = configured ?? latest ?? agentTarget
       if (target === undefined) {
-        return originalSummarize(input, agent, signal)
+        return originalSummarize.call(compactionSvc, input, agent, signal)
       }
 
       const llmSvc = ctx.get('llm') ?? compactionSvc.ctx?.llm
       if (!llmSvc) {
-        return originalSummarize(input, agent, signal)
+        return originalSummarize.call(compactionSvc, input, agent, signal)
       }
 
       const opening = agent.session.snapshotEvents().findLast(event => event.type === 'compaction/start')

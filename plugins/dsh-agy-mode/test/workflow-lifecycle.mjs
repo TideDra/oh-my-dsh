@@ -142,3 +142,29 @@ test('cancel an active workflow agent without leaving a shared checkout', { time
   assert.match(trace.bodies.at(-1).messages.find(m => m.tool_call_id === 'cancel').content, /cancelled/)
   assert.doesNotMatch(JSON.stringify(trace.bodies.at(-1)), /finished with result/)
 })
+
+test('a timed out Python await cancels its agent and keeps conversation_id unset', async () => {
+  const stop = Promise.withResolvers()
+  const trace = await capture(false, {
+    prepare: initRepo, inspect: clean, timeoutMs: 20000,
+    async respond(body, step) {
+      if (!step) return call('run_workflow', {
+        Description: 'Deadline', WaitMsBeforeAsync: 8500,
+        Script: [
+          'import asyncio', 'a = agent("hang", {"type":"string"}, workspace="branch")',
+          'try: await asyncio.wait_for(a, timeout=1.5)',
+          'except asyncio.TimeoutError: print("AFTER TIMEOUT", a.conversation_id)',
+        ].join('\n'),
+      })
+      if (body.tools.some(t => t.function.name === 'finish')) {
+        await Promise.race([stop.promise, delay(10000, undefined, { ref: false })])
+        return call('finish', { result: 'late result' }, 'late')
+      }
+      stop.resolve()
+      return { content: 'OK' }
+    },
+  })
+  const final = trace.bodies.at(-1).messages.at(-1).content
+  assert.match(final, /AFTER TIMEOUT None/)
+  assert.doesNotMatch(final, /late result|running as a background task/)
+})

@@ -440,8 +440,8 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
             kind: 'success',
             text:
               nextMode === 'plan'
-                ? 'Antigravity Plan mode ON — <PLAN> artifact instructions will expand on user prompts.'
-                : 'Antigravity Auto mode ON — standard execution active.',
+                ? 'Antigravity Plan mode is on.'
+                : 'Antigravity Auto mode is on.',
           }
         },
       })
@@ -481,10 +481,10 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
   })
 
   // Record `PLANNER_RESPONSE` & `GENERIC` tool outcomes into `<appDataDir>/brain/<convId>/.system_generated/logs/`,
-  // handle `FinishReason: MAX_TOKENS` 3-retry continuation (`FG-03`), and detect idle subagents.
+  // handle `FinishReason: MAX_TOKENS` 4-retry continuation (`FG-03`), and detect idle subagents.
   ctx.on('session/event', (session, event) => {
     const state = getAgySessionByAgentId(session?.id)
-    if (!state || state.disposed) return
+    if (!state || state.disposed || state.agent.session !== session) return
 
     if (event.type === 'compaction/summary') {
       // Only report a checkpoint after DSH accepts a useful reduction.

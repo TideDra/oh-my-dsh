@@ -263,8 +263,8 @@ export async function spawnAgyChildConversation(
   const parentPreset =
     ctx.get('agentPresets')?.presetForSession?.(parentAgent.session) ??
     parentAgent.session?.header?.agentPreset
-  const childModelOpts = resolveChildModelOptions(ctx, parentAgent,
-    typeName === 'image-generator' && modelTier === 'inherit' ? 'flash' : modelTier)
+  const effectiveTier = typeName === 'image-generator' && modelTier === 'inherit' ? 'flash' : modelTier
+  const childModelOpts = resolveChildModelOptions(ctx, parentAgent, effectiveTier)
   if (modelTier !== 'inherit' || typeName === 'image-generator') {
     await ctx.get('llm').resolveModelInfo(childModelOpts.provider, childModelOpts.model, parentAgent.lifetimeSignal)
   }

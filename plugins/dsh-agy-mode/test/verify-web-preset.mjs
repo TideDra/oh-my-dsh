@@ -326,7 +326,7 @@ try {
 
   // 4. Verify `preset-agy`: `leakedServices() === []`, 14 native-ordered tools, XML `systemInstruction`,
   //    `/agy-mode` switch, `/compact` hook, AND CAPI `continuesCurrentTask` (`lastHistoricalBoundary`) compatibility!
-  const agyHandle = await ctx.agents.create({
+  let agyHandle = await ctx.agents.create({
     sessionId: SessionId('session-11111111-2222-4333-8444-555555555555'),
     meta: { cwd: WORKSPACE_ROOT, agentPreset: 'agy' },
     agentOptions: {
@@ -600,12 +600,32 @@ try {
       agent.followup(createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'user' } }))
       await agent.whenIdle()
     }
+    // Empty and duplicate visible text must not move a signature onto a
+    // different reply. Dispose and reload the actual stored session first.
+    for (const signature of ['SAME_TEXT_A', 'SAME_TEXT_B']) {
+      customMockQueue = [() => ({ content: 'Repeated text', reasoningText: 'Repeated sample', reasoningOpaque: signature })]
+      await sendPrompt(agyHandle.agent, 'Identical repeat')
+    }
+    const activeId = agyHandle.agent.id
+    await ctx.sessions.flush(agyHandle.agent.session)
+    await agyHandle.dispose()
+    agyHandle = await ctx.agents.resume({
+      resumeSessionId: activeId,
+      setup: async agentCtx => { await agentPresets.mount(agentCtx, 'agy') },
+    })
+    await sendPrompt(agyHandle.agent, 'Recover matching signatures')
+    const restored = capturedWireBodies.findLast(b => b.tools?.length)
+    assert.deepEqual(restored.messages.filter(m => m.content === 'Repeated text').map(m => m.reasoning_opaque),
+      ['SAME_TEXT_A', 'SAME_TEXT_B'])
+    assert.equal(restored.messages.find(m => m.role === 'assistant').reasoning_opaque, 'CAPI_OPAQUE_TURN1_STEP1_SIG')
+    assert.doesNotMatch(restored.messages.at(-1).content, /<USER_SETTINGS_CHANGE>/)
+
     const select = (agent, model) => agent.model.select({ provider: 'agy-local-proxy', model, reasoningEffort: 'xhigh' })
     select(agyHandle.agent, 'gemini-4-neon')
     await sendPrompt(agyHandle.agent, 'Change model before continuing')
     const switched = capturedWireBodies.findLast(b => b.tools?.length)
     assert.equal(switched.model, 'gemini-4-neon')
-    assert.doesNotMatch(JSON.stringify(switched.messages), /CAPI_OPAQUE|Checking active tasks|Concluding Turn 1|agy-reasoning-opaque:/)
+    assert.doesNotMatch(JSON.stringify(switched.messages), /CAPI_OPAQUE|SAME_TEXT|Repeated sample|Checking active tasks|Concluding Turn 1|agy-reasoning-opaque:/)
     assert.match(switched.messages.at(-1).content, /from Gemini 4 Hydrogen \(XHigh\) to Gemini 4 Neon \(XHigh\)/)
     select(agyHandle.agent, 'gemini-4-hydrogen')
     customMockQueue = [() => ({ content: 'A longer run before the manual checkpoint. '.repeat(160) })]
@@ -674,7 +694,15 @@ try {
       assert.ok(automatic.messages.at(-1).content.endsWith('Wrap your response in <summary></summary> tags.\n'))
       assert.doesNotMatch(automatic.messages.at(-1).content, /ON-DEMAND COMPACTION/)
       assert.equal(automatic.max_completion_tokens ?? automatic.max_tokens, 16384)
-      assert.equal(cold.agent.session.snapshotEvents().filter(ev => ev.type === 'compaction/summary').length, 3)
+      const finalWire = capturedWireBodies.findLast(b => b.tools?.length)
+      assert.doesNotMatch(JSON.stringify(finalWire.messages), /Sample for automatic compaction/)
+      assert.match(finalWire.messages.at(-1).content, /Continue automatically/)
+      const checkpoints = cold.agent.session.snapshotEvents().filter(ev => ev.type === 'compaction/summary')
+      const afterPressure = capturedWireBodies.slice(before).filter(b => b.tools?.length)
+      assert.equal(checkpoints.length, 3, JSON.stringify({
+        lengths: afterPressure.map(b => b.messages.map(m => String(m.content).length)),
+        checkpointIds: checkpoints.map(e => e.data.shadowedSeqs),
+      }))
     } finally {
       await cold.dispose()
     }

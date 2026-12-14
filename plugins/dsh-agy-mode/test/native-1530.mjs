@@ -284,3 +284,33 @@ test('rules, declared skills, version selection and global home paths', async ()
   assert.doesNotMatch(sys, /Sample (yellow|ignored|early)|Conditional body|Manual body/)
   check(native, candidate)
 })
+
+test('background workflow log preview and completion on the last tool response', async () => {
+  const { native, candidate } = await pair({
+    async respond(body, step) {
+      if (!step) return call('run_workflow', {
+        Description: 'Tail', Script: 'import asyncio\nawait asyncio.sleep(.1)\nprint("a\\n"*1700)',
+        WaitMsBeforeAsync: 5,
+      }, 'bg')
+      if (step === 1) {
+        const TaskId = body.messages.find(m => m.tool_call_id === 'bg').content.match(/task id: (.*)/)[1]
+        await delay(2200)
+        return call('manage_task', { Action: 'status', TaskId }, 'status')
+      }
+      return { content: 'OK' }
+    },
+  })
+  const status = trace => {
+    const requests = normalized(trace)
+    const result = requests[2].messages.at(-1)
+    assert.equal(result.role, 'tool')
+    assert.equal(result.tool_call_id, 'status')
+    assert.match(result.content, /task-2\nStatus: DONE\n/)
+    assert.match(result.content, /<truncated 1201 lines>\n(a\n){500}\nLast progress: \d+s ago/)
+    assert.match(result.content, /Duration: \d+(ms|s)\nWorkflow "Tail" completed/)
+    return result.content.replace(/Duration: \d+(ms|s)/, 'Duration: <elapsed>')
+      .replace(/Last progress: \d+s ago/, 'Last progress: <elapsed>')
+  }
+  const actual = status(candidate)
+  if (native) assert.equal(actual, status(native))
+})

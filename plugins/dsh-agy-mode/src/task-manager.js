@@ -25,6 +25,8 @@ import {
 } from './session-state.js'
 import {
   formatAgyTimestamp,
+  formatTaskDuration,
+  taskLogPreview,
   formatAgyToolErrorWire,
   truncateAgyToolOutput,
 } from './truncation.js'
@@ -479,7 +481,7 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
               state,
               {
                 sender: taskId,
-                content: `Task id "${taskId}" finished with result:\n${truncatedWake.text}`,
+                content: `Task id "${taskId}" finished with result:\nDuration: ${formatTaskDuration(Date.now() - createdAt)}\n${truncatedWake.text}`,
               },
               createUserMessage,
             )
@@ -749,7 +751,7 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
           `Tool is running as a background task with task id: ${taskId}\n` +
           `Task logs are available at: file://${taskLogPath}`
         if (initialOutput.length > 0) {
-          asyncMsg += `\nLog output:\n${initialOutput}`
+          asyncMsg += `\nLog output:\n${taskLogPreview(initialOutput)}`
         }
         const truncatedAsync = truncateAgyToolOutput(asyncMsg, {
           artifactDir: state.artifactDir,
@@ -836,8 +838,7 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
             `Task: ${task.taskId}\n` +
             `Status: ${nativeTaskStatus(task.status)}\n` +
             `Log: ${task.logUri}\n` +
-            `Log output:\n${rawLog}\n` +
-            `Last progress: ${progressSec}s ago\n`
+            (rawLog ? `Log output:\n${taskLogPreview(rawLog)}\nLast progress: ${progressSec}s ago\n` : '')
           const truncated = truncateAgyToolOutput(body, {
             artifactDir: state.artifactDir,
             stepIndex: state.transcript.peekNextStepIndex() + 1,

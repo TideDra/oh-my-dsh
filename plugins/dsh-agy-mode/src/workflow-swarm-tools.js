@@ -24,6 +24,7 @@ import { spawnAgyChildConversation } from './subagent-tools.js'
 import { killProcessGroupGracefully } from './task-manager.js'
 import {
   formatAgyTimestamp,
+  formatTaskDuration,
   formatAgyToolErrorWire,
   formatAgyToolValidationErrorWire,
   truncateAgyToolOutput,
@@ -384,6 +385,8 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
         const wfLogs = []
         const childLogs = new Map()
         const persistentAgents = new Map()
+        const invocations = new Map()
+        const cancelledRuns = new Set()
         const spawnedRecords = []
 
         // Local loopback IPC bridge for the Python workflow process
@@ -473,7 +476,20 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
               }
               return
             }
+            if (req.url === '/agent_cancel') {
+              const child = invocations.get(payload.invocation)
+              if (child) {
+                persistentAgents.delete(child.conversationId)
+                await child.killTree()
+              } else cancelledRuns.add(payload.invocation)
+              sendJson({ ok: true })
+              return
+            }
             if (req.url === '/agent_once' || req.url === '/agent_turn') {
+              if (cancelledRuns.delete(payload.invocation)) {
+                sendJson({ ok: false, error: 'workflow agent cancelled' })
+                return
+              }
               const once = req.url === '/agent_once'
               const prompt = String(payload.prompt ?? '')
               const initial = payload.standing_prompt ? `${payload.standing_prompt}\n\n${prompt}` : prompt
@@ -492,15 +508,18 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
                   modelTier: payload.model || 'inherit',
                   finishSchema: payload.schema,
                 })
-                if (lifecycle.signal.aborted) {
+                if (lifecycle.signal.aborted || cancelledRuns.delete(payload.invocation)) {
                   await childRec.killTree()
+                  if (!lifecycle.signal.aborted) sendJson({ ok: false, error: 'workflow agent cancelled' })
                   return
                 }
                 spawnedRecords.push(childRec)
                 if (!once) persistentAgents.set(childRec.conversationId, childRec)
                 childLogs.set(childRec.conversationId, '')
               } else {
+                invocations.set(payload.invocation, childRec)
                 await childRec.replaceFinish(payload.schema)
+                if (childRec.killed) throw new Error('workflow agent cancelled')
                 childRec.childState.finishCalled = false
                 childRec.childState.finishResult = undefined
                 childRec.handle.agent.followup(createUserMessage({
@@ -509,6 +528,7 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
                 }))
               }
               const id = childRec.conversationId
+              invocations.set(payload.invocation, childRec)
               childRec.turns = (childRec.turns ?? 0) + 1
               try {
                 await childRec.handle.agent.whenIdle()
@@ -521,11 +541,14 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
               } catch (err) {
                 if (once) await childRec.killTree()
                 sendJson({ ok: false, agent_id: id, error: err.message })
+              } finally {
+                invocations.delete(payload.invocation)
               }
               return
             }
             sendJson({ ok: false, error: `Unknown IPC endpoint ${req.url}` })
           } catch (err) {
+            invocations.delete(payload.invocation)
             sendJson({ ok: false, error: err.message || String(err) })
           }
         })
@@ -623,7 +646,11 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
           isDaemon: false,
           status: 'RUNNING',
           getLastProgressSeconds: () => 0,
-          getOutput: () => Buffer.concat(pyChunks).toString('utf8'),
+          getOutput() {
+            const output = Buffer.concat(pyChunks).toString('utf8').trim()
+            if (exitCode && output.startsWith('workflow execution failed')) return ''
+            return (wfLogs.length ? wfLogs.join('\n') + '\n' : '') + (output ? `Output:\n${output}\n` : '')
+          },
           async terminate(nextStatus = 'CANCELLED') {
             if (exited) return
             cancelled = true
@@ -663,7 +690,7 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
               state,
               {
                 sender: taskId,
-                content: `Task id "${taskId}" finished with result:\n${truncated.text}\nLog: file://${taskLogPath}`,
+                content: `Task id "${taskId}" finished with result:\nDuration: ${formatTaskDuration(Date.now() - createdAt)}\n${truncated.text}\nLog: file://${taskLogPath}`,
               },
               createUserMessage,
             )

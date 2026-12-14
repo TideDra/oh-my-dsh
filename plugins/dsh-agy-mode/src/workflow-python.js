@@ -12,6 +12,7 @@ import os
 import sys
 import traceback
 import urllib.request
+import uuid
 
 _IPC_URL = os.environ["AGY_WF_IPC_URL"]
 CONVERSATION_ID = os.environ["AGY_WF_CONV_ID"]
@@ -47,7 +48,20 @@ def _ipc_post_sync(endpoint, payload):
 
 async def _ipc_post(endpoint, payload):
     loop = asyncio.get_running_loop()
-    return await loop.run_in_executor(None, _ipc_post_sync, endpoint, payload)
+    agent_call = endpoint in ("/agent_once", "/agent_turn")
+    if agent_call:
+        payload["invocation"] = uuid.uuid4().hex
+    try:
+        return await loop.run_in_executor(None, _ipc_post_sync, endpoint, payload)
+    except asyncio.CancelledError:
+        if agent_call:
+            # The HTTP call in the executor survives cancellation. Release
+            # its DSH child too, before asyncio joins the executor threads.
+            try:
+                _ipc_post_sync("/agent_cancel", {"invocation": payload["invocation"]})
+            except OSError:
+                pass
+        raise
 
 def log(*values):
     line = " ".join(str(v) for v in values)

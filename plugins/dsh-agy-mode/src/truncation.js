@@ -99,6 +99,23 @@ export function utf8SafeTail(buf, maxBytes) {
   return buf.subarray(start)
 }
 
+// Background previews retain only the last 1,000 UTF-8 bytes, counting a
+// partially omitted line too. The full file and final completion are separate.
+export function taskLogPreview(text) {
+  const raw = Buffer.from(text)
+  if (raw.length <= 1000) return text
+  const tail = utf8SafeTail(raw, 1000)
+  const end = raw.length - tail.length
+  let lines = raw[end - 1] === 10 ? 0 : 1
+  for (let i = 0; i < end; i++) if (raw[i] === 10) lines++
+  return `<truncated ${lines} lines>\n${tail.toString('utf8')}`
+}
+
+export function formatTaskDuration(elapsedMs) {
+  if (elapsedMs < 950) return `${Math.max(0, Math.round(elapsedMs / 100) * 100)}ms`
+  return `${Math.round(elapsedMs / 1000)}s`
+}
+
 /**
  * Apply `agy 1.5.9`'s global middle-truncation algorithm (`tool-output-max-bytes = 10,240`)
  * verified against `p07_docker_cmd_tasks/req_0002.json`:

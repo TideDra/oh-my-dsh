@@ -203,7 +203,25 @@ function shapeRequest(options) {
     changed = true
     return { ...message, content }
   })
-  return changed ? { ...options, messages } : options
+  // Gemini attaches a pending system notification to the last tool
+  // response when no intervening assistant output separates them. Keep
+  // media carriers and DSH's own injected context in their original order.
+  const projected = []
+  for (const message of messages) {
+    const prior = projected.at(-1)
+    const part = message.content?.[0]
+    if (prior?.role === 'tool' && prior.content.length === 1 &&
+        prior.content[0].type === 'text' && message.role === 'user' &&
+        message.source?.kind === 'agy-system-message' &&
+        message.content.length === 1 && part.type === 'text') {
+      const current = prior.content[0]
+      projected[projected.length - 1] = { ...prior, content: [{
+        ...current, text: current.text + '\n\n' + part.text,
+      }] }
+      changed = true
+    } else projected.push(message)
+  }
+  return changed ? { ...options, messages: projected } : options
 }
 
 // The host freezes its loop requests. Shape a detached copy at its adapter
@@ -238,10 +256,10 @@ export function installEnvelopeProjection(ctx) {
 export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToolsForAgent = null) {
   // 1. Scoped native tool declaration order + zero host `working-directory:current` leakage (`FG-06`)
   if (ctx.systemPrompt && typeof ctx.systemPrompt.assemble === 'function') {
-    const origAssemble = ctx.systemPrompt.assemble.bind(ctx.systemPrompt)
+    const origAssemble = ctx.systemPrompt.assemble
     const origRefreshContext =
       typeof ctx.systemPrompt.refreshContext === 'function'
-        ? ctx.systemPrompt.refreshContext.bind(ctx.systemPrompt)
+        ? ctx.systemPrompt.refreshContext
         : null
 
     const wrappedAssemble = async function agyScopedSystemPromptAssemble(assembleCtx = {}) {
@@ -251,7 +269,7 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
           syncToolsForAgent(agent)
         } catch {}
       }
-      const res = await origAssemble(assembleCtx)
+      const res = await origAssemble.call(ctx.systemPrompt, assembleCtx)
       if (!agent || !isOwnedAgyAgent(agent)) {
         return res
       }
@@ -267,7 +285,7 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
 
     const wrappedRefreshContext = origRefreshContext
       ? function agyScopedRefreshContext(assembly, refreshCtx = {}) {
-          const res = origRefreshContext(assembly, refreshCtx)
+          const res = origRefreshContext.call(ctx.systemPrompt, assembly, refreshCtx)
           const agent = refreshCtx?.agent ?? refreshCtx?.scope
           if (!agent || !isOwnedAgyAgent(agent)) {
             return res
