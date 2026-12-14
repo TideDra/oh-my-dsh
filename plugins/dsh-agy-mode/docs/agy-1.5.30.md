@@ -33,6 +33,18 @@
 
 ## 隔离验收
 
+最终源码在临时目录重新打包并解压，逐文件核对源码与内置资源。Web 试验直接安装解压的产物。以下计数来自独立测试入口，部分覆盖同一功能，不相加计算总数。
+
+| 验证入口 | 结果 |
+| --- | --- |
+| `AGY_REQUIRE_NATIVE=1 npm test` | 单元、预设、QA 与 4 步回放通过。含 30 组原生对照和 8 组工作流或压缩测试，零跳过 |
+| `npm run test:browser` | 切换、刷新、清单、问答、多选、双标签、取消、报错后排队和预设切换均通过 |
+| `npm run test:live-web` | 解压后的包通过 9 次实际推理请求，两个独立会话 ID，随机标记正确回传 |
+| `npm run test:smoke` | 文件编辑、命令结果及守护服务退出后 3 次 HTTP 访问通过 |
+| `node eval/test-gemini-bridge.mjs` | 原生 transcript 和网关分别记录相同的 45,335 输入 tokens、1,981 输出 tokens |
+| Compat 和 Progress 的 `node --test` | 9 组通过。兼容插件只更新了测试中已移除的工具查询接口 |
+| `python3 eval/test_audit_paired.py` | 2 组反例和字段归一化测试通过 |
+
 - [隔离入口](../test/isolated.mjs) 为各套件分配新的 HOME、DSH_HOME 和 XDG 目录，使用临时 Profile、空任务目录及回环端口。普通测试不访问日常 Web 会话。需要真实 CLI 时设置 `AGY_REQUIRE_NATIVE=1` 与 `AGY_BIN`。
 - [Chromium 测试](../test/web-acceptance.mjs) 安装 AGY、Compat、Progress。点击切换、刷新、步骤清单、标题与用户气泡、原生多选及自由输入、双标签页回复、跳过、取消和请求失败后的排队追问、切回 Standard 均有断言。保留队列只消费一次，主动清空的消息不复活。
 - [Web 预设测试](../test/verify-web-preset.mjs) 同时加载 Codex 和 Copilot Live，覆盖 Standard、Creator、PTC、Minimal、Codex、宿主工具以及新旧模型的签名隔离。兼容插件用真实 DSH 加载模拟 Exa 和 AgentTeams 工具，验证原生工具让位及 Schedule 和 Skills 合并。
