@@ -76,38 +76,76 @@ for (const options of [{ n: 2 }, { tasks: ['Piece A', 'Piece B'] }, { tasks: ['O
   })
 }
 
-test('waiting worker switch really changes the next request and keeps its history', async () => {
-  const { native, candidate } = await pair({
-    async respond(body, i) {
-      if (!i) return tool({ action: 'add', name: 'reader', brief: 'Review' }, 'add')
-      if (isWorker(body)) return { content: 'Worker done' }
-      if (!at(body, 'change')) {
-        await delay(1050)
-        return tool({ action: 'model', name: 'reader', model: 'gemini-3.8-flash-medium' }, 'change')
+// Wait on an actual provider request or a board state. A fixed sleep
+// cannot tell whether a worker has finished its first turn.
+for (const busy of [false, true]) {
+  test(busy ? 'mid-turn worker refuses model changes' :
+    'waiting worker switch really changes the next request and keeps its history', async () => {
+    const states = new Map()
+    const waitFor = async (gate, what) => {
+      assert.equal(await Promise.race([gate.promise, delay(8000, false, { ref: false })]), true, what)
+    }
+    const { native, candidate } = await pair({
+      async respond(body, i, { native }) {
+        if (!i) {
+          states.set(native, { started: Promise.withResolvers(), release: Promise.withResolvers(),
+            switched: Promise.withResolvers() })
+          return tool({ action: 'add', name: 'reader', brief: 'Review' }, 'add')
+        }
+        const state = states.get(native)
+        if (isWorker(body)) {
+          if (body.model === 'gemini-4-hydrogen') {
+            state.started.resolve(true)
+            if (busy) await waitFor(state.release, 'switch did not complete during the turn')
+          } else state.switched.resolve(true)
+          return { content: 'Worker done' }
+        }
+        if (!at(body, 'change')) {
+          await waitFor(state.started, 'reader never started')
+          if (!busy) {
+            const last = body.messages.at(-1)
+            const roster = last.tool_call_id?.startsWith('check-') && JSON.parse(last.content)
+            if (!roster || roster.members.find(m => m.name === 'reader')?.state !== 'waiting') {
+              assert.ok(i < 14, 'reader did not enter waiting')
+              await delay(120)
+              return tool({ action: 'status' }, 'check-' + i)
+            }
+          }
+          return tool({ action: 'model', name: 'reader', model: 'gemini-3.8-flash-medium' }, 'change')
+        }
+        if (!at(body, 'kill')) {
+          state.release.resolve(true)
+          if (!busy) {
+            assert.equal(JSON.parse(at(body, 'change')).status, 'switched')
+            await waitFor(state.switched, 'no request from the switched reader')
+          }
+          return tool({ action: 'kill', name: 'reader' }, 'kill')
+        }
+        return { content: 'OK' }
+      },
+    })
+    function project(trace) {
+      const requests = normalized(trace)
+      const workers = requests.filter(isWorker)
+      const parent = requests.filter(b => !isWorker(b)).at(-1)
+      const ack = at(parent, 'change')
+      assert.equal(workers.length, busy ? 1 : 2)
+      const [first, switched] = workers
+      assert.equal(first.model, 'gemini-4-hydrogen')
+      if (busy) {
+        assert.match(JSON.parse(ack).error, /is mid-turn.*status shows it waiting/)
+      } else {
+        assert.equal(switched.model, 'gemini-3.8-flash')
+        assert.equal(switched.reasoning_effort, 'medium')
+        assert.equal(switched.messages.at(-2).content, 'Worker done')
+        assert.deepEqual(first.messages.slice(1), switched.messages.slice(1, first.messages.length))
       }
-      if (!at(body, 'kill')) {
-        await delay(1050)
-        return tool({ action: 'kill', name: 'reader' }, 'kill')
-      }
-      return { content: 'OK' }
-    },
+      return { workers, ack, killed: at(parent, 'kill') }
+    }
+    const actual = project(candidate)
+    if (native) assert.deepEqual(actual, project(native))
   })
-  function project(trace) {
-    const requests = normalized(trace)
-    const workers = requests.filter(isWorker)
-    assert.equal(workers.length, 2)
-    const [first, switched] = workers
-    assert.equal(first.model, 'gemini-4-hydrogen')
-    assert.equal(switched.model, 'gemini-3.8-flash')
-    assert.equal(switched.reasoning_effort, 'medium')
-    assert.equal(switched.messages.at(-2).content, 'Worker done')
-    assert.deepEqual(first.messages.slice(1), switched.messages.slice(1, first.messages.length))
-    const parent = requests.filter(b => !isWorker(b)).at(-1)
-    return { workers, ack: at(parent, 'change'), killed: at(parent, 'kill') }
-  }
-  const actual = project(candidate)
-  if (native) assert.deepEqual(actual, project(native))
-})
+}
 
 test('coordinator changes its own DSH model once the board exists', async () => {
   const { native, candidate } = await pair({

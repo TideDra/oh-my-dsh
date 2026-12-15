@@ -981,6 +981,51 @@
       ]
     ]
   },
+  "workflow": {
+    "step_fields": {
+      "user": "user",
+      "planner": "planner",
+      "rejected": "planner",
+      "diagnostic": "no-arguments",
+      "system": "system",
+      "cleared": "no-text",
+      "generic": "read-call",
+      "no_metadata": "no-arguments"
+    },
+    "encoded_bytes": {
+      "16777213+2+0": [
+        16777215,
+        "append"
+      ],
+      "16777214+2+0": [
+        16777216,
+        "append"
+      ],
+      "16777215+2+0": [
+        16777217,
+        "stop"
+      ],
+      "10+16777206+1": [
+        16777217,
+        "stop"
+      ],
+      "9+16777206+1": [
+        16777216,
+        "append"
+      ]
+    },
+    "output_code_points": {
+      "199999": "keep",
+      "200000": "keep",
+      "200001": "truncate"
+    },
+    "start_for_length_before_max": {
+      "10/7/5": 5,
+      "10/7/8": 6,
+      "10/7/None": 6,
+      "2/7/10": 1
+    }
+  },
   "commands": {
     "linux_signals": {
       "1": [
@@ -4739,6 +4784,185 @@
         [
           "0xc16ea39",
           "0xc16ea89",
+          1
+        ]
+      ]
+    },
+    "156539": {
+      "name": "cortex/core/tools/runworkflow/runworkflow.parseWorkflowTrajectoryFilter",
+      "source": "run_workflow_trajectory.go:44",
+      "entry": "0xc1826e0",
+      "blocks": 32,
+      "outgoing_edges": 42,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "156540": {
+      "name": "cortex/core/tools/runworkflow/runworkflow.workflowTrajectory",
+      "source": "run_workflow_trajectory.go:68",
+      "entry": "0xc182de0",
+      "blocks": 73,
+      "outgoing_edges": 101,
+      "unresolved_jumps": [],
+      "indirect_calls": 2,
+      "experiments": 9,
+      "taken_by_experiments": [
+        [
+          "0xc182e7a",
+          "0xc182e86"
+        ],
+        [
+          "0xc182e7a",
+          "0xc182e7c"
+        ],
+        [
+          "0xc183256",
+          "0xc18331a"
+        ],
+        [
+          "0xc183256",
+          "0xc18325c"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xc182e6c",
+          "0xc182e86",
+          4
+        ],
+        [
+          "0xc183236",
+          "0xc18325c",
+          3
+        ],
+        [
+          "0xc183236",
+          "0xc18331a",
+          2
+        ]
+      ]
+    },
+    "156541": {
+      "name": "cortex/core/tools/runworkflow/runworkflow.workflowStepType",
+      "source": "run_workflow_trajectory.go:114",
+      "entry": "0xc183820",
+      "blocks": 7,
+      "outgoing_edges": 9,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "156542": {
+      "name": "cortex/core/tools/runworkflow/runworkflow.workflowStepAt",
+      "source": "run_workflow_trajectory.go:119",
+      "entry": "0xc1838a0",
+      "blocks": 72,
+      "outgoing_edges": 98,
+      "unresolved_jumps": [],
+      "indirect_calls": 5,
+      "experiments": 11,
+      "taken_by_experiments": [
+        [
+          "0xc1839c9",
+          "0xc183d2b"
+        ],
+        [
+          "0xc1839c9",
+          "0xc1839cf"
+        ],
+        [
+          "0xc1839d2",
+          "0xc183cc8"
+        ],
+        [
+          "0xc1839d2",
+          "0xc1839d8"
+        ],
+        [
+          "0xc1839e3",
+          "0xc183a87"
+        ],
+        [
+          "0xc1839e3",
+          "0xc1839e9"
+        ],
+        [
+          "0xc1839f3",
+          "0xc1839fb"
+        ],
+        [
+          "0xc1839f3",
+          "0xc1839f5"
+        ],
+        [
+          "0xc183a8e",
+          "0xc183a96"
+        ],
+        [
+          "0xc183a8e",
+          "0xc183a90"
+        ],
+        [
+          "0xc183a94",
+          "0xc183aa0"
+        ],
+        [
+          "0xc183aa3",
+          "0xc183cac"
+        ],
+        [
+          "0xc183aa3",
+          "0xc183aa9"
+        ],
+        [
+          "0xc183c14",
+          "0xc183c28"
+        ],
+        [
+          "0xc183c14",
+          "0xc183c16"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xc1839c6",
+          "0xc1839f5",
+          1
+        ],
+        [
+          "0xc1839c6",
+          "0xc1839fb",
+          1
+        ],
+        [
+          "0xc1839c6",
+          "0xc183aa9",
+          1
+        ],
+        [
+          "0xc1839c6",
+          "0xc183cac",
+          2
+        ],
+        [
+          "0xc1839c6",
+          "0xc183cc8",
+          2
+        ],
+        [
+          "0xc1839c6",
+          "0xc183d2b",
+          1
+        ],
+        [
+          "0xc183c0d",
+          "0xc183c16",
+          2
+        ],
+        [
+          "0xc183c0d",
+          "0xc183c28",
           1
         ]
       ]

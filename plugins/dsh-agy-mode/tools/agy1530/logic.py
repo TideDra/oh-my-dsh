@@ -46,7 +46,7 @@ SELECTED = (
     107346, 107348, 107359, 107379, 107380,
     107400, 107401, 151402, 151412, 151413, 151426, 151427, 151430, 151431,
     151457, 151458, 151459, 151464, 151465, 151468, 151469, 151470, 151694, 151835,
-    151838, 151850, 156463, 156465, 157818, 217342, 217345,
+    151838, 151850, 156463, 156465, 156539, 156540, 156541, 156542, 157818, 217342, 217345,
 )
 
 # Explicit inputs for the length switch in response.go. Include non-matches
@@ -576,6 +576,34 @@ class Decisions:
                              rcx=err)[0] for err in (0, 1)]
         return {'over_limit': rows, 'max_header_marker_budget_head_tail': cuts, 'stat_error_false_true': spill}
 
+    def workflow(self):
+        view = {}
+        for name, kind, status, metadata in (
+                ('user', 14, 3, 0), ('planner', 15, 3, 0), ('rejected', 15, 7, 0),
+                ('diagnostic', 17, 3, 0), ('system', 101, 3, 0), ('cleared', 101, 5, 0),
+                ('generic', 132, 3, STATE), ('no_metadata', 132, 3, 0)):
+            view[name] = self.branch(156542, 0xc1839c6, {
+                0xc183d2b: 'user', 0xc183cc8: 'planner', 0xc1839fb: 'system',
+                0xc1839f5: 'no-text', 0xc183cac: 'no-arguments', 0xc183aa9: 'read-call'},
+                rsi=kind, rdx=STREAM, mem={STACK+0xec: status, STREAM+16: metadata, STATE+0x48: 1})[0]
+        sizes = {}
+        for current, previous, count in ((16777213, 2, 0), (16777214, 2, 0),
+                                         (16777215, 2, 0), (10, 16777206, 1), (9, 16777206, 1)):
+            action, read, _ = self.branch(156540, 0xc183236, {
+                0xc18325c: 'append', 0xc18331a: 'stop'}, rdx=count, rbx=current,
+                mem={STACK+0xb8: previous})
+            sizes[f'{current}+{previous}+{int(count > 0)}'] = [read('r8'), action]
+        runes = {str(n): self.branch(156542, 0xc183c0d, {0xc183c16: 'keep', 0xc183c28: 'truncate'},
+                                     rbx=n)[0] for n in (199999, 200000, 200001)}
+        upper = {}
+        for count, before, limit in ((10, 7, 5), (10, 7, 8), (10, 7, None), (2, 7, 10)):
+            _, read, _ = self.branch(156540, 0xc182e6c, {0xc182e86: None}, rax=count,
+                                     rdx=before, rcx=STATE if limit is not None else 0,
+                                     mem={STATE: limit or 0})
+            upper[f'{count}/{before}/{limit}'] = read('rbx')
+        return {'step_fields': view, 'encoded_bytes': sizes, 'output_code_points': runes,
+                'start_for_length_before_max': upper}
+
     def jsonschema(self):
         # Function/line evidence is an independent cross-check against the
         # public v6 module. It does not establish the exact vendored revision.
@@ -701,6 +729,9 @@ class Decisions:
         yield '}'
 
     def evidence(self):
+        self.traces.clear()
+        self.boundaries.clear()
+        self.edges.clear()
         statuses = enum_values(self.g, 'CortexStepStatus')
         reasons = enum_values(self.g, 'ExecutorTerminationReason')
         types = enum_values(self.g, 'CortexStepType')
@@ -719,6 +750,7 @@ class Decisions:
             'tool_loop': self.tools(statuses), 'dispatch': self.dispatch(statuses),
             'continuation': self.continuation(), 'history': self.history(), 'pairing': self.prune(),
             'terminal_without_error_with_error_cancelled': self.planner(), 'jsonschema': self.jsonschema(),
+            'workflow': self.workflow(),
             'commands': self.commands(), 'background': self.background(), 'truncation': self.truncation(),
             'byom_columns': ['ModelName', 'BaseUrl', 'ApiProvider'],
             'same_byom': self.byom(), 'functions': self.index(),

@@ -2,7 +2,7 @@
 // The build host may not grant pseudo-terminal access to both CLIs.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { call, pair, normalized, hasNative } from './pair-harness.mjs'
 
@@ -48,31 +48,60 @@ test('default ToolRuntime serializes shell siblings and preserves the result ord
   assert.deepEqual(normalized(candidate), normalized(native))
 })
 
-test('clamped async wait, local task alias and background command status', async () => {
-  const { native, candidate } = await pair({
-    async respond(_, i) {
-      if (!i) return group([command('printf "ready"; sleep 15', { WaitMsBeforeAsync: 20 })])
-      if (i < 3) return call('manage_task', { Action: i === 1 ? 'status' : 'kill', TaskId: 'task-2' }, 'act' + i)
-      if (i === 3) {
-        await new Promise(resolve => setTimeout(resolve, 250))
-        return call('manage_task', { Action: 'status', TaskId: 'task-2' }, 'late')
-      }
-      if (i === 4) return call('manage_task', { Action: 'list' }, 'list')
-      return { content: 'OK' }
-    },
+// A fast process may exit on either side of the next request. Control
+// the order explicitly, then compare every request including the exact
+// tool result carrying the passive notification.
+for (const timing of ['before', 'after']) {
+  test('clamped wait and command cancellation ' + timing + ' acknowledgement', async () => {
+    const late = timing === 'after'
+    const { native, candidate } = await pair({
+      prepare({ cwd }) {
+        if (!late) return
+        writeFileSync(join(cwd, 'wait_for_release.py'), [
+          'import os, signal, time',
+          'for sig in (signal.SIGHUP, signal.SIGINT, signal.SIGTERM):',
+          '    signal.signal(sig, lambda *_: None)',
+          'print("ready", end="", flush=True)',
+          'end = time.monotonic() + 15',
+          'while not os.path.exists("release") and time.monotonic() < end:',
+          '    time.sleep(0.01)',
+        ].join('\n'))
+      },
+      async respond(_, i, { cwd }) {
+        if (!i) {
+          const line = late ? 'exec python3 wait_for_release.py' : 'printf ready; sleep 15'
+          return group([command(line, { WaitMsBeforeAsync: 20 })])
+        }
+        if (i === 1) return call('manage_task', { Action: 'status', TaskId: 'task-2' }, 'now')
+        if (i === 2) {
+          const kill = call('manage_task', { Action: 'kill', TaskId: 'task-2' }, 'kill')
+          if (!late) kill.toolCalls.push({ ...command('sleep .9; printf barrier'), id: 'barrier' })
+          return kill
+        }
+        if (i === 3) {
+          if (late) {
+            await new Promise(resolve => setTimeout(resolve, 100))
+            writeFileSync(join(cwd, 'release'), 'done')
+          }
+          await new Promise(resolve => setTimeout(resolve, 1050))
+          return call('manage_task', { Action: 'status', TaskId: 'task-2' }, 'late')
+        }
+        if (i === 4) return call('manage_task', { Action: 'list' }, 'list')
+        return { content: 'OK' }
+      },
+    })
+    const actual = normalized(candidate)
+    const byId = id => actual.at(-1).messages.find(m => m.tool_call_id === id).content
+    assert.equal(actual.length, 6)
+    assert.ok(byId('t0').includes('ready'))
+    assert.match(byId('now'), /Status: RUNNING/)
+    assert.match(byId('kill'), /cancelled\.$/)
+    assert.match(byId('late'), /Status: CANCELED/)
+    assert.match(byId(late ? 'late' : 'barrier'), /priority=MESSAGE_PRIORITY_LOW/)
+    assert.equal(JSON.stringify(actual.at(-1)).split('priority=MESSAGE_PRIORITY_LOW').length, 2)
+    assert.deepEqual(actual, normalized(native))
   })
-  const byId = (req, id) => req.messages.find(m => m.tool_call_id === id).content
-  const expected = normalized(native)
-  const actual = normalized(candidate)
-  for (const [step, id] of [[1, 't0'], [2, 'act1'], [3, 'act2'], [4, 'late'], [5, 'list']]) {
-    assert.equal(byId(actual[step], id), byId(expected[step], id))
-  }
-  assert.ok(byId(actual[1], 't0').includes('ready'))
-  assert.match(byId(actual[4], 'late'), /Status: CANCELED/)
-  const full = JSON.stringify(actual.at(-1))
-  assert.equal(full.split('priority=MESSAGE_PRIORITY_LOW').length, 2)
-  assert.deepEqual(actual, expected)
-})
+}
 
 // The shell can ignore inherited signals. Reset the disposition inside
 // the disposable child so the test always observes a real wait signal.
@@ -154,4 +183,30 @@ test('a deferred long command saves the timed result at its dispatch index', asy
     message.content = message.content.replace(/Duration: [1-9]\d*s\n/, 'Duration: <elapsed>\n')
   }
   assert.deepEqual(requests, reference)
+})
+
+test('PTY exit keeps every trailing byte and assigns separate files to long siblings', async () => {
+  const tails = Array.from({ length: 8 }, (_, i) => `turn-${i}-🧪${i}${i}${i}${i}${i}${i}`)
+  const text = '界⚙🚀'.repeat(2459)
+  const commands = tails.map(marker => command(
+    `exec python3 -c "import sys; sys.stdout.write('界⚙🚀'*2459+'${marker}')"`,
+  ))
+  const { native, candidate } = await pair({
+    respond: (_, step) => step ? { content: 'OK' } : group(commands),
+    inspect({ app }) {
+      const base = join(app, 'brain')
+      const id = readdirSync(base).find(s => /^[0-9a-f-]{36}$/.test(s))
+      for (const [i, tail] of tails.entries()) {
+        const file = join(base, id, '.system_generated', 'steps', String(i + 2), 'output.txt')
+        assert.equal(readFileSync(file, 'utf8'), 'Command exited with code 0.\n\nCommand output:\n' + text + tail)
+      }
+    },
+  })
+  const actual = normalized(candidate)
+  assert.deepEqual(actual, normalized(native))
+  for (const [i, tail] of tails.entries()) {
+    const message = actual[1].messages.find(m => m.tool_call_id === 't' + i)
+    assert.ok(message.content.endsWith(tail))
+    assert.ok(!message.content.includes('\uFFFD'))
+  }
 })
