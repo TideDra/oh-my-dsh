@@ -626,10 +626,10 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
             appendChunk(data)
           })
           ptyExitDisposable = ptyProc.onExit(({ exitCode: ptyCode, signal: ptySig }) => {
-            // Allow 30ms for any trailing master-PTY data event to flush before closing
-            setTimeout(() => {
-              finalizeProcessExit(ptyCode, ptySig)
-            }, 30)
+            // DSH's node-pty emits onExit after its terminal has closed.
+            // Settle here so an already exited foreground command cannot
+            // cross the asynchronous wait boundary during a second delay.
+            finalizeProcessExit(ptyCode, ptySig)
           })
         } else if (child) {
           if (!isDaemon) {

@@ -3,6 +3,8 @@
 # profiles, network access, host PIDs, browser logins or package installs.
 set -eu
 cd "$(dirname "$0")/.."
+suite=terminal-source
+if [ "${1:-}" = "--measure" ]; then suite=measure-loop; fi
 node_dir=$(dirname "$(dirname "$(realpath "$(command -v node)")")")
 docker run --rm --init --read-only --network none \
   --user "$(id -u):$(id -g)" --tmpfs /tmp:exec,nosuid,size=900m \
@@ -16,4 +18,4 @@ docker run --rm --init --read-only --network none \
   -v "$PWD/eval/gemini-bridge-proxy.mjs:/opt/bundle/eval/gemini-bridge-proxy.mjs:ro" \
   -v "$PWD/headless.patch.yml:/opt/bundle/headless.patch.yml:ro" \
   -v "$PWD/builtin:/opt/bundle/builtin:ro" -v "$PWD/package.json:/opt/bundle/package.json:ro" \
-  python:3.13-slim-bookworm node test/isolated.mjs terminal-source
+  python:3.13-slim-bookworm node test/isolated.mjs "$suite"
