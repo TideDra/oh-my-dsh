@@ -3689,7 +3689,11 @@
     "direct_edges": 299,
     "function_records": 386,
     "instructions": 58,
+    "literal_tool_descriptions": 4,
     "python_api": 11,
+    "required_tags": 32,
+    "schema_constraints": 15,
+    "schema_properties": 77,
     "tool_names": 15,
     "typed_fields": 44
   },
@@ -3703,6 +3707,614 @@
     ]
   },
   "core_tool": {
+    "argument_checks": {
+      "ask_question": {
+        "at": "0x101dbd58",
+        "constant_description": 151640,
+        "constraints": {
+          "questions.minItems": 1,
+          "questions[].options.minItems": 2,
+          "questions[].question.minLength": 1
+        },
+        "fields": {
+          "questions": [
+            "Questions",
+            "[]tools.askQuestionEntryArgs"
+          ],
+          "questions[].is_multi_select": [
+            "IsMultiSelect",
+            "bool"
+          ],
+          "questions[].options": [
+            "Options",
+            "[]string"
+          ],
+          "questions[].question": [
+            "Question",
+            "string"
+          ]
+        },
+        "required": [
+          "questions[].options",
+          "questions[].question",
+          "questions"
+        ],
+        "static_description_matches": [
+          "questions[].is_multi_select",
+          "questions[].options",
+          "questions[].question"
+        ],
+        "type": "tools.askQuestionArgs"
+      },
+      "define_subagent": {
+        "at": "0x10a98988",
+        "constant_description": 151648,
+        "constraints": {
+          "Description.minLength": 1,
+          "Name.minLength": 1,
+          "SystemPrompt.minLength": 1
+        },
+        "fields": {
+          "Description": [
+            "Description",
+            "string"
+          ],
+          "EnableMCPTools": [
+            "EnableMCPTools",
+            "bool"
+          ],
+          "EnableSubagentTools": [
+            "EnableSubagentTools",
+            "bool"
+          ],
+          "EnableWriteTools": [
+            "EnableWriteTools",
+            "bool"
+          ],
+          "Name": [
+            "Name",
+            "string"
+          ],
+          "SystemPrompt": [
+            "SystemPrompt",
+            "string"
+          ]
+        },
+        "required": [
+          "Description",
+          "Name",
+          "SystemPrompt"
+        ],
+        "static_description_matches": [
+          "Description",
+          "EnableMCPTools",
+          "EnableSubagentTools",
+          "EnableWriteTools",
+          "Name",
+          "SystemPrompt"
+        ],
+        "type": "tools.defineSubagentArgs"
+      },
+      "edit_file": {
+        "at": "0x103ce2d8",
+        "constraints": {
+          "Edits[].Target.minLength": 1,
+          "Path.minLength": 1
+        },
+        "fields": {
+          "ArtifactMetadata": [
+            "ArtifactMetadata",
+            "*tools.fileEditArtifactMetadata"
+          ],
+          "ArtifactMetadata.RequestFeedback": [
+            "RequestFeedback",
+            "bool"
+          ],
+          "ArtifactMetadata.Summary": [
+            "Summary",
+            "string"
+          ],
+          "ArtifactMetadata.UserFacing": [
+            "UserFacing",
+            "bool"
+          ],
+          "Edits": [
+            "Edits",
+            "[]tools.parallelEditHunk"
+          ],
+          "Edits[].Replacement": [
+            "Replacement",
+            "string"
+          ],
+          "Edits[].Target": [
+            "Target",
+            "string"
+          ],
+          "Path": [
+            "Path",
+            "string"
+          ],
+          "Replacement": [
+            "Replacement",
+            "*string"
+          ],
+          "Target": [
+            "Target",
+            "string"
+          ]
+        },
+        "required": [
+          "ArtifactMetadata.RequestFeedback",
+          "ArtifactMetadata.Summary",
+          "ArtifactMetadata.UserFacing",
+          "Edits[].Replacement",
+          "Edits[].Target",
+          "Path"
+        ],
+        "static_description_matches": [
+          "ArtifactMetadata.RequestFeedback",
+          "ArtifactMetadata.Summary",
+          "ArtifactMetadata.UserFacing",
+          "ArtifactMetadata",
+          "Edits[].Replacement",
+          "Edits[].Target",
+          "Edits",
+          "Path",
+          "Replacement",
+          "Target"
+        ],
+        "type": "tools.parallelEditFileArgsWithArtifact"
+      },
+      "invoke_subagent": {
+        "at": "0x10c6a8b8",
+        "constraints": {},
+        "fields": {
+          "Model": [
+            "Model",
+            "string"
+          ],
+          "Prompt": [
+            "Prompt",
+            "string"
+          ],
+          "Role": [
+            "Role",
+            "string"
+          ],
+          "TypeName": [
+            "TypeName",
+            "string"
+          ],
+          "Workspace": [
+            "Workspace",
+            "string"
+          ]
+        },
+        "required": [
+          "Prompt",
+          "Role",
+          "TypeName"
+        ],
+        "static_description_matches": [
+          "Prompt",
+          "Role",
+          "TypeName",
+          "Workspace"
+        ],
+        "type": "tools.invokeSubagentArgs"
+      },
+      "manage_subagents": {
+        "at": "0x103ce128",
+        "constraints": {
+          "Action.enum": [
+            "list",
+            "kill",
+            "kill_all"
+          ]
+        },
+        "fields": {
+          "Action": [
+            "Action",
+            "string"
+          ],
+          "ConversationIds": [
+            "ConversationIDs",
+            "[]string"
+          ]
+        },
+        "required": [
+          "Action"
+        ],
+        "static_description_matches": [
+          "Action",
+          "ConversationIds"
+        ],
+        "type": "tools.manageSubagentsArgs"
+      },
+      "manage_task": {
+        "at": "0x1061daf8",
+        "constant_description": 151757,
+        "constraints": {
+          "Action.enum": [
+            "list",
+            "kill",
+            "status",
+            "send_input"
+          ]
+        },
+        "fields": {
+          "Action": [
+            "Action",
+            "string"
+          ],
+          "Input": [
+            "Input",
+            "string"
+          ],
+          "TaskId": [
+            "TaskID",
+            "string"
+          ]
+        },
+        "required": [
+          "Action"
+        ],
+        "static_description_matches": [
+          "Action",
+          "Input",
+          "TaskId"
+        ],
+        "type": "tools.manageTaskArgs"
+      },
+      "read_file": {
+        "at": "0x107e55e0",
+        "constraints": {},
+        "fields": {
+          "ByteOffset": [
+            "ByteOffset",
+            "*int"
+          ],
+          "EndLine": [
+            "EndLine",
+            "*int"
+          ],
+          "Path": [
+            "Path",
+            "string"
+          ],
+          "StartLine": [
+            "StartLine",
+            "*int"
+          ]
+        },
+        "required": [
+          "Path"
+        ],
+        "static_description_matches": [
+          "ByteOffset",
+          "EndLine",
+          "Path",
+          "StartLine"
+        ],
+        "type": "tools.readFileArgs"
+      },
+      "run_command": {
+        "at": "0x107e52e0",
+        "constraints": {},
+        "fields": {
+          "CommandLine": [
+            "CommandLine",
+            "string"
+          ],
+          "IsDaemon": [
+            "IsDaemon",
+            "bool"
+          ],
+          "NotificationTimeoutSeconds": [
+            "NotificationTimeoutSeconds",
+            "uint64"
+          ],
+          "WaitMsBeforeAsync": [
+            "WaitMsBeforeAsync",
+            "uint64"
+          ],
+          "toolSummary": [
+            "ToolSummary",
+            "string"
+          ]
+        },
+        "required": [
+          "CommandLine",
+          "WaitMsBeforeAsync"
+        ],
+        "static_description_matches": [
+          "CommandLine",
+          "IsDaemon",
+          "WaitMsBeforeAsync"
+        ],
+        "type": "tools.asyncRunCommandWithSandboxArgs"
+      },
+      "run_workflow": {
+        "at": "0x10a9b598",
+        "constraints": {},
+        "fields": {
+          "Args": [
+            "Args",
+            "map[string]interface {}"
+          ],
+          "Cwd": [
+            "Cwd",
+            "string"
+          ],
+          "Description": [
+            "Description",
+            "string"
+          ],
+          "Script": [
+            "Script",
+            "string"
+          ],
+          "ScriptPath": [
+            "ScriptPath",
+            "string"
+          ],
+          "WaitMsBeforeAsync": [
+            "WaitMsBeforeAsync",
+            "uint64"
+          ]
+        },
+        "required": [],
+        "static_description_matches": [
+          "Args",
+          "Cwd",
+          "Description",
+          "Script",
+          "ScriptPath",
+          "WaitMsBeforeAsync"
+        ],
+        "type": "runworkflow.runWorkflowArgs"
+      },
+      "schedule": {
+        "at": "0x10b9ad60",
+        "constraints": {},
+        "fields": {
+          "CronExpression": [
+            "CronExpression",
+            "string"
+          ],
+          "DurationSeconds": [
+            "DurationSeconds",
+            "int64"
+          ],
+          "ExactTiming": [
+            "ExactTiming",
+            "bool"
+          ],
+          "IsDaemon": [
+            "IsDaemon",
+            "bool"
+          ],
+          "MaxIterations": [
+            "MaxIterations",
+            "int64"
+          ],
+          "Prompt": [
+            "Prompt",
+            "string"
+          ],
+          "TimerCondition": [
+            "TimerCondition",
+            "string"
+          ]
+        },
+        "required": [
+          "Prompt"
+        ],
+        "static_description_matches": [
+          "CronExpression",
+          "DurationSeconds",
+          "ExactTiming",
+          "IsDaemon",
+          "MaxIterations",
+          "Prompt",
+          "TimerCondition"
+        ],
+        "type": "tools.scheduleArgs"
+      },
+      "search_web": {
+        "at": "0x103ce638",
+        "constant_description": 151882,
+        "constraints": {},
+        "fields": {
+          "domain": [
+            "Domain",
+            "string"
+          ],
+          "query": [
+            "Query",
+            "string"
+          ]
+        },
+        "required": [
+          "query"
+        ],
+        "static_description_matches": [
+          "domain"
+        ],
+        "type": "tools.searchWebArgs"
+      },
+      "send_message": {
+        "at": "0x103ce6c8",
+        "constraints": {
+          "Message.minLength": 1,
+          "Recipient.minLength": 1
+        },
+        "fields": {
+          "Message": [
+            "Message",
+            "string"
+          ],
+          "Recipient": [
+            "Recipient",
+            "string"
+          ]
+        },
+        "required": [
+          "Message",
+          "Recipient"
+        ],
+        "static_description_matches": [
+          "Message",
+          "Recipient"
+        ],
+        "type": "tools.sendMessageArgs"
+      },
+      "swarm": {
+        "at": "0x10dfd8a8",
+        "constraints": {},
+        "fields": {
+          "action": [
+            "Action",
+            "string"
+          ],
+          "all": [
+            "All",
+            "bool"
+          ],
+          "brief": [
+            "Brief",
+            "string"
+          ],
+          "fork": [
+            "Fork",
+            "string"
+          ],
+          "model": [
+            "Model",
+            "string"
+          ],
+          "n": [
+            "N",
+            "int"
+          ],
+          "name": [
+            "Name",
+            "string"
+          ],
+          "tasks": [
+            "Tasks",
+            "[]string"
+          ],
+          "title": [
+            "Title",
+            "string"
+          ],
+          "workspace": [
+            "Workspace",
+            "string"
+          ]
+        },
+        "required": [],
+        "static_description_matches": [],
+        "type": "nativeswarm.manageSwarmArgs"
+      },
+      "update_steps": {
+        "at": "0x101dfc28",
+        "constraints": {
+          "steps.maxItems": 12,
+          "steps[].status.enum": [
+            "pending",
+            "in_progress",
+            "done",
+            "skipped",
+            "failed"
+          ]
+        },
+        "fields": {
+          "steps": [
+            "Steps",
+            "[]tools.updateStepsItem"
+          ],
+          "steps[].status": [
+            "Status",
+            "string"
+          ],
+          "steps[].title": [
+            "Title",
+            "string"
+          ]
+        },
+        "required": [
+          "steps[].status",
+          "steps[].title",
+          "steps"
+        ],
+        "static_description_matches": [
+          "steps[].status",
+          "steps[].title",
+          "steps"
+        ],
+        "type": "tools.updateStepsArgs"
+      },
+      "write_file": {
+        "at": "0x103ce878",
+        "constraints": {
+          "Path.minLength": 1
+        },
+        "fields": {
+          "Append": [
+            "Append",
+            "bool"
+          ],
+          "ArtifactMetadata": [
+            "ArtifactMetadata",
+            "*tools.fileEditArtifactMetadata"
+          ],
+          "ArtifactMetadata.RequestFeedback": [
+            "RequestFeedback",
+            "bool"
+          ],
+          "ArtifactMetadata.Summary": [
+            "Summary",
+            "string"
+          ],
+          "ArtifactMetadata.UserFacing": [
+            "UserFacing",
+            "bool"
+          ],
+          "Content": [
+            "Content",
+            "string"
+          ],
+          "Overwrite": [
+            "Overwrite",
+            "bool"
+          ],
+          "Path": [
+            "Path",
+            "string"
+          ]
+        },
+        "required": [
+          "ArtifactMetadata.RequestFeedback",
+          "ArtifactMetadata.Summary",
+          "ArtifactMetadata.UserFacing",
+          "Content",
+          "Path"
+        ],
+        "static_description_matches": [
+          "Append",
+          "ArtifactMetadata.RequestFeedback",
+          "ArtifactMetadata.Summary",
+          "ArtifactMetadata.UserFacing",
+          "ArtifactMetadata",
+          "Content",
+          "Overwrite",
+          "Path"
+        ],
+        "type": "tools.writeFileArgsWithArtifact"
+      }
+    },
     "conditional": {
       "finish": [
         {

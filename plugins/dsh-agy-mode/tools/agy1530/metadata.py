@@ -186,3 +186,22 @@ class AgY:
             offset = unpack_from('<Q', self.raw, self.offset(entry+16))[0]
             fields[name] = (offset, self.type_name(field_type), field_type)
         return fields
+
+    def tagged_fields(self, va):
+        """Read the name/tag bitfields in internal/abi.Name. Embedded
+        structs contribute fields directly to their enclosing JSON object.
+        """
+        block = self.ptr(va + 56)
+        for index, (name, (offset, typ, addr)) in enumerate(self.fields(va).items()):
+            ptr = self.ptr(block + 24*index)
+            start = self.offset(ptr)
+            flags = self.raw[start]
+            size, pos = self.varint(start + 1)
+            tag = ''
+            if flags & 2:
+                length, tag_pos = self.varint(pos + size)
+                tag = self.raw[tag_pos:tag_pos+length].decode()
+            if flags & 8 and not tag:
+                yield from self.tagged_fields(addr)
+            else:
+                yield name, typ, addr, tag

@@ -1,0 +1,148 @@
+{
+  "1.5.30": {
+    "files": 53,
+    "prompt_sha256": "c5ae211bd9534d616a0b39d5172658b68fb9fdae19d3e5efb6f65c98170bcb39",
+    "requests": 7,
+    "routes": {
+      "reader-1": [
+        [
+          "gemini-4-hydrogen",
+          "XHIGH"
+        ]
+      ],
+      "reader-2": [
+        [
+          "gemini-4-hydrogen",
+          "XHIGH"
+        ]
+      ]
+    },
+    "settings": {
+      "maxOutputTokens": 65536,
+      "thinkingConfig": {
+        "includeThoughts": true,
+        "thinkingLevel": "XHIGH"
+      }
+    },
+    "sha256": "54665b3dac7445b08a0c2807e6db12de03ff5872e3d3adb59f8a0a8b1ead9c78",
+    "tool_order": [
+      "read_file",
+      "run_command",
+      "manage_task",
+      "update_steps",
+      "send_message",
+      "schedule",
+      "invoke_subagent",
+      "define_subagent",
+      "manage_subagents",
+      "write_file",
+      "edit_file",
+      "search_web",
+      "run_workflow",
+      "swarm",
+      "ask_question"
+    ]
+  },
+  "1.5.31": {
+    "files": 54,
+    "prompt_sha256": "670fa21552ed69cdd81a24d79be48ac70026abb10e1f2beed4490c6e0dfbefc8",
+    "requests": 11,
+    "routes": {
+      "reader-1": [
+        [
+          "gemini-4-hydrogen",
+          "XHIGH"
+        ],
+        [
+          "gemini-3.8-flash",
+          "MEDIUM"
+        ],
+        [
+          "gemini-4-argon",
+          "HIGH"
+        ]
+      ],
+      "reader-2": [
+        [
+          "gemini-4-hydrogen",
+          "XHIGH"
+        ],
+        [
+          "gemini-3.8-flash",
+          "MEDIUM"
+        ],
+        [
+          "gemini-4-argon",
+          "HIGH"
+        ]
+      ]
+    },
+    "settings": {
+      "maxOutputTokens": 65536,
+      "thinkingConfig": {
+        "includeThoughts": true,
+        "thinkingLevel": "XHIGH"
+      }
+    },
+    "sha256": "e7d3e36a732ab4feca4021f6443ed154999314ae6674a250c7fee2c8acb05aec",
+    "tool_order": [
+      "read_file",
+      "run_command",
+      "manage_task",
+      "update_steps",
+      "send_message",
+      "schedule",
+      "invoke_subagent",
+      "define_subagent",
+      "manage_subagents",
+      "write_file",
+      "edit_file",
+      "search_web",
+      "run_workflow",
+      "swarm",
+      "ask_question"
+    ]
+  },
+  "builtin_diff": {
+    "skills/antigravity_guide/SKILL.md": [
+      "dcbd51a203cfaed8c8d057df5c998d6c95382c2f08974e3bfe50174dc719f292",
+      "6d1180a356d8783cf94a7779276706400f3d69c0a453208ae4d5f6f5e0d7413b"
+    ],
+    "skills/antigravity_guide/references/app.md": [
+      "1004f9fcda535bc8b91e5bfe15f838cdd08f95889383f2bd9d68557647c009e4",
+      "e9d65f5e42ae8feb1a7d8d26b7adf137e75f3157b6ad19b2ac2344c6f29c3d0e"
+    ],
+    "skills/antigravity_guide/references/cli.md": [
+      "459434043f736c39c3d8be3ffe5d2a8da695e754373ecc69672044ffc14c29f0",
+      "a5d13012fa6ca02c40bbba7e7cc4e17ac518ed859a6e7b82801f580db7f00ec2"
+    ],
+    "skills/antigravity_guide/references/ide.md": [
+      "e3da87b168f25f229a14a4547d7833e8e49191f1a85346f463c01f886a64693d",
+      "83636b7ddecc2522d324853d0a5766f99442e5047fa773d7b0216d0c9d7b82b4"
+    ],
+    "skills/antigravity_guide/references/plans-and-billing.md": [
+      null,
+      "d40934a33faeb8c7620dc3bd8a33e3fed9fa9c5d58446906ac1a70d9f00e6026"
+    ],
+    "skills/antigravity_guide/references/sdk.md": [
+      "a20587f3cedf7b8c6f7501f71fc7985d76c64007f7581690f68c0ffdc4357560",
+      "0557c2c64f08e58f8b8fb324d023c33ddb5790d18686bdd85e30d2ad12073e02"
+    ],
+    "skills/mcp-app-development/SKILL.md": [
+      "8e12ee9ae2090b59803c823fcf0b1c50a8635d0fa49b28af485852d4a4788dfa",
+      "1ebe2b145534ef046e7594aff0e88c88b5ccd333a197527c2aa2f4906a8c508b"
+    ],
+    "skills/native_swarm_coordination/SKILL.md": [
+      "2b00956eb5cb29ebeeed4da63ba3a619533ea8592ee3922edfcf7c7c492cb67b",
+      "6f9391fd6fbb04dfba57ce3b3ec29fb7dcf45f31be9613f3bcf660025bbeb409"
+    ]
+  },
+  "changed_system_entries": [
+    "antigravity-guide"
+  ],
+  "changed_tool_fields": {
+    "swarm": [
+      "description"
+    ]
+  }
+}

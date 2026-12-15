@@ -2,7 +2,7 @@
 from copy import deepcopy
 from unittest import TestCase, main
 
-from audit_paired import check_step, digest, normalize
+from audit_paired import LENGTH_FEEDBACK, check_step, digest, normalize
 
 
 def request():
@@ -38,6 +38,30 @@ class Controls(TestCase):
         b = request()
         b['tools'].reverse()
         self.assertNotEqual(digest(normalize(a)), digest(normalize(b)))
+
+    def test_incomplete_calls_require_the_exact_retry(self):
+        first = request()
+        cut = {'openAIRequest': first, 'finishReason': 'length', 'done': True,
+               'toolCalls': [{'id': 'partial', 'name': 'write_file'}]}
+        next_request = deepcopy(first)
+        feedback = {'role': 'user', 'content': LENGTH_FEEDBACK + '3'}
+        next_request['messages'].append(feedback)
+        after = {'openAIRequest': next_request}
+        self.assertEqual(check_step(cut, after), 0)
+        for replacement in ([], [{**feedback, 'role': 'assistant'}],
+                            [{**feedback, 'content': LENGTH_FEEDBACK + '2'}],
+                            [{**feedback, 'content': 'incomplete'}],
+                            [{'role': 'assistant', 'tool_calls': []}, feedback],
+                            [feedback, {'role': 'tool', 'tool_call_id': 'partial', 'content': 'Created file.'}]):
+            with self.subTest(replacement=replacement), self.assertRaises(ValueError):
+                check_step(cut, {'openAIRequest': {**first, 'messages': first['messages'] + replacement}})
+        for bad in ({'finishReason': 'tool_calls'}, {'streamError': True}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                check_step({**cut, **bad}, after)
+        with self.assertRaises(ValueError):
+            check_step(cut, after, prior_length_retries=4)
+        after['openAIRequest']['messages'][-1] = {**feedback, 'content': LENGTH_FEEDBACK + '2'}
+        self.assertEqual(check_step(cut, after, prior_length_retries=1), 0)
 
     def test_replay_links_and_prefix(self):
         snapshot = request()

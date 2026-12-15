@@ -63,7 +63,17 @@ def normalize(request):
     return body
 
 
-def check_step(previous, current):
+# A length stop discards the entire candidate including any tool-call
+# deltas already seen. Validate the replacement explicitly. Ordinary calls
+# must still replay with the original name, ID, signature and matching result.
+LENGTH_STOPS = {'length', 'MAX_TOKENS', 'CONTINUATION'}
+LENGTH_FEEDBACK = (
+    'Error: A response attempt was discarded because its combined reasoning and output exceeded the output token limit\n'
+    'Please keep your reasoning and response shorter\nRetries remaining: '
+)
+
+
+def check_step(previous, current, *, prior_length_retries=0):
     old = previous['openAIRequest']
     new = current['openAIRequest']
     n = len(old['messages'])
@@ -71,6 +81,13 @@ def check_step(previous, current):
     require({k: v for k, v in new.items() if k != 'messages'} ==
             {k: v for k, v in old.items() if k != 'messages'}, 'settings/tools changed')
     if previous.get('errorStatus') or not previous.get('finishReason'):
+        return 0
+    if previous['finishReason'] in LENGTH_STOPS:
+        require(not previous.get('streamError'), 'length stop with a stream error')
+        require(0 <= prior_length_retries < 4, 'output retry budget exceeded')
+        feedback = LENGTH_FEEDBACK + str(3 - prior_length_retries)
+        require(new['messages'][n:] == [{'role': 'user', 'content': feedback}],
+                'invalid length retry or leaked candidate/tool result')
         return 0
     expected = previous.get('toolCalls', [])
     if not expected:
@@ -110,11 +127,13 @@ def load_job(path, names, partial, dataset=None):
             'version': trial['agent_info']['version'],
             'requests': 0, 'auxiliary': 0, 'http_errors': Counter(), 'sse_incomplete': 0,
             'flags_after_finish': 0, 'done_frames': 0, 'missing_usage': 0, 'tool_calls': 0, 'replayed_calls': 0,
+            'discarded_calls': 0, 'length_retries': 0,
             'prompt': 0, 'cached': 0, 'output': 0, 'tools': Counter(), 'steps_checked': 0,
         }
     if not partial:
         require(set(results) == set(names), 'missing tasks')
     conversations = {}
+    lengths = Counter()
     seen = set()
     captures = path / '_wire_captures' / 'bridge-captures.jsonl'
     with captures.open() as file:
@@ -171,14 +190,20 @@ def load_job(path, names, partial, dataset=None):
             else:
                 prev = conversations[session]
                 require(prev['trialId'] == tag, 'conversation identity reused')
-                trial['replayed_calls'] += check_step(prev, row)
+                trial['replayed_calls'] += check_step(prev, row, prior_length_retries=lengths[session])
+                if prev.get('finishReason') in LENGTH_STOPS and not prev.get('errorStatus'):
+                    trial['discarded_calls'] += len(prev.get('toolCalls', []))
+                    trial['length_retries'] += 1
+                    lengths[session] += 1
+                else:
+                    lengths[session] = 0
                 trial['steps_checked'] += 1
             trial['tools'].update(c['name'] for c in row.get('toolCalls', []))
             trial['tool_calls'] += len(row.get('toolCalls', []))
             conversations[session] = row
     for name, trial in results.items():
         require(trial.get('first_sha256'), name + ' lacks requests')
-        trial['unreplayed_at_exit'] = trial['tool_calls'] - trial['replayed_calls']
+        trial['unreplayed_at_exit'] = trial['tool_calls'] - trial['replayed_calls'] - trial['discarded_calls']
         if not trial['exception']:
             require(trial['unreplayed_at_exit'] == 0, name + ' has unsettled tool calls')
         trial.pop('trial')
@@ -192,7 +217,7 @@ def passed(t):
 def summarize(rows):
     times = [t['agent_s'] for t in rows]
     totals = {k: sum(t[k] for t in rows) for k in ('requests', 'steps_checked', 'tool_calls',
-        'replayed_calls', 'prompt', 'cached', 'output', 'sse_incomplete', 'flags_after_finish',
+        'replayed_calls', 'discarded_calls', 'length_retries', 'prompt', 'cached', 'output', 'sse_incomplete', 'flags_after_finish',
         'done_frames', 'missing_usage', 'auxiliary', 'checkpoint_calls', 'main_http_errors')}
     return dict(totals, clean=sum(passed(t) for t in rows), score=sum(t['reward'] or 0 for t in rows),
                 peak_tokens=max(t['peak_tokens'] for t in rows),

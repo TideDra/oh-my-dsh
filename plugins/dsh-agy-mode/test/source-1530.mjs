@@ -2,7 +2,7 @@
 // Expectations come from the original CLI, not from plugin-generated data.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { readFileSync, writeFileSync, truncateSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync, truncateSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { call, pair, normalized } from './pair-harness.mjs'
@@ -311,4 +311,28 @@ test('invoke_subagent empty role fallback, idle signal and atomic kill list', as
   assert.match(out[3], /"state":"idle"/)
   assert.match(out[4], /Successfully killed 2 subagent.*\nKilled roles: self, self/)
   assert.match(out[5], /0 active subagent/)
+})
+
+test('discard tool deltas on a length stop and execute the subsequent complete call only', async () => {
+  const { native, candidate } = await pair({
+    respond(_, step, { cwd }) {
+      if (step < 2) {
+        const args = { Path: join(cwd, 'discarded'), Content: 'partial' }
+        return { ...call('write_file', args, 'truncated-' + step), finishReason: 'length' }
+      }
+      if (step === 2) return call('write_file', { Path: join(cwd, 'accepted'), Content: 'complete' }, 'accepted')
+      return { content: 'Done' }
+    },
+    inspect({ cwd }) {
+      assert.equal(existsSync(join(cwd, 'discarded')), false)
+      assert.equal(readFileSync(join(cwd, 'accepted'), 'utf8'), 'complete')
+    },
+  })
+  const requests = normalized(candidate)
+  assert.equal(requests.length, 4)
+  assert.match(requests[1].messages.at(-1).content, /Retries remaining: 3$/)
+  assert.match(requests[2].messages.at(-1).content, /Retries remaining: 2$/)
+  assert.equal(requests[3].messages.filter(m => m.role === 'tool').length, 1)
+  assert.doesNotMatch(JSON.stringify(requests[3].messages), /truncated-[01]/)
+  if (native) assert.deepEqual(requests, normalized(native))
 })

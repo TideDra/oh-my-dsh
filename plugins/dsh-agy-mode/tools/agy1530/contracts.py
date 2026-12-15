@@ -11,8 +11,9 @@ import json
 from pathlib import Path
 from struct import unpack_from
 
-from decode import FAMILIES, analyze, decode, inventory, short, slot
+from decode import FAMILIES, analyze, decode, inventory, short
 from metadata import AgY, ONE, JET, require
+from schema import compare_schemas, literal_return
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -201,22 +202,15 @@ def tool_table(g):
             continue
         # Decode only simple Name methods returning a Go string literal.
         # Dynamic names and external implementations are outside this check.
-        instructions = decode(g, funcs['Name'])
-        if [ins[2] for ins in instructions] != ['lea', 'mov', 'ret']:
-            continue
-        pc, size, _, args = instructions[0]
-        va = slot(pc, size, args)
-        if va is None or not instructions[1][3].startswith('ebx, '):
-            continue
-        length = int(instructions[1][3][5:], 0)
-        name = g.raw[g.offset(va):g.offset(va)+length].decode()
+        name = literal_return(g, funcs['Name'])
         if name not in need + ['finish', 'generate_image', 'post_message', 'read_board', 'swarm_wait']:
             continue
         for key, idx in funcs.items():
             require(g.names[idx].endswith('.' + key), f'{name}: wrong {key} slot')
         table[name].append({'type': g.type_name(concrete), 'itab': hex(base), **funcs})
     require(len(need) == len(set(need)) == 15 and set(need) <= set(table), 'missing tool implementation')
-    return {'interface': hex(interface), 'methods': signatures, 'main': {k: table[k] for k in need},
+    return {'interface': hex(interface), 'methods': signatures,
+            'argument_checks': compare_schemas(g, declarations, table), 'main': {k: table[k] for k in need},
             'conditional': {k: v for k, v in table.items() if k not in need}}
 
 
@@ -404,7 +398,12 @@ def main():
         diff = comparison(data, entries, focus) if opts.previous == path else comparison(entries, data, focus)
         report[version] = {'build': meta, **diff}
         other.raw.close()
-    report['checks'] = {'function_records': len(report['functions']),
+    params = report['core_tool']['argument_checks']
+    report['checks'] = {'schema_properties': sum(len(v['fields']) for v in params.values()),
+                        'required_tags': sum(len(v['required']) for v in params.values()),
+                        'schema_constraints': sum(len(v['constraints']) for v in params.values()),
+                        'literal_tool_descriptions': sum('constant_description' in v for v in params.values()),
+                        'function_records': len(report['functions']),
                         'direct_edges': len(report['calls_from_to_sites']),
                         'instructions': len(report['branch_sites']),
                         'typed_fields': sum(len(v['layout']) for v in report['layout'].values()),

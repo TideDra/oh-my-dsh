@@ -95,7 +95,8 @@ export async function startScriptedOpenAIServer(responderFn) {
                     ? { reasoning_opaque: plan.reasoningText ? opaqueHalf2 : opaqueFull }
                     : {}),
                 },
-                finish_reason: 'tool_calls',
+                finish_reason: plan.finishReason ?? 'tool_calls',
+                finish_reason_message: plan.detail,
               },
             ],
             usage: plan.usage ?? {
