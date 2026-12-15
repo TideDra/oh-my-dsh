@@ -1,5 +1,7 @@
 # AGY 1.5.30 验收记录
 
+> 这是 2026 年 12 月 14 日的首轮记录。后续静态逆向、源码对应关系与修订后的回归见[实现核对报告](agy-1.5.30-source.md)。
+
 验证日期为 2026 年 12 月 14 日。仓库基线为 `496d4aa`，10 题评测的最后一版运行包为 `94f5408`，`7947f7d` 补充分模型自动压缩，`abb0960` 修复并验证卸载恢复，包版本保持 `1.0.1`。参考安装包来自 [Google 官方版本清单](https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json) 和 [1.5.30 Linux x64 存档](https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.30-6546581994995712/linux-x64/cli_linux_x64.tar.gz)。上游变化见 [1.5.27 至 1.5.30 的发布说明](https://antigravity.google/docs/changelog/#rel-cli-1.5.30)。
 
 | 核对项 | 实测值 |

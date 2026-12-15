@@ -1,8 +1,10 @@
 # dsh-agy-mode
 
-[English](README.md) · [验收说明](docs/agy-1.5.30.md) · [双端实测](eval/results/agy-1.5.30.md)
+[English](README.md) · [实现核对](docs/agy-1.5.30-source.md) · [逆向核验工具](tools/agy1530/README.md) · [前一轮验收](docs/agy-1.5.30.md)
 
 **Antigravity** 是 DSH 中独立的 Agent 预设。本次以 Google Antigravity CLI **1.5.30** 为参考，在 Linux x64、DSH `0.2.3-alpha.4` 上验证。开发阶段保留包版本 `1.0.1`，用 Git 提交区分实现。
+
+本次复查结合了 Go 函数、行号、接口方法表、字段标签和内嵌 Python 的静态解析，以及双端实际请求。修订覆盖文件编码和边界、工具参数校验、工作流预算、任务取消、Swarm 分工与切模、压缩和回放。完整 Go 源码没有公开，可验证范围与保留的 DSH 差异见[实现核对记录](docs/agy-1.5.30-source.md)。[1.5.31 的变化](docs/analysis/agy-1.5.31-delta.json)单独列出。
 
 ## 使用
 
@@ -38,8 +40,11 @@ dsh --profile headless --patch ./headless.patch.yml "检查当前工作区的改
 ```bash
 export AGY_BIN=/absolute/path/to/agy-1.5.30
 AGY_REQUIRE_NATIVE=1 npm test
+npm run test:pty
 npm run test:browser
 ```
+
+仅重跑本次新增场景可执行 `npm run test:source`。`npm run test:pty` 需要 Linux x64、Docker、`DSH_RUNTIME_ROOT` 和 `python:3.13-slim-bookworm`，在禁网容器内对比真实 PTY。静态核验只需指定的 CLI 文件和[分析依赖](tools/agy1530/requirements.txt)。
 
 未配置原生二进制时，`npm test` 会标明仅测试 DSH 的部分。`npm run test:native` 强制检查参考版本。浏览器测试可指定 `PLAYWRIGHT_CORE_PATH`、`CHROMIUM_PATH` 和可选的 `SCREENSHOT_DIR`。
 
