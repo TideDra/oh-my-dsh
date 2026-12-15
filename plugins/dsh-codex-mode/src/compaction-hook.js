@@ -367,7 +367,7 @@ export function collectCoordinatedLiveMailboxItems(agent, options = {}) {
  * (`@deepseek-ai/dsh-compaction-basic`).
  *
  * When `ctx.compaction` runs `summarize(input, agent, signal)` at the configured threshold
- * (90% of the resolved context window), this overrides
+ * (90% of the input budget), this overrides
  * `summarize` so the auxiliary LLM call uses Codex's exact `SUMMARIZATION_PROMPT`, prefixes the
  * handoff summary with Codex's exact `SUMMARY_PREFIX`, and retains bounded unsampled subagent mail
  * and queued user steer messages (up to 10,000 tokens each) as distinct items positioned after the
@@ -434,6 +434,20 @@ export function extractUnsampledPendingSurfaceEvents(session, shadowedSeqs, samp
   }
 }
 
+// DSH checks its own threshold again after pruning. Give just this check
+// enough headroom to enforce the Codex limit, without mutating the service,
+// other sessions, or the request header used by the usage meter.
+function withPressureLimit(service, target, window, reserved, threshold) {
+  const config = service.config
+  if (!Array.isArray(config?.modelPolicies)) return service
+  const policy = config.modelPolicies.find(p => p.provider === target.provider && p.model === target.model)
+  const headroomTokens = window - reserved - threshold
+  if (headroomTokens <= (policy?.headroomTokens ?? config.headroomTokens)) return service
+  const override = { provider: target.provider, model: target.model, ...policy, headroomTokens }
+  const modelPolicies = [override, ...config.modelPolicies.filter(p => p !== policy)]
+  return Object.create(service, { config: { value: { ...config, modelPolicies } } })
+}
+
 export async function installCodexCompactionPromptHook(ctx, options = {}) {
   const [{ BlockAssembler, LlmError, contentHasImage, isAgentLoopRequest }, { deepFreeze }] = await Promise.all([
     importDshPackage('@deepseek-ai/dsh-llm', ctx),
@@ -446,16 +460,30 @@ export async function installCodexCompactionPromptHook(ctx, options = {}) {
     // Only gate ordinary pressure checks. Keep provider-confirmed overflows and
     // route changes on DSH's own recovery path, without changing request headers.
     const originalCheck = compactionSvc.compactIfNeeded
-    if (typeof originalCheck === 'function' && options.nativePressure !== false) {
+    if (typeof originalCheck === 'function' && (options.nativePressure !== false || options.copilotPressure)) {
       compactionSvc.compactIfNeeded = async function (agent, trigger, signal) {
         const session = agent.session
         const header = session.requestHeader()
         const target = header?.config
-        const model = getModelCatalogEntry(target?.model)
-        if (trigger === 'pressure' && model && this.ctx?.tokenMeter && this.ctx?.llm) {
+        const live = target?.provider === 'github-copilot-live'
+        const copilot = live || target?.provider === 'github-copilot'
+        const gated = copilot || (options.nativePressure !== false && getModelCatalogEntry(target?.model))
+        if (trigger === 'pressure' && gated && this.ctx?.tokenMeter && this.ctx?.llm) {
           const info = await this.ctx.llm.resolveModelInfo(target.provider, target.model, signal)
           const window = info.context?.contextWindow
-          if (window && this.ctx.tokenMeter.measure(session, header).totalTokens < Math.floor(window * 0.9)) return null
+          if (window) {
+            const output = info.defaultMaxTokens ?? 0
+            const prompt = live ? ctx.bail?.('copilot-live/max-prompt-tokens', target.model) : undefined
+            const input = copilot ? Math.min(prompt ?? Infinity, window - output) : window
+            if (input > 0) {
+              const threshold = Math.floor(input * 0.9)
+              if (this.ctx.tokenMeter.measure(session, header).totalTokens < threshold) return null
+              if (copilot) {
+                const scoped = withPressureLimit(this, target, window, target.maxTokens ?? output, threshold)
+                return originalCheck.call(scoped, agent, trigger, signal)
+              }
+            }
+          }
         }
         return originalCheck.call(this, agent, trigger, signal)
       }

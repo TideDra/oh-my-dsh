@@ -378,6 +378,7 @@ export async function apply(ctx, config = {}) {
   // 5c. Verbatim Codex Context Compaction prompt hook (`SUMMARIZATION_PROMPT` + `SUMMARY_PREFIX` + `compact_pending_input`)
   if (config.enableCodexCompactionPrompt ?? true) {
     await installCodexCompactionPromptHook(ctx, {
+      copilotPressure: config.enableResponsesWireAdapter !== false,
       nativePressure: config.enableResponsesWireAdapter !== false && !config.preserveMaxOutputTokens && !config.maxOutputTokens,
       getPendingMailboxItems: (agent) => {
         if (!agent?.id) return []

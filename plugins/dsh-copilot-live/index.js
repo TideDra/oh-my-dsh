@@ -105,6 +105,11 @@ export function apply(ctx, config) {
   });
   // Public Loader event; volatile refs have already committed before dispatch.
   ctx.on('loader/volatile-update', reconcile);
+  // DSH normalizes model info to contextWindow and defaultMaxTokens. Expose
+  // the separate prompt cap from the same live snapshot without another fetch.
+  ctx.on('copilot-live/max-prompt-tokens', model =>
+    active?.controller.snapshot?.details.find(item => item.id === model)?.maxPromptTokens ?? undefined,
+  { global: true });
   ctx.on('credentials/record-updated', key => {
     if (key !== COPILOT_RECORD) return;
     void active?.controller.credentialsChanged().catch(() => {});

@@ -172,3 +172,25 @@ test('manual save reports Host conflicts and redacts unexpected transport errors
   assert.equal(result.key, 'failed');
   assert(!JSON.stringify(result).includes('synthetic-sensitive-value'));
 });
+
+test('prompt cap follows the active catalog without starting another refresh', async t => {
+  const { CatalogController } = await import('../controller.js');
+  let cap = 700000;
+  const refresh = t.mock.method(CatalogController.prototype, 'refresh', async function () {
+    return this.snapshot = { details: [{ id: 'future', maxPromptTokens: cap }] };
+  });
+  const h = await harness();
+  try {
+    const read = () => h.root.bail('copilot-live/max-prompt-tokens', 'future');
+    assert.equal(read(), undefined);
+    h.configure({ [LIVE_PROVIDER]: {} });
+    assert.equal(read(), cap);
+    assert.equal(h.root.bail('copilot-live/max-prompt-tokens', 'other'), undefined);
+    assert.equal(refresh.mock.callCount(), 1);
+    h.configure({});
+    assert.equal(read(), undefined);
+    cap = 600000;
+    h.configure({ [LIVE_PROVIDER]: {} });
+    assert.equal(read(), cap);
+  } finally { await h.dispose(); }
+});

@@ -27,6 +27,7 @@ Maintained models: `gpt-6.1-sol`, `gpt-6.1-terra` and `gpt-6.3-astra`. Earlier b
 - **Cache-Preserving Incremental `WorldState` & Symmetric Truncation**:
   - Verbatim Codex system prompts + hash-diffed `<permissions instructions>`, `<collaboration_mode>`, `<multi_agent_role>`, `<multi_agent_mode>`, and `<environment_context>` (>90% Prompt Cache hit rate).
   - 1 MiB `HeadTailBuffer` (512 KiB head + 512 KiB tail) + 10,000-token 50%/50% middle truncation, paired with Codex's 90% context compaction prompt.
+  - For Copilot, automatic compaction starts at 90% of the smaller of the advertised prompt cap (when available) and the context window minus the model’s maximum output. A smaller per-request output cap does not expand this budget.
 
 ---
 
