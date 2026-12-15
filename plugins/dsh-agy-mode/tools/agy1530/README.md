@@ -101,3 +101,16 @@ requests are needed.
 The sample compares the first request, the generated built-in files and a
 specific Swarm scenario. The primary implementation and regression suite
 remain pinned to CLI 1.5.30.
+
+## Browse the evidence offline
+
+Run the following command from the plugin directory. The generated page
+contains only the checked JSON evidence, the layout and local navigation.
+It works with networking disabled.
+
+```bash
+node tools/agy1530/explorer.mjs "$out/agy-implementation-map.html"
+```
+
+Choose a tool to inspect its Go entry points, jump to the caller or callee
+of a function, or filter the functions by a PC, file name or function index.
