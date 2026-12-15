@@ -35,6 +35,8 @@ The standard root declares 15 tools in native order, including `update_steps`. A
 - `AGY_CLI_AUTO_COMPACT_OVERRIDE` accepts a token limit, `800K`, `0.5M` or a percentage such as `80%`. The five verified Gemini routes default to 512,000 tokens on large windows. DSH still enforces context headroom and balanced tool history. `AGY_JSON_SCHEMA` expects a JSON object schema with local references. Use the DSH `--json` event stream and read `tool_result.result` for the `finish` call. Text-only mode can be blank when the model emits only a tool call.
 - Available providers determine supported model tiers, search and image generation. A missing image backend reports an error. This plugin does not bundle Google's image service.
 
+When DSH retires a preset, open conversations and their children stay on their existing revision until they close. For installations with both modes, update AGY Mode, AGY Compat and Codex Compat together. Restart the Web backend once when upgrading from a build that still holds the old prompt hooks.
+
 ## Verify
 
 Run from this directory with Node 22 or newer, DSH, Python 3 and Git. Set `DSH_RUNTIME_ROOT` if DSH is installed outside PATH. Docker enables the real PTY checks. Playwright and Chromium are required for browser tests.
@@ -45,6 +47,8 @@ AGY_REQUIRE_NATIVE=1 npm test
 npm run test:pty
 npm run test:browser
 ```
+
+In the full repository, `npm run test:lifecycle` runs an isolated DSH Web profile with both modes, both compatibility plugins and Auto. It checks retained sessions, plugin removal, the Schedule tools on the first request after switching and the result of a local `schedule_list` call.
 
 Run `npm run test:logic` for decisions, replay and structured output. Run `npm run test:source` for the tool, workflow, summary, Swarm and artifact suites. The PTY comparison requires Linux x64, Docker, `DSH_RUNTIME_ROOT` and the `python:3.13-slim-bookworm` image. It uses a read-only container without external networking. The [static verification guide](tools/agy1530/README.md) documents the pinned binaries and independent Go checks.
 

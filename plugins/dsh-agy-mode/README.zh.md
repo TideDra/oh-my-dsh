@@ -35,6 +35,8 @@ dsh --profile headless --patch ./headless.patch.yml "检查当前工作区的改
 - `AGY_CLI_AUTO_COMPACT_OVERRIDE` 支持整数、`800K`、`0.5M` 和 `80%` 等写法。五款已验证 Gemini 的大窗口默认阈值为 512,000 tokens，实际阈值受模型窗口及 DSH 预留空间限制。压缩保持工具调用和结果配对。可通过 `AGY_JSON_SCHEMA` 传入包含本地引用的对象 Schema。搭配 DSH 的 `--json` 使用，从 `finish` 对应的 `tool_result.result` 读取结果。只有工具调用时，普通文本输出可能为空。
 - 子模型、搜索和图片生成依赖宿主提供的能力。插件没有内置 Google 图片生成服务，缺少后端时会明确返回错误。
 
+DSH 卸载预设后，已打开的会话及其子会话继续使用原有版本，直至会话关闭。同时使用两种预设时，请一并更新 AGY Mode、AGY Compat 和 Codex Compat。首次从旧版升级时，完整重启一次 Web 后端以清除进程里已有的旧函数引用。
+
 ## 隔离验证
 
 在本目录使用 Node 22 及以上、DSH、Python 3、Git。DSH 不在 PATH 时设置 `DSH_RUNTIME_ROOT`。真实 PTY 用例需要 Docker，浏览器验证需要 Playwright 与 Chromium。
@@ -45,6 +47,8 @@ AGY_REQUIRE_NATIVE=1 npm test
 npm run test:pty
 npm run test:browser
 ```
+
+在完整仓库中运行 `npm run test:lifecycle`，可在隔离 Web 环境中复测两种预设、两个兼容插件和 Auto。测试覆盖旧会话保留、插件禁用与恢复、切换后的首轮工具列表和本地 `schedule_list` 返回值。
 
 运行 `npm run test:logic` 复查决策、回放和结构化校验。运行 `npm run test:source` 复查工具、工作流、摘要、Swarm 和工件。`npm run test:pty` 需要 Linux x64、Docker、`DSH_RUNTIME_ROOT` 和 `python:3.13-slim-bookworm`，在禁网容器内对比真实 PTY。静态核验只需指定的 CLI 文件和[分析依赖](tools/agy1530/requirements.txt)。
 
