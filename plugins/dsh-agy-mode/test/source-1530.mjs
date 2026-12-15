@@ -197,7 +197,10 @@ test('timer conflict, managed cancellation and completion status', async () => {
 test('schedule.go cron wakes for each iteration and sends a final completion message', async () => {
   const { native, candidate } = await pair({
     respond: (_, i) => i === 0 ? { reasoningOpaque: 'timer', toolCalls: [{ id: 'timer', name: 'schedule', args: {
-      Prompt: 'demo', CronExpression: '@every 1s', MaxIterations: 2, ExactTiming: true,
+      // The next tick is computed from a whole-second boundary. A 1s
+      // cadence can legitimately deliver its first notification on the
+      // tool response. Leave a full second for the intervening model turn.
+      Prompt: 'demo', CronExpression: '@every 2s', MaxIterations: 2, ExactTiming: true,
     } }] } : { content: 'OK' },
   })
   const messages = normalized(candidate).at(-1).messages
@@ -334,5 +337,43 @@ test('discard tool deltas on a length stop and execute the subsequent complete c
   assert.match(requests[2].messages.at(-1).content, /Retries remaining: 2$/)
   assert.equal(requests[3].messages.filter(m => m.role === 'tool').length, 1)
   assert.doesNotMatch(JSON.stringify(requests[3].messages), /truncated-[01]/)
+  if (native) assert.deepEqual(requests, normalized(native))
+})
+
+test('machine_hooks.go resets rejected-output budget on an empty STOP before posthook recovery', async () => {
+  const { native, candidate } = await pair({
+    respond(_, i) {
+      if (i === 0 || i === 2) return { content: 'discard', finishReason: 'length' }
+      if (i === 1) return { content: '', finishReason: 'stop' }
+      return { content: 'OK' }
+    },
+  })
+  const requests = normalized(candidate)
+  assert.equal(requests.length, 4)
+  const retry = requests[1].messages.at(-1)
+  assert.match(retry.content, /Retries remaining: 3$/)
+  assert.match(requests[2].messages.at(-1).content, /model output must contain/)
+  assert.deepEqual(requests[3].messages.at(-1), retry)
+  if (native) assert.deepEqual(requests, normalized(native))
+})
+
+test('an early cron notification and its completion attach to the last tool exactly once', async () => {
+  const { native, candidate } = await pair({
+    respond: (_, i) => i === 0 ? { reasoningOpaque: 'timer', toolCalls: [
+      { name: 'schedule', id: 'timer', args: {
+        Prompt: 'tick', CronExpression: '@every 1s', MaxIterations: 1, ExactTiming: true,
+      } },
+      { name: 'run_workflow', id: 'pause', args: {
+        Script: 'import asyncio\nawait asyncio.sleep(1.3)', Description: 'Hold a step', WaitMsBeforeAsync: 8000,
+      } },
+    ] } : { content: 'OK' },
+  })
+  const requests = normalized(candidate)
+  assert.equal(requests.length, 2)
+  const tail = requests[1].messages.at(-1)
+  assert.equal(tail.tool_call_id, 'pause')
+  assert.equal(tail.content.match(/content=tick \(iteration 1\)/g)?.length, 1)
+  assert.equal(tail.content.match(/content=Cron schedule completed/g)?.length, 1)
+  assert.ok(tail.content.indexOf('content=tick') < tail.content.indexOf('content=Cron'))
   if (native) assert.deepEqual(requests, normalized(native))
 })

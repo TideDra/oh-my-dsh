@@ -593,9 +593,11 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
           arguments: b.arguments,
         }))
 
-      if (!hitMaxTokens && !hitSafetyBlock && !hitMalformedCall && (text.length > 0 || toolCalls.length > 0)) {
-        state.emptyOutputRetryCount = 0
+      // machine_hooks.go:359 clears the rejected-output count on a
+      // normal stop, even if the independent empty-output hook will retry.
+      if (!hitMaxTokens && !hitSafetyBlock && !hitMalformedCall && !providerFinish) {
         state.outputRetryCount = 0
+        if (text.length || toolCalls.length) state.emptyOutputRetryCount = 0
       }
 
       const firstToolIndex = state.transcript.peekNextStepIndex() + 1
@@ -799,8 +801,9 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
       const state = ensureAgySessionState(ctx, agent, pluginConfig)
       if (!state || state.disposed) return next()
 
+      const terminal = state.lastProviderFinishReason
       const providerFinish = classifyAgyProviderFinish({
-        finishReason: state.lastProviderFinishReason,
+        finishReason: terminal,
         blockReason: state.lastProviderBlockReason,
         blockReasonMessage: state.lastProviderBlockReasonMessage,
       })
@@ -842,6 +845,9 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
         }
       }
 
+      // DSH can report an empty STOP via request-error without committing
+      // assistant/message. A transport drop alone has no terminal code.
+      if (isEmptyModelOutput && terminal) state.outputRetryCount = 0
       if (isEmptyModelOutput && (state.emptyOutputRetryCount ?? 0) < maxEmptyOutputRetries) {
         await appendAgyEmptyOutputErrorAndWait(state, agent, signal)
         if (signal?.aborted || state.disposed) return undefined
@@ -1090,7 +1096,7 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
       !latestAsstHitMaxTokens &&
       !latestAsstSafetyBlock &&
       !latestAsstMalformedCall &&
-      !latestAsstWasEmpty
+      !providerFinish
     ) {
       state.outputRetryCount = 0
     }

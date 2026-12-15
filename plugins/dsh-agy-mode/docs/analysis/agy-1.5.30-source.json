@@ -1199,6 +1199,13 @@
       "rcx"
     ],
     [
+      100900,
+      "0xaef4ec9",
+      "machine_hooks.go:359",
+      "movq",
+      "qword ptr [rcx + 0x38], xmm15"
+    ],
+    [
       100876,
       "0xaeef354",
       "machine.go:198",
@@ -2048,6 +2055,14 @@
       100896,
       [
         "0xaef3619"
+      ]
+    ],
+    [
+      100900,
+      100877,
+      [
+        "0xaef4eba",
+        "0xaef51e0"
       ]
     ],
     [
@@ -3686,9 +3701,9 @@
     ]
   ],
   "checks": {
-    "direct_edges": 299,
-    "function_records": 386,
-    "instructions": 58,
+    "direct_edges": 300,
+    "function_records": 387,
+    "instructions": 59,
     "literal_tool_descriptions": 4,
     "python_api": 11,
     "required_tags": 32,
@@ -5015,6 +5030,14 @@
       "name": "core/core.(*Machine).advanceStopHooks",
       "pc": "0xaef4700",
       "source": "third_party/oneharness/internal/core/machine_hooks.go:277"
+    },
+    "100900": {
+      "byte_sha256": "ff686ad0d434e1676ae084283461fd5ce0d66d1de0153f832009550f12d83e4c",
+      "end_exclusive": "0xaef5220",
+      "instructions": 374,
+      "name": "core/core.(*Machine).finishInvocationHooks",
+      "pc": "0xaef4ba0",
+      "source": "third_party/oneharness/internal/core/machine_hooks.go:340"
     },
     "100906": {
       "byte_sha256": "60db120d6cdcd2fc2724c1a5147dc370a2f72ea604b869ae3437325d1b7705b0",

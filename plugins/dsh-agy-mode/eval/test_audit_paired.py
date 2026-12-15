@@ -91,6 +91,23 @@ class Controls(TestCase):
         end = {'openAIRequest': snap, 'finishReason': 'stop'}
         self.assertEqual(audit_transition(end, end, used), (0, 0, 0, None))
 
+    def test_empty_stop_enters_posthook_after_reset(self):
+        first = request()
+        first['messages'].append({'role': 'user', 'content': LENGTH_FEEDBACK + '3'})
+        empty = {'openAIRequest': first, 'finishReason': 'stop'}
+        retry = deepcopy(first)
+        retry['messages'].append({'role': 'user', 'content': 'Error: model output error: model output must '
+                                  'contain either output text or tool calls, these cannot both be empty, please try again'})
+        cut = {'openAIRequest': retry, 'finishReason': 'length'}
+        used, _, _, _ = audit_transition(empty, cut, 1)
+        self.assertEqual(used, 0)
+        again = deepcopy(retry)
+        again['messages'].append({'role': 'user', 'content': LENGTH_FEEDBACK + '3'})
+        self.assertEqual(audit_transition(cut, {'openAIRequest': again}, used), (1, 0, 0, 'length'))
+        again['messages'][-1]['content'] = LENGTH_FEEDBACK + '2'
+        with self.assertRaisesRegex(ValueError, 'invalid length retry'):
+            audit_transition(cut, {'openAIRequest': again}, used)
+
     def test_silent_retry_preserves_history_and_spends_the_same_budget(self):
         snap = request()
         cut = {'openAIRequest': snap, 'finishReason': 'MALFORMED_RESPONSE',
