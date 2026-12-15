@@ -1,6 +1,6 @@
 # FrontierHarness matched evaluation
 
-This suite targets **Antigravity CLI 1.5.30** and **DSH 0.2.3-alpha.4**. The [new report](results/agy-1.5.30.md) uses the ten Linux tasks in [tasks-10.txt](tasks-10.txt). Historical 30-task results remain in [results](results). This short set uses the same task names as the Codex upgrade workflow.
+This suite targets **Antigravity CLI 1.5.30** and **DSH 0.2.3-alpha.4**. The [source-alignment report](results/agy-1.5.30-source.md) adds two new DSH builds and a fresh native run. The [earlier report](results/agy-1.5.30.md) uses the ten Linux tasks in [tasks-10.txt](tasks-10.txt). Historical 30-task results remain in [results](results). This short set uses the same task names as the Codex upgrade workflow.
 
 ## Requirements
 
@@ -40,3 +40,20 @@ The CLI uses [gemini-bridge-proxy.mjs](gemini-bridge-proxy.mjs) to translate Gem
 [audit_paired.py](audit_paired.py) checks matching task checksums, model, reasoning effort, limits and the entire normalized first request. With `FRONTIER_DATASET_PATH` set, it also checks the entire user task against the original instruction file. It verifies subsequent histories by conversation ID, including immutable prefixes, call order, tool results and Gemini signatures. It counts new calls once and separates missing usage, HTTP errors, missing terminal frames and connections closed after completion. A partial audit with `--partial` only counts pairs that have finished. Use a full audit for reporting.
 
 Test the translator separately with `node eval/test-gemini-bridge.mjs`. This calls the local model relay and compares token accounting with the native transcript.
+
+
+## Rejected candidates
+
+The paired auditor counts every new tool-call record in the response stream.
+If a candidate ends at the length limit, with a policy rejection or with a
+malformed call, the next request must retain the full prior prefix and add
+only the matching retry feedback. An unspecified rejection requires an
+unchanged request. Four rejections share one allowance. A normal stop,
+including an empty STOP before its separate recovery hook, resets it.
+Validated discarded records are counted separately from replayed calls.
+Missing ordinary tool results still fail the audit.
+
+The live recorder has names and call IDs. It checks result order and the
+presence of a Gemini signature on the following request. Use the scripted
+tests for direct comparisons of argument objects and signatures. Run
+`python3 eval/test_audit_paired.py` for the negative controls.

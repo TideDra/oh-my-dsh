@@ -1,6 +1,6 @@
 # dsh-agy-mode
 
-[简体中文](README.zh.md) · [Implementation evidence](docs/agy-1.5.30-source.md) · [Rebuild the checks](tools/agy1530/README.md) · [Earlier acceptance](docs/agy-1.5.30.md)
+[简体中文](README.zh.md) · [Implementation evidence](docs/agy-1.5.30-source.md) · [Rebuild the checks](tools/agy1530/README.md) · [Paired results](eval/results/agy-1.5.30-source.md) · [Earlier acceptance](docs/agy-1.5.30.md)
 
 The **Antigravity** preset targets Google Antigravity CLI **1.5.30**. It runs in DSH Web, Desktop and Headless. The verified host is DSH `0.2.3-alpha.4` on Linux x64. Development revisions keep package version `1.0.1` and use Git commits to identify builds.
 

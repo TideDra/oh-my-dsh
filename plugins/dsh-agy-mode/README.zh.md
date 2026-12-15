@@ -1,6 +1,6 @@
 # dsh-agy-mode
 
-[English](README.md) · [实现核对](docs/agy-1.5.30-source.md) · [逆向核验工具](tools/agy1530/README.md) · [前一轮验收](docs/agy-1.5.30.md)
+[English](README.md) · [实现核对](docs/agy-1.5.30-source.md) · [逆向核验工具](tools/agy1530/README.md) · [逐题评测](eval/results/agy-1.5.30-source.md) · [前一轮验收](docs/agy-1.5.30.md)
 
 **Antigravity** 是 DSH 中独立的 Agent 预设。本次以 Google Antigravity CLI **1.5.30** 为参考，在 Linux x64、DSH `0.2.3-alpha.4` 上验证。开发阶段保留包版本 `1.0.1`，用 Git 提交区分实现。
 

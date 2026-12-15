@@ -90,3 +90,25 @@
 [官方 1.5.31 存档](https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.31-6688508300099584/linux-x64/cli_linux_x64.tar.gz) 的 SHA-512 为 `b9ac5518d117a83a2e785a9d8e82f923a3b90fc2babf412fce90d374d82627a1b40e3b54896420e70b2cb2ecbdd92ba83f14b1400ca543d377da1ade3437bb9b`。两版在同一个模拟任务上分别捕获 7 和 11 个 Gemini 请求。15 个主工具名称、顺序及参数 Schema 保持一致，`swarm` 描述和系统中的 `antigravity-guide` 条目改变。8 个内置资料路径发生变化，已排除生成的校验和与清单。
 
 1.5.31 的 `modelTargetNames` 和 `numberedCopyNames` 处理分组目标。实际给同组两个 worker 先按组名切换，再以 `all` 切换，两者都从 Hydrogen XHigh 转到 Flash Medium，再转到 Argon High。1.5.30 对这两个名称都返回找不到成员。1.5.31 还新增 `splitCompleteUTF8Bytes`、`buildResultWithCwd` 和 `subagentForkBoundaryStepIndex`。这些变化保留在版本差分中。本轮主测试与交付仍以 1.5.30 为准。
+
+## 验收入口与结果
+
+[逐题评测及脱敏请求审计](../eval/results/agy-1.5.30-source.md)使用重新采样的原生基线和两次独立冻结的 DSH 运行包。三组均为 9/10，同一项预测结果断言未通过。第二轮 DSH 与原生在共同通过的九题上耗时比几何平均为 1.0424。完整数据及基线差异见该报告。
+
+最后影响运行行为的修订为 `2bba0a9`。重跑时使用 `AGY_REQUIRE_NATIVE=1`，所有测试在独立仓库、临时 HOME、DSH_HOME 和 XDG 目录中完成。Web 使用临时 Profile、浏览器上下文和独立端口。每项结果按自己的测试入口计数。
+
+| 验收入口 | 结果 |
+| --- | --- |
+| `npm test` 的 7 个 Node 测试组 | 82/82 通过，0 跳过，分别为 30、8、20、6、7、9、2 项 |
+| 同一入口的独立检查 | 单元、Web 预设隔离、生命周期、工具与消息对照全部通过，含 15 个主工具、29 条结果和 4 步完整请求 |
+| `npm run test:pty` | 3/3 通过，断网 Docker、真实 PTY、串行调度、取消和低优先级完成消息 |
+| Compat / Progress | 9/9 通过，使用独立挂载的兼容插件 |
+| `test_contracts.py` | 6/6 通过，含错误构建、错误分支、字段偏移、调用目标和参数篡改的反例 |
+| `eval/test_audit_paired.py` | 6/6 通过，含双端比较归一化和混合停止额度反例 |
+| `npm run test:live-web` | 解包后的插件通过真实 Copilot Live 适配器与本地模型服务的 10 次请求，含 2 个会话、Plan、原生问答、子代理回传、取消与排队 |
+| `npm run test:smoke` | 实际文件读写、命令验证和守护服务在 CLI 退出后连续 3 次响应均通过 |
+| `node eval/test-gemini-bridge.mjs` | 原生 CLI 与网关均记录 45,191 输入 tokens、2,073 输出 tokens |
+
+处理过一项与时间有关的测试失败。`@every 1s` 按整秒计算下次触发时间，第一次通知可能早到并合并在最后一个工具结果中。通过 8 个起始时刻的双端测试复现后，分别用两秒周期和阻塞到首次通知后的工具步骤，固定晚到与早到的条件。两条路径分别比对完整请求、事件顺序与去重。两个 Cron 场景和空 STOP 场景又连续通过三轮。
+
+在插件目录运行 `node tools/agy1530/explorer.mjs /tmp/agy-implementation-map.html` 可以生成自包含的离线索引。选择工具可查看方法入口、Go 字段和约束，选择函数可追踪调用关系、源位置和机器码摘要。
