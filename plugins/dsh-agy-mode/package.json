@@ -64,6 +64,7 @@
     "test:web": "node test/isolated.mjs verify-web-preset",
     "test:native": "AGY_REQUIRE_NATIVE=1 node test/isolated.mjs wire-payload-diff native-1530",
     "test:source": "AGY_REQUIRE_NATIVE=1 node test/isolated.mjs source-1530 workflow-source summary-source swarm-source artifact-source",
+    "test:logic": "AGY_REQUIRE_NATIVE=1 node test/isolated.mjs logic-contracts logic-parity schema-parity",
     "test:pty": "bash test/terminal-docker.sh",
     "test:browser": "node test/isolated.mjs web-acceptance",
     "test:live-web": "AGY_LIVE_WEB=1 node test/isolated.mjs web-acceptance",

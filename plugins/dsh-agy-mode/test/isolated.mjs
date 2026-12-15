@@ -13,7 +13,7 @@ const dir = mkdtempSync(join(tmpdir(), 'agy-tests-'))
 const selected = process.argv.slice(2)
 const tests = selected.length ? selected : ['unit-test', 'verify-web-preset', 'qa-verification-suite',
   'wire-payload-diff', 'native-1530', 'workflow-lifecycle', 'source-1530', 'workflow-source', 'summary-source',
-  'swarm-source', 'artifact-source']
+  'swarm-source', 'artifact-source', 'logic-parity', 'schema-parity', 'logic-contracts']
 const forward = ['PATH', 'LANG', 'LC_ALL', 'TERM', 'DSH_RUNTIME_ROOT', 'PLAYWRIGHT_CORE_PATH',
   'CHROMIUM_PATH', 'SCREENSHOT_DIR', 'AGY_BUNDLE_DIR', 'AGY_REQUIRE_NATIVE', 'AGY_AUDIT_DIR', 'AGY_LIVE_WEB', 'AGY_LOCAL_TEST_KEY']
 let child
