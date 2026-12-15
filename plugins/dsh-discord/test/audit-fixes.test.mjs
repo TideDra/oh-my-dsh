@@ -414,6 +414,65 @@ test('C-H01, C-M01, C-M02, C-M03, C-M05, C-M06, C-M09: Client filter, store revi
   assert.equal(api.detectMentionAtCaret('@Al hello', 7), null);
 });
 
+test('Create group focuses the name once and preserves editing across live updates', async () => {
+  const document = { body: {} };
+  const window = new EventTarget();
+  const inputs = [];
+  function h(type, props) {
+    const el = { type, props, isConnected: true, focus() { document.activeElement = this; } };
+    if (type === 'input') inputs.push(el);
+    return el;
+  }
+  const opener = h('button');
+  const close = h('button');
+  const dialog = {
+    querySelector(selector) {
+      const attr = selector.match(/^\[([\w-]+)\]$/)?.[1];
+      return attr ? inputs.find(el => Object.hasOwn(el.props, attr)) : close;
+    },
+  };
+
+  // Replay the effects whose dependencies change when the overlay supplies a new onClose.
+  const effects = [];
+  let index;
+  function useEffect(setup, deps) {
+    const slot = index++;
+    const prev = effects[slot];
+    if (prev && deps.length === prev.deps.length && deps.every((dep, i) => dep === prev.deps[i])) return;
+    prev?.cleanup();
+    effects[slot] = { deps, cleanup: setup() };
+  }
+  const source = readFileSync(new URL('../client/06-modals.js', import.meta.url), 'utf8');
+  const useState = (init) => [typeof init === 'function' ? init() : init];
+  const createGroup = new Function(
+    'document', 'window', 'h', 'useRef', 'useEffect', 'useState',
+    source + '\nreturn CreateGroupModal;'
+  )(document, window, h, () => ({ current: dialog }), useEffect, useState);
+  const modal = createGroup({});
+  const [name, description] = inputs;
+  const render = (onClose) => {
+    index = 0;
+    modal.type({ ...modal.props, onClose });
+  };
+  opener.focus();
+  const closed = [];
+  render(() => closed.push('first'));
+  assert.equal(document.activeElement, name);
+  description.focus();
+  render(() => closed.push('latest'));
+  assert.equal(document.activeElement, description);
+
+  const escape = (isComposing) => Object.assign(new Event('keydown', { cancelable: true }), { key: 'Escape', isComposing });
+  assert.equal(window.dispatchEvent(escape(true)), true);
+  assert.deepEqual(closed, []);
+  window.dispatchEvent(escape(false));
+  assert.deepEqual(closed, ['latest']);
+  for (const effect of effects) effect.cleanup();
+  document.activeElement = document.body;
+  await Promise.resolve();
+  assert.equal(document.activeElement, opener);
+});
+
 test('Explicit opt-in friends: addFriend, removeFriend, group cleanup, and migration from v1 state', async () => {
   const dir = makeTempDir();
   try {

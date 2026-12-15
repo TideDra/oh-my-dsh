@@ -8,17 +8,26 @@ const FOCUSABLE_SELECTOR =
 function ModalShell({ title, onClose, footer, children }) {
   const dialogRef = useRef(null);
 
-  // C-L01: Focus trap + initial focus + restore previous focus on unmount
+  // Live session updates replace onClose. Only move focus when the dialog opens or closes.
   useEffect(() => {
-    const prevFocus = typeof document !== 'undefined' ? document.activeElement : null;
     const dialog = dialogRef.current;
-    if (dialog) {
-      const auto = dialog.querySelector('[autofocus]');
-      const first = auto || dialog.querySelector(FOCUSABLE_SELECTOR) || dialog;
-      if (typeof first?.focus === 'function') first.focus();
-    }
+    if (!dialog) return;
+    const prevFocus = document.activeElement;
+    const initial = dialog.querySelector('[data-initial-focus]') || dialog.querySelector(FOCUSABLE_SELECTOR) || dialog;
+    initial.focus();
 
+    return () => {
+      // The overlay removes inert from the opener's column in its own effect.
+      queueMicrotask(() => {
+        if (document.activeElement === document.body && prevFocus?.isConnected) prevFocus.focus();
+      });
+    };
+  }, []);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
     const onKey = (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         onClose();
@@ -48,12 +57,7 @@ function ModalShell({ title, onClose, footer, children }) {
       }
     };
     window.addEventListener('keydown', onKey, true);
-    return () => {
-      window.removeEventListener('keydown', onKey, true);
-      if (prevFocus && typeof prevFocus.focus === 'function') {
-        try { prevFocus.focus(); } catch {}
-      }
-    };
+    return () => window.removeEventListener('keydown', onKey, true);
   }, [onClose]);
 
   return h(
@@ -211,7 +215,7 @@ function CreateGroupModal({ workspaceGroups, personas, store, onClose }) {
         className: 'dsh-dc-input',
         placeholder: '例如：backend-arch、实验讨论组',
         value: name,
-        autoFocus: true,
+        'data-initial-focus': '',
         onChange: (e) => setName(e.target.value),
       })
     ),
@@ -589,7 +593,7 @@ function CreateFriendModal({ ctx, workspaces, initialWorkspaceId, store, onCreat
         className: 'dsh-dc-input',
         placeholder: '例如：Nova、Atlas，或留空随机',
         value: name,
-        autoFocus: true,
+        'data-initial-focus': '',
         onChange: (e) => setName(e.target.value),
       })
     ),
