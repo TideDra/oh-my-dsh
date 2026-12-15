@@ -149,7 +149,12 @@ export class CopilotLiveAdapter extends LlmAdapter {
     const prepared = await this.delegateFor(snapshot, detail).prepareCall(NATIVE_PROVIDER, model, signal);
     return {
       model: this.externalInfo(prepared.model, detail),
-      stream: options => externalChunks(prepared.stream(nativeOptions(options, detail.maxTokens))),
+      stream: options => {
+        const request = nativeOptions(options, detail.maxTokens);
+        // Copilot GPT rejects even auto-review's temperature: 0. Other models also use Responses.
+        if (detail.api === 'openai-responses' && /^gpt-/i.test(detail.id)) delete request.temperature;
+        return externalChunks(prepared.stream(request));
+      },
     };
   }
   imageRequestTarget(provider, model, image) {

@@ -38,6 +38,7 @@ dsh plugin --profile web add /path/to/dsh-copilot-live -w
 - 每 5 分钟后台检查；模型列表/新请求读取时按 60 秒 TTL 更新；并发刷新合并为一次请求。手动强制刷新可绕过 TTL。
 - 从在线目录同步协议、总上下文、输入/输出上限、图片数量/大小、视觉能力及推理档位；已知模型仅借用精确 ID 的原生传输兼容参数。
 - 根据 `supported_endpoints` 为模型选择 Chat Completions、Responses 或 Anthropic Messages，保留原生 Copilot 鉴权、请求头和流式转换。
+- 向 GPT 的 Responses 接口发送请求时省略 `temperature`，避免 DSH 自动审查传入的 `temperature: 0` 触发 HTTP 400。其他模型保留调用方设置的温度。
 - 新模型的推理枚举完全取自在线能力；没有明确枚举时使用提供商默认，不凭模型名字虚构推理档位。
 - 完整兼容 Copilot Chat Completions 模型的推理签名（按官方 CAPI 协议捕获并成对回传 `reasoning_opaque` + `reasoning_text`、兼容 `extra_content.google.thought_signature`、为 Gemini 与 Kimi K3+ 跨轮保留同模型有效思考签名以避免多轮工具调用断流，并对其他模型在已完结历史轮次剥离跨轮思考字段）；仅使用公开 provider hooks，不修改 DSH/pi-ai 文件或全局 fetch。
 - 过滤禁用策略、隐藏模型（可配置）、非聊天、无工具调用或无流式能力的模型。`unconfigured` 策略标为“需确认条款”，不会擅自修改 GitHub 策略。

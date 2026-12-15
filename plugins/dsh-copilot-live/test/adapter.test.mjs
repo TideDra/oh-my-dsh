@@ -61,6 +61,38 @@ test('prepared call clamps maxTokens above the online maximum instead of throwin
   await Array.fromAsync(call.stream({ provider: LIVE_PROVIDER, model: 'gemini-4-carbon', messages: [] }));
   assert.deepEqual(captured, [64000, 32000, undefined]);
 });
+test('Copilot omits temperature on GPT Responses requests and preserves it for other models', async t => {
+  const requests = [];
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    requests.push(JSON.parse(init.body));
+    const events = String(url).endsWith('/responses') ? [
+      { type: 'response.output_item.done', output_index: 0, item: { type: 'message', id: 'msg_1',
+        role: 'assistant', content: [{ type: 'output_text', text: 'OK' }] } },
+      { type: 'response.completed', response: { status: 'completed' } },
+    ] : [{ choices: [{ index: 0, delta: { content: 'OK' }, finish_reason: 'stop' }] }];
+    return new Response(events.map(event => `data: ${JSON.stringify(event)}\n\n`).join(''),
+      { headers: { 'content-type': 'text/event-stream' } });
+  });
+  const adapter = makeAdapter();
+  const messages = [{ role: 'user', content: [{ type: 'text', text: 'Check the current time.' }] }];
+  const review = { purpose: 'auto-review', temperature: 0 };
+  for (const [model, options, expected] of [
+    ['gpt-6.1-sol', review, undefined],
+    ['gpt-6-luna', { temperature: 0.7 }, undefined],
+    ['grok-4.7', review, 0],
+    ['gemini-4-carbon', { temperature: 0.7 }, 0.7],
+  ]) {
+    const input = Object.freeze({ provider: LIVE_PROVIDER, model, messages, ...options });
+    const chunks = await Array.fromAsync(adapter.stream(input));
+    assert.equal(chunks.at(-1).reason.kind, 'stop', model);
+    assert.equal(requests.length, 1);
+    const payload = requests.pop();
+    assert.equal(payload.model, model);
+    assert.equal(Object.hasOwn(payload, 'temperature'), expected !== undefined, model);
+    assert.equal(payload.temperature, expected, model);
+    assert.equal(input.temperature, options.temperature);
+  }
+});
 test('unknown live IDs fail before inference', async () => {
   await assert.rejects(() => makeAdapter().resolveModel(LIVE_PROVIDER, 'model-not-returned-by-api'), { code: 'UNKNOWN_MODEL' });
 });
