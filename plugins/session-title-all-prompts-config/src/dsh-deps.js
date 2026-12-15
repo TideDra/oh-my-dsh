@@ -1,3 +1,4 @@
+import { realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -16,7 +17,15 @@ function getHostRequire(ctx) {
     cachedHostRequire = createRequire(join(envRoot, "package.json"));
     return cachedHostRequire;
   }
-  const anchor = process.argv[1] ? process.argv[1] : import.meta.url;
+  // npm can launch DSH through a bin symlink outside its dependency tree.
+  let anchor = process.argv[1] || import.meta.url;
+  if (!anchor.startsWith("file:")) {
+    try {
+      anchor = realpathSync(anchor);
+    } catch {
+      // Keep the original anchor for virtual entry points.
+    }
+  }
   cachedHostRequire = createRequire(anchor);
   return cachedHostRequire;
 }
