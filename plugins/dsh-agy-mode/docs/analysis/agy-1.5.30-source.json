@@ -3,7 +3,7 @@
     "build": {
       "go": "go1.28-20261102-RC01",
       "go_text": "0x8ba6080",
-      "instructions": 1002828,
+      "instructions": 1021199,
       "nfiles": 7746,
       "nfunc": 232007,
       "oneharness_internal": 1466,
@@ -116,7 +116,7 @@
         "referenced_at": "0xb6c37fd",
         "sha256": "9213ca60dafa3250b66099d747472e4861a7e4513b49d70ce9b29052be827e27"
       },
-      "selected_names": 7568,
+      "selected_names": 7711,
       "sha256": "e3750a6a1ff2fe9270e1ba85fecb3299e425aea6c372b8cc3ae4781803c83d82",
       "version": "1.5.26"
     },
@@ -237,6 +237,18 @@
         281,
         282
       ],
+      "core/integration/integration.(*CortexBackgrounder).MoveToBackground": [
+        403,
+        390
+      ],
+      "core/integration/integration.(*CortexBackgrounder).OnTaskCompleted": [
+        489,
+        474
+      ],
+      "core/integration/integration.(*CortexBackgrounder).resolveBackgroundOpts": [
+        335,
+        335
+      ],
       "core/integration/integration.CreateSerializer": [
         435,
         621
@@ -252,6 +264,10 @@
       "core/integration/integration.sameBYOMModel": [
         null,
         120
+      ],
+      "core/integration/integration.stepResultToString": [
+        104,
+        104
       ],
       "core/serializers/serializers.(*DefaultSerializer).Serialize": [
         82,
@@ -329,6 +345,14 @@
         375,
         691
       ],
+      "cortex/artifacts/artifacts.GetAllArtifactsSnapshotsInDirNoContent.func1": [
+        320,
+        328
+      ],
+      "cortex/artifacts/artifacts.updateArtifactMetadata": [
+        310,
+        308
+      ],
       "cortex/core/core.addFundamentalComponents": [
         719,
         719
@@ -345,6 +369,14 @@
         64,
         66
       ],
+      "cortex/core/native_swarm/board/board.ChannelMentions": [
+        242,
+        238
+      ],
+      "cortex/core/native_swarm/board/board.CopyPrefix": [
+        78,
+        94
+      ],
       "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).Description": [
         147,
         144
@@ -357,6 +389,42 @@
         34,
         134
       ],
+      "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).add": [
+        2664,
+        2535
+      ],
+      "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).addFollowUp": [
+        206,
+        206
+      ],
+      "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).forkWorkspace": [
+        554,
+        554
+      ],
+      "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).kill": [
+        782,
+        929
+      ],
+      "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).models": [
+        459,
+        446
+      ],
+      "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).resolveModelOrDefault": [
+        251,
+        274
+      ],
+      "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).setModel": [
+        1731,
+        1715
+      ],
+      "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).setOwnModel": [
+        null,
+        48
+      ],
+      "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).status": [
+        316,
+        309
+      ],
       "cortex/core/native_swarm/nativeswarm.(*postMessageTool).Execute": [
         588,
         532
@@ -364,6 +432,38 @@
       "cortex/core/native_swarm/nativeswarm.(*readBoardTool).Execute": [
         567,
         512
+      ],
+      "cortex/core/native_swarm/nativeswarm.(*readBoardTool).readView": [
+        418,
+        428
+      ],
+      "cortex/core/native_swarm/nativeswarm.(*readBoardTool).status": [
+        364,
+        301
+      ],
+      "cortex/core/native_swarm/nativeswarm.(*swarmMember).reachable": [
+        166,
+        171
+      ],
+      "cortex/core/native_swarm/nativeswarm.modelSwitchStep": [
+        216,
+        217
+      ],
+      "cortex/core/native_swarm/nativeswarm.resolveAddPlan": [
+        831,
+        831
+      ],
+      "cortex/core/native_swarm/wake/wake.(*Engine).Flush": [
+        150,
+        150
+      ],
+      "cortex/core/native_swarm/wake/wake.(*Engine).MarkSeen": [
+        160,
+        287
+      ],
+      "cortex/core/native_swarm/wake/wake.(*Engine).Park": [
+        152,
+        156
       ],
       "cortex/core/posthooks/posthooks.hasThinkingOrServerTool": [
         null,
@@ -421,6 +521,10 @@
         78,
         69
       ],
+      "cortex/core/tools/runworkflow/runworkflow.(*workflowOutput).notify": [
+        72,
+        73
+      ],
       "cortex/core/tools/runworkflow/runworkflow.runPythonWorkflow": [
         479,
         482
@@ -441,6 +545,10 @@
         null,
         2
       ],
+      "cortex/core/tools/searchweb/searchweb.(*mediaSearchRunner).execute": [
+        673,
+        668
+      ],
       "cortex/core/tools/tools.(*updateStepsTool).CanRunConcurrently": [
         null,
         2
@@ -456,6 +564,10 @@
       "cortex/shared/shared.ParseCronStandard": [
         null,
         89
+      ],
+      "cortex/utils/media/media.validateWebMContainer": [
+        80,
+        81
       ],
       "cortex/utils/utils.FormatCheckpointParentMessages": [
         40,
@@ -517,9 +629,17 @@
         937,
         978
       ],
+      "tools/multimodal/multimodal.ApplyBinaryWindowing": [
+        null,
+        104
+      ],
       "tools/tools.(*AskQuestionTool).Execute": [
         485,
         485
+      ],
+      "tools/tools.(*AskQuestionTool).requestAnswers": [
+        275,
+        282
       ],
       "tools/tools.(*DefineSubagentTool).Execute": [
         551,
@@ -717,23 +837,39 @@
         827,
         815
       ],
+      "tools/tools.askQuestionOutput": [
+        341,
+        341
+      ],
+      "tools/tools.formatSearchWebResult": [
+        292,
+        292
+      ],
+      "tools/tools.newReadFileToolWithOptions": [
+        162,
+        277
+      ],
       "tools/tools.overlapProblem": [
         180,
         166
+      ],
+      "tools/tools.searchWebToolResultStep": [
+        43,
+        47
       ]
     },
     "normalized_code_triage": {
-      "added": 1407,
-      "changed": 3029,
-      "removed": 151,
-      "stable": 4388
+      "added": 1410,
+      "changed": 3061,
+      "removed": 153,
+      "stable": 4497
     }
   },
   "1.5.31": {
     "build": {
       "go": "go1.28-20261211-RC00",
       "go_text": "0x96e7080",
-      "instructions": 1297679,
+      "instructions": 1317181,
       "nfiles": 8192,
       "nfunc": 252448,
       "oneharness_internal": 1749,
@@ -846,7 +982,7 @@
         "referenced_at": "0xc425447",
         "sha256": "61e1e0cc1f26919f7750d7e96b851e794550e40dece96d42f4a2e3b7dba9f210"
       },
-      "selected_names": 9379,
+      "selected_names": 9525,
       "sha256": "e7d3e36a732ab4feca4021f6443ed154999314ae6674a250c7fee2c8acb05aec",
       "version": "1.5.31"
     },
@@ -931,6 +1067,22 @@
         118,
         118
       ],
+      "cortex/core/native_swarm/board/board.ChannelMentions": [
+        238,
+        238
+      ],
+      "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).managerOf": [
+        498,
+        436
+      ],
+      "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).setModel": [
+        1715,
+        2448
+      ],
+      "cortex/core/native_swarm/nativeswarm.killTargetNames": [
+        327,
+        171
+      ],
       "cortex/core/posthooks/posthooks.newEmptyOutputContinuationCheckHook.func1": [
         317,
         318
@@ -959,6 +1111,10 @@
         39,
         39
       ],
+      "mediastore/mediastore.ProbeISOBMFFAt": [
+        507,
+        793
+      ],
       "tools/tools.(*DefineSubagentTool).Execute": [
         696,
         696
@@ -986,13 +1142,17 @@
       "tools/tools.(*runningCommand).complete": [
         138,
         144
+      ],
+      "tools/tools.newReadFileToolWithOptions": [
+        277,
+        280
       ]
     },
     "normalized_code_triage": {
-      "added": 600,
-      "changed": 1453,
-      "removed": 45,
-      "stable": 7326
+      "added": 604,
+      "changed": 1458,
+      "removed": 47,
+      "stable": 7463
     }
   },
   "branch_sites": [
@@ -1331,6 +1491,76 @@
       "script_tool_calls.go:848",
       "mov",
       "ecx, 0x30d40"
+    ],
+    [
+      82518,
+      "0xa707b12",
+      "media_utils.go:229",
+      "mov",
+      "eax, 0x5f5e100"
+    ],
+    [
+      82518,
+      "0xa707b29",
+      "media_utils.go:232",
+      "cmp",
+      "rcx, 0x8000"
+    ],
+    [
+      82518,
+      "0xa707b32",
+      "media_utils.go:232",
+      "cmp",
+      "rdi, 0x8000"
+    ],
+    [
+      151163,
+      "0xbe9b3f1",
+      "manage_swarm.go:771",
+      "cmp",
+      "rcx, 0x40000"
+    ],
+    [
+      151190,
+      "0xbea76c9",
+      "manage_swarm.go:1818",
+      "cmp",
+      "rdx, rcx"
+    ],
+    [
+      151192,
+      "0xbea8a95",
+      "manage_swarm.go:1903",
+      "cmp",
+      "rbx, 0x18"
+    ],
+    [
+      107289,
+      "0xb0e39a0",
+      "step_formatters.go:242",
+      "cmp",
+      "rbx, rcx"
+    ],
+    [
+      151925,
+      "0xbf26140",
+      "text_encoding.go:111",
+      "cmp",
+      "r8b, 0x80"
+    ],
+    [
+      151865,
+      "0xbf1bae4",
+      "schedule.go:227",
+      "imul",
+      "rdi, rdx, 0x3b9aca00"
+    ],
+    [
+      151868,
+      "0xbf1cfb3",
+      "schedule.go:328",
+      "jle",
+      "0xbf1d168"
     ]
   ],
   "calls_from_to_sites": [
@@ -2085,6 +2315,13 @@
       ]
     ],
     [
+      107429,
+      84912,
+      [
+        "0xb0f8771"
+      ]
+    ],
+    [
       107293,
       94653,
       [
@@ -2810,15 +3047,660 @@
       [
         "0xc17df69"
       ]
+    ],
+    [
+      151154,
+      151163,
+      [
+        "0xbe98f40"
+      ]
+    ],
+    [
+      151154,
+      151175,
+      [
+        "0xbe98fe6"
+      ]
+    ],
+    [
+      151154,
+      151176,
+      [
+        "0xbe99106"
+      ]
+    ],
+    [
+      151154,
+      151188,
+      [
+        "0xbe99191"
+      ]
+    ],
+    [
+      151154,
+      151170,
+      [
+        "0xbe991e0"
+      ]
+    ],
+    [
+      151154,
+      151160,
+      [
+        "0xbe9922b"
+      ]
+    ],
+    [
+      151163,
+      151190,
+      [
+        "0xbe9b6ae"
+      ]
+    ],
+    [
+      151163,
+      151219,
+      [
+        "0xbe9bba1"
+      ]
+    ],
+    [
+      151163,
+      151172,
+      [
+        "0xbe9bdf9"
+      ]
+    ],
+    [
+      151163,
+      151168,
+      [
+        "0xbe9c434"
+      ]
+    ],
+    [
+      151163,
+      151171,
+      [
+        "0xbe9d436"
+      ]
+    ],
+    [
+      151163,
+      151164,
+      [
+        "0xbe9da6e"
+      ]
+    ],
+    [
+      151190,
+      151191,
+      [
+        "0xbea77c2",
+        "0xbea7865"
+      ]
+    ],
+    [
+      151190,
+      151189,
+      [
+        "0xbea7a60",
+        "0xbea7bac",
+        "0xbea8045",
+        "0xbea838a",
+        "0xbea8516"
+      ]
+    ],
+    [
+      151191,
+      151192,
+      [
+        "0xbea8727",
+        "0xbea8882"
+      ]
+    ],
+    [
+      151187,
+      150824,
+      [
+        "0xbea6fb6"
+      ]
+    ],
+    [
+      151175,
+      151156,
+      [
+        "0xbea1436"
+      ]
+    ],
+    [
+      151175,
+      151186,
+      [
+        "0xbea14b9"
+      ]
+    ],
+    [
+      151175,
+      151187,
+      [
+        "0xbea1714"
+      ]
+    ],
+    [
+      151175,
+      151185,
+      [
+        "0xbea1767"
+      ]
+    ],
+    [
+      151175,
+      151196,
+      [
+        "0xbea2220"
+      ]
+    ],
+    [
+      151175,
+      151193,
+      [
+        "0xbea22a4",
+        "0xbea2317",
+        "0xbea240b"
+      ]
+    ],
+    [
+      151176,
+      151156,
+      [
+        "0xbea2736"
+      ]
+    ],
+    [
+      151176,
+      151219,
+      [
+        "0xbea2bf3"
+      ]
+    ],
+    [
+      151176,
+      151186,
+      [
+        "0xbea2cc0"
+      ]
+    ],
+    [
+      151176,
+      151184,
+      [
+        "0xbea2e47"
+      ]
+    ],
+    [
+      151176,
+      151216,
+      [
+        "0xbea3088",
+        "0xbea32c7"
+      ]
+    ],
+    [
+      151176,
+      151177,
+      [
+        "0xbea347a",
+        "0xbea3d62"
+      ]
+    ],
+    [
+      151177,
+      151184,
+      [
+        "0xbea49f7"
+      ]
+    ],
+    [
+      151177,
+      151178,
+      [
+        "0xbea4a0b"
+      ]
+    ],
+    [
+      151184,
+      151182,
+      [
+        "0xbea5850"
+      ]
+    ],
+    [
+      151184,
+      151183,
+      [
+        "0xbea58b9"
+      ]
+    ],
+    [
+      151234,
+      151286,
+      [
+        "0xbeaf4d0"
+      ]
+    ],
+    [
+      151234,
+      151235,
+      [
+        "0xbeaf703"
+      ]
+    ],
+    [
+      151234,
+      150790,
+      [
+        "0xbeaf787"
+      ]
+    ],
+    [
+      151234,
+      151037,
+      [
+        "0xbeafc22"
+      ]
+    ],
+    [
+      151253,
+      151286,
+      [
+        "0xbeb1c50"
+      ]
+    ],
+    [
+      151253,
+      151256,
+      [
+        "0xbeb1f0a"
+      ]
+    ],
+    [
+      151253,
+      151259,
+      [
+        "0xbeb2260"
+      ]
+    ],
+    [
+      151253,
+      151044,
+      [
+        "0xbeb22cc"
+      ]
+    ],
+    [
+      151294,
+      151286,
+      [
+        "0xbebc94d"
+      ]
+    ],
+    [
+      151294,
+      151041,
+      [
+        "0xbebcaae"
+      ]
+    ],
+    [
+      151294,
+      151295,
+      [
+        "0xbebcb70"
+      ]
+    ],
+    [
+      157675,
+      157674,
+      [
+        "0xc2792b7"
+      ]
+    ],
+    [
+      157675,
+      157678,
+      [
+        "0xc279333"
+      ]
+    ],
+    [
+      151642,
+      151643,
+      [
+        "0xbee8085"
+      ]
+    ],
+    [
+      151642,
+      151644,
+      [
+        "0xbee822a"
+      ]
+    ],
+    [
+      151702,
+      151708,
+      [
+        "0xbef3990"
+      ]
+    ],
+    [
+      151702,
+      151712,
+      [
+        "0xbef3cc3"
+      ]
+    ],
+    [
+      151702,
+      151711,
+      [
+        "0xbef3f4c"
+      ]
+    ],
+    [
+      151885,
+      151890,
+      [
+        "0xbf1f50e",
+        "0xbf1f851"
+      ]
+    ],
+    [
+      151885,
+      151891,
+      [
+        "0xbf1f807"
+      ]
+    ],
+    [
+      151885,
+      151889,
+      [
+        "0xbf1f860"
+      ]
+    ],
+    [
+      156354,
+      156360,
+      [
+        "0xc158d70"
+      ]
+    ],
+    [
+      151694,
+      151522,
+      [
+        "0xbef2728"
+      ]
+    ],
+    [
+      151694,
+      151676,
+      [
+        "0xbef290c"
+      ]
+    ],
+    [
+      151682,
+      151925,
+      [
+        "0xbef0c72"
+      ]
+    ],
+    [
+      151682,
+      151924,
+      [
+        "0xbef0c87"
+      ]
+    ],
+    [
+      151682,
+      84940,
+      [
+        "0xbef0d60"
+      ]
+    ],
+    [
+      151682,
+      85012,
+      [
+        "0xbef0e20"
+      ]
+    ],
+    [
+      151667,
+      151685,
+      [
+        "0xbeed8c0"
+      ]
+    ],
+    [
+      151936,
+      151685,
+      [
+        "0xbf27a78"
+      ]
+    ],
+    [
+      151936,
+      84947,
+      [
+        "0xbf27aaa"
+      ]
+    ],
+    [
+      151685,
+      84940,
+      [
+        "0xbef1372"
+      ]
+    ],
+    [
+      151685,
+      84941,
+      [
+        "0xbef15cc",
+        "0xbef1615"
+      ]
+    ],
+    [
+      151685,
+      84930,
+      [
+        "0xbef13d2",
+        "0xbef1644"
+      ]
+    ],
+    [
+      85012,
+      84995,
+      [
+        "0xa7d8320"
+      ]
+    ],
+    [
+      84947,
+      84939,
+      [
+        "0xa7cb060"
+      ]
+    ],
+    [
+      85014,
+      85011,
+      [
+        "0xa7d92d9"
+      ]
+    ],
+    [
+      85014,
+      84926,
+      [
+        "0xa7d9532"
+      ]
+    ],
+    [
+      85014,
+      84913,
+      [
+        "0xa7d95a2"
+      ]
+    ],
+    [
+      107289,
+      107234,
+      [
+        "0xb0e39ac"
+      ]
+    ],
+    [
+      107289,
+      107232,
+      [
+        "0xb0e39b1"
+      ]
+    ],
+    [
+      107343,
+      107344,
+      [
+        "0xb0efa0e"
+      ]
+    ],
+    [
+      107346,
+      107344,
+      [
+        "0xb0f0a60"
+      ]
+    ],
+    [
+      107346,
+      107348,
+      [
+        "0xb0f0b12"
+      ]
+    ],
+    [
+      156519,
+      156521,
+      [
+        "0xc17caad"
+      ]
+    ],
+    [
+      151795,
+      82492,
+      [
+        "0xbf0a933"
+      ]
+    ],
+    [
+      151816,
+      82516,
+      [
+        "0xbf1051a"
+      ]
+    ],
+    [
+      151816,
+      82493,
+      [
+        "0xbf10738"
+      ]
+    ],
+    [
+      151816,
+      151592,
+      [
+        "0xbf10e62"
+      ]
+    ],
+    [
+      82516,
+      82517,
+      [
+        "0xa707336"
+      ]
+    ],
+    [
+      82516,
+      82523,
+      [
+        "0xa7074c9"
+      ]
+    ],
+    [
+      82516,
+      82524,
+      [
+        "0xa707560"
+      ]
+    ],
+    [
+      82493,
+      82518,
+      [
+        "0xa704189"
+      ]
+    ],
+    [
+      82493,
+      82519,
+      [
+        "0xa7043f6"
+      ]
+    ],
+    [
+      82521,
+      82518,
+      [
+        "0xa7080ee"
+      ]
+    ],
+    [
+      82521,
+      82519,
+      [
+        "0xa708154"
+      ]
+    ],
+    [
+      82523,
+      79957,
+      [
+        "0xa7084a1"
+      ]
     ]
   ],
   "checks": {
-    "direct_edges": 209,
-    "function_records": 301,
-    "instructions": 48,
+    "direct_edges": 299,
+    "function_records": 386,
+    "instructions": 58,
     "python_api": 11,
     "tool_names": 15,
-    "typed_fields": 40
+    "typed_fields": 44
+  },
+  "compression_defaults": {
+    "address": "0x118ce740",
+    "values": [
+      5242880,
+      2000,
+      85,
+      131072
+    ]
   },
   "core_tool": {
     "conditional": {
@@ -3082,6 +3964,30 @@
       "pc": "0xa55a1e0",
       "source": "third_party/jetski/cortex/shared/schedule_args.go:126"
     },
+    "79957": {
+      "byte_sha256": "6d6ae7a0542a689de3b002f26d8e78338cdf12dad0f093fbdb0edea45b8b4046",
+      "end_exclusive": "0xa663c60",
+      "instructions": 507,
+      "name": "mediastore/mediastore.ProbeISOBMFFAt",
+      "pc": "0xa663280",
+      "source": "third_party/jetski/mediastore/video_probe.go:29"
+    },
+    "82492": {
+      "byte_sha256": "b9b7745db63117683aae108314c19da764fa1df03fde403aa03cfabafb0b91e4",
+      "end_exclusive": "0xa703fc0",
+      "instructions": 46,
+      "name": "cortex/utils/media/media.CompressConfigFromProto",
+      "pc": "0xa703f20",
+      "source": "third_party/jetski/cortex/utils/media/media.go:55"
+    },
+    "82493": {
+      "byte_sha256": "967b19cb855e76a18f2d47491ba62e710bdf111e429c99d2a7c60bf7889b800f",
+      "end_exclusive": "0xa704480",
+      "instructions": 262,
+      "name": "cortex/utils/media/media.CompressMedia",
+      "pc": "0xa703fc0",
+      "source": "third_party/jetski/cortex/utils/media/media.go:82"
+    },
     "82515": {
       "byte_sha256": "f90c12bddf697801075525451ce9e9172274ec07cde475b0ca516bc0df917a40",
       "end_exclusive": "0xa7071e0",
@@ -3089,6 +3995,158 @@
       "name": "cortex/utils/media/media.ShouldTreatAsBinary",
       "pc": "0xa7070c0",
       "source": "third_party/jetski/cortex/utils/media/media_utils.go:169"
+    },
+    "82516": {
+      "byte_sha256": "74fb059a058e087f9c479aa85210dc1fa012e359d05c8c6844bae5b939c29f8e",
+      "end_exclusive": "0xa707780",
+      "instructions": 336,
+      "name": "cortex/utils/media/media.ValidateBinaryMedia",
+      "pc": "0xa7071e0",
+      "source": "third_party/jetski/cortex/utils/media/media_utils.go:175"
+    },
+    "82517": {
+      "byte_sha256": "5bd0045d5f9d54e49f383649f7d5cc28d3325a6842dc75360f9eb7c04cff2818",
+      "end_exclusive": "0xa707a60",
+      "instructions": 143,
+      "name": "cortex/utils/media/media.validateImageMedia",
+      "pc": "0xa707780",
+      "source": "third_party/jetski/cortex/utils/media/media_utils.go:203"
+    },
+    "82518": {
+      "byte_sha256": "211fc0f09209d3ae7d1c581c9ca26bfb240d3696f18e0d6347c079a5b4c342fe",
+      "end_exclusive": "0xa707c80",
+      "instructions": 113,
+      "name": "cortex/utils/media/media.checkDecodedImageBounds",
+      "pc": "0xa707a60",
+      "source": "third_party/jetski/cortex/utils/media/media_utils.go:225"
+    },
+    "82519": {
+      "byte_sha256": "5c8e3aaa4b59c7fa104cf65616b292f665af4a557cf6674200961432a3c63eaf",
+      "end_exclusive": "0xa707e00",
+      "instructions": 85,
+      "name": "cortex/utils/media/media.withDecodedImagePrechecked",
+      "pc": "0xa707c80",
+      "source": "third_party/jetski/cortex/utils/media/media_utils.go:240"
+    },
+    "82521": {
+      "byte_sha256": "a881aae9e425f9896da35fdac23b84681aec83d2b1d79d16d67ec27938fce99c",
+      "end_exclusive": "0xa708300",
+      "instructions": 198,
+      "name": "cortex/utils/media/media.decodeImageMedia",
+      "pc": "0xa707f00",
+      "source": "third_party/jetski/cortex/utils/media/media_utils.go:285"
+    },
+    "82523": {
+      "byte_sha256": "80727e338704777135507d4e136f771567b048b3886b200d28ed12b0dc85a03e",
+      "end_exclusive": "0xa7084e0",
+      "instructions": 39,
+      "name": "cortex/utils/media/media.validateISOBMFFContainer",
+      "pc": "0xa708420",
+      "source": "third_party/jetski/cortex/utils/media/media_utils.go:325"
+    },
+    "82524": {
+      "byte_sha256": "4121a353054b85fb7c703f6342f26b43eb367309828ea41e004c9a5441f90c05",
+      "end_exclusive": "0xa708640",
+      "instructions": 81,
+      "name": "cortex/utils/media/media.validateWebMContainer",
+      "pc": "0xa7084e0",
+      "source": "third_party/jetski/cortex/utils/media/media_utils.go:330"
+    },
+    "84912": {
+      "byte_sha256": "1878c1e9aabe404af9eb085c351f770af84f4cf5b28c0c22cd6466c875a36f28",
+      "end_exclusive": "0xa7c6d60",
+      "instructions": 96,
+      "name": "cortex/artifacts/artifacts.GetAllArtifactsSnapshotsInDirNoContent",
+      "pc": "0xa7c6bc0",
+      "source": "third_party/jetski/cortex/artifacts/artifacts_snapshots.go:96"
+    },
+    "84913": {
+      "byte_sha256": "48a458bf201fd2773610f602938004173e33c0035afd4ac667282428492ae3c1",
+      "end_exclusive": "0xa7c6f40",
+      "instructions": 114,
+      "name": "cortex/artifacts/artifacts.populateUrlArtifactSnapshot",
+      "pc": "0xa7c6d60",
+      "source": "third_party/jetski/cortex/artifacts/artifacts_snapshots.go:144"
+    },
+    "84926": {
+      "byte_sha256": "e6182dc4d89be1dc1485a5bec3af471202f44111a93f888b106cd8069ab79f08",
+      "end_exclusive": "0xa7c95a0",
+      "instructions": 76,
+      "name": "cortex/artifacts/artifacts.GetArtifactMetadata",
+      "pc": "0xa7c9440",
+      "source": "third_party/jetski/cortex/artifacts/metadata.go:13"
+    },
+    "84930": {
+      "byte_sha256": "9666cf4c576f07446499cc66dcd9cd6a5627005b841601edb5d64e0c1d539f89",
+      "end_exclusive": "0xa7c9c40",
+      "instructions": 40,
+      "name": "cortex/artifacts/artifacts.GetArtifactDirectoryPath",
+      "pc": "0xa7c9ba0",
+      "source": "third_party/jetski/cortex/artifacts/path.go:102"
+    },
+    "84939": {
+      "byte_sha256": "7f682ca3521f1347fa35aa5e46e5b68f288baca93f0fefd3c0f39674cfb1dc01",
+      "end_exclusive": "0xa7caa80",
+      "instructions": 39,
+      "name": "cortex/artifacts/artifacts.GetSystemGeneratedArtifactDirectoryPath",
+      "pc": "0xa7ca9e0",
+      "source": "third_party/jetski/cortex/artifacts/path.go:276"
+    },
+    "84940": {
+      "byte_sha256": "a7cb761ae5b99c2254f462709ed0bbebec49ba832fecaf9b25667c27a424fb56",
+      "end_exclusive": "0xa7cab80",
+      "instructions": 63,
+      "name": "cortex/artifacts/artifacts.GetConversationIDFromArtifactPath",
+      "pc": "0xa7caa80",
+      "source": "third_party/jetski/cortex/artifacts/path.go:287"
+    },
+    "84941": {
+      "byte_sha256": "3a19f2016b1497f7687c8ed25c81c8011a6226d10c19ef3a87d3ba5b2bd9adb3",
+      "end_exclusive": "0xa7cad40",
+      "instructions": 84,
+      "name": "cortex/artifacts/artifacts.IsConversationArtifactPath",
+      "pc": "0xa7cab80",
+      "source": "third_party/jetski/cortex/artifacts/path.go:306"
+    },
+    "84947": {
+      "byte_sha256": "1dd188abc74336f909eec6048d7ee53497591e1fae6f7988e05387192304c0de",
+      "end_exclusive": "0xa7cb0e0",
+      "instructions": 39,
+      "name": "cortex/artifacts/artifacts.GetSystemGeneratedFileDiffsPath",
+      "pc": "0xa7cb040",
+      "source": "third_party/jetski/cortex/artifacts/path.go:385"
+    },
+    "84995": {
+      "byte_sha256": "a3e3e99f00980383c222679d5e07534d5ceba77176b12155617de7623f2f270a",
+      "end_exclusive": "0xa7d4a40",
+      "instructions": 61,
+      "name": "cortex/artifacts/artifacts.getArtifactMetadataPath",
+      "pc": "0xa7d48e0",
+      "source": "third_party/jetski/cortex/artifacts/utils.go:34"
+    },
+    "85011": {
+      "byte_sha256": "f88d79dd776c843fc7180f10985f046d92fb53a527d3ad66609e8a0643367dd5",
+      "end_exclusive": "0xa7d82a0",
+      "instructions": 59,
+      "name": "cortex/artifacts/artifacts.isActualArtifactFile",
+      "pc": "0xa7d81a0",
+      "source": "third_party/jetski/cortex/artifacts/utils.go:693"
+    },
+    "85012": {
+      "byte_sha256": "a34bffbd1a00e99f09d46b964b11dcc881de4227e5ae7b57c0a607d831f15121",
+      "end_exclusive": "0xa7d8880",
+      "instructions": 308,
+      "name": "cortex/artifacts/artifacts.updateArtifactMetadata",
+      "pc": "0xa7d82a0",
+      "source": "third_party/jetski/cortex/artifacts/utils.go:707"
+    },
+    "85014": {
+      "byte_sha256": "76fc6a4737c2c45d21caa3a5d9ecf5ca76711fbd07b2e0aa1e2bab8b8e983c37",
+      "end_exclusive": "0xa7d96c0",
+      "instructions": 328,
+      "name": "cortex/artifacts/artifacts.GetAllArtifactsSnapshotsInDirNoContent.func1",
+      "pc": "0xa7d90a0",
+      "source": "third_party/jetski/cortex/artifacts/artifacts_snapshots.go:107"
     },
     "94649": {
       "byte_sha256": "f1cde849cf2aa773fc4e020e6d7c365678fea1a1d19f8dee1b7ecea94b753b26",
@@ -3610,6 +4668,22 @@
       "pc": "0xaf0f8a0",
       "source": "third_party/oneharness/internal/core/toolbox.go:178"
     },
+    "107232": {
+      "byte_sha256": "08044204e50de320de6530b0627d0a9832945d330764b0705ab4f62b80ed0caa",
+      "end_exclusive": "0xb0d5ac0",
+      "instructions": 112,
+      "name": "core/serializers/truncation/truncation.(*Output).ToBytesString",
+      "pc": "0xb0d58e0",
+      "source": "third_party/oneharness/internal/core/serializers/truncation/truncation.go:33"
+    },
+    "107234": {
+      "byte_sha256": "2797ccf34b6180c76faba586dd9218e81bd59af3653c804567e6b041724ff531",
+      "end_exclusive": "0xb0d60c0",
+      "instructions": 258,
+      "name": "core/serializers/truncation/truncation.Truncate",
+      "pc": "0xb0d5ca0",
+      "source": "third_party/oneharness/internal/core/serializers/truncation/truncation.go:89"
+    },
     "107242": {
       "byte_sha256": "9f695908ee5caf0ca6991b454b92b765b3aa1b02b718fe48bf73381e116c852b",
       "end_exclusive": "0xb0d6ca0",
@@ -3762,6 +4836,38 @@
       "pc": "0xb0ef5e0",
       "source": "<autogenerated>:1"
     },
+    "107343": {
+      "byte_sha256": "36053a11d59e51b45890d4d2ba0196113d7b22258d0508ea5083a94e653d5a1b",
+      "end_exclusive": "0xb0f01c0",
+      "instructions": 390,
+      "name": "core/integration/integration.(*CortexBackgrounder).MoveToBackground",
+      "pc": "0xb0ef960",
+      "source": "third_party/oneharness/internal/core/integration/cortex_backgrounder.go:55"
+    },
+    "107344": {
+      "byte_sha256": "99a938d78fed579aee4de05562bae252727a9697efd6d71598d9344954df981f",
+      "end_exclusive": "0xb0f07e0",
+      "instructions": 335,
+      "name": "core/integration/integration.(*CortexBackgrounder).resolveBackgroundOpts",
+      "pc": "0xb0f01c0",
+      "source": "third_party/oneharness/internal/core/integration/cortex_backgrounder.go:120"
+    },
+    "107346": {
+      "byte_sha256": "3614216a787f18010016e07dc244048fd0053dfc62d36aa3a547b45268f66e19",
+      "end_exclusive": "0xb0f12c0",
+      "instructions": 474,
+      "name": "core/integration/integration.(*CortexBackgrounder).OnTaskCompleted",
+      "pc": "0xb0f0880",
+      "source": "third_party/oneharness/internal/core/integration/cortex_backgrounder.go:165"
+    },
+    "107348": {
+      "byte_sha256": "cfa58256dc83bd320d0a28dcb018d47242041b5e165e5c3015a83d6b88567591",
+      "end_exclusive": "0xb0f1560",
+      "instructions": 104,
+      "name": "core/integration/integration.stepResultToString",
+      "pc": "0xb0f1400",
+      "source": "third_party/oneharness/internal/core/integration/cortex_backgrounder.go:270"
+    },
     "107377": {
       "byte_sha256": "fa7b4308f62b93beeabb521135f96dbaeb9037206fff69d07981633ae47214ca",
       "end_exclusive": "0xb0f4ac0",
@@ -3874,6 +4980,46 @@
       "pc": "0xbb106c0",
       "source": "third_party/jetski/cortex/workspaces/spec.go:39"
     },
+    "150790": {
+      "byte_sha256": "28ff7ad6586d1f0993c2a361ed30d06649470481cd5efcb10637e649cd41998f",
+      "end_exclusive": "0xbe65fc0",
+      "instructions": 238,
+      "name": "cortex/core/native_swarm/board/board.ChannelMentions",
+      "pc": "0xbe65ba0",
+      "source": "third_party/jetski/cortex/core/native_swarm/board/channel_mentions.go:19"
+    },
+    "150824": {
+      "byte_sha256": "21c259a2843e7f9d002435e96854d16b4afd610527f202fc19abb53f64e72acf",
+      "end_exclusive": "0xbe6c460",
+      "instructions": 94,
+      "name": "cortex/core/native_swarm/board/board.CopyPrefix",
+      "pc": "0xbe6c320",
+      "source": "third_party/jetski/cortex/core/native_swarm/board/mentions.go:37"
+    },
+    "151037": {
+      "byte_sha256": "9d85827b86f2d3d979e9bf6311014a322319cc88bdddfebd991766bc718ba764",
+      "end_exclusive": "0xbe876c0",
+      "instructions": 150,
+      "name": "cortex/core/native_swarm/wake/wake.(*Engine).Flush",
+      "pc": "0xbe87400",
+      "source": "third_party/jetski/cortex/core/native_swarm/wake/engine.go:335"
+    },
+    "151041": {
+      "byte_sha256": "2515a4b2437b3867ba076c4c552763d93d26f6ce40cce3c4b57c04838ba7469a",
+      "end_exclusive": "0xbe88540",
+      "instructions": 156,
+      "name": "cortex/core/native_swarm/wake/wake.(*Engine).Park",
+      "pc": "0xbe88240",
+      "source": "third_party/jetski/cortex/core/native_swarm/wake/engine.go:505"
+    },
+    "151044": {
+      "byte_sha256": "f561a2dc1265ec8b3588928f3b88a901728cb4ec7244aa774e64c23284873d29",
+      "end_exclusive": "0xbe88ec0",
+      "instructions": 287,
+      "name": "cortex/core/native_swarm/wake/wake.(*Engine).MarkSeen",
+      "pc": "0xbe88940",
+      "source": "third_party/jetski/cortex/core/native_swarm/wake/engine.go:594"
+    },
     "151150": {
       "byte_sha256": "3d8a3d37c7c371774bccc9849ef0a1d4eaf8f67229b904d44f87c5f8c684a4a3",
       "end_exclusive": "0xbe98680",
@@ -3905,6 +5051,222 @@
       "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).Execute",
       "pc": "0xbe98ca0",
       "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:495"
+    },
+    "151156": {
+      "byte_sha256": "b05fac4e4935eaa1b6fca4a4c341c7044bce1ab2afcddccf606ab4091664fbb4",
+      "end_exclusive": "0xbe99700",
+      "instructions": 75,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).swarm",
+      "pc": "0xbe99600",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:545"
+    },
+    "151160": {
+      "byte_sha256": "89cd6602276bd5989f12400f425e01a7140a35fe89fb18461de47645f29587a7",
+      "end_exclusive": "0xbe9ab40",
+      "instructions": 309,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).status",
+      "pc": "0xbe9a480",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:656"
+    },
+    "151163": {
+      "byte_sha256": "ce3b835956da67480c2d32bf7ce8ecc43e63c87e066d668eb9d9f9cca7bf731a",
+      "end_exclusive": "0xbe9e880",
+      "instructions": 2535,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).add",
+      "pc": "0xbe9b360",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:763"
+    },
+    "151164": {
+      "byte_sha256": "3b8695b7f036be5121f55ed0309b18167051b0faaf1e339e2fc7f87988927c34",
+      "end_exclusive": "0xbe9eca0",
+      "instructions": 206,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).addFollowUp",
+      "pc": "0xbe9e880",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:1066"
+    },
+    "151168": {
+      "byte_sha256": "e7d256e8ecfee8046b5edb0477710760f9ece395220382cd45b69a0cc435077b",
+      "end_exclusive": "0xbe9f9a0",
+      "instructions": 554,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).forkWorkspace",
+      "pc": "0xbe9eea0",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:1123"
+    },
+    "151170": {
+      "byte_sha256": "73a9ab12503f38c1831e4d786851978fe637fbd472a76e4e15cc850a5511f915",
+      "end_exclusive": "0xbea0420",
+      "instructions": 446,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).models",
+      "pc": "0xbe9fae0",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:1162"
+    },
+    "151171": {
+      "byte_sha256": "ad875c4821d01ba23b3ee48e62df966e73b3d20c5c7d67fdc241fab3937effb3",
+      "end_exclusive": "0xbea07a0",
+      "instructions": 154,
+      "name": "cortex/core/native_swarm/nativeswarm.workerBriefing",
+      "pc": "0xbea0420",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:1199"
+    },
+    "151172": {
+      "byte_sha256": "dcb1f6fe2901ba64befa89711f55ef9a68c937f77db7988b3607d477f3b52d2f",
+      "end_exclusive": "0xbea0980",
+      "instructions": 119,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).resolveForkSource",
+      "pc": "0xbea07a0",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:1212"
+    },
+    "151175": {
+      "byte_sha256": "3e995b7f7eb38df2cfc1728d0a3068104113a18582cfc699d3845dc5e2d24308",
+      "end_exclusive": "0xbea26e0",
+      "instructions": 929,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).kill",
+      "pc": "0xbea13e0",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:1317"
+    },
+    "151176": {
+      "byte_sha256": "b72c4888a838e88bbe465e0e56ec5d453f8c60b28d970196fa4727c751d155ca",
+      "end_exclusive": "0xbea4940",
+      "instructions": 1715,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).setModel",
+      "pc": "0xbea26e0",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:1430"
+    },
+    "151177": {
+      "byte_sha256": "c4a31f6eb57c9d208a6966dbae02653788faca103fd3b9997a48251b96a68671",
+      "end_exclusive": "0xbea4b80",
+      "instructions": 110,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).runOnModel",
+      "pc": "0xbea4940",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:1553"
+    },
+    "151178": {
+      "byte_sha256": "4da1661d151ef44b447b89535e7acb4bc092375734a98d6c5da41e641e18d81b",
+      "end_exclusive": "0xbea4cc0",
+      "instructions": 80,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).modelOverride",
+      "pc": "0xbea4b80",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:1566"
+    },
+    "151182": {
+      "byte_sha256": "6cef9cca501f566bfbb612a8922eb724f376823f137da8baa3a27e20a56fde62",
+      "end_exclusive": "0xbea5700",
+      "instructions": 58,
+      "name": "cortex/core/native_swarm/nativeswarm.modelSwitchNotice",
+      "pc": "0xbea55e0",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:1642"
+    },
+    "151183": {
+      "byte_sha256": "802a7a2b8a252ade404f9c30c256144f1dceaa9abc9ba172bbc6170cc4f98203",
+      "end_exclusive": "0xbea5800",
+      "instructions": 59,
+      "name": "cortex/core/native_swarm/nativeswarm.selfModelSwitchNotice",
+      "pc": "0xbea5700",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:1651"
+    },
+    "151184": {
+      "byte_sha256": "efeb7b933d2f9106af2bf7f2eb94ca03f743ce33fe606af6d854f6d9949e456f",
+      "end_exclusive": "0xbea5c20",
+      "instructions": 217,
+      "name": "cortex/core/native_swarm/nativeswarm.modelSwitchStep",
+      "pc": "0xbea5800",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:1664"
+    },
+    "151185": {
+      "byte_sha256": "a207d8c1fa1f3730206dfdaa2f2f6e93210a500f34f8f1bf3360ad552c637c6d",
+      "end_exclusive": "0xbea65a0",
+      "instructions": 498,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).managerOf",
+      "pc": "0xbea5c20",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:1693"
+    },
+    "151186": {
+      "byte_sha256": "ed6b6bce2c331dc1483aed945b3589f2e0b72aff91b45107cdeabd766a3646d0",
+      "end_exclusive": "0xbea6ca0",
+      "instructions": 383,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).refuseCoordinatorTarget",
+      "pc": "0xbea65a0",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:1717"
+    },
+    "151187": {
+      "byte_sha256": "6bbf857d00c04ef47fb46b0c387c0cbb9e28fd2e29fb91cc711d774a40d8b964",
+      "end_exclusive": "0xbea7260",
+      "instructions": 327,
+      "name": "cortex/core/native_swarm/nativeswarm.killTargetNames",
+      "pc": "0xbea6ca0",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:1730"
+    },
+    "151188": {
+      "byte_sha256": "54f9e82337a45cca91bbed6796a3f0cd29f666cac441f47e2be586fe5463a20c",
+      "end_exclusive": "0xbea7600",
+      "instructions": 198,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).title",
+      "pc": "0xbea7260",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:1769"
+    },
+    "151189": {
+      "byte_sha256": "0a0f4bb57c9f702504e553563b7ce56947c582bed3905299f3fe1a0c278acc0c",
+      "end_exclusive": "0xbea7680",
+      "instructions": 29,
+      "name": "cortex/core/native_swarm/nativeswarm.bodySep",
+      "pc": "0xbea7600",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:1803"
+    },
+    "151190": {
+      "byte_sha256": "b5945d3129838640f9a1ecbabad9592cc4e8d95d7ddd1d4a65fc1a2c5307aa74",
+      "end_exclusive": "0xbea8660",
+      "instructions": 831,
+      "name": "cortex/core/native_swarm/nativeswarm.resolveAddPlan",
+      "pc": "0xbea7680",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:1813"
+    },
+    "151191": {
+      "byte_sha256": "7c4fbb25b779e5cd4e26bdcae3e6b723586c6b723920627871a6bd0043ab841f",
+      "end_exclusive": "0xbea88e0",
+      "instructions": 149,
+      "name": "cortex/core/native_swarm/nativeswarm.workerNames",
+      "pc": "0xbea8660",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:1870"
+    },
+    "151192": {
+      "byte_sha256": "6d4fea03f7f0bcd4ecb4581e8b3d929d42f06be39e90e604ef83bc00a91567ad",
+      "end_exclusive": "0xbea8d40",
+      "instructions": 229,
+      "name": "cortex/core/native_swarm/nativeswarm.validateWorkerName",
+      "pc": "0xbea88e0",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:1891"
+    },
+    "151193": {
+      "byte_sha256": "3d6aa47df1408ceb2b0354477592c626e4a3f2b0cc487622e391b7c0778899fd",
+      "end_exclusive": "0xbea8ec0",
+      "instructions": 89,
+      "name": "cortex/core/native_swarm/nativeswarm.jsonResult",
+      "pc": "0xbea8d40",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:1912"
+    },
+    "151196": {
+      "byte_sha256": "3913e1053a3e9b8f28b3b10bfef53f18d529da795249256d9a8400f08eca724a",
+      "end_exclusive": "0xbeaa2a0",
+      "instructions": 236,
+      "name": "cortex/core/native_swarm/nativeswarm.killRenderInfo",
+      "pc": "0xbea9de0",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:1956"
+    },
+    "151216": {
+      "byte_sha256": "4eb28e4797954af0bf92c12fdc3297ad75917605cbfe747caf1f8f302e9f7fb5",
+      "end_exclusive": "0xbead180",
+      "instructions": 48,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).setOwnModel",
+      "pc": "0xbead0a0",
+      "source": "third_party/jetski/cortex/core/native_swarm/models.go:390"
+    },
+    "151219": {
+      "byte_sha256": "4735d41193cc1fc5a59bf84ad4fb558b7a8e8a408c2f555a4d7eea07ff178d0e",
+      "end_exclusive": "0xbead6e0",
+      "instructions": 274,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).resolveModelOrDefault",
+      "pc": "0xbead2c0",
+      "source": "third_party/jetski/cortex/core/native_swarm/models.go:423"
     },
     "151231": {
       "byte_sha256": "84795c075d0bfb8468d0d131b63943b5d46d1a7864141d4fdcf3d65dcd0a98fa",
@@ -3938,6 +5300,14 @@
       "pc": "0xbeaf480",
       "source": "third_party/jetski/cortex/core/native_swarm/post_message.go:104"
     },
+    "151235": {
+      "byte_sha256": "fec87e92e3828d817c6c8724fc4c0834e38ac9d72fa6f8a3ba38ceba6a8d0826",
+      "end_exclusive": "0xbeb0040",
+      "instructions": 100,
+      "name": "cortex/core/native_swarm/nativeswarm.(*postMessageTool).channel",
+      "pc": "0xbeafec0",
+      "source": "third_party/jetski/cortex/core/native_swarm/post_message.go:186"
+    },
     "151250": {
       "byte_sha256": "72beee678b35613b6cfe8047000b2a2a053d6ff2e6444872b1275b20180a218a",
       "end_exclusive": "0xbeb1b00",
@@ -3970,6 +5340,30 @@
       "pc": "0xbeb1c00",
       "source": "third_party/jetski/cortex/core/native_swarm/read_board.go:174"
     },
+    "151256": {
+      "byte_sha256": "f1332e9aaf3865ac684af4b49d1e89c89344884169df14524492d66a24cbaef9",
+      "end_exclusive": "0xbeb3960",
+      "instructions": 428,
+      "name": "cortex/core/native_swarm/nativeswarm.(*readBoardTool).readView",
+      "pc": "0xbeb3100",
+      "source": "third_party/jetski/cortex/core/native_swarm/read_board.go:358"
+    },
+    "151259": {
+      "byte_sha256": "4b58d32d022ebac0e49f14aeee9358a608f55e933ff6e878119654af4ce965a8",
+      "end_exclusive": "0xbeb4b60",
+      "instructions": 301,
+      "name": "cortex/core/native_swarm/nativeswarm.(*readBoardTool).status",
+      "pc": "0xbeb45a0",
+      "source": "third_party/jetski/cortex/core/native_swarm/read_board.go:488"
+    },
+    "151286": {
+      "byte_sha256": "45434b0663d5da85e089f2508a573e50ec6c8b734281ea2fb6ab2808d8db0ef8",
+      "end_exclusive": "0xbebc040",
+      "instructions": 171,
+      "name": "cortex/core/native_swarm/nativeswarm.(*swarmMember).reachable",
+      "pc": "0xbebbd40",
+      "source": "third_party/jetski/cortex/core/native_swarm/swarmid.go:63"
+    },
     "151291": {
       "byte_sha256": "3058cbdc406b29b2b8c7cb79cd61a0a3870d3a701a9c594d5fc0e570ab9f0396",
       "end_exclusive": "0xbebc800",
@@ -4001,6 +5395,14 @@
       "name": "cortex/core/native_swarm/nativeswarm.(*swarmWaitTool).Execute",
       "pc": "0xbebc900",
       "source": "third_party/jetski/cortex/core/native_swarm/wait.go:93"
+    },
+    "151295": {
+      "byte_sha256": "8a7c1dc29dd26db4c12f3fbd42b829ca5608107afca3ab91801d19c2d67f3a61",
+      "end_exclusive": "0xbebcec0",
+      "instructions": 119,
+      "name": "cortex/core/native_swarm/nativeswarm.(*swarmWaitTool).anythingIn",
+      "pc": "0xbebcce0",
+      "source": "third_party/jetski/cortex/core/native_swarm/wait.go:133"
     },
     "151401": {
       "byte_sha256": "16b50a50229767e8c703c3f9a96621bca78262269147a9bc09d2ae079f3251a3",
@@ -4041,6 +5443,22 @@
       "name": "cortex/customizations/agentname/agentname.Validate",
       "pc": "0xbed1ae0",
       "source": "third_party/jetski/cortex/customizations/agentname/agentname.go:44"
+    },
+    "151522": {
+      "byte_sha256": "0e84998a484802cf6a6ed19490b285d27f56216a37122155f9271644cab21105",
+      "end_exclusive": "0xbed31c0",
+      "instructions": 94,
+      "name": "values/values.StructFromJSON",
+      "pc": "0xbed3020",
+      "source": "third_party/oneharness/internal/values/values.go:21"
+    },
+    "151592": {
+      "byte_sha256": "7cd88909c46115ef02712994ee3091142d532c42fce746d81a186e7a808aca25",
+      "end_exclusive": "0xbedda40",
+      "instructions": 104,
+      "name": "tools/multimodal/multimodal.ApplyBinaryWindowing",
+      "pc": "0xbedd8a0",
+      "source": "third_party/oneharness/internal/tools/multimodal/treatment.go:63"
     },
     "151627": {
       "byte_sha256": "3d94017bd20810d12613c7180a4496dab8a8a13a55e739c927757b836a7d1df4",
@@ -4097,6 +5515,22 @@
       "name": "tools/tools.(*AskQuestionTool).Execute",
       "pc": "0xbee7a20",
       "source": "third_party/oneharness/internal/tools/ask_question.go:64"
+    },
+    "151643": {
+      "byte_sha256": "8b145c32e86640b921cb72e8ecbb86251fe4170a4cec5f2853f3fcb6ad187366",
+      "end_exclusive": "0xbee88a0",
+      "instructions": 282,
+      "name": "tools/tools.(*AskQuestionTool).requestAnswers",
+      "pc": "0xbee8380",
+      "source": "third_party/oneharness/internal/tools/ask_question.go:114"
+    },
+    "151644": {
+      "byte_sha256": "03a5250c93c52c74b6308d518683e9a8dc32066df606f3bccd66b8740adf5bea",
+      "end_exclusive": "0xbee8f00",
+      "instructions": 341,
+      "name": "tools/tools.askQuestionOutput",
+      "pc": "0xbee88a0",
+      "source": "third_party/oneharness/internal/tools/ask_question.go:144"
     },
     "151647": {
       "byte_sha256": "d0cddf0622bbab7e28ae56fde1a7a7137e618472cdd5e9b51207bb47352a411e",
@@ -4234,6 +5668,14 @@
       "pc": "0xbeeff00",
       "source": "third_party/oneharness/internal/tools/edit_file.go:553"
     },
+    "151676": {
+      "byte_sha256": "42212864f53c35347ff6fcd9d3390400bfc2c87bc6903467600c0777b8f73fc6",
+      "end_exclusive": "0xbef0140",
+      "instructions": 69,
+      "name": "tools/tools.MarkdownFence",
+      "pc": "0xbeeffc0",
+      "source": "third_party/oneharness/internal/tools/exports.go:33"
+    },
     "151682": {
       "byte_sha256": "cd167d0adc0edf7b70d628b661d9fac37d027e0147586839d5c970f214c8fe7d",
       "end_exclusive": "0xbef0ec0",
@@ -4241,6 +5683,14 @@
       "name": "tools/tools.writeFileEdit",
       "pc": "0xbef0ba0",
       "source": "third_party/oneharness/internal/tools/file_edit_helpers.go:108"
+    },
+    "151685": {
+      "byte_sha256": "ac332873419d783a4de1f310ffb88075c68a3f978f0a67f2073a0e06cd30f0f8",
+      "end_exclusive": "0xbef17a0",
+      "instructions": 225,
+      "name": "tools/tools.validateArtifactEdit",
+      "pc": "0xbef1300",
+      "source": "third_party/oneharness/internal/tools/file_edit_helpers.go:185"
     },
     "151691": {
       "byte_sha256": "6aa0fb4ae86b93651dc2c3a17cf99ab727b97ca39090970d4bfc52f89f8b286f",
@@ -4305,6 +5755,30 @@
       "name": "tools/tools.(*GenerateImageTool).Execute",
       "pc": "0xbef36a0",
       "source": "third_party/oneharness/internal/tools/generate_image.go:130"
+    },
+    "151708": {
+      "byte_sha256": "c5999af1b6c181904f420f6ff32b5edd2cadc625dac85184742e9e20a95f69bd",
+      "end_exclusive": "0xbef5860",
+      "instructions": 269,
+      "name": "tools/tools.(*GenerateImageTool).readInputMedia",
+      "pc": "0xbef5360",
+      "source": "third_party/oneharness/internal/tools/generate_image.go:315"
+    },
+    "151711": {
+      "byte_sha256": "a8a1aa8b1d94015296fd218c1fb4a4eec92b22cf3ea8ecffa95fc9083a91b628",
+      "end_exclusive": "0xbef5e20",
+      "instructions": 33,
+      "name": "tools/tools.formatGenerateImageResult",
+      "pc": "0xbef5d80",
+      "source": "third_party/oneharness/internal/tools/generate_image.go:364"
+    },
+    "151712": {
+      "byte_sha256": "c9d6657c104934efe311a223346f7ae2c48aa52969bfd89d0d473829232c9512",
+      "end_exclusive": "0xbef63a0",
+      "instructions": 304,
+      "name": "tools/tools.saveMedia",
+      "pc": "0xbef5e20",
+      "source": "third_party/oneharness/internal/tools/generate_image.go:372"
     },
     "151717": {
       "byte_sha256": "e5c3232e90318fea6b8a4db0805da8b79a8b052c6a6f7d7fabf2852383a71a4e",
@@ -4529,6 +6003,14 @@
       "name": "tools/tools.resolveTaskID",
       "pc": "0xbf05300",
       "source": "third_party/oneharness/internal/tools/manage_task.go:445"
+    },
+    "151795": {
+      "byte_sha256": "af21e63ffb08888cfa2ad61f0a1a3a14c45af08858d53c09a3ef4d7437ae4591",
+      "end_exclusive": "0xbf0ab20",
+      "instructions": 277,
+      "name": "tools/tools.newReadFileToolWithOptions",
+      "pc": "0xbf0a700",
+      "source": "third_party/oneharness/internal/tools/read_file.go:100"
     },
     "151796": {
       "byte_sha256": "bb996e7292907addf7a52fd5e5bb55cb741e0c4f729a33b482aefd7986081bab",
@@ -4866,6 +6348,30 @@
       "pc": "0xbf1f360",
       "source": "third_party/oneharness/internal/tools/search_web.go:85"
     },
+    "151889": {
+      "byte_sha256": "f07bd4edd178614af2b28b47b57c4727d6978982ffa5e99985b9158e20bc6838",
+      "end_exclusive": "0xbf20640",
+      "instructions": 47,
+      "name": "tools/tools.searchWebToolResultStep",
+      "pc": "0xbf20540",
+      "source": "third_party/oneharness/internal/tools/search_web.go:213"
+    },
+    "151890": {
+      "byte_sha256": "4f91fa111a0ed2ae8797b50c7e9b829009344071b55a06a45cb3717099fa4dd6",
+      "end_exclusive": "0xbf20ac0",
+      "instructions": 238,
+      "name": "tools/tools.searchWebRenderInfo",
+      "pc": "0xbf20640",
+      "source": "third_party/oneharness/internal/tools/search_web.go:223"
+    },
+    "151891": {
+      "byte_sha256": "929ca301823c15684d135c97369eed0faa1d92d6e0e12208e5df15f2b1daf37f",
+      "end_exclusive": "0xbf21020",
+      "instructions": 292,
+      "name": "tools/tools.formatSearchWebResult",
+      "pc": "0xbf20ac0",
+      "source": "third_party/oneharness/internal/tools/search_web.go:241"
+    },
     "151894": {
       "byte_sha256": "fcd58357b694fe0163a6926cde180ef1f18253ff03c4c23650830f6cb727685e",
       "end_exclusive": "0xbf21300",
@@ -4937,6 +6443,22 @@
       "name": "tools/tools.readTextFile",
       "pc": "0xbf25da0",
       "source": "third_party/oneharness/internal/tools/text_encoding.go:75"
+    },
+    "151924": {
+      "byte_sha256": "e8a9739ba341c8e8d517f3ba4c717c0fbbe1885f31d7b1d3a54a4d6a58f85300",
+      "end_exclusive": "0xbf26100",
+      "instructions": 160,
+      "name": "tools/tools.textEncoding.encode",
+      "pc": "0xbf25e40",
+      "source": "third_party/oneharness/internal/tools/text_encoding.go:83"
+    },
+    "151925": {
+      "byte_sha256": "0cb597ccee6ada8c7969e0b8970134d33141f6b5f30fb6256f8e520fcb19c84a",
+      "end_exclusive": "0xbf26220",
+      "instructions": 81,
+      "name": "tools/tools.encodingForWrite",
+      "pc": "0xbf26100",
+      "source": "third_party/oneharness/internal/tools/text_encoding.go:97"
     },
     "151929": {
       "byte_sha256": "395b59f8f25cb2c8ceea59616aa061c3cb4561b4d716863a3ea225b55566d2e4",
@@ -5025,6 +6547,14 @@
       "name": "cortex/core/tools/searchweb/searchweb.(*Tool).Execute",
       "pc": "0xc158920",
       "source": "third_party/jetski/cortex/core/tools/searchweb/search_web.go:249"
+    },
+    "156360": {
+      "byte_sha256": "d0a34c8ca72427b08cf57dd2dbba6b9fcd1e8e68b41444d36765bdf0fb192f3e",
+      "end_exclusive": "0xc15ab20",
+      "instructions": 668,
+      "name": "cortex/core/tools/searchweb/searchweb.(*mediaSearchRunner).execute",
+      "pc": "0xc159d60",
+      "source": "third_party/jetski/cortex/core/tools/searchweb/search_web.go:519"
     },
     "156429": {
       "byte_sha256": "98129f7d8a9d8915a8ab0b5e4d22125d97b4a4cc819f8864b7ded8b819f89b04",
@@ -5178,6 +6708,22 @@
       "pc": "0xc174340",
       "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow_agents.go:982"
     },
+    "156519": {
+      "byte_sha256": "b5c972ece746ebdca819591fdd986654fc394cf69d18e4f481b77d5d50c5e3c0",
+      "end_exclusive": "0xc17cb00",
+      "instructions": 164,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*workflowOutput).Write",
+      "pc": "0xc17c860",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow_python.go:125"
+    },
+    "156521": {
+      "byte_sha256": "ac3d5793c164941d52292c66cb5b71231c3b2ca8a1dd1464125b4d5af92e73ec",
+      "end_exclusive": "0xc17cce0",
+      "instructions": 73,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*workflowOutput).notify",
+      "pc": "0xc17cbc0",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow_python.go:152"
+    },
     "156526": {
       "byte_sha256": "2580d5e24945453987825eb915e05ab3e08334400811177b9c2c95549f8b521f",
       "end_exclusive": "0xc17e0a0",
@@ -5242,6 +6788,14 @@
       "pc": "0xc278cc0",
       "source": "third_party/jetski/cortex/core/tools/update_steps.go:101"
     },
+    "157674": {
+      "byte_sha256": "f9b99a710d9431f2c3a536b187f0c5a0de9f34d942461c871467b2af726c65a2",
+      "end_exclusive": "0xc279180",
+      "instructions": 253,
+      "name": "cortex/core/tools/tools.validateUpdateSteps",
+      "pc": "0xc278ce0",
+      "source": "third_party/jetski/cortex/core/tools/update_steps.go:107"
+    },
     "157675": {
       "byte_sha256": "13e8fa30ab249dadcc631e71cde8e8bc6074d6ff536099b3684b068dd08812a7",
       "end_exclusive": "0xc279460",
@@ -5249,6 +6803,14 @@
       "name": "cortex/core/tools/tools.(*updateStepsTool).Execute",
       "pc": "0xc279180",
       "source": "third_party/jetski/cortex/core/tools/update_steps.go:136"
+    },
+    "157678": {
+      "byte_sha256": "47009e0c0f6e2493beb2fb1f502c7ff0ecf6227175c9e42890fe2d7c24b9986c",
+      "end_exclusive": "0xc279880",
+      "instructions": 93,
+      "name": "cortex/core/tools/tools.formatUpdateStepsMarkdown",
+      "pc": "0xc2796c0",
+      "source": "third_party/jetski/cortex/core/tools/update_steps.go:203"
     },
     "157783": {
       "byte_sha256": "b4ff641e7274e8de28610159a65d43d028a286ea4a941c68d1e90505c3c1cc17",
@@ -5613,6 +7175,27 @@
         ]
       }
     },
+    "media.CompressConfig": {
+      "address": "0x10895238",
+      "layout": {
+        "JPEGQuality": [
+          "0x10",
+          "int"
+        ],
+        "MaxBytes": [
+          "0x0",
+          "int"
+        ],
+        "MaxSide": [
+          "0x8",
+          "uint"
+        ],
+        "TranscodeMinBytes": [
+          "0x18",
+          "int"
+        ]
+      }
+    },
     "tools.ReadFileTool": {
       "address": "0x10cfea90",
       "layout": {
@@ -5690,7 +7273,7 @@
   "reference": {
     "go": "go1.28-20261207-RC00",
     "go_text": "0x94ac080",
-    "instructions": 1211128,
+    "instructions": 1230008,
     "nfiles": 8146,
     "nfunc": 249145,
     "oneharness_internal": 1728,
@@ -5803,7 +7386,7 @@
       "referenced_at": "0xc17d987",
       "sha256": "61e1e0cc1f26919f7750d7e96b851e794550e40dece96d42f4a2e3b7dba9f210"
     },
-    "selected_names": 8824,
+    "selected_names": 8968,
     "sha256": "54665b3dac7445b08a0c2807e6db12de03ff5872e3d3adb59f8a0a8b1ead9c78",
     "version": "1.5.30"
   }

@@ -1004,7 +1004,8 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
         transformedMessages.push(
           createUserMessage({
             content: [{ type: 'text', text: item.envelopeText }],
-            source: { kind: 'agy-system-message', sender: item.sender, priority: item.priority },
+            source: { kind: 'agy-system-message', sender: item.sender, priority: item.priority,
+              ...(item.agyModelSwitch ? { agyModelSwitch: true } : {}) },
           }),
         )
       }
@@ -1226,7 +1227,8 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
           deliverFn(
             createUserMessage({
               content: [{ type: 'text', text: item.envelopeText }],
-              source: { kind: 'agy-system-message', sender: item.sender, priority: item.priority },
+              source: { kind: 'agy-system-message', sender: item.sender, priority: item.priority,
+              ...(item.agyModelSwitch ? { agyModelSwitch: true } : {}) },
             }),
           )
         }

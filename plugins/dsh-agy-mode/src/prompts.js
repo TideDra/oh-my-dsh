@@ -583,6 +583,7 @@ export function formatContextSummaryMessage({
   generatedAtIso,
   recentUserRequests = [],
   summaryXml,
+  artifacts = '',
   tasks = [],
   subagents = [],
 }) {
@@ -591,6 +592,7 @@ export function formatContextSummaryMessage({
     recentUserRequests.length && '# User Requests\nThe following were the most recent user requests in chronological order:\n' +
       checkpointRequests(recentUserRequests),
     summaryXml && '# Previous Session Summary:\n' + summaryXml,
+    artifacts,
     checkpointSubagents(subagents),
     checkpointTasks(tasks),
   ].filter(Boolean)

@@ -9,6 +9,7 @@ import { basename, dirname, extname, isAbsolute, resolve } from 'node:path'
 import * as zlib from 'node:zlib'
 import { importDshPackage, resolveHostSharp } from './dsh-deps.js'
 import { decodeForEdit, encodeForWrite, lineBreak, readContent, validateReadRange, withLineBreak } from './file-content.js'
+import { artifactTarget, prepareArtifactMetadata } from './artifacts.js'
 import { makeFinishTool } from './finish.js'
 import { getAgyMainToolSpecMap } from './schemas.js'
 import { ensureAgySessionState, getAgySessionByAgentId } from './session-state.js'
@@ -487,6 +488,20 @@ async function prepareWrite(ctx, exec, path, state) {
   }
 }
 
+async function prepareFileEdit(ctx, exec, path, state, metadata, writing) {
+  const artifact = artifactTarget(path, state, metadata, writing)
+  const prepare = file => prepareWrite(ctx, exec, file, state)
+  const write = await prepare(path)
+  const writeMetadata = await prepareArtifactMetadata(artifact, prepare)
+  return {
+    artifact,
+    async publish(bytes, create) {
+      await write(bytes, create)
+      await writeMetadata?.()
+    },
+  }
+}
+
 function isToolAdmittedForSession(ctx, stepCtx, toolName, pluginConfig) {
   const state = stepCtx?.agent ? ensureAgySessionState(ctx, stepCtx.agent, pluginConfig) : null
   if (!state || !state.allowedToolsSet) return true
@@ -726,9 +741,9 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
         }
 
         const state = exec?.agent ? getAgySessionByAgentId(exec.agent.id) : null
-        let publish
+        let publish, artifact
         try {
-          publish = await prepareWrite(ctx, exec, rawPath, state)
+          ({ publish, artifact } = await prepareFileEdit(ctx, exec, rawPath, state, args.ArtifactMetadata, true))
         } catch (error) {
           return { text: formatAgyToolErrorWire(error.message) }
         }
@@ -738,6 +753,9 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
           const error = regularFileError(rawPath)
           if (error) return { text: formatAgyToolErrorWire(error) }
           if (args.Overwrite !== true && args.Append !== true) {
+            if (artifact) {
+              return { text: formatAgyToolErrorWire(`${rawPath} already exists. Edit the existing artifact instead`) }
+            }
             return {
               text: formatAgyToolErrorWire(
                 `${rawPath} already exists. To overwrite it, retry with Overwrite=true. To edit it, view its contents first and use a code edit tool. Otherwise, choose a different file name`,
@@ -843,7 +861,7 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
         const state = exec?.agent ? getAgySessionByAgentId(exec.agent.id) : null
         let publish
         try {
-          publish = await prepareWrite(ctx, exec, rawPath, state)
+          ({ publish } = await prepareFileEdit(ctx, exec, rawPath, state, args.ArtifactMetadata, false))
         } catch (error) {
           return { text: formatAgyToolErrorWire(error.message) }
         }

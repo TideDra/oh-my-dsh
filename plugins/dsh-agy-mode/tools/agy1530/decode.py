@@ -21,7 +21,8 @@ FAMILIES = (
     JET + 'cortex/shared/shared.', JET + 'cortex/agent_state_component/', JET + 'cortex/customizations/customizations.',
     JET + 'cortex/core/components/', JET + 'cortex/shared/providers/', JET + 'model_api/',
     JET + 'cortex/customizations/agentname/', JET + 'cortex/messages/sendmessage/',
-    JET + 'cortex/workspaces/', JET + 'go_utils/go_utils.Truncat', JET + 'go_utils/go_utils.(*TruncationOutput)',
+    JET + 'cortex/workspaces/', JET + 'cortex/artifacts/artifacts.', JET + 'mediastore/mediastore.',
+    JET + 'go_utils/go_utils.Truncat', JET + 'go_utils/go_utils.(*TruncationOutput)',
     JET + 'cortex/core/core.', JET + 'cortex/config/config.', JET + 'cortex/utils/utils.',
     JET + 'cli/store/store.', JET + 'cli/backend/backend.', JET + 'cortex/handlers/handlers.',
 )

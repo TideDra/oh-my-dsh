@@ -1,3 +1,5 @@
+import { streamCheckpoint } from './wire-bridge.js'
+import { checkpointArtifacts } from './artifacts.js'
 import { importDshPackage, overrideMethod } from './dsh-deps.js'
 import {
   AGY_COMPACTION_ON_DEMAND_SUFFIX,
@@ -161,7 +163,7 @@ export async function installAgyCompactionHook(ctx) {
           ...options,
           messages: [...messages.slice(0, -1), deepFreeze({ role: 'user', content: [{ type: 'text', text: prompt }] })],
         } : options
-        for await (const chunk of llmSvc.stream(request)) assembler.push(chunk)
+        await streamCheckpoint(llmSvc, request, assembler)
         const finish = assembler.finish
         if (finish.kind === 'aborted' || (finish.kind === 'error' && finish.failure.code !== 'EMPTY_RESPONSE')) {
           throw new LlmError(finish.failure.message, finish.failure.code, finish.failure)
@@ -188,6 +190,7 @@ export async function installAgyCompactionHook(ctx) {
         generatedAtIso,
         recentUserRequests: isManualCompact ? [...state.recentUserRequests, '/compact'] : state.recentUserRequests,
         summaryXml,
+        artifacts: await checkpointArtifacts(state.artifactDir, signal),
         tasks: [...state.tasks.values()],
         subagents: [...state.directSubagents.values()],
       })

@@ -20,3 +20,6 @@ eval/results/*/
 # OS / Editor
 .DS_Store
 *.swp
+
+# Local Python bytecode for the offline source verifier
+tools/agy1530/__pycache__/

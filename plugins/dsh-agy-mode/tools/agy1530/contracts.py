@@ -11,8 +11,8 @@ import json
 from pathlib import Path
 from struct import unpack_from
 
-from decode import AgY, analyze, decode, inventory, short, slot
-from metadata import ONE, JET, require
+from decode import FAMILIES, analyze, decode, inventory, short, slot
+from metadata import AgY, ONE, JET, require
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -37,7 +37,7 @@ EDGES = {
     107264: [107242, 107246, 107265, 107276, 107247, 107277, 107278, 101019],
     107265: [107274, 107269, 107268], 107282: [99474, 99476, 107283],
     107421: [107423, 107377], 107434: [107425, 107420, 107426, 107429],
-    107426: [100944], 107429: [94650, 94651, 95007, 107427, 107428, 95006],
+    107426: [100944], 107429: [94650, 94651, 95007, 107427, 107428, 95006, 84912],
     107293: [94653, 94654, 107289, 107294, 107290, 94649],
     94655: [94672, 43191, 43189], 239290: [239289, 239291, 239293],
     239291: [239292, 239293], 239298: [196570],
@@ -56,6 +56,22 @@ EDGES = {
     156433: [156439, 156437, 156438], 156440: [156481, 156487, 156539],
     156451: [156452], 156452: [156453, 156454], 156463: [156462, 156465],
     156489: [156490, 156454], 156526: [156529],
+    151154: [151163, 151175, 151176, 151188, 151170, 151160],
+    151163: [151190, 151219, 151172, 151168, 151171, 151164],
+    151190: [151191, 151189], 151191: [151192], 151187: [150824],
+    151175: [151156, 151186, 151187, 151185, 151196, 151193],
+    151176: [151156, 151219, 151186, 151184, 151216, 151177],
+    151177: [151184, 151178], 151184: [151182, 151183],
+    151234: [151286, 151235, 150790, 151037], 151253: [151286, 151256, 151259, 151044],
+    151294: [151286, 151041, 151295], 157675: [157674, 157678], 151642: [151643, 151644],
+    151702: [151708, 151712, 151711], 151885: [151890, 151891, 151889],
+    156354: [156360], 151694: [151522, 151676],
+    151682: [151925, 151924, 84940, 85012], 151667: [151685], 151936: [151685, 84947],
+    151685: [84940, 84941, 84930], 85012: [84995], 84947: [84939],
+    85014: [85011, 84926, 84913], 107289: [107234, 107232],
+    107343: [107344], 107346: [107344, 107348], 156519: [156521],
+    151795: [82492], 151816: [82516, 82493, 151592], 82516: [82517, 82523, 82524],
+    82493: [82518, 82519], 82521: [82518, 82519], 82523: [79957],
 }
 
 # A small set of branch/data-flow sentinels on top of the direct edges.
@@ -109,9 +125,20 @@ SITES = {
     0x0c16e629: (156462, 'add', 'rcx, qword ptr [rax + 0x28]'),
     0x0c16e631: (156462, 'mov', 'rbx, qword ptr [rax + 0x38]'),
     0x0c183c33: (156542, 'mov', 'ecx, 0x30d40'),
+    0x0a707b12: (82518, 'mov', 'eax, 0x5f5e100'),
+    0x0a707b29: (82518, 'cmp', 'rcx, 0x8000'),
+    0x0a707b32: (82518, 'cmp', 'rdi, 0x8000'),
+    0x0be9b3f1: (151163, 'cmp', 'rcx, 0x40000'),
+    0x0bea76c9: (151190, 'cmp', 'rdx, rcx'),
+    0x0bea8a95: (151192, 'cmp', 'rbx, 0x18'),
+    0x0b0e39a0: (107289, 'cmp', 'rbx, rcx'),
+    0x0bf26140: (151925, 'cmp', 'r8b, 0x80'),
+    0x0bf1bae4: (151865, 'imul', 'rdi, rdx, 0x3b9aca00'),
+    0x0bf1cfb3: (151868, 'jle', '0xbf1d168'),
 }
 
 STRUCTS = {
+    0x10895238: ('media.CompressConfig', {'MaxBytes': 0, 'MaxSide': 8, 'JPEGQuality': 16, 'TranscodeMinBytes': 24}),
     0x10b8ab90: ('core.Machine', {'input': 8, 'state': 32}),
     0x10db0770: ('core.LoopState', {'OutputRetryCount': 56, 'GenerateRetry': 64,
                                     'CurrentToolStepIdx': 72, 'LastStopReason': 80}),
@@ -170,7 +197,6 @@ def tool_table(g):
             funcs[key] = idx
         if len(funcs) != count:
             continue
-        from decode import FAMILIES
         if not g.names[funcs['Name']].startswith(FAMILIES):
             continue
         # Decode only simple Name methods returning a Go string literal.
@@ -312,7 +338,11 @@ def records(g):
                        0xaefdac5, 0xaefdad8, 0xaefdb35], 'output switch jump table')
     for pc in switch:
         require(pc in cache[100952], 'case does not target an instruction boundary')
+    config = dict(refs[82492]['refs'])[0xa703f20]
+    values = list(unpack_from('<4Q', g.raw, g.offset(config)))
+    require(values == [5242880, 2000, 85, 131072], 'image compression defaults')
     return {'layout': schemas, 'core_tool': tools, 'functions': functions,
+            'compression_defaults': {'address': hex(config), 'values': values},
             'calls_from_to_sites': calls, 'branch_sites': sites,
             'output_switch': {'address': hex(table), 'targets_by_enum': [hex(v) for v in switch]}}
 

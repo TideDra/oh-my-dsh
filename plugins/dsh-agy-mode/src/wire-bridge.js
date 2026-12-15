@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { overrideMethod } from './dsh-deps.js'
 import childWire from './agy-child.json' with { type: 'json' }
 import { formatUserRequestEnvelope } from './prompts.js'
@@ -94,14 +95,24 @@ function isMidTaskSystemOrToolContinuation(msg) {
 const OPAQUE_PREFIX = 'agy-reasoning-opaque:'
 const signatureFields = { toolCall: 'thoughtSignature', text: 'textSignature', thinking: 'thinkingSignature' }
 
-async function* captureReplay(source, readOpaque, state) {
+// pi-ai's streamSimple receives a session ID but drops the DSH purpose.
+// Bind only this async summary stream, including concurrent sessions,
+// without guessing from the model, token cap, or user-supplied text.
+const summarySession = new AsyncLocalStorage()
+export function streamCheckpoint(llm, request, assembler) {
+  return summarySession.run(String(request.sessionId), async () => {
+    for await (const chunk of llm.stream(request)) assembler.push(chunk)
+  })
+}
+
+async function* captureReplay(source, readOpaque, state, checkpoint) {
   for await (const event of source) {
     if (event.type === 'done') {
       const rejected = classifyAgyProviderFinish({
         finishReason: state.lastProviderFinishReason,
         blockReason: state.lastProviderBlockReason,
       })
-      if (rejected) {
+      if (rejected && !(checkpoint && rejected.kind === 'max_tokens')) {
         // Commit an attempt, not a successful assistant message. Otherwise
         // partial content and even incomplete calls reappear in history.
         yield { type: 'error', reason: 'error', error: {
@@ -208,7 +219,18 @@ function shapeRequest(options) {
   // response when no intervening assistant output separates them. Keep
   // media carriers and DSH's own injected context in their original order.
   const projected = []
-  for (const message of messages) {
+  for (let i = 0; i < messages.length; i++) {
+    const message = messages[i]
+    const priorSource = messages[i-1]?.source
+    const modelTag = priorSource?.agyEnvelope
+    // DSH keeps its model change on disk. When the immediately preceding
+    // AGY message already explains the switch, project that notice once.
+    if (message.source?.kind === 'model-selection' && message.source?.form === 'notice' &&
+        (priorSource?.agyModelSwitch || (modelTag?.currentModelLabel &&
+          modelTag.previousModelLabel !== modelTag.currentModelLabel))) {
+      changed = true
+      continue
+    }
     const prior = projected.at(-1)
     const part = message.content?.[0]
     if (prior?.role === 'tool' && prior.content.length === 1 &&
@@ -332,11 +354,13 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
           return origStreamSimple(model, context, streamOptions)
         }
 
-        const state = getAgySessionByConversationId(streamOptions.sessionId)
-        if (!state) {
+        const session = getAgySessionByConversationId(streamOptions.sessionId)
+        if (!session) {
           return origStreamSimple(model, context, streamOptions)
         }
 
+        const checkpoint = summarySession.getStore() === String(streamOptions.sessionId)
+        const state = checkpoint ? { subagentRoleKind: session.subagentRoleKind } : session
         state.lastProviderFinishReason = null
         state.lastProviderBlockReason = null
         state.lastProviderBlockReasonMessage = ''
@@ -478,7 +502,7 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
             }
           },
         })
-        return captureReplay(source, () => incomingOpaque, state)
+        return captureReplay(source, () => incomingOpaque, state, checkpoint)
       }
 
       cleanups.push(overrideMethod(models, 'streamSimple', wrappedStreamSimple))

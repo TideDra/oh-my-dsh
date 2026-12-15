@@ -1,6 +1,7 @@
 import { validateToolArgs } from './tool-validation.js'
 import { spawn } from 'node:child_process'
-import { addedWorker, postBoard, registerBoardTools, swarmModel, swarmStatus } from './swarm-board.js'
+import { registerBoardTools } from './swarm-board.js'
+import { manageSwarm } from './swarm-management.js'
 import { randomUUID } from 'node:crypto'
 import { commandArgv } from './host-execution.js'
 import { PYTHON_WORKFLOW_HARNESS } from './workflow-python.js'
@@ -11,11 +12,10 @@ import {
   existsSync,
   mkdirSync,
   statSync,
-  writeFileSync,
 } from 'node:fs'
 import { dirname, isAbsolute, join } from 'node:path'
 import { importDshPackage } from './dsh-deps.js'
-import { AGY_SWARM_MODELS_CATALOG, getAgyMainToolSpecMap } from './schemas.js'
+import { getAgyMainToolSpecMap } from './schemas.js'
 import {
   allocateTaskIndex,
   deliverAgySystemMessage,
@@ -726,187 +726,16 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
       },
       isConcurrencySafe: () => false,
       async execute(rawArgs, exec) {
-        const createdAt = Date.now()
-        const args = rawArgs && typeof rawArgs === 'object' ? rawArgs : {}
-        const action = args.action
-        const state = exec?.agent ? ensureAgySessionState(ctx, exec.agent, pluginConfig) : null
-        if (!state) {
-          return { text: formatAgyToolErrorWire('no active conversation state') }
-        }
-
-        if (action === 'models') {
-          const body = JSON.stringify({ models: [...AGY_SWARM_MODELS_CATALOG] })
-          return { text: body }
-        }
-
-        if (action === 'status') {
-          if (!state.swarm || state.swarm.members.size === 0) {
-            return {
-              text: JSON.stringify({ status: 'no swarm yet; add a worker to start one' }),
-            }
-          }
-          return { text: JSON.stringify(swarmStatus(state.swarm)) }
-        }
-
-        const ensureSwarm = () => {
-          if (!state.swarm) {
-            const swarmDir = join(state.artifactDir, 'swarm')
-            mkdirSync(swarmDir, { recursive: true })
-            const boardPath = join(swarmDir, 'board.jsonl')
-            if (!existsSync(boardPath)) writeFileSync(boardPath, '', 'utf8')
-            state.swarm = {
-              title: '',
-              owner: state,
-              messages: [],
-              boardPath,
-              seq: 0,
-              members: new Map(), // name -> { name, model, workspace, childRec, killed }
-            }
-          }
-          return state.swarm
-        }
-
-        if (action === 'title') {
-          const sw = ensureSwarm()
-          sw.title = String(args.title ?? '').trim()
-          return {
-            text: JSON.stringify({ title: sw.title }),
-          }
-        }
-
-        if (action === 'add') {
-          const baseName = String(args.name ?? '').trim().toLowerCase()
-          const brief = String(args.brief ?? '').trim()
-          if (!baseName || /\s/.test(baseName) || ['all', 'coordinator'].includes(baseName)) {
-            return {
-              text: formatAgyToolErrorWire(
-                `invalid worker name "${baseName}": must be short, lowercase, no spaces, and not reserved`,
-              ),
-            }
-          }
-          if (!brief) {
-            return { text: formatAgyToolErrorWire('brief is required: a worker starts fresh and does nothing without one') }
-          }
-
-          const sw = ensureSwarm()
-          const tasksArr = Array.isArray(args.tasks) && args.tasks.length > 0 ? args.tasks : null
-          const count = tasksArr ? tasksArr.length : typeof args.n === 'number' && args.n > 1 ? Math.trunc(args.n) : 1
-          const workspaceMode = args.workspace ?? 'inherit'
-          const requestedModel = args.model || swarmModel(state)
-
-          const added = []
-          for (let i = 0; i < count; i++) {
-            const memberName = count > 1 || tasksArr ? `${baseName}-${i + 1}` : baseName
-            if (sw.members.has(memberName)) {
-              return {
-                text: formatAgyToolErrorWire(
-                  `swarm worker "${memberName}" already exists (killed names cannot be reused)`,
-                ),
-              }
-            }
-            const effectiveBrief = tasksArr ? `${brief}\n\nAssigned slice: ${tasksArr[i]}` : brief
-            const postSeq = postBoard(state, `@${memberName} ${effectiveBrief}`, createUserMessage, true)
-
-            let seedEvents
-            let inheritedEventCount
-            let parentSource
-            if (typeof args.fork === 'string' && args.fork.trim()) {
-              const forkSource =
-                args.fork.trim() === 'coordinator'
-                  ? state.agent.session
-                  : sw.members.get(args.fork.trim())?.childRec?.handle?.agent?.session
-              if (forkSource) {
-                seedEvents = forkSource.snapshotEvents()
-                inheritedEventCount = forkSource.seq
-                if (forkSource.id !== undefined && Array.isArray(seedEvents) && seedEvents.length > 0) {
-                  parentSource = {
-                    sessionId: forkSource.id,
-                    endSeq: seedEvents.length,
-                  }
-                }
-              }
-            }
-
-            const workerInitialPrompt =
-              `You have just started. Your assignment (recorded on the board as #${postSeq} for @${memberName}):\n\n${effectiveBrief}`
-
-            const childRec = await spawnAgyChildConversation(ctx, state, pluginConfig, {
-              typeName: 'self',
-              role: `Swarm worker ${memberName}`,
-              initialPrompt: workerInitialPrompt,
-              initialSenderId: state.conversationId,
-              boardMember: { swarmName: memberName, swarm: sw, briefSeq: postSeq },
-              workspaceMode,
-              modelTier: args.model ?? 'inherit',
-              seedEvents,
-              inheritedEventCount,
-              parentSource,
-              syncToolsForAgent: toolHost?.syncToolsForAgent ?? null,
-            })
-            state.directSubagents.set(childRec.conversationId, childRec)
-            sw.members.set(memberName, {
-              name: memberName,
-              model: requestedModel,
-              workspace: workspaceMode,
-              childRec,
-              killed: false,
-            })
-            added.push(addedWorker(sw.members.get(memberName), postSeq))
-          }
-          return { text: JSON.stringify(added.length === 1 ? added[0] : { added }) }
-        }
-
-        if (action === 'model') {
-          const sw = ensureSwarm()
-          const targetName = String(args.name ?? '').trim()
-          const nextModel = String(args.model ?? '').trim()
-          if (!nextModel) {
-            return { text: formatAgyToolErrorWire('model is required for swarm action="model"') }
-          }
-          if (!targetName || targetName === 'coordinator') {
-            return {
-              text: JSON.stringify({ updated: 'coordinator', model: nextModel }),
-            }
-          }
-          const member = sw.members.get(targetName)
-          if (!member || member.killed) {
-            return { text: formatAgyToolErrorWire(`swarm worker "${targetName}" not found`) }
-          }
-          member.model = nextModel
-          return {
-            text: JSON.stringify({ updated: targetName, model: nextModel }),
-          }
-        }
-
-        if (action === 'kill') {
-          if (!state.swarm) {
-            return { text: formatAgyToolErrorWire('no active swarm') }
-          }
-          const targetName = String(args.name ?? '').trim()
-          if (!targetName) {
-            return { text: formatAgyToolErrorWire('name is required for swarm action="kill"') }
-          }
-          const matching = [...state.swarm.members.values()].filter(
-            (m) => !m.killed && (m.name === targetName || m.name.startsWith(`${targetName}-`)),
-          )
-          if (matching.length === 0) {
-            return { text: formatAgyToolErrorWire(`no active swarm worker matching "${targetName}"`) }
-          }
-          const killedNames = []
-          for (const m of matching) {
-            m.killed = true
-            await m.childRec.killTree()
-            state.directSubagents.delete(m.childRec.conversationId)
-            killedNames.push(m.name)
-          }
-          notifySessionWakeup(state)
-          return {
-            text: JSON.stringify({ killed: killedNames }),
-          }
-        }
-
-        return {
-          text: formatAgyToolErrorWire(`unsupported swarm action "${String(action)}"`),
+        const state = exec.agent && ensureAgySessionState(ctx, exec.agent, pluginConfig)
+        if (!state) return { text: formatAgyToolErrorWire('no active conversation state') }
+        try {
+          const result = await manageSwarm(ctx, state, rawArgs, {
+            pluginConfig, createUserMessage, syncToolsForAgent: toolHost?.syncToolsForAgent,
+          })
+          return { text: JSON.stringify(result) }
+        } catch (error) {
+          exec.signal?.throwIfAborted()
+          return { text: formatAgyToolErrorWire(error.message) }
         }
       },
     },

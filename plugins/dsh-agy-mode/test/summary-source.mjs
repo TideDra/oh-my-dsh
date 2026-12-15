@@ -37,7 +37,7 @@ function compact(status, summary = '<summary>Ready</summary>') {
           if (status === 'repair' && n === 2) return call('manage_task', { Action: 'list' }, 'bad')
           if (status === 'repair' && n === 3) return { content: '\t' }
           if (status === 'repair' && n === 4) return { content: '   ' }
-          return { content: summary }
+          return { content: summary, ...(status === 'length' ? { finishReason: 'length' } : {}) }
         }
         if (status === 'running' && String(content).startsWith('<CONTEXT_SUMMARY>')) {
           return call('manage_task', { Action: 'kill', TaskId: 'task-2' }, 'stop')
@@ -78,5 +78,6 @@ function compact(status, summary = '<summary>Ready</summary>') {
 compact('raw', 'notes\n\n  keep this')
 compact('surrounding text', 'before\n<summary>content</summary>\nafter\n')
 compact('repair')
+compact('length', '<summary>cut')
 compact('utf8')
 compact('running')

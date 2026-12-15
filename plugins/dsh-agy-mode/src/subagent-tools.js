@@ -127,7 +127,7 @@ function prepareChildWorkspace(parentState, childConvId, workspaceMode = 'inheri
   }
 }
 
-function resolveChildModelOptions(ctx, parentAgent, modelTier = 'inherit') {
+export function resolveChildModelOptions(ctx, parentAgent, modelTier = 'inherit') {
   const current =
     parentAgent?.model?.current?.() ??
     parentAgent?.session?.requestHeader()?.config ??
