@@ -1,10 +1,12 @@
 # dsh-agy-mode
 
-[简体中文](README.zh.md) · [Implementation evidence](docs/agy-1.5.30-source.md) · [Rebuild the checks](tools/agy1530/README.md) · [Paired results](eval/results/agy-1.5.30-source.md) · [Earlier acceptance](docs/agy-1.5.30.md)
+[简体中文](README.zh.md) · [Decision study](docs/agy-1.5.30-logic.md) · [Implementation evidence](docs/agy-1.5.30-source.md) · [Rebuild the checks](tools/agy1530/README.md) · [Paired results](eval/results/agy-1.5.30-logic.md) · [Earlier acceptance](docs/agy-1.5.30.md)
 
 The **Antigravity** preset targets Google Antigravity CLI **1.5.30**. It runs in DSH Web, Desktop and Headless. The verified host is DSH `0.2.3-alpha.4` on Linux x64. Development revisions keep package version `1.0.1` and use Git commits to identify builds.
 
 The follow-up review used Go function and line metadata, interface tables, struct tags and the embedded Python workflow program. The fixes cover pre-dispatch validation, file encodings and bounds, workflow budgets, task cancellation, Swarm ownership and model selection, checkpoints and replay. The [implementation report](docs/agy-1.5.30-source.md) distinguishes verifiable code paths from host-specific behavior. The [1.5.31 comparison](docs/analysis/agy-1.5.31-delta.json) is separate.
+
+The latest comparison traces stop reasons, retries, batches, task settlement and workflow history through both implementations. The [offline viewer](tools/agy1530/README.md#reproduce-the-decision-study) links the native branches to the DSH handlers and regression tests.
 
 ## Use the preset
 
@@ -44,7 +46,7 @@ npm run test:pty
 npm run test:browser
 ```
 
-Use `npm run test:source` for the new regression suites alone. The PTY comparison requires Linux x64, Docker, `DSH_RUNTIME_ROOT` and the `python:3.13-slim-bookworm` image. It uses a read-only container without external networking. The [static verification guide](tools/agy1530/README.md) documents the pinned binaries and independent Go checks.
+Run `npm run test:logic` for decisions, replay and structured output. Run `npm run test:source` for the tool, workflow, summary, Swarm and artifact suites. The PTY comparison requires Linux x64, Docker, `DSH_RUNTIME_ROOT` and the `python:3.13-slim-bookworm` image. It uses a read-only container without external networking. The [static verification guide](tools/agy1530/README.md) documents the pinned binaries and independent Go checks.
 
 `npm test` also works without the reference executable and labels DSH-only coverage. `npm run test:native` requires the exact version. Set `PLAYWRIGHT_CORE_PATH`, `CHROMIUM_PATH` and optionally `SCREENSHOT_DIR` for external installations. The optional online tests `npm run test:smoke`, `npm run test:live-web` and `node eval/test-gemini-bridge.mjs` use the local model relay on port 4141. The online Web test loads the sibling Copilot adapter with an isolated test identity.
 

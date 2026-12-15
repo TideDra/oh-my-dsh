@@ -1,0 +1,485 @@
+{
+  "unit": "seconds, [lower, upper] from event timestamps, inclusive of the network",
+  "native": "Planner creation second to upstream end, constrained by prior end and agent start.",
+  "candidate": "Gateway request arrival to durable DSH assistant message.",
+  "mean_all_tasks": {
+    "native": {
+      "first_s": [
+        0.97,
+        1.97
+      ],
+      "active_s": [
+        307.453,
+        328.704
+      ],
+      "between_s": [
+        50.916,
+        71.168
+      ],
+      "final_s": [
+        0.37,
+        0.37
+      ]
+    },
+    "candidate": {
+      "first_s": [
+        2.249,
+        2.249
+      ],
+      "active_s": [
+        368.375,
+        368.375
+      ],
+      "between_s": [
+        61.22,
+        61.22
+      ],
+      "final_s": [
+        0.419,
+        0.419
+      ]
+    }
+  },
+  "tasks": {
+    "adaptive-rejection-sampler": {
+      "native": {
+        "responses": 18,
+        "output": 97976,
+        "wall_s": 684.306,
+        "first_s": [
+          0.916,
+          1.916
+        ],
+        "active_s": [
+          641.879,
+          657.587
+        ],
+        "between_s": [
+          25.489,
+          40.197
+        ],
+        "final_s": [
+          0.314,
+          0.314
+        ]
+      },
+      "candidate": {
+        "responses": 26,
+        "output": 84505,
+        "wall_s": 664.576,
+        "first_s": [
+          2.164,
+          2.164
+        ],
+        "active_s": [
+          636.823,
+          636.823
+        ],
+        "between_s": [
+          25.272,
+          25.272
+        ],
+        "final_s": [
+          0.317,
+          0.317
+        ]
+      }
+    },
+    "cancel-async-tasks": {
+      "native": {
+        "responses": 29,
+        "output": 78880,
+        "wall_s": 560.309,
+        "first_s": [
+          0.834,
+          1.834
+        ],
+        "active_s": [
+          533.798,
+          553.976
+        ],
+        "between_s": [
+          5.228,
+          24.406
+        ],
+        "final_s": [
+          0.271,
+          0.271
+        ]
+      },
+      "candidate": {
+        "responses": 45,
+        "output": 103631,
+        "wall_s": 859.711,
+        "first_s": [
+          2.248,
+          2.248
+        ],
+        "active_s": [
+          831.601,
+          831.601
+        ],
+        "between_s": [
+          25.529,
+          25.529
+        ],
+        "final_s": [
+          0.333,
+          0.333
+        ]
+      }
+    },
+    "code-from-image": {
+      "native": {
+        "responses": 5,
+        "output": 2956,
+        "wall_s": 28.41,
+        "first_s": [
+          1.108,
+          2.108
+        ],
+        "active_s": [
+          24.969,
+          26.869
+        ],
+        "between_s": [
+          0.0,
+          0.9
+        ],
+        "final_s": [
+          0.433,
+          0.433
+        ]
+      },
+      "candidate": {
+        "responses": 7,
+        "output": 3761,
+        "wall_s": 40.505,
+        "first_s": [
+          2.193,
+          2.193
+        ],
+        "active_s": [
+          37.281,
+          37.281
+        ],
+        "between_s": [
+          0.733,
+          0.733
+        ],
+        "final_s": [
+          0.298,
+          0.298
+        ]
+      }
+    },
+    "hf-model-inference": {
+      "native": {
+        "responses": 24,
+        "output": 16412,
+        "wall_s": 223.001,
+        "first_s": [
+          1.256,
+          2.256
+        ],
+        "active_s": [
+          159.71,
+          176.472
+        ],
+        "between_s": [
+          44.879,
+          60.641
+        ],
+        "final_s": [
+          0.395,
+          0.395
+        ]
+      },
+      "candidate": {
+        "responses": 23,
+        "output": 15384,
+        "wall_s": 265.674,
+        "first_s": [
+          2.353,
+          2.353
+        ],
+        "active_s": [
+          162.827,
+          162.827
+        ],
+        "between_s": [
+          100.1,
+          100.1
+        ],
+        "final_s": [
+          0.394,
+          0.394
+        ]
+      }
+    },
+    "kv-store-grpc": {
+      "native": {
+        "responses": 18,
+        "output": 19863,
+        "wall_s": 160.481,
+        "first_s": [
+          1.1,
+          2.1
+        ],
+        "active_s": [
+          142.123,
+          154.197
+        ],
+        "between_s": [
+          4.894,
+          15.968
+        ],
+        "final_s": [
+          0.29,
+          0.29
+        ]
+      },
+      "candidate": {
+        "responses": 23,
+        "output": 19226,
+        "wall_s": 199.592,
+        "first_s": [
+          2.296,
+          2.296
+        ],
+        "active_s": [
+          184.522,
+          184.522
+        ],
+        "between_s": [
+          12.339,
+          12.339
+        ],
+        "final_s": [
+          0.435,
+          0.435
+        ]
+      }
+    },
+    "large-scale-text-editing": {
+      "native": {
+        "responses": 27,
+        "output": 43440,
+        "wall_s": 408.017,
+        "first_s": [
+          0.922,
+          1.922
+        ],
+        "active_s": [
+          307.27,
+          328.713
+        ],
+        "between_s": [
+          78.111,
+          98.554
+        ],
+        "final_s": [
+          0.271,
+          0.271
+        ]
+      },
+      "candidate": {
+        "responses": 34,
+        "output": 42711,
+        "wall_s": 435.078,
+        "first_s": [
+          2.298,
+          2.298
+        ],
+        "active_s": [
+          365.621,
+          365.621
+        ],
+        "between_s": [
+          66.85,
+          66.85
+        ],
+        "final_s": [
+          0.309,
+          0.309
+        ]
+      }
+    },
+    "mteb-leaderboard": {
+      "native": {
+        "responses": 66,
+        "output": 54267,
+        "wall_s": 642.527,
+        "first_s": [
+          1.028,
+          2.028
+        ],
+        "active_s": [
+          439.905,
+          493.999
+        ],
+        "between_s": [
+          146.839,
+          199.933
+        ],
+        "final_s": [
+          0.661,
+          0.661
+        ]
+      },
+      "candidate": {
+        "responses": 68,
+        "output": 44166,
+        "wall_s": 603.623,
+        "first_s": [
+          2.174,
+          2.174
+        ],
+        "active_s": [
+          431.513,
+          431.513
+        ],
+        "between_s": [
+          169.504,
+          169.504
+        ],
+        "final_s": [
+          0.432,
+          0.432
+        ]
+      }
+    },
+    "pypi-server": {
+      "native": {
+        "responses": 24,
+        "output": 18809,
+        "wall_s": 197.305,
+        "first_s": [
+          1.084,
+          2.084
+        ],
+        "active_s": [
+          158.607,
+          176.515
+        ],
+        "between_s": [
+          19.343,
+          36.251
+        ],
+        "final_s": [
+          0.363,
+          0.363
+        ]
+      },
+      "candidate": {
+        "responses": 24,
+        "output": 18846,
+        "wall_s": 216.783,
+        "first_s": [
+          2.271,
+          2.271
+        ],
+        "active_s": [
+          180.867,
+          180.867
+        ],
+        "between_s": [
+          32.79,
+          32.79
+        ],
+        "final_s": [
+          0.855,
+          0.855
+        ]
+      }
+    },
+    "pytorch-model-cli": {
+      "native": {
+        "responses": 34,
+        "output": 55399,
+        "wall_s": 455.495,
+        "first_s": [
+          0.562,
+          1.562
+        ],
+        "active_s": [
+          411.523,
+          434.283
+        ],
+        "between_s": [
+          20.26,
+          42.02
+        ],
+        "final_s": [
+          0.389,
+          0.389
+        ]
+      },
+      "candidate": {
+        "responses": 44,
+        "output": 72537,
+        "wall_s": 647.196,
+        "first_s": [
+          2.298,
+          2.298
+        ],
+        "active_s": [
+          614.096,
+          614.096
+        ],
+        "between_s": [
+          30.366,
+          30.366
+        ],
+        "final_s": [
+          0.436,
+          0.436
+        ]
+      }
+    },
+    "sqlite-with-gcov": {
+      "native": {
+        "responses": 45,
+        "output": 30312,
+        "wall_s": 449.761,
+        "first_s": [
+          0.892,
+          1.892
+        ],
+        "active_s": [
+          254.745,
+          284.434
+        ],
+        "between_s": [
+          164.121,
+          192.81
+        ],
+        "final_s": [
+          0.313,
+          0.313
+        ]
+      },
+      "candidate": {
+        "responses": 43,
+        "output": 21595,
+        "wall_s": 389.89,
+        "first_s": [
+          2.192,
+          2.192
+        ],
+        "active_s": [
+          238.597,
+          238.597
+        ],
+        "between_s": [
+          148.721,
+          148.721
+        ],
+        "final_s": [
+          0.38,
+          0.38
+        ]
+      }
+    }
+  }
+}

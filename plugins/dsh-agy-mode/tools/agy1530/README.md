@@ -114,3 +114,53 @@ node tools/agy1530/explorer.mjs "$out/agy-implementation-map.html"
 
 Choose a tool to inspect its Go entry points, jump to the caller or callee
 of a function, or filter the functions by a PC, file name or function index.
+
+## Reproduce the decision study
+
+[Logic report](../../docs/agy-1.5.30-logic.md) · [Decision tables](../../docs/analysis/agy-1.5.30-logic.json) · [Host source locations](../../docs/analysis/agy-1.5.30-host.json)
+
+Run from the plugin root with the Python environment above. The additional
+dependency [Unicorn](https://www.unicorn-engine.org/) emulates x86-64
+instructions from the single verified Linux build. These offline analysis
+tools do not ship with the plugin runtime.
+
+```bash
+"$py" tools/agy1530/logic.py "$AGY_BIN" --check docs/analysis/agy-1.5.30-logic.json
+"$py" tools/agy1530/test_logic.py "$AGY_BIN" -v
+"$py" tools/agy1530/logic.py "$AGY_BIN" --dot 100952 > "$out/resolve-model-output.dot"
+node tools/agy1530/host.mjs --check
+node tools/agy1530/decisions.mjs "$out/agy-decisions.html"
+node tools/agy1530/test_decisions.mjs "$out/agy-decisions.html"
+npm run test:logic
+```
+
+- `logic.py` checks the ELF digest, reconstructs relative jump tables,
+  locates bounded instruction ranges and decodes protobuf enum values from
+  the actual binary. Each experiment uses explicit synthetic registers,
+  stack inputs and Go object fields at the compiled offsets. It models
+  bounded `runtime.memequal` comparisons. No model, process, network,
+  allocator, hook, or filesystem operation from the guest is invoked.
+  It stops before unmodelled calls. Results cover the particular inputs
+  and boundaries recorded in `entry_exit_counts`. The block counts also
+  include compiler-generated paths such as stack growth and write barriers.
+- `--dot` emits an intraprocedural Graphviz file for a selected function.
+  The darker edges were exercised in the synthetic experiments. Unresolved
+  indirect calls remain marked with an asterisk. The listed jumps and the
+  callback implementations are distinct kinds of evidence.
+- The 17 jsonschema/v6 declarations and three arithmetic call sites are
+  independent of that graph count. Compare the file names and function
+  declaration lines with the [public v6.0.3 archive](https://proxy.golang.org/github.com/santhosh-tekuri/jsonschema/v6/@v/v6.0.3.zip)
+  (SHA-256 `79282583888de6fd146e513f01e09bd3b228976942d2114688e97608279b1ebe`).
+  The AGY build identifies this dependency's major version. Source positions
+  and behavior support the comparison but cannot establish the exact
+  vendored patch.
+- `host.mjs` uses the installed DSH copy of Acorn and acorn-walk to find
+  unambiguous AST locations in the AGY plugin, the host, pi-ai, node-pty
+  and the sibling Copilot adapter. It verifies file hashes, node hashes
+  and source locations. The snapshot targets exactly the installation
+  recorded in the report. For another host, omit `--check` and redirect
+  standard output to a separate file to inspect the differences.
+- The HTML viewer embeds only the checked metadata and synthetic decisions.
+  The optional viewer test needs Playwright and Chromium. The final npm
+  command exercises both applications against the same local scripted
+  service using fresh profiles. No API account is needed for these checks.
