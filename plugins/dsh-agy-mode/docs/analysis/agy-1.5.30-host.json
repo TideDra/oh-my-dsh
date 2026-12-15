@@ -1,0 +1,1450 @@
+{
+  "dsh": "0.2.3-alpha.4",
+  "parser": "acorn@8.19.0",
+  "agy": "54665b3dac7445b08a0c2807e6db12de03ff5872e3d3adb59f8a0a8b1ead9c78",
+  "sources": {
+    "loop": {
+      "file": "@deepseek-ai/dsh-agent-loop/lib/index.js",
+      "sha256": "5c1ba7c50977f2fa1a3e0ff0774472d3d0433386f28e14c75d1e61a7a2d69d91"
+    },
+    "envelopes": {
+      "file": "src/envelopes.js",
+      "sha256": "81d5239b77fc8be46da191abc9a6f63dcf378d9935eb212dfdcf03069839b8bd"
+    },
+    "chat": {
+      "file": "@earendil-works/pi-ai/dist/api/openai-completions.js",
+      "sha256": "528d9347477e0362545abf35a84a59bb8f5e74d3627011564f77b67f28c12a1c"
+    },
+    "adapter": {
+      "file": "@deepseek-ai/dsh-llm-pi-ai/lib/index.js",
+      "sha256": "2ba2c669d6f9f0ca255a883e2947be9fa04b0a8ff438655cc0177645932d62e8"
+    },
+    "wire-bridge": {
+      "file": "src/wire-bridge.js",
+      "sha256": "8410c3f73fb9cc3485170a2596b9e0f74f75363336395667c108a7e1634eecce"
+    },
+    "live": {
+      "file": "../dsh-copilot-live/adapter.js",
+      "sha256": "d96154cb87a781db3f1def4b81734cec16da9b169c02478b935b04b28d5bc0d0"
+    },
+    "llm": {
+      "file": "@deepseek-ai/dsh-llm/lib/index.js",
+      "sha256": "12f852f21227ccd1fdff34d7bbb88a689a3a6cb513507449cc64fbb1b49848ac"
+    },
+    "session-state": {
+      "file": "src/session-state.js",
+      "sha256": "df300afe4f80aebad87540258de542a62d56dd12d01106140bee105c21200a08"
+    },
+    "tools": {
+      "file": "@deepseek-ai/dsh-tools/lib/shared-DzeEFgIh.js",
+      "sha256": "ecde06b8cfe67ec1a2b62d03ed9a7ca10c9763dfa605e1a0d1abf076d0409eba"
+    },
+    "tool-validation": {
+      "file": "src/tool-validation.js",
+      "sha256": "aacb5c7ff92942dd983bbe9389b00c1b837e2ded40a1fdd87ea5dcab6ffeec79"
+    },
+    "finish": {
+      "file": "src/finish.js",
+      "sha256": "ace7e7460aa951af262d0aa70d71d1988cccd6264f0371b4626a5040e1212b4b"
+    },
+    "session": {
+      "file": "@deepseek-ai/dsh-session/lib/index.js",
+      "sha256": "95d663ca6f33bbb0240f9e08c455a6ac72ab1df96e2e9e8fd0a889d8e743f0de"
+    },
+    "liveReplay": {
+      "file": "../dsh-copilot-live/gemini-signatures.js",
+      "sha256": "f679ae0244a4d4da363f5bf84a299f618d270e22b484156da169987261bea075"
+    },
+    "task-manager": {
+      "file": "src/task-manager.js",
+      "sha256": "0a779d9a3a766fa9ba5d65708f730d07bf38274866f511f335f205333b2b7c0d"
+    },
+    "workflow-swarm-tools": {
+      "file": "src/workflow-swarm-tools.js",
+      "sha256": "2905b98206f81f92119dc1acab072dc9a2f0690306fff0d1641d1d304355e1f5"
+    },
+    "pty": {
+      "file": "node-pty/lib/unixTerminal.js",
+      "sha256": "63b605fb25c4e6d237493cd1799b01a8d880d89c78850108aae1853d04b4cdf0"
+    },
+    "subprocess": {
+      "file": "@deepseek-ai/dsh-subprocess-local/lib/index.js",
+      "sha256": "5e83901c19250240382c1d5e4ecdda490695d63c0592fdc5ed390cc383c37f0a"
+    },
+    "truncation": {
+      "file": "src/truncation.js",
+      "sha256": "e533cdfafa66c1f610ef0c80f3e5d77a8658de303b709af0d1c2b729c12afb42"
+    },
+    "transcript": {
+      "file": "src/transcript.js",
+      "sha256": "3aae096f10ca208df018505e01409f8f49ce4b036bc39602534f5ce0414c034d"
+    }
+  },
+  "rows": [
+    {
+      "label": "主循环与新输入",
+      "go": [
+        {
+          "id": 100875,
+          "source": "machine.go:148",
+          "pc": "0xaeeee40",
+          "tests": 8
+        },
+        {
+          "id": 100906,
+          "source": "machine_step.go:30",
+          "pc": "0xaef5b80",
+          "tests": 11
+        },
+        {
+          "id": 100896,
+          "source": "machine_hooks.go:112",
+          "pc": "0xaef3820",
+          "tests": 6
+        },
+        {
+          "id": 100900,
+          "source": "machine_hooks.go:340",
+          "pc": "0xaef4ba0",
+          "tests": 24
+        }
+      ],
+      "host": [
+        {
+          "source": "loop",
+          "line": 786,
+          "enclosing": "turn",
+          "node": "VariableDeclaration",
+          "span": [
+            786,
+            786
+          ],
+          "node_sha256": "9bbcf0f2fd0530065994dcfe8748967ba1ede23e04b81e90d90fd26a2931eeb1"
+        },
+        {
+          "source": "loop",
+          "line": 813,
+          "enclosing": "turn",
+          "node": "IfStatement",
+          "span": [
+            813,
+            813
+          ],
+          "node_sha256": "db09cb9cb776d468524f7eb64b84aa9a475e6cecab0978080be71baf46867679"
+        }
+      ],
+      "plugin": [
+        {
+          "source": "envelopes",
+          "line": 929,
+          "enclosing": "agent/pre-step",
+          "node": "CallExpression",
+          "span": [
+            929,
+            1090
+          ],
+          "node_sha256": "c8e5a79aacedcb82d4326509073e47213df871397fdb2a1e8d551cb891418448"
+        },
+        {
+          "source": "envelopes",
+          "line": 1102,
+          "enclosing": "agent/turn-stopping",
+          "node": "CallExpression",
+          "span": [
+            1102,
+            1309
+          ],
+          "node_sha256": "8dbed00c406dff00e0a768b2523075798e9b4e4263ee5520b1ba445de07c8567"
+        }
+      ],
+      "verification": [
+        "test/logic-parity.mjs",
+        "test/web-acceptance.mjs"
+      ]
+    },
+    {
+      "label": "原始停止原因与流结束",
+      "go": [
+        {
+          "id": 217345,
+          "source": "response.go:18",
+          "pc": "0xd589ba0",
+          "tests": 26
+        },
+        {
+          "id": 107359,
+          "source": "cortex_model.go:94",
+          "pc": "0xb0f2300",
+          "tests": 26
+        },
+        {
+          "id": 100975,
+          "source": "run_stream.go:143",
+          "pc": "0xaf03ac0",
+          "tests": 0
+        },
+        {
+          "id": 100977,
+          "source": "run_stream.go:297",
+          "pc": "0xaf04b20",
+          "tests": 26
+        },
+        {
+          "id": 100978,
+          "source": "run_stream.go:364",
+          "pc": "0xaf05b00",
+          "tests": 30
+        }
+      ],
+      "host": [
+        {
+          "source": "chat",
+          "line": 284,
+          "enclosing": "stream",
+          "node": "AwaitExpression",
+          "span": [
+            284,
+            284
+          ],
+          "node_sha256": "f1a8401fd8ffddcff1517fc138b0163d6faa26014a6369d28d7acd8174294a4d"
+        },
+        {
+          "source": "adapter",
+          "line": 1656,
+          "enclosing": "mapStopReason",
+          "node": "SwitchStatement",
+          "span": [
+            1646,
+            1690
+          ],
+          "node_sha256": "e1721e6d5fb0a31eb8d2fd885302c766e861ab6dfde3fa4f7ac383e333dc81c3"
+        }
+      ],
+      "plugin": [
+        {
+          "source": "wire-bridge",
+          "line": 573,
+          "enclosing": "agyPiAiStreamSimple",
+          "node": "AssignmentExpression",
+          "span": [
+            573,
+            573
+          ],
+          "node_sha256": "5cee6b311744da7599c17f85510f565f4b162a07ae30e383b7fd79b262f3dc86"
+        },
+        {
+          "source": "envelopes",
+          "line": 105,
+          "enclosing": "classifyAgyProviderFinish",
+          "node": "VariableDeclaration",
+          "span": [
+            105,
+            105
+          ],
+          "node_sha256": "aa5dbb939475f7b26ed2671fc4a2c003aecb6912dc0bbf339938304b17199611"
+        }
+      ],
+      "verification": [
+        "test/logic-contracts.mjs",
+        "test/native-1530.mjs",
+        "test/source-1530.mjs"
+      ]
+    },
+    {
+      "label": "输出重试与传输失败",
+      "go": [
+        {
+          "id": 100886,
+          "source": "machine_generate.go:457",
+          "pc": "0xaef1380",
+          "tests": 0
+        },
+        {
+          "id": 100888,
+          "source": "machine_generate.go:545",
+          "pc": "0xaef1dc0",
+          "tests": 0
+        },
+        {
+          "id": 100876,
+          "source": "machine.go:171",
+          "pc": "0xaeef200",
+          "tests": 4
+        },
+        {
+          "id": 100952,
+          "source": "run.go:260",
+          "pc": "0xaefd980",
+          "tests": 64
+        }
+      ],
+      "host": [
+        {
+          "source": "loop",
+          "line": 942,
+          "enclosing": "step",
+          "node": "VariableDeclaration",
+          "span": [
+            942,
+            949
+          ],
+          "node_sha256": "b0f0be8768a4a3802a058e2902a0651528f75ab11085460ef02e79536c20429d"
+        },
+        {
+          "source": "live",
+          "line": 39,
+          "enclosing": "normalizeFinishChunk",
+          "node": "BinaryExpression",
+          "span": [
+            39,
+            39
+          ],
+          "node_sha256": "e29c368ce6b0a22d6e6f08eb28fac3ef6c61a82d5cf2a73d3a2b0112bf9cd69d"
+        }
+      ],
+      "plugin": [
+        {
+          "source": "envelopes",
+          "line": 251,
+          "enclosing": "resolveAgyRejectedOutput",
+          "node": "ReturnStatement",
+          "span": [
+            251,
+            251
+          ],
+          "node_sha256": "55bd5a5d2427c9e48f4bb4212b471a0fcb21ebc81929b3f195a28acdc844a6b8"
+        },
+        {
+          "source": "envelopes",
+          "line": 116,
+          "enclosing": "classifyAgyFailureMessage",
+          "node": "IfStatement",
+          "span": [
+            116,
+            116
+          ],
+          "node_sha256": "696b291fee31aaf2eecdf85fef3aad684d77fcdd441fa9fceab2121327dd26c6"
+        }
+      ],
+      "verification": [
+        "test/logic-parity.mjs",
+        "test/logic-contracts.mjs",
+        "test/qa-verification-suite.mjs"
+      ]
+    },
+    {
+      "label": "截断结果和会话恢复",
+      "go": [
+        {
+          "id": 100977,
+          "source": "run_stream.go:297",
+          "pc": "0xaf04b20",
+          "tests": 26
+        },
+        {
+          "id": 100978,
+          "source": "run_stream.go:364",
+          "pc": "0xaf05b00",
+          "tests": 30
+        },
+        {
+          "id": 100887,
+          "source": "machine_generate.go:523",
+          "pc": "0xaef1900",
+          "tests": 3
+        }
+      ],
+      "host": [
+        {
+          "source": "llm",
+          "line": 1102,
+          "enclosing": "assembled",
+          "node": "VariableDeclaration",
+          "span": [
+            1102,
+            1102
+          ],
+          "node_sha256": "d46065ab12b902a804a686c64ff9f8d5c22e2bb442c508ef476cd5610d3984fe"
+        },
+        {
+          "source": "loop",
+          "line": 969,
+          "enclosing": "step",
+          "node": "IfStatement",
+          "span": [
+            969,
+            969
+          ],
+          "node_sha256": "a3c33836559abb9600a42609f3484139811ddb645d174aa2bbbc193e76638060"
+        },
+        {
+          "source": "llm",
+          "line": 2332,
+          "enclosing": "forAdapter",
+          "node": "IfStatement",
+          "span": [
+            2332,
+            2332
+          ],
+          "node_sha256": "f2096afa4a402aca2d85e7121dcf759ae50771ac1918b8f96acc6a82b9f30d2b"
+        }
+      ],
+      "plugin": [
+        {
+          "source": "session-state",
+          "line": 64,
+          "enclosing": "indexAgyTruncatedReply",
+          "node": "IfStatement",
+          "span": [
+            64,
+            64
+          ],
+          "node_sha256": "8e3bf59f48c7248faf5f4f23c2765d071e5c994e5b698fb8ee0db4d01d85e882"
+        },
+        {
+          "source": "wire-bridge",
+          "line": 250,
+          "enclosing": "shapeRequest",
+          "node": "LogicalExpression",
+          "span": [
+            250,
+            250
+          ],
+          "node_sha256": "4a56cb681a41a2a6dd43c16643b49a8ca141666c4757da84d3c9288cb07e24f6"
+        }
+      ],
+      "verification": [
+        "test/source-1530.mjs",
+        "test/copilot-recovery.mjs",
+        "test/logic-contracts.mjs"
+      ]
+    },
+    {
+      "label": "空回复和带签名的思考内容",
+      "go": [
+        {
+          "id": 151402,
+          "source": "content_filter_check.go:63",
+          "pc": "0xbec6a20",
+          "tests": 0
+        },
+        {
+          "id": 151426,
+          "source": "empty_output_continuation_check.go:43",
+          "pc": "0xbec9480",
+          "tests": 5
+        },
+        {
+          "id": 100981,
+          "source": "run_stream.go:466",
+          "pc": "0xaf06360",
+          "tests": 0
+        },
+        {
+          "id": 107282,
+          "source": "step_formatters.go:24",
+          "pc": "0xb0e1720",
+          "tests": 0
+        }
+      ],
+      "host": [
+        {
+          "source": "adapter",
+          "line": 1648,
+          "enclosing": "mapStopReason",
+          "node": "IfStatement",
+          "span": [
+            1648,
+            1654
+          ],
+          "node_sha256": "5333c80108951ca0865aba5b15f456a8446c9eb92ecf98389be8633aac3bc8fa"
+        },
+        {
+          "source": "chat",
+          "line": 999,
+          "enclosing": "convertMessages",
+          "node": "IfStatement",
+          "span": [
+            999,
+            1001
+          ],
+          "node_sha256": "bff396e167e904f414daa798d16a410cb688dbb773b053cf77c6df78d299e7e8"
+        }
+      ],
+      "plugin": [
+        {
+          "source": "wire-bridge",
+          "line": 543,
+          "enclosing": "agyPiAiStreamSimple",
+          "node": "IfStatement",
+          "span": [
+            543,
+            543
+          ],
+          "node_sha256": "0d75f49d1183bc18105ff549b93d2df9a19b6a7c2277541ef9f12baba3706c06"
+        },
+        {
+          "source": "envelopes",
+          "line": 915,
+          "enclosing": "agent/request-error",
+          "node": "IfStatement",
+          "span": [
+            915,
+            915
+          ],
+          "node_sha256": "6d5bc02b975853c073f1e07818dd9798524aa35c15671a357d6d51dd5789ba97"
+        }
+      ],
+      "verification": [
+        "test/logic-parity.mjs",
+        "test/source-1530.mjs"
+      ]
+    },
+    {
+      "label": "工具验证和未知工具",
+      "go": [
+        {
+          "id": 101034,
+          "source": "toolbox.go:96",
+          "pc": "0xaf0f160",
+          "tests": 4
+        },
+        {
+          "id": 101040,
+          "source": "toolbox.go:139",
+          "pc": "0xaf0f460",
+          "tests": 0
+        },
+        {
+          "id": 101041,
+          "source": "toolbox.go:167",
+          "pc": "0xaf0f7a0",
+          "tests": 5
+        },
+        {
+          "id": 101042,
+          "source": "toolbox.go:178",
+          "pc": "0xaf0f8a0",
+          "tests": 0
+        },
+        {
+          "id": 100987,
+          "source": "run_tool.go:148",
+          "pc": "0xaf072c0",
+          "tests": 0
+        }
+      ],
+      "host": [
+        {
+          "source": "tools",
+          "line": 1079,
+          "enclosing": "commit",
+          "node": "CallExpression",
+          "span": [
+            1079,
+            1092
+          ],
+          "node_sha256": "1752058fb621b60a67da598fb35100ff1b3d9569cc056e56f82bd87c58bbc409"
+        },
+        {
+          "source": "tools",
+          "line": 1087,
+          "enclosing": "commit",
+          "node": "ObjectExpression",
+          "span": [
+            1079,
+            1089
+          ],
+          "node_sha256": "0fa4b8eca95483640c4e9ff56c49be7d269d91cda46e329723ef43edaa93c2ec"
+        }
+      ],
+      "plugin": [
+        {
+          "source": "tool-validation",
+          "line": 53,
+          "enclosing": "withValidatedArguments",
+          "node": "VariableDeclaration",
+          "span": [
+            53,
+            53
+          ],
+          "node_sha256": "9c694dbed467f120e7bce0b96ed9e55817e9907583e58dae87b87403df8c6084"
+        },
+        {
+          "source": "session-state",
+          "line": 75,
+          "enclosing": "indexAgyToolResult",
+          "node": "IfStatement",
+          "span": [
+            75,
+            75
+          ],
+          "node_sha256": "9862ae230e59d53c6e21f4a0cd0371bfcb2d10825a150b0c3f7dd4b0b74e0996"
+        },
+        {
+          "source": "wire-bridge",
+          "line": 270,
+          "enclosing": "shapeRequest",
+          "node": "IfStatement",
+          "span": [
+            270,
+            276
+          ],
+          "node_sha256": "182e59d47079fc4782d99b39272e6967a1346530e51dfb61bec089c511c8d740"
+        }
+      ],
+      "verification": [
+        "test/logic-parity.mjs",
+        "test/logic-contracts.mjs",
+        "test/source-1530.mjs"
+      ]
+    },
+    {
+      "label": "批次派发和结果提交顺序",
+      "go": [
+        {
+          "id": 100915,
+          "source": "machine_tool.go:329",
+          "pc": "0xaef8400",
+          "tests": 6
+        },
+        {
+          "id": 100917,
+          "source": "machine_tool.go:392",
+          "pc": "0xaef9040",
+          "tests": 12
+        },
+        {
+          "id": 100918,
+          "source": "machine_tool.go:412",
+          "pc": "0xaef9440",
+          "tests": 3
+        },
+        {
+          "id": 100990,
+          "source": "run_tool.go:186",
+          "pc": "0xaf078a0",
+          "tests": 12
+        },
+        {
+          "id": 100913,
+          "source": "machine_tool.go:268",
+          "pc": "0xaef7cc0",
+          "tests": 0
+        }
+      ],
+      "host": [
+        {
+          "source": "tools",
+          "line": 928,
+          "enclosing": "executeToolBatch",
+          "node": "VariableDeclaration",
+          "span": [
+            928,
+            928
+          ],
+          "node_sha256": "ec88b3a14d69f265a60d646f590da2a3e7280a14555a86629f763cfd8f927308"
+        },
+        {
+          "source": "tools",
+          "line": 978,
+          "enclosing": "commitReady",
+          "node": "CallExpression",
+          "span": [
+            978,
+            978
+          ],
+          "node_sha256": "9582bb22eb7630b623108e1a7a904bf1ae049c7cf708c3a02491e1453baca288"
+        },
+        {
+          "source": "tools",
+          "line": 932,
+          "enclosing": "executeToolBatch",
+          "node": "AssignmentExpression",
+          "span": [
+            932,
+            932
+          ],
+          "node_sha256": "a85408f6d7d37ff1ffe6b10cfa316131931f89671181eb3a538173cd1944f698"
+        },
+        {
+          "source": "loop",
+          "line": 986,
+          "enclosing": "step",
+          "node": "ReturnStatement",
+          "span": [
+            986,
+            986
+          ],
+          "node_sha256": "33f2ca51eb594c94fc365a46e68921610a83cfd42894cdc0f0f90e81d32c4478"
+        }
+      ],
+      "plugin": [
+        {
+          "source": "envelopes",
+          "line": 665,
+          "enclosing": "session/event",
+          "node": "VariableDeclaration",
+          "span": [
+            665,
+            665
+          ],
+          "node_sha256": "a13676abdf6fcff0317ae973b710bfd18a14e6c9d777d4f0fcc3f745c9979398"
+        },
+        {
+          "source": "session-state",
+          "line": 260,
+          "enclosing": "allocateTaskIndex",
+          "node": "VariableDeclaration",
+          "span": [
+            260,
+            260
+          ],
+          "node_sha256": "0199b045baa4fcf09fb38b157132f38401124e7380ef2978d50c56c9f9e5c9a5"
+        }
+      ],
+      "verification": [
+        "test/logic-parity.mjs",
+        "test/terminal-source.mjs"
+      ]
+    },
+    {
+      "label": "结构化结果的校验、提交与唤醒",
+      "go": [
+        {
+          "id": 151694,
+          "source": "finish.go:60",
+          "pc": "0xbef26e0",
+          "tests": 0
+        },
+        {
+          "id": 151430,
+          "source": "terminal_step_check.go:35",
+          "pc": "0xbeca3a0",
+          "tests": 16
+        },
+        {
+          "id": 156463,
+          "source": "run_workflow_agents.go:390",
+          "pc": "0xc16e6c0",
+          "tests": 0
+        },
+        {
+          "id": 156465,
+          "source": "run_workflow_agents.go:414",
+          "pc": "0xc16e9c0",
+          "tests": 6
+        }
+      ],
+      "host": [
+        {
+          "source": "tools",
+          "line": 1813,
+          "enclosing": "createSuccessResult",
+          "node": "VariableDeclaration",
+          "span": [
+            1813,
+            1813
+          ],
+          "node_sha256": "21049f59e741e518bfa145efa692e3553ad2dfd2ff70f7097c5a427d9b979d86"
+        },
+        {
+          "source": "tools",
+          "line": 1807,
+          "enclosing": "createSuccessResult",
+          "node": "AssignmentExpression",
+          "span": [
+            1807,
+            1807
+          ],
+          "node_sha256": "2618bb690ceaae217b13ae8a57d08b7ed96b99230928271dd8c498342365ad25"
+        }
+      ],
+      "plugin": [
+        {
+          "source": "finish",
+          "line": 33,
+          "enclosing": "makeFinishTool",
+          "node": "CallExpression",
+          "span": [
+            33,
+            33
+          ],
+          "node_sha256": "208b1b16091a18f923e5958f406cf5b417e9d5d86f39858f2f4f05bf7453fd0f"
+        },
+        {
+          "source": "finish",
+          "line": 60,
+          "enclosing": "makeFinishTool",
+          "node": "CallExpression",
+          "span": [
+            60,
+            60
+          ],
+          "node_sha256": "0112b75b1cb71cd929f52715967827dc303dee9abede7032c3a9676fcb20b9d2"
+        },
+        {
+          "source": "envelopes",
+          "line": 712,
+          "enclosing": "session/event",
+          "node": "IfStatement",
+          "span": [
+            712,
+            715
+          ],
+          "node_sha256": "7c98d718c337acb68c37083bb0142cb90f2ccb8dfb8a9f51e3a84e7d14625a10"
+        },
+        {
+          "source": "wire-bridge",
+          "line": 274,
+          "enclosing": "shapeRequest",
+          "node": "IfStatement",
+          "span": [
+            274,
+            276
+          ],
+          "node_sha256": "fb65738acfe2245368ac72d2c9dd384b531ef42ceea4c225d2be1c014309d74c"
+        }
+      ],
+      "verification": [
+        "test/logic-contracts.mjs",
+        "test/logic-parity.mjs",
+        "test/schema-parity.mjs",
+        "test/workflow-source.mjs"
+      ]
+    },
+    {
+      "label": "补充调用与停止钩子",
+      "go": [
+        {
+          "id": 151412,
+          "source": "force_invocation.go:84",
+          "pc": "0xbec8280",
+          "tests": 0
+        },
+        {
+          "id": 151427,
+          "source": "force_invocation.go:33",
+          "pc": "0xbec9a20",
+          "tests": 9
+        },
+        {
+          "id": 151431,
+          "source": "no_tool_call.go:13",
+          "pc": "0xbeca580",
+          "tests": 0
+        },
+        {
+          "id": 100897,
+          "source": "machine_hooks.go:157",
+          "pc": "0xaef3dc0",
+          "tests": 9
+        },
+        {
+          "id": 100899,
+          "source": "machine_hooks.go:277",
+          "pc": "0xaef4700",
+          "tests": 0
+        }
+      ],
+      "host": [
+        {
+          "source": "loop",
+          "line": 807,
+          "enclosing": "turn",
+          "node": "AwaitExpression",
+          "span": [
+            807,
+            810
+          ],
+          "node_sha256": "bcb6584dbee31c3944e2763bc022953db8775ebee22f322e6633008c07fbb13b"
+        }
+      ],
+      "plugin": [
+        {
+          "source": "envelopes",
+          "line": 1250,
+          "enclosing": "agent/turn-stopping",
+          "node": "BinaryExpression",
+          "span": [
+            1250,
+            1250
+          ],
+          "node_sha256": "c8eec509dcd87d1c49d70ca2a927afc0618e6fe51d1fa8781fe5934bea54ad71"
+        },
+        {
+          "source": "envelopes",
+          "line": 1280,
+          "enclosing": "agent/turn-stopping",
+          "node": "CallExpression",
+          "span": [
+            1280,
+            1280
+          ],
+          "node_sha256": "bbc9a176b7f15267e6bb41152cfbe487698fe0bf5ff7172301b7091734360456"
+        }
+      ],
+      "verification": [
+        "test/logic-parity.mjs",
+        "test/web-acceptance.mjs"
+      ]
+    },
+    {
+      "label": "工具调用配对和通知合并",
+      "go": [
+        {
+          "id": 107264,
+          "source": "default.go:262",
+          "pc": "0xb0db600",
+          "tests": 0
+        },
+        {
+          "id": 107276,
+          "source": "message_builder.go:214",
+          "pc": "0xb0df4a0",
+          "tests": 4
+        },
+        {
+          "id": 107329,
+          "source": "message_builder.go:223",
+          "pc": "0xb0ede40",
+          "tests": 7
+        },
+        {
+          "id": 107330,
+          "source": "message_builder.go:227",
+          "pc": "0xb0ee040",
+          "tests": 4
+        },
+        {
+          "id": 107277,
+          "source": "message_builder.go:306",
+          "pc": "0xb0e01a0",
+          "tests": 11
+        },
+        {
+          "id": 107278,
+          "source": "message_builder.go:342",
+          "pc": "0xb0e08c0",
+          "tests": 5
+        }
+      ],
+      "host": [
+        {
+          "source": "loop",
+          "line": 781,
+          "enclosing": "turn",
+          "node": "VariableDeclaration",
+          "span": [
+            781,
+            781
+          ],
+          "node_sha256": "b2198fd4b5513dc9a1ee8fcd59e0ca61b956dc3732696eb2b71d018f228ade1e"
+        },
+        {
+          "source": "session",
+          "line": 793,
+          "enclosing": "observe",
+          "node": "CallExpression",
+          "span": [
+            793,
+            793
+          ],
+          "node_sha256": "18f3b9bf94593bdc0c8fee6d36412c5ca570d878219a8b2594c080bb7427f45f"
+        }
+      ],
+      "plugin": [
+        {
+          "source": "wire-bridge",
+          "line": 265,
+          "enclosing": "shapeRequest",
+          "node": "CallExpression",
+          "span": [
+            265,
+            265
+          ],
+          "node_sha256": "0a25aba57c2dc787edbdb16491d8b55882c40cc3f67c667113b93a7c56ba1759"
+        },
+        {
+          "source": "wire-bridge",
+          "line": 320,
+          "enclosing": "shapeRequest",
+          "node": "BinaryExpression",
+          "span": [
+            320,
+            320
+          ],
+          "node_sha256": "8812bd1188bb47cd6eb494e21c848959e2f63e35bd82ea161af4d91853510906"
+        }
+      ],
+      "verification": [
+        "test/logic-parity.mjs",
+        "test/source-1530.mjs",
+        "test/terminal-source.mjs"
+      ]
+    },
+    {
+      "label": "同模型回放和跨模型隔离",
+      "go": [
+        {
+          "id": 107379,
+          "source": "serializer.go:133",
+          "pc": "0xb0f4c20",
+          "tests": 0
+        },
+        {
+          "id": 107380,
+          "source": "serializer.go:182",
+          "pc": "0xb0f4da0",
+          "tests": 10
+        },
+        {
+          "id": 107400,
+          "source": "serializer.go:153",
+          "pc": "0xb0f5820",
+          "tests": 0
+        },
+        {
+          "id": 107282,
+          "source": "step_formatters.go:24",
+          "pc": "0xb0e1720",
+          "tests": 0
+        }
+      ],
+      "host": [
+        {
+          "source": "adapter",
+          "line": 194,
+          "enclosing": "replayedAssistant",
+          "node": "IfStatement",
+          "span": [
+            194,
+            194
+          ],
+          "node_sha256": "d192e92564bc54d01c7bfb4c333e15e4443ed9bbc1acb6a2da946cac4fc3bffd"
+        },
+        {
+          "source": "liveReplay",
+          "line": 45,
+          "enclosing": "buildAssistantReplayPlan",
+          "node": "VariableDeclaration",
+          "span": [
+            45,
+            45
+          ],
+          "node_sha256": "14f64f8fa1ea2d78bc6f7de4f74e38b23297cb8541ead5bf28d53f53ef3ffdb2"
+        }
+      ],
+      "plugin": [
+        {
+          "source": "wire-bridge",
+          "line": 190,
+          "enclosing": "prepareAgyReplay",
+          "node": "VariableDeclaration",
+          "span": [
+            190,
+            191
+          ],
+          "node_sha256": "a047bda55668d53c4b6464951aa94c6d675f645cd4646540dd1824a70a8cdad3"
+        },
+        {
+          "source": "wire-bridge",
+          "line": 196,
+          "enclosing": "prepareAgyReplay",
+          "node": "IfStatement",
+          "span": [
+            196,
+            196
+          ],
+          "node_sha256": "48ec70a0b77f12da046f8930829c2df3ae5a8e7387b3381aaafcc2ceb2b90235"
+        }
+      ],
+      "verification": [
+        "test/verify-web-preset.mjs",
+        "test/logic-contracts.mjs"
+      ]
+    },
+    {
+      "label": "后台完成、取消与清理",
+      "go": [
+        {
+          "id": 107346,
+          "source": "cortex_backgrounder.go:165",
+          "pc": "0xb0f0880",
+          "tests": 10
+        },
+        {
+          "id": 107348,
+          "source": "cortex_backgrounder.go:270",
+          "pc": "0xb0f1400",
+          "tests": 4
+        },
+        {
+          "id": 100996,
+          "source": "scheduler.go:158",
+          "pc": "0xaf08260",
+          "tests": 4
+        },
+        {
+          "id": 157818,
+          "source": "agentexecutor.go:788",
+          "pc": "0xc290ee0",
+          "tests": 0
+        }
+      ],
+      "host": [
+        {
+          "source": "loop",
+          "line": 703,
+          "enclosing": "kick",
+          "node": "IfStatement",
+          "span": [
+            703,
+            703
+          ],
+          "node_sha256": "2f31c526073dae9c20f2eca5c5e81c8941de226cc4089eab4c8fffb882553b06"
+        },
+        {
+          "source": "tools",
+          "line": 933,
+          "enclosing": "executeToolBatch",
+          "node": "IfStatement",
+          "span": [
+            933,
+            936
+          ],
+          "node_sha256": "6b2b740460d13ad0cfdc6cf9e946f081e59733cd103e404bdd8d3669ea2b55de"
+        }
+      ],
+      "plugin": [
+        {
+          "source": "task-manager",
+          "line": 137,
+          "enclosing": "deliverTaskCompletion",
+          "node": "ObjectExpression",
+          "span": [
+            135,
+            139
+          ],
+          "node_sha256": "8b152a2a9f5269edd5600d898f8b9831fa3689aacba74a40fa92e9289984d9a1"
+        },
+        {
+          "source": "workflow-swarm-tools",
+          "line": 659,
+          "enclosing": "complete",
+          "node": "AssignmentExpression",
+          "span": [
+            659,
+            659
+          ],
+          "node_sha256": "4f123c1869c27e3242187e3bacdf87eb15ba3a1f259123a042bf6b78b5f3631b"
+        },
+        {
+          "source": "session-state",
+          "line": 390,
+          "enclosing": "cleanupAgySessionState",
+          "node": "IfStatement",
+          "span": [
+            390,
+            390
+          ],
+          "node_sha256": "52a874aaaff797889398c95c1df99c0aa117b90ae68a8223c3eba7cc5986c216"
+        }
+      ],
+      "verification": [
+        "test/logic-parity.mjs",
+        "test/web-acceptance.mjs",
+        "test/workflow-lifecycle.mjs"
+      ]
+    },
+    {
+      "label": "信号、退出码与任务状态",
+      "go": [
+        {
+          "id": 99848,
+          "source": "go_command.go:745",
+          "pc": "0xae3bae0",
+          "tests": 59
+        },
+        {
+          "id": 99849,
+          "source": "go_command.go:1476",
+          "pc": "0xae415e0",
+          "tests": 0
+        },
+        {
+          "id": 151838,
+          "source": "run_command.go:661",
+          "pc": "0xbf164c0",
+          "tests": 2
+        },
+        {
+          "id": 151850,
+          "source": "run_command.go:967",
+          "pc": "0xbf18780",
+          "tests": 0
+        }
+      ],
+      "host": [
+        {
+          "source": "tools",
+          "line": 977,
+          "enclosing": "commitReady",
+          "node": "VariableDeclaration",
+          "span": [
+            977,
+            977
+          ],
+          "node_sha256": "4a6bc4a995eee364f4ba92dd4473e4cff7ef80a08035aa5658eec2a0ab37f5f3"
+        },
+        {
+          "source": "pty",
+          "line": 83,
+          "enclosing": "onexit",
+          "node": "CallExpression",
+          "span": [
+            83,
+            88
+          ],
+          "node_sha256": "5a424df048e8b49791b732491ebcb51753864aa176f33ffc6165d8f71994baca"
+        },
+        {
+          "source": "subprocess",
+          "line": 989,
+          "enclosing": "constructor",
+          "node": "AssignmentExpression",
+          "span": [
+            989,
+            1005
+          ],
+          "node_sha256": "1eadefeec997e5f3a7825f768de37acc08b14311344e0a9e367c941146bb5279"
+        }
+      ],
+      "plugin": [
+        {
+          "source": "task-manager",
+          "line": 445,
+          "enclosing": "finalizeProcessExit",
+          "node": "AssignmentExpression",
+          "span": [
+            445,
+            445
+          ],
+          "node_sha256": "5e66fd4a49c1d798b9c2e1f3a90ff7edf7238b364eb412274a09ab324ee9e959"
+        },
+        {
+          "source": "task-manager",
+          "line": 444,
+          "enclosing": "finalizeProcessExit",
+          "node": "AssignmentExpression",
+          "span": [
+            444,
+            444
+          ],
+          "node_sha256": "e4a14a002575d1d14ac854220982dd55c5c4443d06b48ba1c237af48315dff9d"
+        },
+        {
+          "source": "task-manager",
+          "line": 632,
+          "enclosing": "registerAgyTaskAndCommandTools",
+          "node": "CallExpression",
+          "span": [
+            632,
+            632
+          ],
+          "node_sha256": "36ba519adde73cc7b6639f4102be91d59a4794d9a7cfd7073852835a42a1ff3e"
+        }
+      ],
+      "verification": [
+        "test/terminal-source.mjs",
+        "test/qa-verification-suite.mjs"
+      ]
+    },
+    {
+      "label": "完整输出与 UTF-8 预览",
+      "go": [
+        {
+          "id": 151464,
+          "source": "output_truncation.go:169",
+          "pc": "0xbecdd00",
+          "tests": 0
+        },
+        {
+          "id": 151465,
+          "source": "output_truncation.go:200",
+          "pc": "0xbece400",
+          "tests": 2
+        },
+        {
+          "id": 151469,
+          "source": "output_truncation.go:275",
+          "pc": "0xbecece0",
+          "tests": 7
+        },
+        {
+          "id": 43192,
+          "source": "truncation.go:107",
+          "pc": "0x9e837a0",
+          "tests": 6
+        },
+        {
+          "id": 43193,
+          "source": "truncation.go:164",
+          "pc": "0x9e83b20",
+          "tests": 0
+        },
+        {
+          "id": 43194,
+          "source": "truncation.go:188",
+          "pc": "0x9e83c40",
+          "tests": 0
+        }
+      ],
+      "host": [
+        {
+          "source": "tools",
+          "line": 1792,
+          "enclosing": "createSuccessResult",
+          "node": "VariableDeclaration",
+          "span": [
+            1792,
+            1792
+          ],
+          "node_sha256": "d036d0b5c12b78eea7005046905fe7aaf53334c3424cb16e5f8558443c78d478"
+        }
+      ],
+      "plugin": [
+        {
+          "source": "truncation",
+          "line": 173,
+          "enclosing": "truncateAgyToolOutput",
+          "node": "VariableDeclaration",
+          "span": [
+            173,
+            173
+          ],
+          "node_sha256": "bd0d1f99445270015925ead2d158183fdd29601e50df03c39fd7210ef052a400"
+        },
+        {
+          "source": "task-manager",
+          "line": 381,
+          "enclosing": "registerAgyTaskAndCommandTools",
+          "node": "VariableDeclaration",
+          "span": [
+            381,
+            381
+          ],
+          "node_sha256": "aae235de9dcbf994dc7facf2a770076454a53e4995e3ecc439d21b353cd48c63"
+        },
+        {
+          "source": "workflow-swarm-tools",
+          "line": 692,
+          "enclosing": "registerAgyWorkflowSwarmSearchAskTools",
+          "node": "VariableDeclaration",
+          "span": [
+            692,
+            695
+          ],
+          "node_sha256": "a665d66e86ca2adb62fe3c94c748de255a299cc507f9571635166f876967da95"
+        }
+      ],
+      "verification": [
+        "test/terminal-source.mjs",
+        "test/logic-parity.mjs",
+        "test/logic-contracts.mjs"
+      ]
+    },
+    {
+      "label": "工作流读取实时步骤",
+      "go": [
+        {
+          "id": 156539,
+          "source": "run_workflow_trajectory.go:44",
+          "pc": "0xc1826e0",
+          "tests": 0
+        },
+        {
+          "id": 156540,
+          "source": "run_workflow_trajectory.go:68",
+          "pc": "0xc182de0",
+          "tests": 9
+        },
+        {
+          "id": 156541,
+          "source": "run_workflow_trajectory.go:114",
+          "pc": "0xc183820",
+          "tests": 0
+        },
+        {
+          "id": 156542,
+          "source": "run_workflow_trajectory.go:119",
+          "pc": "0xc1838a0",
+          "tests": 11
+        }
+      ],
+      "host": [
+        {
+          "source": "loop",
+          "line": 800,
+          "enclosing": "turn",
+          "node": "CallExpression",
+          "span": [
+            800,
+            803
+          ],
+          "node_sha256": "24331bc1de9f8c7b02add221506f50d962fb7fada928b814f0bff699bb3c01f8"
+        },
+        {
+          "source": "tools",
+          "line": 1082,
+          "enclosing": "commit",
+          "node": "ObjectExpression",
+          "span": [
+            1079,
+            1089
+          ],
+          "node_sha256": "0fa4b8eca95483640c4e9ff56c49be7d269d91cda46e329723ef43edaa93c2ec"
+        }
+      ],
+      "plugin": [
+        {
+          "source": "transcript",
+          "line": 208,
+          "enclosing": "readTrajectory",
+          "node": "ForOfStatement",
+          "span": [
+            208,
+            254
+          ],
+          "node_sha256": "4945ac9e6200ce46a91f84270756880f52dc33900c84da0709181d073a7e76be"
+        },
+        {
+          "source": "transcript",
+          "line": 231,
+          "enclosing": "readTrajectory",
+          "node": "VariableDeclaration",
+          "span": [
+            231,
+            231
+          ],
+          "node_sha256": "52b1124c3f8fb9517b0189669e2fb0a7e3d134b212c35bbca56180b249caa1a8"
+        },
+        {
+          "source": "envelopes",
+          "line": 557,
+          "enclosing": "session/event",
+          "node": "BinaryExpression",
+          "span": [
+            557,
+            557
+          ],
+          "node_sha256": "59f236acbfa9e36c4a99c0362180e3c188f253ff1def4339c9ae7b2f321e41cf"
+        }
+      ],
+      "verification": [
+        "test/workflow-source.mjs",
+        "test/logic-contracts.mjs"
+      ]
+    }
+  ]
+}
