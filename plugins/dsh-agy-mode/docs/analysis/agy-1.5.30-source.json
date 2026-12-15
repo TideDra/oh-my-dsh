@@ -1,0 +1,5810 @@
+{
+  "1.5.26": {
+    "build": {
+      "go": "go1.28-20261102-RC01",
+      "go_text": "0x8ba6080",
+      "instructions": 1002828,
+      "nfiles": 7746,
+      "nfunc": 232007,
+      "oneharness_internal": 1466,
+      "pc_header": "0x1c66aa0",
+      "prelude": {
+        "api": {
+          "BudgetExceeded": {
+            "args": null,
+            "kind": "ClassDef",
+            "lines": [
+              58,
+              59
+            ]
+          },
+          "ToolError": {
+            "args": null,
+            "kind": "ClassDef",
+            "lines": [
+              62,
+              75
+            ]
+          },
+          "agent": {
+            "args": "prompt=None, schema=None, role=None, type_name='self', workspace='inherit', model=None",
+            "kind": "FunctionDef",
+            "lines": [
+              475,
+              489
+            ]
+          },
+          "call_tool": {
+            "args": "name, **args",
+            "kind": "FunctionDef",
+            "lines": [
+              180,
+              184
+            ]
+          },
+          "log": {
+            "args": "*args",
+            "kind": "FunctionDef",
+            "lines": [
+              187,
+              190
+            ]
+          },
+          "parallel": {
+            "args": "items, fn",
+            "kind": "FunctionDef",
+            "lines": [
+              546,
+              548
+            ]
+          },
+          "phase": {
+            "args": "name",
+            "kind": "FunctionDef",
+            "lines": [
+              193,
+              195
+            ]
+          },
+          "pipeline": {
+            "args": "items, fn",
+            "kind": "FunctionDef",
+            "lines": [
+              551,
+              553
+            ]
+          },
+          "tokens_used": {
+            "args": "agent_or_scope=None",
+            "kind": "FunctionDef",
+            "lines": [
+              586,
+              598
+            ]
+          },
+          "trajectory": {
+            "args": "last=None, types=None, tools=None, min_index=None, max_index=None",
+            "kind": "AsyncFunctionDef",
+            "lines": [
+              732,
+              756
+            ]
+          },
+          "with_budget": {
+            "args": "awaitable, max_tokens=None, max_agents=None, max_seconds=None, *, timeout=None",
+            "kind": "AsyncFunctionDef",
+            "lines": [
+              631,
+              704
+            ]
+          }
+        },
+        "bytes": 27638,
+        "data": "0x83da5da",
+        "descriptor": "0x103b9d70",
+        "primitives": [
+          "log",
+          "phase",
+          "agent",
+          "parallel",
+          "pipeline",
+          "trajectory",
+          "tokens_used",
+          "with_budget",
+          "BudgetExceeded"
+        ],
+        "referenced_at": "0xb6c37fd",
+        "sha256": "9213ca60dafa3250b66099d747472e4861a7e4513b49d70ce9b29052be827e27"
+      },
+      "selected_names": 7568,
+      "sha256": "e3750a6a1ff2fe9270e1ba85fecb3299e425aea6c372b8cc3ae4781803c83d82",
+      "version": "1.5.26"
+    },
+    "focus_instruction_counts": {
+      "agentexecutor/agentexecutor.(*AgentExecutor).constructCoreExecution": [
+        502,
+        470
+      ],
+      "agentexecutor/agentexecutor.(*AgentExecutor).newCoreExecution": [
+        868,
+        920
+      ],
+      "agentexecutor/agentexecutor.(*coreExecution).run": [
+        722,
+        796
+      ],
+      "agentexecutor/agentexecutor.ConstructEnvLowLevel": [
+        1668,
+        1729
+      ],
+      "agentexecutor/agentexecutor.newExecutionConstructor.func1": [
+        169,
+        161
+      ],
+      "agentexecutor/agentexecutor.retryConfigFromCortex": [
+        93,
+        111
+      ],
+      "cli/store/store.(*Store).AutoCompactWindow": [
+        160,
+        160
+      ],
+      "core/core.(*Machine).CompleteTool": [
+        237,
+        273
+      ],
+      "core/core.(*Machine).Step": [
+        333,
+        333
+      ],
+      "core/core.(*Machine).advanceInvocationHooks": [
+        327,
+        304
+      ],
+      "core/core.(*Machine).advanceStopHooks": [
+        267,
+        250
+      ],
+      "core/core.(*Machine).advanceToolDispatch": [
+        459,
+        469
+      ],
+      "core/core.(*Machine).completeModelError": [
+        557,
+        563
+      ],
+      "core/core.(*Machine).executeGenerateEffect": [
+        92,
+        94
+      ],
+      "core/core.(*Machine).executeToolDispatchEffect": [
+        123,
+        244
+      ],
+      "core/core.(*Machine).finalizeForegroundTool": [
+        null,
+        142
+      ],
+      "core/core.(*Machine).finishModelOutput": [
+        121,
+        125
+      ],
+      "core/core.(*Machine).recordGenerateAttempt": [
+        124,
+        130
+      ],
+      "core/core.(*Machine).runToolExecution": [
+        null,
+        74
+      ],
+      "core/core.(*Machine).startConcurrentSiblings": [
+        null,
+        232
+      ],
+      "core/core.(*Machine).startToolStep": [
+        null,
+        198
+      ],
+      "core/core.(*Scheduler).Advance": [
+        269,
+        258
+      ],
+      "core/core.(*modelStreamConsumer).finish": [
+        490,
+        857
+      ],
+      "core/core.(*modelStreamConsumer).flushToolCall": [
+        125,
+        127
+      ],
+      "core/core.Await": [
+        232,
+        233
+      ],
+      "core/core.appendErrorStep": [
+        141,
+        139
+      ],
+      "core/core.createToolStep": [
+        124,
+        124
+      ],
+      "core/core.finalizeThinking": [
+        87,
+        88
+      ],
+      "core/core.resolveModelOutput": [
+        281,
+        282
+      ],
+      "core/integration/integration.CreateSerializer": [
+        435,
+        621
+      ],
+      "core/integration/integration.makeThinkingStripper": [
+        null,
+        85
+      ],
+      "core/integration/integration.makeThinkingStripper.func2": [
+        102,
+        238
+      ],
+      "core/integration/integration.sameBYOMModel": [
+        null,
+        120
+      ],
+      "core/serializers/serializers.(*DefaultSerializer).Serialize": [
+        82,
+        142
+      ],
+      "core/serializers/serializers.DefaultSerializer.Serialize": [
+        289,
+        479
+      ],
+      "core/serializers/serializers.DefaultSerializer.appendArtifactSnapshots": [
+        267,
+        267
+      ],
+      "core/serializers/serializers.DefaultSerializer.checkpointToMessage": [
+        916,
+        921
+      ],
+      "core/serializers/serializers.DefaultSerializer.estimateModelStepsTokens": [
+        null,
+        660
+      ],
+      "core/serializers/serializers.DefaultSerializer.finalizeHardTruncation": [
+        39,
+        39
+      ],
+      "core/serializers/serializers.DefaultSerializer.finalizeMCDI": [
+        null,
+        410
+      ],
+      "core/serializers/serializers.DefaultSerializer.formatCheckpointWrapper": [
+        41,
+        41
+      ],
+      "core/serializers/serializers.DefaultSerializer.formatSubagentSection": [
+        373,
+        373
+      ],
+      "core/serializers/serializers.DefaultSerializer.measureBaseline": [
+        null,
+        161
+      ],
+      "core/serializers/serializers.DefaultSerializer.mergeSystemMessagesIntoPrecedingToolResult": [
+        308,
+        391
+      ],
+      "core/serializers/serializers.DefaultSerializer.planConfigSerialization": [
+        null,
+        320
+      ],
+      "core/serializers/serializers.DefaultSerializer.plannerResponseToMessage": [
+        437,
+        550
+      ],
+      "core/serializers/serializers.DefaultSerializer.serialize": [
+        1031,
+        1187
+      ],
+      "core/serializers/serializers.DefaultSerializer.stepToMessage": [
+        834,
+        839
+      ],
+      "core/serializers/serializers.NewDefaultSerializer": [
+        116,
+        118
+      ],
+      "core/serializers/serializers.ensureNotStartingWithToolCall": [
+        74,
+        116
+      ],
+      "core/serializers/serializers.finalizeTruncation": [
+        141,
+        149
+      ],
+      "core/serializers/serializers.removeUnpairedToolCallsAndResults": [
+        375,
+        691
+      ],
+      "cortex/core/core.addFundamentalComponents": [
+        719,
+        719
+      ],
+      "cortex/core/core.applyToolOverrides": [
+        192,
+        180
+      ],
+      "cortex/core/core.assembleAgent": [
+        321,
+        323
+      ],
+      "cortex/core/core.wireRunWorkflowNested": [
+        64,
+        66
+      ],
+      "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).Description": [
+        147,
+        144
+      ],
+      "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).Execute": [
+        422,
+        421
+      ],
+      "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).ParameterSchema": [
+        34,
+        134
+      ],
+      "cortex/core/native_swarm/nativeswarm.(*postMessageTool).Execute": [
+        588,
+        532
+      ],
+      "cortex/core/native_swarm/nativeswarm.(*readBoardTool).Execute": [
+        567,
+        512
+      ],
+      "cortex/core/posthooks/posthooks.hasThinkingOrServerTool": [
+        null,
+        399
+      ],
+      "cortex/core/posthooks/posthooks.hasVisiblePlannerOutput": [
+        47,
+        449
+      ],
+      "cortex/core/posthooks/posthooks.newEmptyOutputContinuationCheckHook.func1": [
+        330,
+        317
+      ],
+      "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).Description": [
+        85,
+        81
+      ],
+      "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).Execute": [
+        799,
+        1221
+      ],
+      "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).createWorkflowAgent": [
+        525,
+        604
+      ],
+      "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).dispatchPrimitive": [
+        691,
+        591
+      ],
+      "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).dispatchTurn": [
+        164,
+        193
+      ],
+      "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).loadScript": [
+        115,
+        117
+      ],
+      "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).multiUseTurn": [
+        448,
+        487
+      ],
+      "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).runAgentTurn": [
+        299,
+        354
+      ],
+      "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).runAgentWithManager": [
+        144,
+        159
+      ],
+      "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).runRegisteredAgent": [
+        390,
+        380
+      ],
+      "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).workflowContext": [
+        78,
+        69
+      ],
+      "cortex/core/tools/runworkflow/runworkflow.runPythonWorkflow": [
+        479,
+        482
+      ],
+      "cortex/core/tools/runworkflow/runworkflow.serveWorkflowRPC": [
+        403,
+        409
+      ],
+      "cortex/core/tools/runworkflow/runworkflow.waitForAgentIdle": [
+        71,
+        79
+      ],
+      "cortex/core/tools/runworkflow/runworkflow.workflowStepAt": [
+        276,
+        322
+      ],
+      "cortex/core/tools/searchweb/searchweb.(*Tool).CanRunConcurrently": [
+        null,
+        2
+      ],
+      "cortex/core/tools/tools.(*updateStepsTool).CanRunConcurrently": [
+        null,
+        2
+      ],
+      "cortex/messages/sendmessage/sendmessage.(*Sender).Send": [
+        467,
+        467
+      ],
+      "cortex/shared/shared.CalculateCronJitter": [
+        59,
+        61
+      ],
+      "cortex/shared/shared.ParseCronStandard": [
+        null,
+        89
+      ],
+      "cortex/utils/utils.FormatCheckpointParentMessages": [
+        40,
+        40
+      ],
+      "cortex/utils/utils.FormatCheckpointUserRequests": [
+        116,
+        116
+      ],
+      "cortex/utils/utils.GetRunningTasks": [
+        206,
+        206
+      ],
+      "cortex/utils/utils.GetWaterFillAllocation": [
+        117,
+        117
+      ],
+      "cortex/utils/utils.formatCapturedEntries": [
+        1076,
+        1085
+      ],
+      "genaistep/genaistep.FilterMedia": [
+        null,
+        34
+      ],
+      "genaistep/genaistep.StripCrossProvider": [
+        null,
+        22
+      ],
+      "go_utils/go_utils.(*TruncationOutput).ToTruncatedBytesString": [
+        112,
+        112
+      ],
+      "hooks/hooks.NewContextSummaryHook": [
+        394,
+        389
+      ],
+      "hooks/hooks.PopulateAuxiliaryCheckpointData": [
+        339,
+        339
+      ],
+      "hooks/hooks.generateContextSummary": [
+        430,
+        433
+      ],
+      "hooks/hooks.newContextSummaryHook.func1": [
+        763,
+        755
+      ],
+      "model_api/codecs/genaisdk/genaisdk.(*Client).Generate": [
+        433,
+        433
+      ],
+      "model_api/codecs/genaisdk/genaisdk.buildGenerateContentRequest": [
+        2216,
+        2215
+      ],
+      "model_api/codecs/genaisdk/genaisdk.convertGeminiResponseToModelResponseChunk": [
+        937,
+        978
+      ],
+      "tools/tools.(*AskQuestionTool).Execute": [
+        485,
+        485
+      ],
+      "tools/tools.(*DefineSubagentTool).Execute": [
+        551,
+        696
+      ],
+      "tools/tools.(*EditFileTool).Execute": [
+        486,
+        486
+      ],
+      "tools/tools.(*EditFileTool).validateArgs": [
+        169,
+        147
+      ],
+      "tools/tools.(*FinishTool).Execute": [
+        307,
+        305
+      ],
+      "tools/tools.(*GenerateImageTool).Execute": [
+        730,
+        730
+      ],
+      "tools/tools.(*InvokeSubagentTool).Execute": [
+        636,
+        636
+      ],
+      "tools/tools.(*InvokeSubagentTool).launch": [
+        173,
+        163
+      ],
+      "tools/tools.(*InvokeSubagentTool).launchSubagent": [
+        674,
+        652
+      ],
+      "tools/tools.(*ManageSubagentsTool).Execute": [
+        523,
+        523
+      ],
+      "tools/tools.(*ManageSubagentsTool).buildListResult": [
+        477,
+        495
+      ],
+      "tools/tools.(*ManageSubagentsTool).kill": [
+        1007,
+        1007
+      ],
+      "tools/tools.(*ManageSubagentsTool).list": [
+        119,
+        119
+      ],
+      "tools/tools.(*ManageTaskTool).Execute": [
+        310,
+        310
+      ],
+      "tools/tools.(*ManageTaskTool).kill": [
+        241,
+        386
+      ],
+      "tools/tools.(*ManageTaskTool).list": [
+        662,
+        703
+      ],
+      "tools/tools.(*ManageTaskTool).sendInput": [
+        326,
+        326
+      ],
+      "tools/tools.(*ManageTaskTool).status": [
+        280,
+        280
+      ],
+      "tools/tools.(*ReadFileTool).CanRunConcurrently": [
+        null,
+        2
+      ],
+      "tools/tools.(*ReadFileTool).Description": [
+        321,
+        342
+      ],
+      "tools/tools.(*ReadFileTool).Execute": [
+        856,
+        1075
+      ],
+      "tools/tools.(*ReadFileTool).ParameterSchema": [
+        21,
+        105
+      ],
+      "tools/tools.(*ReadFileTool).executeBinary": [
+        374,
+        925
+      ],
+      "tools/tools.(*ReadFileTool).executeEmpty": [
+        null,
+        113
+      ],
+      "tools/tools.(*ReadFileTool).executeText": [
+        389,
+        450
+      ],
+      "tools/tools.(*ReadFileTool).scanDecodedText": [
+        426,
+        588
+      ],
+      "tools/tools.(*ReadFileTool).scanStream": [
+        null,
+        1184
+      ],
+      "tools/tools.(*RunCommandTool).CanRunConcurrently": [
+        null,
+        2
+      ],
+      "tools/tools.(*RunCommandTool).Description": [
+        272,
+        272
+      ],
+      "tools/tools.(*RunCommandTool).Execute": [
+        398,
+        399
+      ],
+      "tools/tools.(*RunCommandTool).buildCommandOptions": [
+        488,
+        638
+      ],
+      "tools/tools.(*RunCommandTool).buildResult": [
+        854,
+        854
+      ],
+      "tools/tools.(*RunCommandTool).runCommand": [
+        514,
+        523
+      ],
+      "tools/tools.(*ScheduleTool).continueCron": [
+        483,
+        465
+      ],
+      "tools/tools.(*ScheduleTool).cronJitter": [
+        89,
+        89
+      ],
+      "tools/tools.(*ScheduleTool).pendingCancellation": [
+        252,
+        252
+      ],
+      "tools/tools.(*ScheduleTool).startCron": [
+        266,
+        262
+      ],
+      "tools/tools.(*ScheduleTool).startTimer": [
+        626,
+        620
+      ],
+      "tools/tools.(*SearchWebTool).CanRunConcurrently": [
+        null,
+        2
+      ],
+      "tools/tools.(*SearchWebTool).Execute": [
+        419,
+        419
+      ],
+      "tools/tools.(*SendMessageTool).Execute": [
+        431,
+        431
+      ],
+      "tools/tools.(*WriteFileTool).Execute": [
+        380,
+        382
+      ],
+      "tools/tools.(*WriteFileTool).buildFileEdit": [
+        181,
+        168
+      ],
+      "tools/tools.(*WriteFileTool).validateArgs": [
+        248,
+        397
+      ],
+      "tools/tools.(*editFileArgs).hunks": [
+        177,
+        179
+      ],
+      "tools/tools.(*runningCommand).complete": [
+        138,
+        138
+      ],
+      "tools/tools.(*runningCommand).terminate": [
+        55,
+        58
+      ],
+      "tools/tools.(*scheduleArgs).validate": [
+        323,
+        322
+      ],
+      "tools/tools.applyHunks": [
+        198,
+        195
+      ],
+      "tools/tools.applyParallelHunks": [
+        827,
+        815
+      ],
+      "tools/tools.overlapProblem": [
+        180,
+        166
+      ]
+    },
+    "normalized_code_triage": {
+      "added": 1407,
+      "changed": 3029,
+      "removed": 151,
+      "stable": 4388
+    }
+  },
+  "1.5.31": {
+    "build": {
+      "go": "go1.28-20261211-RC00",
+      "go_text": "0x96e7080",
+      "instructions": 1297679,
+      "nfiles": 8192,
+      "nfunc": 252448,
+      "oneharness_internal": 1749,
+      "pc_header": "0x1e69500",
+      "prelude": {
+        "api": {
+          "BudgetExceeded": {
+            "args": null,
+            "kind": "ClassDef",
+            "lines": [
+              60,
+              61
+            ]
+          },
+          "ToolError": {
+            "args": null,
+            "kind": "ClassDef",
+            "lines": [
+              64,
+              77
+            ]
+          },
+          "agent": {
+            "args": "prompt=None, schema=None, role=None, type_name='self', workspace='inherit', model=None",
+            "kind": "FunctionDef",
+            "lines": [
+              478,
+              492
+            ]
+          },
+          "call_tool": {
+            "args": "name, **args",
+            "kind": "FunctionDef",
+            "lines": [
+              183,
+              187
+            ]
+          },
+          "log": {
+            "args": "*args",
+            "kind": "FunctionDef",
+            "lines": [
+              190,
+              193
+            ]
+          },
+          "parallel": {
+            "args": "items, fn",
+            "kind": "FunctionDef",
+            "lines": [
+              549,
+              551
+            ]
+          },
+          "phase": {
+            "args": "name",
+            "kind": "FunctionDef",
+            "lines": [
+              196,
+              198
+            ]
+          },
+          "pipeline": {
+            "args": "items, fn",
+            "kind": "FunctionDef",
+            "lines": [
+              554,
+              556
+            ]
+          },
+          "tokens_used": {
+            "args": "agent_or_scope=None",
+            "kind": "FunctionDef",
+            "lines": [
+              589,
+              601
+            ]
+          },
+          "trajectory": {
+            "args": "last=None, types=None, tools=None, min_index=None, max_index=None",
+            "kind": "AsyncFunctionDef",
+            "lines": [
+              735,
+              759
+            ]
+          },
+          "with_budget": {
+            "args": "awaitable, max_tokens=None, max_agents=None, max_seconds=None, *, timeout=None",
+            "kind": "AsyncFunctionDef",
+            "lines": [
+              634,
+              707
+            ]
+          }
+        },
+        "bytes": 27945,
+        "data": "0x8f228dd",
+        "descriptor": "0x1197e3b0",
+        "primitives": [
+          "log",
+          "phase",
+          "agent",
+          "parallel",
+          "pipeline",
+          "trajectory",
+          "tokens_used",
+          "with_budget",
+          "BudgetExceeded"
+        ],
+        "referenced_at": "0xc425447",
+        "sha256": "61e1e0cc1f26919f7750d7e96b851e794550e40dece96d42f4a2e3b7dba9f210"
+      },
+      "selected_names": 9379,
+      "sha256": "e7d3e36a732ab4feca4021f6443ed154999314ae6674a250c7fee2c8acb05aec",
+      "version": "1.5.31"
+    },
+    "focus_instruction_counts": {
+      "agentexecutor/agentexecutor.(*coreExecution).run": [
+        796,
+        796
+      ],
+      "agentexecutor/agentexecutor.retryConfigFromCortex": [
+        111,
+        111
+      ],
+      "cli/store/store.(*Store).AutoCompactWindow": [
+        160,
+        160
+      ],
+      "core/integration/integration.CreateSerializer": [
+        621,
+        647
+      ],
+      "core/serializers/serializers.(*DefaultSerializer).Serialize": [
+        142,
+        155
+      ],
+      "core/serializers/serializers.DefaultSerializer.Serialize": [
+        479,
+        499
+      ],
+      "core/serializers/serializers.DefaultSerializer.appendArtifactSnapshots": [
+        267,
+        267
+      ],
+      "core/serializers/serializers.DefaultSerializer.checkpointToMessage": [
+        921,
+        962
+      ],
+      "core/serializers/serializers.DefaultSerializer.estimateModelStepsTokens": [
+        660,
+        665
+      ],
+      "core/serializers/serializers.DefaultSerializer.finalizeHardTruncation": [
+        39,
+        39
+      ],
+      "core/serializers/serializers.DefaultSerializer.finalizeMCDI": [
+        410,
+        417
+      ],
+      "core/serializers/serializers.DefaultSerializer.formatCheckpointWrapper": [
+        41,
+        41
+      ],
+      "core/serializers/serializers.DefaultSerializer.formatSubagentSection": [
+        373,
+        373
+      ],
+      "core/serializers/serializers.DefaultSerializer.measureBaseline": [
+        161,
+        163
+      ],
+      "core/serializers/serializers.DefaultSerializer.mergeSystemMessagesIntoPrecedingToolResult": [
+        391,
+        394
+      ],
+      "core/serializers/serializers.DefaultSerializer.planConfigSerialization": [
+        320,
+        323
+      ],
+      "core/serializers/serializers.DefaultSerializer.plannerResponseToMessage": [
+        550,
+        553
+      ],
+      "core/serializers/serializers.DefaultSerializer.serialize": [
+        1187,
+        1204
+      ],
+      "core/serializers/serializers.DefaultSerializer.stepToMessage": [
+        839,
+        851
+      ],
+      "core/serializers/serializers.NewDefaultSerializer": [
+        118,
+        118
+      ],
+      "cortex/core/posthooks/posthooks.newEmptyOutputContinuationCheckHook.func1": [
+        317,
+        318
+      ],
+      "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).dispatchTurn": [
+        193,
+        193
+      ],
+      "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).multiUseTurn": [
+        487,
+        488
+      ],
+      "cortex/customizations/agentname/agentname.Validate": [
+        147,
+        null
+      ],
+      "cortex/utils/utils.GetDefaultCheckpointConfigForModel": [
+        184,
+        184
+      ],
+      "hooks/hooks.NewContextSummaryHook": [
+        389,
+        388
+      ],
+      "hooks/hooks.toCoreRetryConfig": [
+        39,
+        39
+      ],
+      "tools/tools.(*DefineSubagentTool).Execute": [
+        696,
+        696
+      ],
+      "tools/tools.(*RunCommandTool).Description": [
+        272,
+        272
+      ],
+      "tools/tools.(*RunCommandTool).Execute": [
+        399,
+        451
+      ],
+      "tools/tools.(*RunCommandTool).buildCommandOptions": [
+        638,
+        780
+      ],
+      "tools/tools.(*RunCommandTool).buildResult": [
+        854,
+        null
+      ],
+      "tools/tools.(*RunCommandTool).runCommand": [
+        523,
+        521
+      ],
+      "tools/tools.(*runningCommand).complete": [
+        138,
+        144
+      ]
+    },
+    "normalized_code_triage": {
+      "added": 600,
+      "changed": 1453,
+      "removed": 45,
+      "stable": 7326
+    }
+  },
+  "branch_sites": [
+    [
+      100952,
+      "0xaefd9a0",
+      "run.go:262",
+      "cmp",
+      "rdx, 8"
+    ],
+    [
+      100952,
+      "0xaefdb55",
+      "run.go:304",
+      "cmp",
+      "qword ptr [rax + 0x40], 0"
+    ],
+    [
+      100952,
+      "0xaefdc0c",
+      "run.go:307",
+      "cmp",
+      "rcx, rbx"
+    ],
+    [
+      100952,
+      "0xaefdc0f",
+      "run.go:307",
+      "jle",
+      "0xaefdce4"
+    ],
+    [
+      100952,
+      "0xaefdc29",
+      "run.go:315",
+      "sub",
+      "rcx, rbx"
+    ],
+    [
+      100952,
+      "0xaefdc2c",
+      "run.go:315",
+      "dec",
+      "rcx"
+    ],
+    [
+      100876,
+      "0xaeef354",
+      "machine.go:198",
+      "inc",
+      "qword ptr [rax + 0x38]"
+    ],
+    [
+      151426,
+      "0xbec9533",
+      "empty_output_continuation_check.go:67",
+      "jle",
+      "0xbec9565"
+    ],
+    [
+      151426,
+      "0xbec9538",
+      "empty_output_continuation_check.go:67",
+      "jle",
+      "0xbec9543"
+    ],
+    [
+      157859,
+      "0xc29a109",
+      "cortex.pb.go:26755",
+      "mov",
+      "rdi, qword ptr [rdi + 0xf0]"
+    ],
+    [
+      157859,
+      "0xc29a1d9",
+      "core_execution.go:208",
+      "mov",
+      "qword ptr [rax + 0x58], rsi"
+    ],
+    [
+      100915,
+      "0xaef86a0",
+      "machine_tool.go:354",
+      "cmp",
+      "r10, 1"
+    ],
+    [
+      100915,
+      "0xaef86a4",
+      "machine_tool.go:354",
+      "jle",
+      "0xaef86e5"
+    ],
+    [
+      100917,
+      "0xaef9106",
+      "machine_tool.go:394",
+      "cmp",
+      "r8, rdx"
+    ],
+    [
+      101041,
+      "0xaf0f7c5",
+      "toolbox.go:169",
+      "cmp",
+      "rbx, 0xa"
+    ],
+    [
+      101041,
+      "0xaf0f7d9",
+      "toolbox.go:170",
+      "lea",
+      "rax, [rbx - 0xa]"
+    ],
+    [
+      151812,
+      "0xbf0dbf7",
+      "read_file.go:546",
+      "cmp",
+      "rdx, 0x10000"
+    ],
+    [
+      151812,
+      "0xbf0dd6f",
+      "read_file.go:553",
+      "cmp",
+      "word ptr [rax], 0xbbef"
+    ],
+    [
+      151817,
+      "0xbf11756",
+      "read_file.go:871",
+      "cmovg",
+      "rdx, rcx"
+    ],
+    [
+      151817,
+      "0xbf1177b",
+      "read_file.go:880",
+      "jge",
+      "0xbf11785"
+    ],
+    [
+      151674,
+      "0xbeefe93",
+      "edit_file.go:544",
+      "cmp",
+      "rax, rdx"
+    ],
+    [
+      151828,
+      "0xbf138d9",
+      "run_command.go:112",
+      "cmp",
+      "rdx, 0x1f4"
+    ],
+    [
+      151828,
+      "0xbf138ea",
+      "run_command.go:112",
+      "cmp",
+      "rdx, 0x2710"
+    ],
+    [
+      151516,
+      "0xbed1b13",
+      "agentname.go:48",
+      "cmp",
+      "rbx, 0x40"
+    ],
+    [
+      151858,
+      "0xbf1a61b",
+      "schedule.go:70",
+      "cmp",
+      "byte ptr [rax + 0x40], 0"
+    ],
+    [
+      151858,
+      "0xbf1a627",
+      "schedule.go:73",
+      "cmp",
+      "byte ptr [rax + 0x41], 0"
+    ],
+    [
+      151869,
+      "0xbf1d71a",
+      "schedule.go:361",
+      "cmp",
+      "byte ptr [rdi + 0x41], 0"
+    ],
+    [
+      77735,
+      "0xa559efc",
+      "fnv.go:132",
+      "movabs",
+      "rdx, 0xcbf29ce484222325"
+    ],
+    [
+      77735,
+      "0xa559f1e",
+      "fnv.go:134",
+      "movabs",
+      "rdi, 0x100000001b3"
+    ],
+    [
+      77735,
+      "0xa559f3c",
+      "schedule_args.go:54",
+      "div",
+      "rcx"
+    ],
+    [
+      77736,
+      "0xa55a1ae",
+      "schedule_args.go:81",
+      "movabs",
+      "rax, 0xdf8475800"
+    ],
+    [
+      239291,
+      "0xdf3db6a",
+      "context_window.go:82",
+      "mov",
+      "ecx, 0x3e8"
+    ],
+    [
+      239291,
+      "0xdf3db7a",
+      "context_window.go:84",
+      "mov",
+      "ecx, 0xf4240"
+    ],
+    [
+      196570,
+      "0xcefcdae",
+      "context_window.go:74",
+      "imul",
+      "rcx, rax, 0x3e8"
+    ],
+    [
+      94664,
+      "0xac3e4f2",
+      "checkpoint_utils.go:61",
+      "cmp",
+      "rsi, 0x9c40"
+    ],
+    [
+      94664,
+      "0xac3e532",
+      "checkpoint_utils.go:93",
+      "cmp",
+      "edx, 0x4000"
+    ],
+    [
+      94664,
+      "0xac3e5aa",
+      "checkpoint_utils.go:50",
+      "mov",
+      "dword ptr [rax], 4"
+    ],
+    [
+      94664,
+      "0xac3e787",
+      "checkpoint_utils.go:109",
+      "mov",
+      "dword ptr [rax + 0x18], 0xa"
+    ],
+    [
+      94664,
+      "0xac3e78e",
+      "checkpoint_utils.go:110",
+      "mov",
+      "dword ptr [rax + 0x28], 0x14"
+    ],
+    [
+      107420,
+      "0xb0f63e2",
+      "context_summary.go:115",
+      "inc",
+      "rcx"
+    ],
+    [
+      107426,
+      "0xb0f7b1e",
+      "context_summary.go:591",
+      "cmp",
+      "qword ptr [rax + 0x18], 0"
+    ],
+    [
+      107426,
+      "0xb0f7b60",
+      "context_summary.go:591",
+      "cmp",
+      "r12, rdx"
+    ],
+    [
+      107426,
+      "0xb0f7b63",
+      "context_summary.go:591",
+      "jg",
+      "0xb0f75b6"
+    ],
+    [
+      94672,
+      "0xac3f948",
+      "checkpoint_utils.go:447",
+      "dec",
+      "r8"
+    ],
+    [
+      156462,
+      "0xc16e619",
+      "codeium_common.pb.go:43310",
+      "mov",
+      "rcx, qword ptr [rax + 0x18]"
+    ],
+    [
+      156462,
+      "0xc16e629",
+      "run_workflow_agents.go:378",
+      "add",
+      "rcx, qword ptr [rax + 0x28]"
+    ],
+    [
+      156462,
+      "0xc16e631",
+      "codeium_common.pb.go:43338",
+      "mov",
+      "rbx, qword ptr [rax + 0x38]"
+    ],
+    [
+      156542,
+      "0xc183c33",
+      "script_tool_calls.go:848",
+      "mov",
+      "ecx, 0x30d40"
+    ]
+  ],
+  "calls_from_to_sites": [
+    [
+      157917,
+      157832,
+      [
+        "0xc2a2ee0"
+      ]
+    ],
+    [
+      157832,
+      157867,
+      [
+        "0xc2929a0"
+      ]
+    ],
+    [
+      157832,
+      157858,
+      [
+        "0xc292ca2"
+      ]
+    ],
+    [
+      157867,
+      107377,
+      [
+        "0xc29b440"
+      ]
+    ],
+    [
+      157858,
+      157783,
+      [
+        "0xc298de1"
+      ]
+    ],
+    [
+      157858,
+      157863,
+      [
+        "0xc298e80"
+      ]
+    ],
+    [
+      157858,
+      157862,
+      [
+        "0xc298fd9"
+      ]
+    ],
+    [
+      157783,
+      157784,
+      [
+        "0xc28a2a7"
+      ]
+    ],
+    [
+      157784,
+      157786,
+      [
+        "0xc28a335"
+      ]
+    ],
+    [
+      157784,
+      157785,
+      [
+        "0xc28a351"
+      ]
+    ],
+    [
+      157784,
+      157793,
+      [
+        "0xc28a380"
+      ]
+    ],
+    [
+      158072,
+      157859,
+      [
+        "0xc2a78a4"
+      ]
+    ],
+    [
+      157859,
+      100947,
+      [
+        "0xc29a763"
+      ]
+    ],
+    [
+      157859,
+      100948,
+      [
+        "0xc29a740"
+      ]
+    ],
+    [
+      100947,
+      100870,
+      [
+        "0xaefd140"
+      ]
+    ],
+    [
+      100947,
+      100948,
+      [
+        "0xaefd160"
+      ]
+    ],
+    [
+      100948,
+      100872,
+      [
+        "0xaefd369"
+      ]
+    ],
+    [
+      100948,
+      100906,
+      [
+        "0xaefd38d"
+      ]
+    ],
+    [
+      100906,
+      100875,
+      [
+        "0xaef5bf5"
+      ]
+    ],
+    [
+      100906,
+      100910,
+      [
+        "0xaef5c4a"
+      ]
+    ],
+    [
+      100906,
+      100946,
+      [
+        "0xaef5d16"
+      ]
+    ],
+    [
+      100906,
+      100882,
+      [
+        "0xaef5d30"
+      ]
+    ],
+    [
+      100906,
+      100907,
+      [
+        "0xaef5e03"
+      ]
+    ],
+    [
+      100906,
+      100894,
+      [
+        "0xaef5f01"
+      ]
+    ],
+    [
+      100906,
+      100895,
+      [
+        "0xaef5f18"
+      ]
+    ],
+    [
+      100875,
+      100883,
+      [
+        "0xaeeefb2"
+      ]
+    ],
+    [
+      100875,
+      100899,
+      [
+        "0xaeeeff2"
+      ]
+    ],
+    [
+      100875,
+      100915,
+      [
+        "0xaeef032"
+      ]
+    ],
+    [
+      100875,
+      100898,
+      [
+        "0xaeef074",
+        "0xaeef0c1"
+      ]
+    ],
+    [
+      100886,
+      100977,
+      [
+        "0xaef17c0"
+      ]
+    ],
+    [
+      100886,
+      100888,
+      [
+        "0xaef1823"
+      ]
+    ],
+    [
+      100886,
+      100887,
+      [
+        "0xaef184d"
+      ]
+    ],
+    [
+      100977,
+      100978,
+      [
+        "0xaf04c64"
+      ]
+    ],
+    [
+      100977,
+      100976,
+      [
+        "0xaf04ca0"
+      ]
+    ],
+    [
+      100977,
+      100981,
+      [
+        "0xaf04dd8"
+      ]
+    ],
+    [
+      100977,
+      100982,
+      [
+        "0xaf04e40"
+      ]
+    ],
+    [
+      100977,
+      100980,
+      [
+        "0xaf051e0"
+      ]
+    ],
+    [
+      100977,
+      101034,
+      [
+        "0xaf05209"
+      ]
+    ],
+    [
+      100977,
+      100987,
+      [
+        "0xaf054c1"
+      ]
+    ],
+    [
+      100887,
+      100891,
+      [
+        "0xaef1bf1"
+      ]
+    ],
+    [
+      100887,
+      100876,
+      [
+        "0xaef1d57"
+      ]
+    ],
+    [
+      100888,
+      100891,
+      [
+        "0xaef22d9",
+        "0xaef25d3"
+      ]
+    ],
+    [
+      100888,
+      100892,
+      [
+        "0xaef232c"
+      ]
+    ],
+    [
+      100888,
+      100945,
+      [
+        "0xaef2356"
+      ]
+    ],
+    [
+      100888,
+      100953,
+      [
+        "0xaef24ee"
+      ]
+    ],
+    [
+      100876,
+      100952,
+      [
+        "0xaeef2d5"
+      ]
+    ],
+    [
+      100876,
+      100953,
+      [
+        "0xaeef343"
+      ]
+    ],
+    [
+      100876,
+      100950,
+      [
+        "0xaeef3d2"
+      ]
+    ],
+    [
+      100876,
+      100878,
+      [
+        "0xaeef3f5"
+      ]
+    ],
+    [
+      100876,
+      100877,
+      [
+        "0xaeef410"
+      ]
+    ],
+    [
+      100907,
+      100908,
+      [
+        "0xaef6180"
+      ]
+    ],
+    [
+      100907,
+      100913,
+      [
+        "0xaef61e0",
+        "0xaef6466"
+      ]
+    ],
+    [
+      100913,
+      100914,
+      [
+        "0xaef7f08"
+      ]
+    ],
+    [
+      100913,
+      100918,
+      [
+        "0xaef80e2"
+      ]
+    ],
+    [
+      100918,
+      100990,
+      [
+        "0xaef94d3"
+      ]
+    ],
+    [
+      100918,
+      100876,
+      [
+        "0xaef952a"
+      ]
+    ],
+    [
+      100915,
+      100995,
+      [
+        "0xaef8469"
+      ]
+    ],
+    [
+      100915,
+      100989,
+      [
+        "0xaef84e4"
+      ]
+    ],
+    [
+      100915,
+      101034,
+      [
+        "0xaef8542"
+      ]
+    ],
+    [
+      100915,
+      100987,
+      [
+        "0xaef859a"
+      ]
+    ],
+    [
+      100915,
+      100916,
+      [
+        "0xaef8640"
+      ]
+    ],
+    [
+      100915,
+      100917,
+      [
+        "0xaef88d8"
+      ]
+    ],
+    [
+      100917,
+      101034,
+      [
+        "0xaef922d"
+      ]
+    ],
+    [
+      100917,
+      100916,
+      [
+        "0xaef9267"
+      ]
+    ],
+    [
+      101034,
+      101040,
+      [
+        "0xaf0f217"
+      ]
+    ],
+    [
+      101040,
+      101041,
+      [
+        "0xaf0f68e"
+      ]
+    ],
+    [
+      101041,
+      101042,
+      [
+        "0xaf0f7c0"
+      ]
+    ],
+    [
+      100895,
+      100897,
+      [
+        "0xaef35f8"
+      ]
+    ],
+    [
+      100895,
+      100896,
+      [
+        "0xaef3619"
+      ]
+    ],
+    [
+      151426,
+      151401,
+      [
+        "0xbec94d4"
+      ]
+    ],
+    [
+      151426,
+      151402,
+      [
+        "0xbec94f8"
+      ]
+    ],
+    [
+      151426,
+      151409,
+      [
+        "0xbec9577"
+      ]
+    ],
+    [
+      217237,
+      217342,
+      [
+        "0xd56f1c0"
+      ]
+    ],
+    [
+      217342,
+      217344,
+      [
+        "0xd587c8c"
+      ]
+    ],
+    [
+      217244,
+      217345,
+      [
+        "0xd5701c9"
+      ]
+    ],
+    [
+      107377,
+      107379,
+      [
+        "0xb0f4704"
+      ]
+    ],
+    [
+      107377,
+      107263,
+      [
+        "0xb0f4975"
+      ]
+    ],
+    [
+      107400,
+      107380,
+      [
+        "0xb0f58da"
+      ]
+    ],
+    [
+      107342,
+      107264,
+      [
+        "0xb0ef8e9"
+      ]
+    ],
+    [
+      107264,
+      107242,
+      [
+        "0xb0db7a9"
+      ]
+    ],
+    [
+      107264,
+      107246,
+      [
+        "0xb0db840"
+      ]
+    ],
+    [
+      107264,
+      107265,
+      [
+        "0xb0db9d6"
+      ]
+    ],
+    [
+      107264,
+      107276,
+      [
+        "0xb0db9f9"
+      ]
+    ],
+    [
+      107264,
+      107247,
+      [
+        "0xb0dbb90"
+      ]
+    ],
+    [
+      107264,
+      107277,
+      [
+        "0xb0dbdc8"
+      ]
+    ],
+    [
+      107264,
+      107278,
+      [
+        "0xb0dbdcd"
+      ]
+    ],
+    [
+      107264,
+      101019,
+      [
+        "0xb0dbf0b"
+      ]
+    ],
+    [
+      107265,
+      107274,
+      [
+        "0xb0dc9a2",
+        "0xb0dd111"
+      ]
+    ],
+    [
+      107265,
+      107269,
+      [
+        "0xb0dd1a0",
+        "0xb0dd440"
+      ]
+    ],
+    [
+      107265,
+      107268,
+      [
+        "0xb0dd096",
+        "0xb0dd22f",
+        "0xb0dd674",
+        "0xb0dd7d0"
+      ]
+    ],
+    [
+      107282,
+      99474,
+      [
+        "0xb0e2083"
+      ]
+    ],
+    [
+      107282,
+      99476,
+      [
+        "0xb0e1dc2"
+      ]
+    ],
+    [
+      107282,
+      107283,
+      [
+        "0xb0e1f56"
+      ]
+    ],
+    [
+      107421,
+      107423,
+      [
+        "0xb0f6580"
+      ]
+    ],
+    [
+      107421,
+      107377,
+      [
+        "0xb0f676d"
+      ]
+    ],
+    [
+      107434,
+      107425,
+      [
+        "0xb0f8ef9"
+      ]
+    ],
+    [
+      107434,
+      107420,
+      [
+        "0xb0f9165"
+      ]
+    ],
+    [
+      107434,
+      107426,
+      [
+        "0xb0f9240"
+      ]
+    ],
+    [
+      107434,
+      107429,
+      [
+        "0xb0f94f4"
+      ]
+    ],
+    [
+      107426,
+      100944,
+      [
+        "0xb0f7a34"
+      ]
+    ],
+    [
+      107429,
+      94650,
+      [
+        "0xb0f82b3"
+      ]
+    ],
+    [
+      107429,
+      94651,
+      [
+        "0xb0f8325"
+      ]
+    ],
+    [
+      107429,
+      95007,
+      [
+        "0xb0f8483"
+      ]
+    ],
+    [
+      107429,
+      107427,
+      [
+        "0xb0f8511"
+      ]
+    ],
+    [
+      107429,
+      107428,
+      [
+        "0xb0f8531"
+      ]
+    ],
+    [
+      107429,
+      95006,
+      [
+        "0xb0f85cf"
+      ]
+    ],
+    [
+      107293,
+      94653,
+      [
+        "0xb0e4170"
+      ]
+    ],
+    [
+      107293,
+      94654,
+      [
+        "0xb0e42e6"
+      ]
+    ],
+    [
+      107293,
+      107289,
+      [
+        "0xb0e4860"
+      ]
+    ],
+    [
+      107293,
+      107294,
+      [
+        "0xb0e48d7"
+      ]
+    ],
+    [
+      107293,
+      107290,
+      [
+        "0xb0e4b2b",
+        "0xb0e4c27"
+      ]
+    ],
+    [
+      107293,
+      94649,
+      [
+        "0xb0e4d52"
+      ]
+    ],
+    [
+      94655,
+      94672,
+      [
+        "0xac3be80"
+      ]
+    ],
+    [
+      94655,
+      43191,
+      [
+        "0xac3bf4f"
+      ]
+    ],
+    [
+      94655,
+      43189,
+      [
+        "0xac3bf54"
+      ]
+    ],
+    [
+      239290,
+      239289,
+      [
+        "0xdf3d981"
+      ]
+    ],
+    [
+      239290,
+      239291,
+      [
+        "0xdf3dac0"
+      ]
+    ],
+    [
+      239290,
+      239293,
+      [
+        "0xdf3da80"
+      ]
+    ],
+    [
+      239291,
+      239292,
+      [
+        "0xdf3db87"
+      ]
+    ],
+    [
+      239291,
+      239293,
+      [
+        "0xdf3dbfa"
+      ]
+    ],
+    [
+      239298,
+      196570,
+      [
+        "0xdf3eea1"
+      ]
+    ],
+    [
+      151806,
+      151801,
+      [
+        "0xbf0bff7",
+        "0xbf0c24f"
+      ]
+    ],
+    [
+      151806,
+      151812,
+      [
+        "0xbf0cd68"
+      ]
+    ],
+    [
+      151806,
+      151814,
+      [
+        "0xbf0ce46"
+      ]
+    ],
+    [
+      151806,
+      151815,
+      [
+        "0xbf0cff3"
+      ]
+    ],
+    [
+      151806,
+      151816,
+      [
+        "0xbf0cf84"
+      ]
+    ],
+    [
+      151806,
+      151817,
+      [
+        "0xbf0cfc1"
+      ]
+    ],
+    [
+      151812,
+      151813,
+      [
+        "0xbf0e193"
+      ]
+    ],
+    [
+      151812,
+      82515,
+      [
+        "0xbf0e312",
+        "0xbf0f032"
+      ]
+    ],
+    [
+      151814,
+      151921,
+      [
+        "0xbf0f6e0"
+      ]
+    ],
+    [
+      151814,
+      151812,
+      [
+        "0xbf0f9f3",
+        "0xbf0fe60"
+      ]
+    ],
+    [
+      151814,
+      151920,
+      [
+        "0xbf0fda1"
+      ]
+    ],
+    [
+      151664,
+      151668,
+      [
+        "0xbeecf40"
+      ]
+    ],
+    [
+      151664,
+      151667,
+      [
+        "0xbeed115"
+      ]
+    ],
+    [
+      151664,
+      151923,
+      [
+        "0xbeed159"
+      ]
+    ],
+    [
+      151664,
+      151670,
+      [
+        "0xbeed234"
+      ]
+    ],
+    [
+      151664,
+      151672,
+      [
+        "0xbeed252"
+      ]
+    ],
+    [
+      151664,
+      151682,
+      [
+        "0xbeed367"
+      ]
+    ],
+    [
+      151670,
+      151674,
+      [
+        "0xbeee340"
+      ]
+    ],
+    [
+      151670,
+      151675,
+      [
+        "0xbeee4c5",
+        "0xbeee4f7"
+      ]
+    ],
+    [
+      151670,
+      151671,
+      [
+        "0xbeeeb13"
+      ]
+    ],
+    [
+      151923,
+      151920,
+      [
+        "0xbf25ded"
+      ]
+    ],
+    [
+      151920,
+      151921,
+      [
+        "0xbf25a61"
+      ]
+    ],
+    [
+      151920,
+      151922,
+      [
+        "0xbf25ae4"
+      ]
+    ],
+    [
+      151933,
+      151936,
+      [
+        "0xbf2740b"
+      ]
+    ],
+    [
+      151933,
+      151937,
+      [
+        "0xbf2748c"
+      ]
+    ],
+    [
+      151933,
+      151682,
+      [
+        "0xbf274f5"
+      ]
+    ],
+    [
+      151937,
+      151923,
+      [
+        "0xbf28120"
+      ]
+    ],
+    [
+      151937,
+      151674,
+      [
+        "0xbf28182"
+      ]
+    ],
+    [
+      151937,
+      151675,
+      [
+        "0xbf281cd"
+      ]
+    ],
+    [
+      151828,
+      151846,
+      [
+        "0xbf13a10"
+      ]
+    ],
+    [
+      151828,
+      151832,
+      [
+        "0xbf13ea5"
+      ]
+    ],
+    [
+      151832,
+      151850,
+      [
+        "0xbf14d80"
+      ]
+    ],
+    [
+      151832,
+      151836,
+      [
+        "0xbf14fa2"
+      ]
+    ],
+    [
+      151832,
+      151838,
+      [
+        "0xbf15094"
+      ]
+    ],
+    [
+      151832,
+      151834,
+      [
+        "0xbf15580"
+      ]
+    ],
+    [
+      151759,
+      151770,
+      [
+        "0xbf0160a"
+      ]
+    ],
+    [
+      151759,
+      151764,
+      [
+        "0xbf01760"
+      ]
+    ],
+    [
+      151759,
+      151769,
+      [
+        "0xbf017d7"
+      ]
+    ],
+    [
+      151759,
+      151765,
+      [
+        "0xbf01834"
+      ]
+    ],
+    [
+      151759,
+      151763,
+      [
+        "0xbf0188c"
+      ]
+    ],
+    [
+      151765,
+      151768,
+      [
+        "0xbf041c0"
+      ]
+    ],
+    [
+      151765,
+      151766,
+      [
+        "0xbf04220"
+      ]
+    ],
+    [
+      151863,
+      151858,
+      [
+        "0xbf1ade0"
+      ]
+    ],
+    [
+      151863,
+      151867,
+      [
+        "0xbf1ae33"
+      ]
+    ],
+    [
+      151863,
+      151865,
+      [
+        "0xbf1ae62"
+      ]
+    ],
+    [
+      151865,
+      151873,
+      [
+        "0xbf1b460"
+      ]
+    ],
+    [
+      151865,
+      151872,
+      [
+        "0xbf1b72e"
+      ]
+    ],
+    [
+      151865,
+      151874,
+      [
+        "0xbf1b7a0"
+      ]
+    ],
+    [
+      151865,
+      151871,
+      [
+        "0xbf1b800"
+      ]
+    ],
+    [
+      151865,
+      100847,
+      [
+        "0xbf1bfc0"
+      ]
+    ],
+    [
+      151867,
+      151869,
+      [
+        "0xbf1c894"
+      ]
+    ],
+    [
+      151867,
+      151870,
+      [
+        "0xbf1cba9"
+      ]
+    ],
+    [
+      151868,
+      77737,
+      [
+        "0xbf1cd79"
+      ]
+    ],
+    [
+      151868,
+      151869,
+      [
+        "0xbf1d259"
+      ]
+    ],
+    [
+      151868,
+      151870,
+      [
+        "0xbf1d396"
+      ]
+    ],
+    [
+      151869,
+      77735,
+      [
+        "0xbf1d852"
+      ]
+    ],
+    [
+      77735,
+      77736,
+      [
+        "0xa559ee0"
+      ]
+    ],
+    [
+      151897,
+      151627,
+      [
+        "0xbf21653"
+      ]
+    ],
+    [
+      151897,
+      151631,
+      [
+        "0xbf217e1"
+      ]
+    ],
+    [
+      151897,
+      151633,
+      [
+        "0xbf21869"
+      ]
+    ],
+    [
+      151650,
+      151516,
+      [
+        "0xbee93d3"
+      ]
+    ],
+    [
+      151650,
+      151653,
+      [
+        "0xbee9a85"
+      ]
+    ],
+    [
+      151650,
+      151654,
+      [
+        "0xbee9d51"
+      ]
+    ],
+    [
+      151720,
+      151724,
+      [
+        "0xbef6d60"
+      ]
+    ],
+    [
+      151720,
+      151726,
+      [
+        "0xbef6ff5"
+      ]
+    ],
+    [
+      151720,
+      151735,
+      [
+        "0xbef7340"
+      ]
+    ],
+    [
+      151724,
+      151723,
+      [
+        "0xbef80ca"
+      ]
+    ],
+    [
+      151726,
+      151901,
+      [
+        "0xbef89c5"
+      ]
+    ],
+    [
+      151726,
+      151732,
+      [
+        "0xbef8aac"
+      ]
+    ],
+    [
+      151733,
+      145779,
+      [
+        "0xbefaf60"
+      ]
+    ],
+    [
+      151743,
+      95007,
+      [
+        "0xbefce19"
+      ]
+    ],
+    [
+      151743,
+      151750,
+      [
+        "0xbefd000",
+        "0xbefd455"
+      ]
+    ],
+    [
+      151743,
+      151748,
+      [
+        "0xbefd1e0"
+      ]
+    ],
+    [
+      151748,
+      151749,
+      [
+        "0xbefe5f5"
+      ]
+    ],
+    [
+      156433,
+      156439,
+      [
+        "0xc166f80"
+      ]
+    ],
+    [
+      156433,
+      156437,
+      [
+        "0xc167220"
+      ]
+    ],
+    [
+      156433,
+      156438,
+      [
+        "0xc167246"
+      ]
+    ],
+    [
+      156440,
+      156481,
+      [
+        "0xc169628"
+      ]
+    ],
+    [
+      156440,
+      156487,
+      [
+        "0xc169646"
+      ]
+    ],
+    [
+      156440,
+      156539,
+      [
+        "0xc169ec0"
+      ]
+    ],
+    [
+      156451,
+      156452,
+      [
+        "0xc16b430"
+      ]
+    ],
+    [
+      156452,
+      156453,
+      [
+        "0xc16bd49"
+      ]
+    ],
+    [
+      156452,
+      156454,
+      [
+        "0xc16be90"
+      ]
+    ],
+    [
+      156463,
+      156462,
+      [
+        "0xc16e760"
+      ]
+    ],
+    [
+      156463,
+      156465,
+      [
+        "0xc16e78b"
+      ]
+    ],
+    [
+      156489,
+      156490,
+      [
+        "0xc173dcd"
+      ]
+    ],
+    [
+      156489,
+      156454,
+      [
+        "0xc1740e6"
+      ]
+    ],
+    [
+      156526,
+      156529,
+      [
+        "0xc17df69"
+      ]
+    ]
+  ],
+  "checks": {
+    "direct_edges": 209,
+    "function_records": 301,
+    "instructions": 48,
+    "python_api": 11,
+    "tool_names": 15,
+    "typed_fields": 40
+  },
+  "core_tool": {
+    "conditional": {
+      "finish": [
+        {
+          "Description": 151692,
+          "Execute": 151694,
+          "Name": 151691,
+          "ParameterSchema": 151693,
+          "itab": "0x10fed130",
+          "type": "*tools.FinishTool"
+        }
+      ],
+      "generate_image": [
+        {
+          "Description": 151700,
+          "Execute": 151702,
+          "Name": 151699,
+          "ParameterSchema": 151701,
+          "itab": "0x10fed168",
+          "type": "*tools.GenerateImageTool"
+        }
+      ],
+      "post_message": [
+        {
+          "Description": 151232,
+          "Execute": 151234,
+          "Name": 151231,
+          "ParameterSchema": 151233,
+          "itab": "0x10fea340",
+          "type": "*nativeswarm.postMessageTool"
+        }
+      ],
+      "read_board": [
+        {
+          "Description": 151251,
+          "Execute": 151253,
+          "Name": 151250,
+          "ParameterSchema": 151252,
+          "itab": "0x10fea308",
+          "type": "*nativeswarm.readBoardTool"
+        }
+      ],
+      "swarm_wait": [
+        {
+          "Description": 151292,
+          "Execute": 151294,
+          "Name": 151291,
+          "ParameterSchema": 151293,
+          "itab": "0x10fea2d0",
+          "type": "*nativeswarm.swarmWaitTool"
+        }
+      ]
+    },
+    "interface": "0x10278ea8",
+    "main": {
+      "ask_question": [
+        {
+          "Description": 151640,
+          "Execute": 151642,
+          "Name": 151639,
+          "ParameterSchema": 151641,
+          "itab": "0x10fed0f8",
+          "type": "*tools.AskQuestionTool"
+        }
+      ],
+      "define_subagent": [
+        {
+          "Description": 151648,
+          "Execute": 151650,
+          "Name": 151647,
+          "ParameterSchema": 151649,
+          "itab": "0x10fed0c0",
+          "type": "*tools.DefineSubagentTool"
+        }
+      ],
+      "edit_file": [
+        {
+          "Description": 151661,
+          "Execute": 151664,
+          "Name": 151660,
+          "ParameterSchema": 151662,
+          "itab": "0x10fed088",
+          "type": "*tools.EditFileTool"
+        }
+      ],
+      "invoke_subagent": [
+        {
+          "Description": 151718,
+          "Execute": 151720,
+          "Name": 151717,
+          "ParameterSchema": 151719,
+          "itab": "0x10fed050",
+          "type": "*tools.InvokeSubagentTool"
+        }
+      ],
+      "manage_subagents": [
+        {
+          "Description": 151741,
+          "Execute": 151743,
+          "Name": 151740,
+          "ParameterSchema": 151742,
+          "itab": "0x10fed018",
+          "type": "*tools.ManageSubagentsTool"
+        }
+      ],
+      "manage_task": [
+        {
+          "Description": 151757,
+          "Execute": 151759,
+          "Name": 151756,
+          "ParameterSchema": 151758,
+          "itab": "0x10fed210",
+          "type": "*tools.ManageTaskTool"
+        }
+      ],
+      "read_file": [
+        {
+          "Description": 151797,
+          "Execute": 151806,
+          "Name": 151796,
+          "ParameterSchema": 151798,
+          "itab": "0x10fecfa8",
+          "type": "*tools.ReadFileTool"
+        }
+      ],
+      "run_command": [
+        {
+          "Description": 151822,
+          "Execute": 151828,
+          "Name": 151821,
+          "ParameterSchema": 151824,
+          "itab": "0x10fecf70",
+          "type": "*tools.RunCommandTool"
+        }
+      ],
+      "run_workflow": [
+        {
+          "Description": 156430,
+          "Execute": 156433,
+          "Name": 156429,
+          "ParameterSchema": 156431,
+          "itab": "0x10fec9c0",
+          "type": "*runworkflow.RunWorkflowTool"
+        }
+      ],
+      "schedule": [
+        {
+          "Description": 151861,
+          "Execute": 151863,
+          "Name": 151860,
+          "ParameterSchema": 151862,
+          "itab": "0x10fed1d8",
+          "type": "*tools.ScheduleTool"
+        }
+      ],
+      "search_web": [
+        {
+          "Description": 151882,
+          "Execute": 151885,
+          "Name": 151881,
+          "ParameterSchema": 151883,
+          "itab": "0x10fed1a0",
+          "type": "*tools.SearchWebTool"
+        },
+        {
+          "Description": 156352,
+          "Execute": 156354,
+          "Name": 156351,
+          "ParameterSchema": 156353,
+          "itab": "0x10fedad0",
+          "type": "*searchweb.Tool"
+        }
+      ],
+      "send_message": [
+        {
+          "Description": 151895,
+          "Execute": 151897,
+          "Name": 151894,
+          "ParameterSchema": 151896,
+          "itab": "0x10fecf38",
+          "type": "*tools.SendMessageTool"
+        }
+      ],
+      "swarm": [
+        {
+          "Description": 151151,
+          "Execute": 151154,
+          "Name": 151150,
+          "ParameterSchema": 151153,
+          "itab": "0x10fea378",
+          "type": "*nativeswarm.manageSwarmTool"
+        }
+      ],
+      "update_steps": [
+        {
+          "Description": 157671,
+          "Execute": 157675,
+          "Name": 157670,
+          "ParameterSchema": 157672,
+          "itab": "0x10fed788",
+          "type": "*tools.updateStepsTool"
+        }
+      ],
+      "write_file": [
+        {
+          "Description": 151930,
+          "Execute": 151933,
+          "Name": 151929,
+          "ParameterSchema": 151931,
+          "itab": "0x10fecf00",
+          "type": "*tools.WriteFileTool"
+        }
+      ]
+    },
+    "methods": {
+      "Description": "func() string",
+      "Execute": "func(context.Context, jsontext.Value, core.ToolContext) (core.ToolReturn, error)",
+      "Name": "func() string",
+      "ParameterSchema": "func() jsontext.Value"
+    }
+  },
+  "functions": {
+    "43189": {
+      "byte_sha256": "7a13fe1eb6752ea6e3419bfacfa2a0e80107ce447a6dee2e21fb377e22d7d1cd",
+      "end_exclusive": "0x9e834c0",
+      "instructions": 112,
+      "name": "go_utils/go_utils.(*TruncationOutput).ToTruncatedBytesString",
+      "pc": "0x9e832e0",
+      "source": "third_party/jetski/go_utils/truncation.go:36"
+    },
+    "43191": {
+      "byte_sha256": "00cb3fed20f3601ad8bda4ed0ab5800d6c950669177319342b1dab835105765d",
+      "end_exclusive": "0x9e837a0",
+      "instructions": 57,
+      "name": "go_utils/go_utils.Truncate",
+      "pc": "0x9e836a0",
+      "source": "third_party/jetski/go_utils/truncation.go:68"
+    },
+    "77735": {
+      "byte_sha256": "ac098b7ecace546b3b4a46966f8b9d45ca4b3c8c786799408011e1762590de12",
+      "end_exclusive": "0xa559f80",
+      "instructions": 61,
+      "name": "cortex/shared/shared.CalculateCronJitter",
+      "pc": "0xa559ea0",
+      "source": "third_party/jetski/cortex/shared/schedule_args.go:38"
+    },
+    "77736": {
+      "byte_sha256": "74fefc77b08dcd2f698b97ee8b0b2c4265335fbdc8c9d5c8a56603b87faf12d5",
+      "end_exclusive": "0xa55a1e0",
+      "instructions": 135,
+      "name": "cortex/shared/shared.cronJitterWindow",
+      "pc": "0xa559f80",
+      "source": "third_party/jetski/cortex/shared/schedule_args.go:57"
+    },
+    "77737": {
+      "byte_sha256": "ac9b8b8755fca90d4b00bcf544d6b8118cc60312906b773c4f7eba2bd67a4744",
+      "end_exclusive": "0xa55a340",
+      "instructions": 89,
+      "name": "cortex/shared/shared.ParseCronStandard",
+      "pc": "0xa55a1e0",
+      "source": "third_party/jetski/cortex/shared/schedule_args.go:126"
+    },
+    "82515": {
+      "byte_sha256": "f90c12bddf697801075525451ce9e9172274ec07cde475b0ca516bc0df917a40",
+      "end_exclusive": "0xa7071e0",
+      "instructions": 61,
+      "name": "cortex/utils/media/media.ShouldTreatAsBinary",
+      "pc": "0xa7070c0",
+      "source": "third_party/jetski/cortex/utils/media/media_utils.go:169"
+    },
+    "94649": {
+      "byte_sha256": "f1cde849cf2aa773fc4e020e6d7c365678fea1a1d19f8dee1b7ecea94b753b26",
+      "end_exclusive": "0xac3b200",
+      "instructions": 42,
+      "name": "cortex/utils/utils.TaskSnapshotForPrompt",
+      "pc": "0xac3b160",
+      "source": "third_party/jetski/cortex/utils/background_tasks.go:12"
+    },
+    "94650": {
+      "byte_sha256": "29d53797fb8fa724c63a6e370fd982fd37be17f0e4833f6a5e0ff8c847123e93",
+      "end_exclusive": "0xac3b2e0",
+      "instructions": 43,
+      "name": "cortex/utils/utils.CaptureUserRequests",
+      "pc": "0xac3b200",
+      "source": "third_party/jetski/cortex/utils/checkpoint_user_requests.go:58"
+    },
+    "94651": {
+      "byte_sha256": "4147b077ec022647026fe96bf3c5dda1d988a2546816c10a77a3bdff1a7e8b86",
+      "end_exclusive": "0xac3b3a0",
+      "instructions": 49,
+      "name": "cortex/utils/utils.CaptureParentMessages",
+      "pc": "0xac3b2e0",
+      "source": "third_party/jetski/cortex/utils/checkpoint_user_requests.go:79"
+    },
+    "94653": {
+      "byte_sha256": "5896b954dcd146ba471a06e97a03c302c89a925c4be8a39e442669dddd88412a",
+      "end_exclusive": "0xac3ba60",
+      "instructions": 116,
+      "name": "cortex/utils/utils.FormatCheckpointUserRequests",
+      "pc": "0xac3b820",
+      "source": "third_party/jetski/cortex/utils/checkpoint_user_requests.go:157"
+    },
+    "94654": {
+      "byte_sha256": "ee236f90c15de9d98e591813da6bbea96ed4811518bfb7d5c0071160319af64f",
+      "end_exclusive": "0xac3bb20",
+      "instructions": 40,
+      "name": "cortex/utils/utils.FormatCheckpointParentMessages",
+      "pc": "0xac3ba60",
+      "source": "third_party/jetski/cortex/utils/checkpoint_user_requests.go:167"
+    },
+    "94655": {
+      "byte_sha256": "9924b1768502d546a594c17e717937f4eb896ebaf89429c339e46b09e72bf08c",
+      "end_exclusive": "0xac3d100",
+      "instructions": 1085,
+      "name": "cortex/utils/utils.formatCapturedEntries",
+      "pc": "0xac3bb20",
+      "source": "third_party/jetski/cortex/utils/checkpoint_user_requests.go:176"
+    },
+    "94664": {
+      "byte_sha256": "39bf23ff4ac3215c84d316c80cef01ea9d13498a63373da501a470eee628ec28",
+      "end_exclusive": "0xac3e840",
+      "instructions": 184,
+      "name": "cortex/utils/utils.GetDefaultCheckpointConfigForModel",
+      "pc": "0xac3e4c0",
+      "source": "third_party/jetski/cortex/utils/checkpoint_utils.go:87"
+    },
+    "94672": {
+      "byte_sha256": "dd8db214de03104266a76c8d7a8f5512a5216eb02995bf8b5f6d274fb0bb7c2b",
+      "end_exclusive": "0xac3f9c0",
+      "instructions": 117,
+      "name": "cortex/utils/utils.GetWaterFillAllocation",
+      "pc": "0xac3f820",
+      "source": "third_party/jetski/cortex/utils/checkpoint_utils.go:417"
+    },
+    "95006": {
+      "byte_sha256": "3a3bd6a0b3cbb1cc824060c8af5a185003dcd0a648110c5346ad9d0be4142e87",
+      "end_exclusive": "0xac84000",
+      "instructions": 206,
+      "name": "cortex/utils/utils.GetRunningTasks",
+      "pc": "0xac83c60",
+      "source": "third_party/jetski/cortex/utils/trajectory_utils.go:1528"
+    },
+    "95007": {
+      "byte_sha256": "a2c7679c3f1154c12b5456a7c188243a39f19387f60f9cd52abaa61b000b3794",
+      "end_exclusive": "0xac842a0",
+      "instructions": 140,
+      "name": "cortex/utils/utils.GetDirectSubagents",
+      "pc": "0xac84000",
+      "source": "third_party/jetski/cortex/utils/trajectory_utils.go:1558"
+    },
+    "99474": {
+      "byte_sha256": "8dad4dd9064669040a97795d0ee0cdc461a276db43edf550d991c6ab615c6c60",
+      "end_exclusive": "0xae101e0",
+      "instructions": 22,
+      "name": "genaistep/genaistep.StripCrossProvider",
+      "pc": "0xae10180",
+      "source": "third_party/oneharness/internal/genaistep/genaistep.go:70"
+    },
+    "99476": {
+      "byte_sha256": "702da3e38aea469299ce3ae6b463c735edc0b8f11b01d044fcba7c9120df410b",
+      "end_exclusive": "0xae102e0",
+      "instructions": 34,
+      "name": "genaistep/genaistep.FilterMedia",
+      "pc": "0xae10260",
+      "source": "third_party/oneharness/internal/genaistep/genaistep.go:156"
+    },
+    "100847": {
+      "byte_sha256": "cd9526b706f07af23fdd12bc2286db40cc95484c491528a8d2fb6428e8178b27",
+      "end_exclusive": "0xaeebf20",
+      "instructions": 233,
+      "name": "core/core.Await",
+      "pc": "0xaeebb00",
+      "source": "third_party/oneharness/internal/core/await.go:125"
+    },
+    "100870": {
+      "byte_sha256": "cc596e8271dff8e9403775cbc11b017dadc30ef4c2233298bc174ea8fbc989b0",
+      "end_exclusive": "0xaeee4a0",
+      "instructions": 33,
+      "name": "core/core.NewLoopState",
+      "pc": "0xaeee400",
+      "source": "third_party/oneharness/internal/core/loop_state.go:87"
+    },
+    "100872": {
+      "byte_sha256": "44fe5e18a25ecc24d9c573bfbfd6a9110e3a83fd7157acf1e426f5d52f052da5",
+      "end_exclusive": "0xaeeeca0",
+      "instructions": 338,
+      "name": "core/core.NewMachine",
+      "pc": "0xaeee620",
+      "source": "third_party/oneharness/internal/core/machine.go:79"
+    },
+    "100875": {
+      "byte_sha256": "82c3ed8bb40b36250da4e064cb814e600580792553e8f7998b0e0f8b5160b02a",
+      "end_exclusive": "0xaeef200",
+      "instructions": 228,
+      "name": "core/core.(*Machine).Advance",
+      "pc": "0xaeeee40",
+      "source": "third_party/oneharness/internal/core/machine.go:148"
+    },
+    "100876": {
+      "byte_sha256": "1b9264b1555f60a9dd8171321f0456c21c814a8774bd5f55ae67fa8e028decec",
+      "end_exclusive": "0xaeef440",
+      "instructions": 125,
+      "name": "core/core.(*Machine).finishModelOutput",
+      "pc": "0xaeef200",
+      "source": "third_party/oneharness/internal/core/machine.go:171"
+    },
+    "100877": {
+      "byte_sha256": "6ad512477445f081d13491a9f8bcf1d5957433b3260394104c20d0769cfbb54a",
+      "end_exclusive": "0xaeef580",
+      "instructions": 66,
+      "name": "core/core.(*Machine).toStopHooks",
+      "pc": "0xaeef440",
+      "source": "third_party/oneharness/internal/core/machine.go:208"
+    },
+    "100878": {
+      "byte_sha256": "ff7593da782301f39c6046b9d6d78ad0ac65e48b9b76156676fd05565e43903c",
+      "end_exclusive": "0xaeef640",
+      "instructions": 43,
+      "name": "core/core.(*Machine).failToStopHooks",
+      "pc": "0xaeef580",
+      "source": "third_party/oneharness/internal/core/machine.go:216"
+    },
+    "100882": {
+      "byte_sha256": "1b534ff22527afca6e418e0cc4b5db17d6c95fb942fad45700552ed06b376c1a",
+      "end_exclusive": "0xaef0760",
+      "instructions": 129,
+      "name": "core/core.(*Machine).CompleteRetryWait",
+      "pc": "0xaef0540",
+      "source": "third_party/oneharness/internal/core/machine_generate.go:308"
+    },
+    "100883": {
+      "byte_sha256": "f8d9af5edaed665bfcd6bc4774788151338024e38e5d2afb281c52a0d61c1eb6",
+      "end_exclusive": "0xaef0e60",
+      "instructions": 405,
+      "name": "core/core.(*Machine).advanceGenerate",
+      "pc": "0xaef0760",
+      "source": "third_party/oneharness/internal/core/machine_generate.go:333"
+    },
+    "100886": {
+      "byte_sha256": "491248180360c894ad084c32b0d7116ba4905fb1bb03b40fb3912712f879c4e5",
+      "end_exclusive": "0xaef1900",
+      "instructions": 322,
+      "name": "core/core.(*Machine).completeModelAttempt",
+      "pc": "0xaef1380",
+      "source": "third_party/oneharness/internal/core/machine_generate.go:457"
+    },
+    "100887": {
+      "byte_sha256": "579795040cd328a980b6aedddf7377c838658a6578a0af6cb9c86b02636b9bfb",
+      "end_exclusive": "0xaef1dc0",
+      "instructions": 264,
+      "name": "core/core.(*Machine).completeModelSuccess",
+      "pc": "0xaef1900",
+      "source": "third_party/oneharness/internal/core/machine_generate.go:523"
+    },
+    "100888": {
+      "byte_sha256": "c1543134d7a7d42e007d7a675911bbac61bf1a2db4481582638547a56bac892e",
+      "end_exclusive": "0xaef2860",
+      "instructions": 563,
+      "name": "core/core.(*Machine).completeModelError",
+      "pc": "0xaef1dc0",
+      "source": "third_party/oneharness/internal/core/machine_generate.go:545"
+    },
+    "100891": {
+      "byte_sha256": "542b4d8f521ce0fd06eda153b9302e67eb6b883bc526fa82d719ea20cee95544",
+      "end_exclusive": "0xaef30e0",
+      "instructions": 130,
+      "name": "core/core.(*Machine).recordGenerateAttempt",
+      "pc": "0xaef2e00",
+      "source": "third_party/oneharness/internal/core/machine_generate.go:654"
+    },
+    "100892": {
+      "byte_sha256": "36239c61cc1f3a7983fc48f0e4836480159a8515cebd467789fffe8105f2053c",
+      "end_exclusive": "0xaef31a0",
+      "instructions": 43,
+      "name": "core/core.(*Machine).failGenerate",
+      "pc": "0xaef30e0",
+      "source": "third_party/oneharness/internal/core/machine_generate.go:668"
+    },
+    "100894": {
+      "byte_sha256": "2467ce5998ada7cc7a2a0da2177acd2124de67c23f0960e8afb4d2384000280b",
+      "end_exclusive": "0xaef3320",
+      "instructions": 64,
+      "name": "core/core.(*HookEffect).Run",
+      "pc": "0xaef3200",
+      "source": "third_party/oneharness/internal/core/machine_hooks.go:39"
+    },
+    "100895": {
+      "byte_sha256": "e9035c4df69f9e6b267652585f4f1140951948896f577b07e71f52e1e46fa7fb",
+      "end_exclusive": "0xaef3820",
+      "instructions": 276,
+      "name": "core/core.(*Machine).CompleteHook",
+      "pc": "0xaef3320",
+      "source": "third_party/oneharness/internal/core/machine_hooks.go:81"
+    },
+    "100896": {
+      "byte_sha256": "21a48ffb051720fe916b39cfb7d72dd00954593ca27fec09635a63f2f0919b30",
+      "end_exclusive": "0xaef3dc0",
+      "instructions": 315,
+      "name": "core/core.(*Machine).completeInvocationHook",
+      "pc": "0xaef3820",
+      "source": "third_party/oneharness/internal/core/machine_hooks.go:112"
+    },
+    "100897": {
+      "byte_sha256": "e6a14e615bda1efe6a265644d7ef2c07469796d1efffb09bd2446c42c078c743",
+      "end_exclusive": "0xaef4160",
+      "instructions": 196,
+      "name": "core/core.(*Machine).completeStopHook",
+      "pc": "0xaef3dc0",
+      "source": "third_party/oneharness/internal/core/machine_hooks.go:157"
+    },
+    "100898": {
+      "byte_sha256": "295d69260084dc52152ecf48c2ccce27ab46b33ad8570a208cb1ac4b2063ca85",
+      "end_exclusive": "0xaef4700",
+      "instructions": 304,
+      "name": "core/core.(*Machine).advanceInvocationHooks",
+      "pc": "0xaef4160",
+      "source": "third_party/oneharness/internal/core/machine_hooks.go:198"
+    },
+    "100899": {
+      "byte_sha256": "8bc9670ed2da648ab62313f4d8f7d99e1ac1d37b9875f0157170c96f24a8c4c2",
+      "end_exclusive": "0xaef4ba0",
+      "instructions": 250,
+      "name": "core/core.(*Machine).advanceStopHooks",
+      "pc": "0xaef4700",
+      "source": "third_party/oneharness/internal/core/machine_hooks.go:277"
+    },
+    "100906": {
+      "byte_sha256": "60db120d6cdcd2fc2724c1a5147dc370a2f72ea604b869ae3437325d1b7705b0",
+      "end_exclusive": "0xaef6060",
+      "instructions": 333,
+      "name": "core/core.(*Machine).Step",
+      "pc": "0xaef5b80",
+      "source": "third_party/oneharness/internal/core/machine_step.go:30"
+    },
+    "100907": {
+      "byte_sha256": "45985f82eee109f0ba528e9de40273a27b81b5986fe1845a34e8121274a04d3e",
+      "end_exclusive": "0xaef6560",
+      "instructions": 244,
+      "name": "core/core.(*Machine).executeToolDispatchEffect",
+      "pc": "0xaef6060",
+      "source": "third_party/oneharness/internal/core/machine_step.go:91"
+    },
+    "100908": {
+      "byte_sha256": "243dbca627adfdfa56aee0a6a2af1c357c1ebee3d6e4e5e4efbc1a7057daa4e2",
+      "end_exclusive": "0xaef66a0",
+      "instructions": 74,
+      "name": "core/core.(*Machine).runToolExecution",
+      "pc": "0xaef6560",
+      "source": "third_party/oneharness/internal/core/machine_step.go:146"
+    },
+    "100910": {
+      "byte_sha256": "e6116291273c36be96ab45ed7c73ab3f7310aca598c4856d2d04da1187d945a2",
+      "end_exclusive": "0xaef6c60",
+      "instructions": 94,
+      "name": "core/core.(*Machine).executeGenerateEffect",
+      "pc": "0xaef6a80",
+      "source": "third_party/oneharness/internal/core/machine_step.go:175"
+    },
+    "100913": {
+      "byte_sha256": "430b9de7fcba47589962373a07e549be55e59849da7e477e7ddee57cd16b8ff0",
+      "end_exclusive": "0xaef8160",
+      "instructions": 273,
+      "name": "core/core.(*Machine).CompleteTool",
+      "pc": "0xaef7cc0",
+      "source": "third_party/oneharness/internal/core/machine_tool.go:268"
+    },
+    "100914": {
+      "byte_sha256": "5a6234c8a6e53425bdb4cec6929cfc9e065af2bb3661a22aeb00e4c1539a6334",
+      "end_exclusive": "0xaef8400",
+      "instructions": 142,
+      "name": "core/core.(*Machine).finalizeForegroundTool",
+      "pc": "0xaef8160",
+      "source": "third_party/oneharness/internal/core/machine_tool.go:297"
+    },
+    "100915": {
+      "byte_sha256": "c43c4a8d50ecbf3c801d22a81a41f0ad1bc67fb6a8ef9de7340200460401e923",
+      "end_exclusive": "0xaef8c80",
+      "instructions": 469,
+      "name": "core/core.(*Machine).advanceToolDispatch",
+      "pc": "0xaef8400",
+      "source": "third_party/oneharness/internal/core/machine_tool.go:329"
+    },
+    "100916": {
+      "byte_sha256": "9d313bbd2dd5a8b94d750f7c197ab45d81c78d3828a84f60ac81e159623f3575",
+      "end_exclusive": "0xaef9040",
+      "instructions": 198,
+      "name": "core/core.(*Machine).startToolStep",
+      "pc": "0xaef8c80",
+      "source": "third_party/oneharness/internal/core/machine_tool.go:363"
+    },
+    "100917": {
+      "byte_sha256": "f785e731e77267498966203962fd3d81efe56c9b9c51bf4ef52bbf13e6b71e4f",
+      "end_exclusive": "0xaef9440",
+      "instructions": 232,
+      "name": "core/core.(*Machine).startConcurrentSiblings",
+      "pc": "0xaef9040",
+      "source": "third_party/oneharness/internal/core/machine_tool.go:392"
+    },
+    "100918": {
+      "byte_sha256": "bf14fb2c5dbd884e0428d9d3c350d29c7a649420f04682f84bd7c13f102e7040",
+      "end_exclusive": "0xaef95c0",
+      "instructions": 100,
+      "name": "core/core.(*Machine).advanceAfterToolStep",
+      "pc": "0xaef9440",
+      "source": "third_party/oneharness/internal/core/machine_tool.go:412"
+    },
+    "100944": {
+      "byte_sha256": "74ebe7cd9cc11e4f1ffebb045eb0d70313cc54952b1e093294f7c04901257ae1",
+      "end_exclusive": "0xaefcd60",
+      "instructions": 62,
+      "name": "core/core.GenerateFullResponseWithRetry",
+      "pc": "0xaefcc00",
+      "source": "third_party/oneharness/internal/core/retry.go:31"
+    },
+    "100945": {
+      "byte_sha256": "29cbd4ade7ab5b513fed70319b9e7fa4ed45c6f1af62b55692e6a9b3a0294281",
+      "end_exclusive": "0xaefcea0",
+      "instructions": 67,
+      "name": "core/core.backoff",
+      "pc": "0xaefcd60",
+      "source": "third_party/oneharness/internal/core/retry.go:78"
+    },
+    "100946": {
+      "byte_sha256": "cc11d0abaa76be376e7dfc3f1f81f3b12437924dcb6c16c1acad9937c58423fa",
+      "end_exclusive": "0xaefcf80",
+      "instructions": 56,
+      "name": "core/core.sleepWithContext",
+      "pc": "0xaefcea0",
+      "source": "third_party/oneharness/internal/core/retry.go:94"
+    },
+    "100947": {
+      "byte_sha256": "35a33a7202f0caf9dbf56720a853aa15054157e22a0a6b52e05be755c9c8bf82",
+      "end_exclusive": "0xaefd1e0",
+      "instructions": 142,
+      "name": "core/core.Run",
+      "pc": "0xaefcf80",
+      "source": "third_party/oneharness/internal/core/run.go:151"
+    },
+    "100948": {
+      "byte_sha256": "b455ce846048270e1bf3a5729a75d676a0c5b6462bf105b8fb917d91abc99c53",
+      "end_exclusive": "0xaefd400",
+      "instructions": 127,
+      "name": "core/core.Resume",
+      "pc": "0xaefd1e0",
+      "source": "third_party/oneharness/internal/core/run.go:160"
+    },
+    "100950": {
+      "byte_sha256": "a0ab1eee47721ce6bf43d767308dcf57704bbad6c78da94943354324cd686d35",
+      "end_exclusive": "0xaefd700",
+      "instructions": 39,
+      "name": "core/core.wrapGenerateAndExecuteError",
+      "pc": "0xaefd640",
+      "source": "third_party/oneharness/internal/core/run.go:221"
+    },
+    "100952": {
+      "byte_sha256": "4d3807d4fa6cb32908a5ca10009795f70622393eb55edcb36ed529358c256616",
+      "end_exclusive": "0xaefde60",
+      "instructions": 282,
+      "name": "core/core.resolveModelOutput",
+      "pc": "0xaefd980",
+      "source": "third_party/oneharness/internal/core/run.go:260"
+    },
+    "100953": {
+      "byte_sha256": "927acaaa71ccf5541be93bc6cb40b6af60615d6312dc20b594bcc87dffbed8ec",
+      "end_exclusive": "0xaefe120",
+      "instructions": 139,
+      "name": "core/core.appendErrorStep",
+      "pc": "0xaefde60",
+      "source": "third_party/oneharness/internal/core/run.go:325"
+    },
+    "100976": {
+      "byte_sha256": "918266bc36b0fdca8f392d6445b279d2f64a3f2be0d1e2e689777015efdaa92e",
+      "end_exclusive": "0xaf04b20",
+      "instructions": 127,
+      "name": "core/core.(*modelStreamConsumer).flushToolCall",
+      "pc": "0xaf048e0",
+      "source": "third_party/oneharness/internal/core/run_stream.go:274"
+    },
+    "100977": {
+      "byte_sha256": "d6a420e266d6ae8ca303e167dd75726a6b4af1c0fae2612a240d7fac704e8778",
+      "end_exclusive": "0xaf05b00",
+      "instructions": 857,
+      "name": "core/core.(*modelStreamConsumer).finish",
+      "pc": "0xaf04b20",
+      "source": "third_party/oneharness/internal/core/run_stream.go:297"
+    },
+    "100978": {
+      "byte_sha256": "16c578b73c245c84dc9574ad19e399bcf3b2113f7eb0dc6048c549ae19538cda",
+      "end_exclusive": "0xaf05d60",
+      "instructions": 128,
+      "name": "core/core.plannerTerminalState",
+      "pc": "0xaf05b00",
+      "source": "third_party/oneharness/internal/core/run_stream.go:364"
+    },
+    "100980": {
+      "byte_sha256": "c61e61450d649c4451563b1010ae6205f8f5ef0febcbcdc435c04785dcd8265a",
+      "end_exclusive": "0xaf06360",
+      "instructions": 124,
+      "name": "core/core.createToolStep",
+      "pc": "0xaf06100",
+      "source": "third_party/oneharness/internal/core/run_stream.go:432"
+    },
+    "100981": {
+      "byte_sha256": "56b049241b4e79b6d05e9d46fc56fee14175a1857e1a46b99e5a04c8227df570",
+      "end_exclusive": "0xaf064e0",
+      "instructions": 88,
+      "name": "core/core.finalizeThinking",
+      "pc": "0xaf06360",
+      "source": "third_party/oneharness/internal/core/run_stream.go:466"
+    },
+    "100982": {
+      "byte_sha256": "c6abaa475ca48177ffb4df4a92bbfc6ff3df8c4a918116b9b3d4c8750f129959",
+      "end_exclusive": "0xaf065a0",
+      "instructions": 43,
+      "name": "core/core.stopReasonToProto",
+      "pc": "0xaf064e0",
+      "source": "third_party/oneharness/internal/core/run_stream.go:476"
+    },
+    "100987": {
+      "byte_sha256": "67cb897a73d182b25883c5ec29baf78166ccff0cc64c699e7ef1ab50bf53b7e2",
+      "end_exclusive": "0xaf074c0",
+      "instructions": 102,
+      "name": "core/core.finalizeInvalidToolStep",
+      "pc": "0xaf072c0",
+      "source": "third_party/oneharness/internal/core/run_tool.go:148"
+    },
+    "100989": {
+      "byte_sha256": "2b57a885fd3b6d0ead3901dc0ce45a01509a2905c328d2199b72a289d1c71acb",
+      "end_exclusive": "0xaf078a0",
+      "instructions": 164,
+      "name": "core/core.validatePendingToolStep",
+      "pc": "0xaf075c0",
+      "source": "third_party/oneharness/internal/core/run_tool.go:166"
+    },
+    "100990": {
+      "byte_sha256": "c658b55d361d0938684c1d25f8034621ed096698455e4185e303fe59785a2783",
+      "end_exclusive": "0xaf07be0",
+      "instructions": 187,
+      "name": "core/core.resolveNextToolStepIdx",
+      "pc": "0xaf078a0",
+      "source": "third_party/oneharness/internal/core/run_tool.go:186"
+    },
+    "100995": {
+      "byte_sha256": "a863d3fb9f891987b3ca3075baec3b9694dff4126ba723dd1fd568e2aba103e8",
+      "end_exclusive": "0xaf08260",
+      "instructions": 258,
+      "name": "core/core.(*Scheduler).Advance",
+      "pc": "0xaf07d80",
+      "source": "third_party/oneharness/internal/core/scheduler.go:86"
+    },
+    "101019": {
+      "byte_sha256": "c243aeb5913d9ef070054dfb03e5d549f571e6f32d141340d92d060882ca8417",
+      "end_exclusive": "0xaf0c8a0",
+      "instructions": 99,
+      "name": "core/core.RenderSystemPrompt",
+      "pc": "0xaf0c700",
+      "source": "third_party/oneharness/internal/core/serializer.go:46"
+    },
+    "101034": {
+      "byte_sha256": "1782dff4bdc69c3adec2c6a5556ab428dcc309632ec7b32856f595e07804219c",
+      "end_exclusive": "0xaf0f300",
+      "instructions": 99,
+      "name": "core/core.(*Toolbox).ValidateToolCall",
+      "pc": "0xaf0f160",
+      "source": "third_party/oneharness/internal/core/toolbox.go:96"
+    },
+    "101040": {
+      "byte_sha256": "b57ef1463fe7e2fe9861555d2144254e2ea893178105145006c79182a1824065",
+      "end_exclusive": "0xaf0f7a0",
+      "instructions": 178,
+      "name": "core/core.validateAgainstSchema",
+      "pc": "0xaf0f460",
+      "source": "third_party/oneharness/internal/core/toolbox.go:139"
+    },
+    "101041": {
+      "byte_sha256": "95cf8253b3b185bedaea6de1150e41e51684d1e497f5a1337c6216ba75e355b4",
+      "end_exclusive": "0xaf0f8a0",
+      "instructions": 56,
+      "name": "core/core.violationMessage",
+      "pc": "0xaf0f7a0",
+      "source": "third_party/oneharness/internal/core/toolbox.go:167"
+    },
+    "101042": {
+      "byte_sha256": "552f834621271c739085b86a0ddbd08c6b810ceab3e8f96f1193d86dc600eaff",
+      "end_exclusive": "0xaf0faa0",
+      "instructions": 111,
+      "name": "core/core.appendViolations",
+      "pc": "0xaf0f8a0",
+      "source": "third_party/oneharness/internal/core/toolbox.go:178"
+    },
+    "107242": {
+      "byte_sha256": "9f695908ee5caf0ca6991b454b92b765b3aa1b02b718fe48bf73381e116c852b",
+      "end_exclusive": "0xb0d6ca0",
+      "instructions": 320,
+      "name": "core/serializers/serializers.DefaultSerializer.planConfigSerialization",
+      "pc": "0xb0d6600",
+      "source": "third_party/oneharness/internal/core/serializers/config_mcdi.go:75"
+    },
+    "107246": {
+      "byte_sha256": "5f7dce318f789333a2b7659ec0f08b9eec068afb10de7dc0ed6a9c9a7e480870",
+      "end_exclusive": "0xb0d7520",
+      "instructions": 161,
+      "name": "core/serializers/serializers.DefaultSerializer.measureBaseline",
+      "pc": "0xb0d7220",
+      "source": "third_party/oneharness/internal/core/serializers/config_mcdi.go:221"
+    },
+    "107247": {
+      "byte_sha256": "49a5fbd5557530880dc6eb471b772c70c6b21465b70fc6c96230565f174b5be8",
+      "end_exclusive": "0xb0d7ce0",
+      "instructions": 410,
+      "name": "core/serializers/serializers.DefaultSerializer.finalizeMCDI",
+      "pc": "0xb0d7520",
+      "source": "third_party/oneharness/internal/core/serializers/config_mcdi.go:241"
+    },
+    "107263": {
+      "byte_sha256": "4f4ff91d3969f94ddd18e5c3480305739c6d60487cbc0e52256e8cd66b468f70",
+      "end_exclusive": "0xb0db600",
+      "instructions": 118,
+      "name": "core/serializers/serializers.NewDefaultSerializer",
+      "pc": "0xb0db380",
+      "source": "third_party/oneharness/internal/core/serializers/default.go:209"
+    },
+    "107264": {
+      "byte_sha256": "1b158e818bfcb163d91a66948eae653f90dfc5204899aa4f2f7980651f0a9f01",
+      "end_exclusive": "0xb0dc0e0",
+      "instructions": 479,
+      "name": "core/serializers/serializers.DefaultSerializer.Serialize",
+      "pc": "0xb0db600",
+      "source": "third_party/oneharness/internal/core/serializers/default.go:262"
+    },
+    "107265": {
+      "byte_sha256": "895da930209e3581c7cc93f434ad42e4f5b38e9496e3edd236d27bc28cbfa8cb",
+      "end_exclusive": "0xb0dd860",
+      "instructions": 1187,
+      "name": "core/serializers/serializers.DefaultSerializer.serialize",
+      "pc": "0xb0dc0e0",
+      "source": "third_party/oneharness/internal/core/serializers/default.go:331"
+    },
+    "107268": {
+      "byte_sha256": "c7a923c782ee15ab3f122ccd8595a9c83c748debb653eeacb39421549952f784",
+      "end_exclusive": "0xb0ddd00",
+      "instructions": 39,
+      "name": "core/serializers/serializers.DefaultSerializer.finalizeHardTruncation",
+      "pc": "0xb0ddc20",
+      "source": "third_party/oneharness/internal/core/serializers/default.go:600"
+    },
+    "107269": {
+      "byte_sha256": "d54eff9d6dc4b2827d7ba93d6983813b9c3297de00acef41111f08af847043b7",
+      "end_exclusive": "0xb0ddf80",
+      "instructions": 149,
+      "name": "core/serializers/serializers.finalizeTruncation",
+      "pc": "0xb0ddd00",
+      "source": "third_party/oneharness/internal/core/serializers/default.go:613"
+    },
+    "107274": {
+      "byte_sha256": "408537915ac8f805677274f38cca44e6c84524286b2562dbc730b968ff3672f7",
+      "end_exclusive": "0xb0df280",
+      "instructions": 839,
+      "name": "core/serializers/serializers.DefaultSerializer.stepToMessage",
+      "pc": "0xb0de4a0",
+      "source": "third_party/oneharness/internal/core/serializers/message_builder.go:40"
+    },
+    "107276": {
+      "byte_sha256": "6133f39070f4f9b2d1d8da3af1bdfb5496463291ea287c22fa0fa7f40febca63",
+      "end_exclusive": "0xb0e01a0",
+      "instructions": 691,
+      "name": "core/serializers/serializers.removeUnpairedToolCallsAndResults",
+      "pc": "0xb0df4a0",
+      "source": "third_party/oneharness/internal/core/serializers/message_builder.go:214"
+    },
+    "107277": {
+      "byte_sha256": "c6e93514e193f98e4225fb97bfcad74106cc82c04a700fa19f5705490ef3441a",
+      "end_exclusive": "0xb0e08c0",
+      "instructions": 391,
+      "name": "core/serializers/serializers.DefaultSerializer.mergeSystemMessagesIntoPrecedingToolResult",
+      "pc": "0xb0e01a0",
+      "source": "third_party/oneharness/internal/core/serializers/message_builder.go:306"
+    },
+    "107278": {
+      "byte_sha256": "904b4cdb64928b1fb2819b86b376af4c805f095f3b06d6f7ddee128aedc3e376",
+      "end_exclusive": "0xb0e0aa0",
+      "instructions": 116,
+      "name": "core/serializers/serializers.ensureNotStartingWithToolCall",
+      "pc": "0xb0e08c0",
+      "source": "third_party/oneharness/internal/core/serializers/message_builder.go:342"
+    },
+    "107282": {
+      "byte_sha256": "a9347d202b7bb66019166fa463864a7af4e418a4a8d6cbdffa606fba02f3b9b2",
+      "end_exclusive": "0xb0e2160",
+      "instructions": 550,
+      "name": "core/serializers/serializers.DefaultSerializer.plannerResponseToMessage",
+      "pc": "0xb0e1720",
+      "source": "third_party/oneharness/internal/core/serializers/step_formatters.go:24"
+    },
+    "107283": {
+      "byte_sha256": "3c8f95ee4532c07fc49dde1b74e99d0c5417286cbd8fe6e7232475f78a1940c8",
+      "end_exclusive": "0xb0e2d00",
+      "instructions": 660,
+      "name": "core/serializers/serializers.DefaultSerializer.estimateModelStepsTokens",
+      "pc": "0xb0e2160",
+      "source": "third_party/oneharness/internal/core/serializers/step_formatters.go:87"
+    },
+    "107289": {
+      "byte_sha256": "82ce2d17c94d72b3c7e24f0279817f68c88ac3034917ee5f8d8fdf3f98fddb29",
+      "end_exclusive": "0xb0e3ae0",
+      "instructions": 267,
+      "name": "core/serializers/serializers.DefaultSerializer.appendArtifactSnapshots",
+      "pc": "0xb0e35a0",
+      "source": "third_party/oneharness/internal/core/serializers/step_formatters.go:217"
+    },
+    "107290": {
+      "byte_sha256": "5638f3beeb188fe05d4aa75468f699ca76a1f00e6dffd9bce88cd9a45a57cf05",
+      "end_exclusive": "0xb0e3bc0",
+      "instructions": 41,
+      "name": "core/serializers/serializers.DefaultSerializer.formatCheckpointWrapper",
+      "pc": "0xb0e3ae0",
+      "source": "third_party/oneharness/internal/core/serializers/step_formatters.go:262"
+    },
+    "107293": {
+      "byte_sha256": "039f847b0cf3510fdaa074cd6d7ddca2d78482cd6f4a880aa92b321f6e5471dc",
+      "end_exclusive": "0xb0e5000",
+      "instructions": 921,
+      "name": "core/serializers/serializers.DefaultSerializer.checkpointToMessage",
+      "pc": "0xb0e3da0",
+      "source": "third_party/oneharness/internal/core/serializers/step_formatters.go:290"
+    },
+    "107294": {
+      "byte_sha256": "de74807002add1b97a27fad94b0bbe0ab8a59fc52f74fec23f929bfeb6164d36",
+      "end_exclusive": "0xb0e56c0",
+      "instructions": 373,
+      "name": "core/serializers/serializers.DefaultSerializer.formatSubagentSection",
+      "pc": "0xb0e5000",
+      "source": "third_party/oneharness/internal/core/serializers/step_formatters.go:423"
+    },
+    "107342": {
+      "byte_sha256": "d3a8a27ba6c1b36bc54d0681f59e67eb17b0655293b270e719abf1b6b942d569",
+      "end_exclusive": "0xb0ef960",
+      "instructions": 142,
+      "name": "core/serializers/serializers.(*DefaultSerializer).Serialize",
+      "pc": "0xb0ef5e0",
+      "source": "<autogenerated>:1"
+    },
+    "107377": {
+      "byte_sha256": "fa7b4308f62b93beeabb521135f96dbaeb9037206fff69d07981633ae47214ca",
+      "end_exclusive": "0xb0f4ac0",
+      "instructions": 621,
+      "name": "core/integration/integration.CreateSerializer",
+      "pc": "0xb0f3ee0",
+      "source": "third_party/oneharness/internal/core/integration/serializer.go:23"
+    },
+    "107379": {
+      "byte_sha256": "f924ae218da1852fd8a572c6b6293fc2f2e899249a7cdf9e028cc7d6bec05207",
+      "end_exclusive": "0xb0f4da0",
+      "instructions": 85,
+      "name": "core/integration/integration.makeThinkingStripper",
+      "pc": "0xb0f4c20",
+      "source": "third_party/oneharness/internal/core/integration/serializer.go:133"
+    },
+    "107380": {
+      "byte_sha256": "8e58ebedf0397eab1504de266731f0f0cd72c8ed56bafe5bc62ab43c6f37771b",
+      "end_exclusive": "0xb0f4f40",
+      "instructions": 120,
+      "name": "core/integration/integration.sameBYOMModel",
+      "pc": "0xb0f4da0",
+      "source": "third_party/oneharness/internal/core/integration/serializer.go:182"
+    },
+    "107400": {
+      "byte_sha256": "1a248dbf17942176149d2b65bbb5f243446134b9ff269c7530aa0154b9bb0b1c",
+      "end_exclusive": "0xb0f5b60",
+      "instructions": 238,
+      "name": "core/integration/integration.makeThinkingStripper.func2",
+      "pc": "0xb0f5820",
+      "source": "third_party/oneharness/internal/core/integration/serializer.go:153"
+    },
+    "107420": {
+      "byte_sha256": "48d5c0ec808fd6f9098958f7e4b2747da4a5ed882177171bd1aa6d1f15e27e7e",
+      "end_exclusive": "0xb0f6440",
+      "instructions": 39,
+      "name": "hooks/hooks.toCoreRetryConfig",
+      "pc": "0xb0f63a0",
+      "source": "third_party/oneharness/internal/hooks/context_summary.go:113"
+    },
+    "107421": {
+      "byte_sha256": "be0104aefbe424064bbabf04ce5f136b71b791d06d41ad22ac4ac9b14997b5e7",
+      "end_exclusive": "0xb0f6ac0",
+      "instructions": 389,
+      "name": "hooks/hooks.NewContextSummaryHook",
+      "pc": "0xb0f6440",
+      "source": "third_party/oneharness/internal/hooks/context_summary.go:155"
+    },
+    "107423": {
+      "byte_sha256": "2f54dd288fb36b5368441bb333178effd6586dec0a13abc6414d1429ca20402b",
+      "end_exclusive": "0xb0f6ea0",
+      "instructions": 161,
+      "name": "hooks/hooks.resolveContextSummaryModel",
+      "pc": "0xb0f6be0",
+      "source": "third_party/oneharness/internal/hooks/context_summary.go:247"
+    },
+    "107425": {
+      "byte_sha256": "1af8909d80bb0c57fd95083895183b1a4689f1d8694f62351d5cf6b9ec21c76f",
+      "end_exclusive": "0xb0f7400",
+      "instructions": 248,
+      "name": "hooks/hooks.checkpointNeeded",
+      "pc": "0xb0f6fc0",
+      "source": "third_party/oneharness/internal/hooks/context_summary.go:482"
+    },
+    "107426": {
+      "byte_sha256": "af84e82d1b96e7135c98330bad9a788c752987137e46286fc00943081f785b7b",
+      "end_exclusive": "0xb0f7cc0",
+      "instructions": 433,
+      "name": "hooks/hooks.generateContextSummary",
+      "pc": "0xb0f7400",
+      "source": "third_party/oneharness/internal/hooks/context_summary.go:537"
+    },
+    "107427": {
+      "byte_sha256": "3625dbb992951c2d916c6b757c4763ae9d3879d3cbef7eb8270fcdc55b3f55f4",
+      "end_exclusive": "0xb0f7ea0",
+      "instructions": 109,
+      "name": "hooks/hooks.stampSubagentRunning",
+      "pc": "0xb0f7cc0",
+      "source": "third_party/oneharness/internal/hooks/context_summary.go:605"
+    },
+    "107428": {
+      "byte_sha256": "3d494579814227f0c7a4ddf8149d982885c9a55948a9e545b75fb660cb926ddc",
+      "end_exclusive": "0xb0f8220",
+      "instructions": 203,
+      "name": "hooks/hooks.runningSubagentsFirst",
+      "pc": "0xb0f7ea0",
+      "source": "third_party/oneharness/internal/hooks/context_summary.go:623"
+    },
+    "107429": {
+      "byte_sha256": "0c16c13d54bd52fff280764087640d2ccfdb28f72f31526869f9abae7484545c",
+      "end_exclusive": "0xb0f88e0",
+      "instructions": 339,
+      "name": "hooks/hooks.PopulateAuxiliaryCheckpointData",
+      "pc": "0xb0f8220",
+      "source": "third_party/oneharness/internal/hooks/context_summary.go:647"
+    },
+    "107434": {
+      "byte_sha256": "13703d0059807b4260b900003090efa5f6a7fc235e8603a5cdc15156e3831d80",
+      "end_exclusive": "0xb0f9d60",
+      "instructions": 755,
+      "name": "hooks/hooks.newContextSummaryHook.func1",
+      "pc": "0xb0f8e00",
+      "source": "third_party/oneharness/internal/hooks/context_summary.go:306"
+    },
+    "145779": {
+      "byte_sha256": "28377bc293594ae169be4691fee2ea07bbc9467ecaf52c1cd0594b805d610d33",
+      "end_exclusive": "0xbb108a0",
+      "instructions": 124,
+      "name": "cortex/workspaces/workspaces.ForkSpecWorkspaces",
+      "pc": "0xbb106c0",
+      "source": "third_party/jetski/cortex/workspaces/spec.go:39"
+    },
+    "151150": {
+      "byte_sha256": "3d8a3d37c7c371774bccc9849ef0a1d4eaf8f67229b904d44f87c5f8c684a4a3",
+      "end_exclusive": "0xbe98680",
+      "instructions": 3,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).Name",
+      "pc": "0xbe98660",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:381"
+    },
+    "151151": {
+      "byte_sha256": "801c7e886a24e12e4479c45c906110992b1e260c475b8a4b1639ed8f046035bb",
+      "end_exclusive": "0xbe98920",
+      "instructions": 144,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).Description",
+      "pc": "0xbe98680",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:386"
+    },
+    "151153": {
+      "byte_sha256": "caab81a4b91d32ca4f89381f2e9079b88c6740a17b2c5a709c742d4773fd997f",
+      "end_exclusive": "0xbe98ca0",
+      "instructions": 134,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).ParameterSchema",
+      "pc": "0xbe98a00",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:484"
+    },
+    "151154": {
+      "byte_sha256": "34424842d55a5f6950f873756c6a27e41882ba8cc78af79a57f39326695f8429",
+      "end_exclusive": "0xbe994e0",
+      "instructions": 421,
+      "name": "cortex/core/native_swarm/nativeswarm.(*manageSwarmTool).Execute",
+      "pc": "0xbe98ca0",
+      "source": "third_party/jetski/cortex/core/native_swarm/manage_swarm.go:495"
+    },
+    "151231": {
+      "byte_sha256": "84795c075d0bfb8468d0d131b63943b5d46d1a7864141d4fdcf3d65dcd0a98fa",
+      "end_exclusive": "0xbeaf360",
+      "instructions": 3,
+      "name": "cortex/core/native_swarm/nativeswarm.(*postMessageTool).Name",
+      "pc": "0xbeaf340",
+      "source": "third_party/jetski/cortex/core/native_swarm/post_message.go:83"
+    },
+    "151232": {
+      "byte_sha256": "99c0b4848d9c1659048721d0ad49e15e0799f15eb62040f362689a4eaaacfa1d",
+      "end_exclusive": "0xbeaf380",
+      "instructions": 3,
+      "name": "cortex/core/native_swarm/nativeswarm.(*postMessageTool).Description",
+      "pc": "0xbeaf360",
+      "source": "third_party/jetski/cortex/core/native_swarm/post_message.go:88"
+    },
+    "151233": {
+      "byte_sha256": "d9bdf527a7f4ba9a09c1eb11027a251f954bd5f446bb698a191b3473f03d39b2",
+      "end_exclusive": "0xbeaf480",
+      "instructions": 54,
+      "name": "cortex/core/native_swarm/nativeswarm.(*postMessageTool).ParameterSchema",
+      "pc": "0xbeaf380",
+      "source": "third_party/jetski/cortex/core/native_swarm/post_message.go:94"
+    },
+    "151234": {
+      "byte_sha256": "196a2ce3b2ba1458ace2c2a84cc345cb0d66bd37a82696b2c699e12ba9db1af5",
+      "end_exclusive": "0xbeafec0",
+      "instructions": 532,
+      "name": "cortex/core/native_swarm/nativeswarm.(*postMessageTool).Execute",
+      "pc": "0xbeaf480",
+      "source": "third_party/jetski/cortex/core/native_swarm/post_message.go:104"
+    },
+    "151250": {
+      "byte_sha256": "72beee678b35613b6cfe8047000b2a2a053d6ff2e6444872b1275b20180a218a",
+      "end_exclusive": "0xbeb1b00",
+      "instructions": 3,
+      "name": "cortex/core/native_swarm/nativeswarm.(*readBoardTool).Name",
+      "pc": "0xbeb1ae0",
+      "source": "third_party/jetski/cortex/core/native_swarm/read_board.go:153"
+    },
+    "151251": {
+      "byte_sha256": "fe3c397c6258683601c5d1a9009e37d60a4adf3faa3cb093d12ee7f21a44a8c9",
+      "end_exclusive": "0xbeb1b20",
+      "instructions": 3,
+      "name": "cortex/core/native_swarm/nativeswarm.(*readBoardTool).Description",
+      "pc": "0xbeb1b00",
+      "source": "third_party/jetski/cortex/core/native_swarm/read_board.go:158"
+    },
+    "151252": {
+      "byte_sha256": "da72cbcf5d27ef32c951efb32d4a889c44c07f0d15d75585e1f15aca4970be01",
+      "end_exclusive": "0xbeb1c00",
+      "instructions": 55,
+      "name": "cortex/core/native_swarm/nativeswarm.(*readBoardTool).ParameterSchema",
+      "pc": "0xbeb1b20",
+      "source": "third_party/jetski/cortex/core/native_swarm/read_board.go:166"
+    },
+    "151253": {
+      "byte_sha256": "c5c8f4c3ba25564e3d71765976b794e0934cf5717db252250ea7ff4d3c0676d8",
+      "end_exclusive": "0xbeb2580",
+      "instructions": 512,
+      "name": "cortex/core/native_swarm/nativeswarm.(*readBoardTool).Execute",
+      "pc": "0xbeb1c00",
+      "source": "third_party/jetski/cortex/core/native_swarm/read_board.go:174"
+    },
+    "151291": {
+      "byte_sha256": "3058cbdc406b29b2b8c7cb79cd61a0a3870d3a701a9c594d5fc0e570ab9f0396",
+      "end_exclusive": "0xbebc800",
+      "instructions": 3,
+      "name": "cortex/core/native_swarm/nativeswarm.(*swarmWaitTool).Name",
+      "pc": "0xbebc7e0",
+      "source": "third_party/jetski/cortex/core/native_swarm/wait.go:69"
+    },
+    "151292": {
+      "byte_sha256": "6a3c5716deb4aeb64c25641bba00392a87ebecad61f528c7bb09fde35c8a7add",
+      "end_exclusive": "0xbebc820",
+      "instructions": 3,
+      "name": "cortex/core/native_swarm/nativeswarm.(*swarmWaitTool).Description",
+      "pc": "0xbebc800",
+      "source": "third_party/jetski/cortex/core/native_swarm/wait.go:74"
+    },
+    "151293": {
+      "byte_sha256": "5c2af1044a772dbc1a565d792b56030cd7e72165e12e93bea1a1eab0cf49d132",
+      "end_exclusive": "0xbebc900",
+      "instructions": 52,
+      "name": "cortex/core/native_swarm/nativeswarm.(*swarmWaitTool).ParameterSchema",
+      "pc": "0xbebc820",
+      "source": "third_party/jetski/cortex/core/native_swarm/wait.go:85"
+    },
+    "151294": {
+      "byte_sha256": "a9098baa9879327563df7ffd9873f26c18b3e6583ef3a156cc4d5ae6709c0845",
+      "end_exclusive": "0xbebcce0",
+      "instructions": 207,
+      "name": "cortex/core/native_swarm/nativeswarm.(*swarmWaitTool).Execute",
+      "pc": "0xbebc900",
+      "source": "third_party/jetski/cortex/core/native_swarm/wait.go:93"
+    },
+    "151401": {
+      "byte_sha256": "16b50a50229767e8c703c3f9a96621bca78262269147a9bc09d2ae079f3251a3",
+      "end_exclusive": "0xbec6a20",
+      "instructions": 54,
+      "name": "cortex/core/posthooks/posthooks.latestPlannerResponse",
+      "pc": "0xbec6960",
+      "source": "third_party/jetski/cortex/core/posthooks/content_filter_check.go:43"
+    },
+    "151402": {
+      "byte_sha256": "33f1efe3ff69da559a3c0b45caaedc61104e755bd9215e9d5a3b80508e72bc37",
+      "end_exclusive": "0xbec7160",
+      "instructions": 449,
+      "name": "cortex/core/posthooks/posthooks.hasVisiblePlannerOutput",
+      "pc": "0xbec6a20",
+      "source": "third_party/jetski/cortex/core/posthooks/content_filter_check.go:63"
+    },
+    "151409": {
+      "byte_sha256": "48fc21265683e5515022d11f41b23669e9dce9318b9789c4f01aafffdba84b66",
+      "end_exclusive": "0xbec8160",
+      "instructions": 399,
+      "name": "cortex/core/posthooks/posthooks.hasThinkingOrServerTool",
+      "pc": "0xbec7aa0",
+      "source": "third_party/jetski/cortex/core/posthooks/empty_output_continuation_check.go:121"
+    },
+    "151426": {
+      "byte_sha256": "bba9e4d278266fe91ae6eec9790f7cc8a1a6a6f64a2b5a7bcf8789ae526025ed",
+      "end_exclusive": "0xbec9a20",
+      "instructions": 317,
+      "name": "cortex/core/posthooks/posthooks.newEmptyOutputContinuationCheckHook.func1",
+      "pc": "0xbec9480",
+      "source": "third_party/jetski/cortex/core/posthooks/empty_output_continuation_check.go:43"
+    },
+    "151516": {
+      "byte_sha256": "d6fe80591f940397614041cacde0333ec3656c31097c407a89ed81e87d724fc2",
+      "end_exclusive": "0xbed1d80",
+      "instructions": 147,
+      "name": "cortex/customizations/agentname/agentname.Validate",
+      "pc": "0xbed1ae0",
+      "source": "third_party/jetski/cortex/customizations/agentname/agentname.go:44"
+    },
+    "151627": {
+      "byte_sha256": "3d94017bd20810d12613c7180a4496dab8a8a13a55e739c927757b836a7d1df4",
+      "end_exclusive": "0xbee5200",
+      "instructions": 295,
+      "name": "cortex/messages/sendmessage/sendmessage.(*Sender).ResolveRecipients",
+      "pc": "0xbee4c20",
+      "source": "third_party/jetski/cortex/messages/sendmessage/sendmessage.go:64"
+    },
+    "151631": {
+      "byte_sha256": "33ec6aee119c1a1188fd2c16a1c9d7c65f58a58158dd898357ac837ca56f057c",
+      "end_exclusive": "0xbee6520",
+      "instructions": 467,
+      "name": "cortex/messages/sendmessage/sendmessage.(*Sender).Send",
+      "pc": "0xbee5c20",
+      "source": "third_party/jetski/cortex/messages/sendmessage/sendmessage.go:176"
+    },
+    "151633": {
+      "byte_sha256": "0c73ca819403e8d014a70a6d23ae9712f3f8ceacd52a8f05959a73ac4ced4b6e",
+      "end_exclusive": "0xbee6ac0",
+      "instructions": 176,
+      "name": "cortex/messages/sendmessage/sendmessage.(*Delivery).Summary",
+      "pc": "0xbee6740",
+      "source": "third_party/jetski/cortex/messages/sendmessage/sendmessage.go:235"
+    },
+    "151639": {
+      "byte_sha256": "b13de060de1ab0e22e63bd1d108e79f7530107708f7053c7fdb918feb8910dda",
+      "end_exclusive": "0xbee79a0",
+      "instructions": 3,
+      "name": "tools/tools.(*AskQuestionTool).Name",
+      "pc": "0xbee7980",
+      "source": "third_party/oneharness/internal/tools/ask_question.go:49"
+    },
+    "151640": {
+      "byte_sha256": "691d710cd609ce8bf0bb21135e8aa278ae767f92172f8ee83299ccd5e8c73a0e",
+      "end_exclusive": "0xbee79c0",
+      "instructions": 3,
+      "name": "tools/tools.(*AskQuestionTool).Description",
+      "pc": "0xbee79a0",
+      "source": "third_party/oneharness/internal/tools/ask_question.go:54"
+    },
+    "151641": {
+      "byte_sha256": "df6e9188b74a3babd23499c88b130a873cd320e7fc3799f8dbae5a16e0f859cc",
+      "end_exclusive": "0xbee7a20",
+      "instructions": 19,
+      "name": "tools/tools.(*AskQuestionTool).ParameterSchema",
+      "pc": "0xbee79c0",
+      "source": "third_party/oneharness/internal/tools/ask_question.go:59"
+    },
+    "151642": {
+      "byte_sha256": "8c47e9a38a6556b1135d9d5c7ab7ca824ad9509232803c9d9f0ff579c525c31e",
+      "end_exclusive": "0xbee8380",
+      "instructions": 485,
+      "name": "tools/tools.(*AskQuestionTool).Execute",
+      "pc": "0xbee7a20",
+      "source": "third_party/oneharness/internal/tools/ask_question.go:64"
+    },
+    "151647": {
+      "byte_sha256": "d0cddf0622bbab7e28ae56fde1a7a7137e618472cdd5e9b51207bb47352a411e",
+      "end_exclusive": "0xbee9120",
+      "instructions": 3,
+      "name": "tools/tools.(*DefineSubagentTool).Name",
+      "pc": "0xbee9100",
+      "source": "third_party/oneharness/internal/tools/define_subagent.go:81"
+    },
+    "151648": {
+      "byte_sha256": "9895b871a95d5f2642d1ae5d9cc2bb59e9ed6f26f3f2fc6d4214f2501b2c32ab",
+      "end_exclusive": "0xbee9140",
+      "instructions": 3,
+      "name": "tools/tools.(*DefineSubagentTool).Description",
+      "pc": "0xbee9120",
+      "source": "third_party/oneharness/internal/tools/define_subagent.go:86"
+    },
+    "151649": {
+      "byte_sha256": "c7ae5cef8220bc7b0da8fadc3321369d0585ba86438d1d89e7830783dbd8dc09",
+      "end_exclusive": "0xbee91a0",
+      "instructions": 22,
+      "name": "tools/tools.(*DefineSubagentTool).ParameterSchema",
+      "pc": "0xbee9140",
+      "source": "third_party/oneharness/internal/tools/define_subagent.go:91"
+    },
+    "151650": {
+      "byte_sha256": "23a0c7b44816270f0e96b00f5b008111c294c9bb1a9ac4a8a0eea758c6929241",
+      "end_exclusive": "0xbeea020",
+      "instructions": 696,
+      "name": "tools/tools.(*DefineSubagentTool).Execute",
+      "pc": "0xbee91a0",
+      "source": "third_party/oneharness/internal/tools/define_subagent.go:98"
+    },
+    "151653": {
+      "byte_sha256": "d3b26ef260a2401be00a0b85e87645886ae422af8257b1d11292aefbab86f9fc",
+      "end_exclusive": "0xbeea980",
+      "instructions": 197,
+      "name": "tools/tools.checkNameAvailable",
+      "pc": "0xbeea5a0",
+      "source": "third_party/oneharness/internal/tools/define_subagent.go:189"
+    },
+    "151654": {
+      "byte_sha256": "9857acffbe6db609afc1175fc09f21b286e11453f2ff019457ae9371a9cd8377",
+      "end_exclusive": "0xbeeae00",
+      "instructions": 247,
+      "name": "tools/tools.buildDefinedAgentConfig",
+      "pc": "0xbeea980",
+      "source": "third_party/oneharness/internal/tools/define_subagent.go:233"
+    },
+    "151660": {
+      "byte_sha256": "39ec4e7ec7380a13a39a8892c357ec808bbe85ab8457f39cae1dabea0ac22677",
+      "end_exclusive": "0xbeeca40",
+      "instructions": 3,
+      "name": "tools/tools.(*EditFileTool).Name",
+      "pc": "0xbeeca20",
+      "source": "third_party/oneharness/internal/tools/edit_file.go:144"
+    },
+    "151661": {
+      "byte_sha256": "4aa1c2a62c3cfab80ee6cbf0323a4f41c734b6594a834e399af70238547e7bb8",
+      "end_exclusive": "0xbeeca80",
+      "instructions": 13,
+      "name": "tools/tools.(*EditFileTool).Description",
+      "pc": "0xbeeca40",
+      "source": "third_party/oneharness/internal/tools/edit_file.go:149"
+    },
+    "151662": {
+      "byte_sha256": "43676acf6f0199cc5109a967242d4bc1926e94b0ce12b8b4eb59f86d194fff20",
+      "end_exclusive": "0xbeecc60",
+      "instructions": 117,
+      "name": "tools/tools.(*EditFileTool).ParameterSchema",
+      "pc": "0xbeeca80",
+      "source": "third_party/oneharness/internal/tools/edit_file.go:170"
+    },
+    "151664": {
+      "byte_sha256": "58a34705f3bf25d3b47d900e6d246cdd5ca167c515245b8f43da8b6f2dab83d7",
+      "end_exclusive": "0xbeed680",
+      "instructions": 486,
+      "name": "tools/tools.(*EditFileTool).Execute",
+      "pc": "0xbeecd20",
+      "source": "third_party/oneharness/internal/tools/edit_file.go:194"
+    },
+    "151667": {
+      "byte_sha256": "8c7518c08fa4def9672f4634e867d9794390f429461db46736ea54a0df7a43df",
+      "end_exclusive": "0xbeedae0",
+      "instructions": 147,
+      "name": "tools/tools.(*EditFileTool).validateArgs",
+      "pc": "0xbeed820",
+      "source": "third_party/oneharness/internal/tools/edit_file.go:287"
+    },
+    "151668": {
+      "byte_sha256": "91ab3de6cfe99169d3fba2975d20bccf5ab3cec72966a83b9c999d0f0273caf5",
+      "end_exclusive": "0xbeedda0",
+      "instructions": 179,
+      "name": "tools/tools.(*editFileArgs).hunks",
+      "pc": "0xbeedae0",
+      "source": "third_party/oneharness/internal/tools/edit_file.go:305"
+    },
+    "151670": {
+      "byte_sha256": "2b1cf8b4179685549ecc92fa620b9b9e8644ad83b3536f17173eeff183e00fd5",
+      "end_exclusive": "0xbeef440",
+      "instructions": 815,
+      "name": "tools/tools.applyParallelHunks",
+      "pc": "0xbeee300",
+      "source": "third_party/oneharness/internal/tools/edit_file.go:376"
+    },
+    "151671": {
+      "byte_sha256": "febb49ca0a94b833e3087235563539c40734ad30478f7bda31339bd9dc59aef5",
+      "end_exclusive": "0xbeef780",
+      "instructions": 166,
+      "name": "tools/tools.overlapProblem",
+      "pc": "0xbeef440",
+      "source": "third_party/oneharness/internal/tools/edit_file.go:463"
+    },
+    "151672": {
+      "byte_sha256": "5aa97c29bcd2e9646601eb4356ba3b7ab1f38c05f52c84081c99da2a2eae9a5b",
+      "end_exclusive": "0xbeefb00",
+      "instructions": 195,
+      "name": "tools/tools.applyHunks",
+      "pc": "0xbeef780",
+      "source": "third_party/oneharness/internal/tools/edit_file.go:493"
+    },
+    "151674": {
+      "byte_sha256": "2a6eea0d608669dae43b1a7d54c7af186208448b2f7b599cf53f0261f1bb81da",
+      "end_exclusive": "0xbeeff00",
+      "instructions": 46,
+      "name": "tools/tools.lineBreak",
+      "pc": "0xbeefe40",
+      "source": "third_party/oneharness/internal/tools/edit_file.go:539"
+    },
+    "151675": {
+      "byte_sha256": "a48b3822de7756512bf7eb41cdff01250e1da054765d283e12e20ce148c2d900",
+      "end_exclusive": "0xbeeffc0",
+      "instructions": 41,
+      "name": "tools/tools.withLineBreak",
+      "pc": "0xbeeff00",
+      "source": "third_party/oneharness/internal/tools/edit_file.go:553"
+    },
+    "151682": {
+      "byte_sha256": "cd167d0adc0edf7b70d628b661d9fac37d027e0147586839d5c970f214c8fe7d",
+      "end_exclusive": "0xbef0ec0",
+      "instructions": 148,
+      "name": "tools/tools.writeFileEdit",
+      "pc": "0xbef0ba0",
+      "source": "third_party/oneharness/internal/tools/file_edit_helpers.go:108"
+    },
+    "151691": {
+      "byte_sha256": "6aa0fb4ae86b93651dc2c3a17cf99ab727b97ca39090970d4bfc52f89f8b286f",
+      "end_exclusive": "0xbef26a0",
+      "instructions": 3,
+      "name": "tools/tools.(*FinishTool).Name",
+      "pc": "0xbef2680",
+      "source": "third_party/oneharness/internal/tools/finish.go:45"
+    },
+    "151692": {
+      "byte_sha256": "31d49fad023cf4e2e5e4e2eb9b8092c7e539f6480e7962c0280214971355c7f1",
+      "end_exclusive": "0xbef26c0",
+      "instructions": 3,
+      "name": "tools/tools.(*FinishTool).Description",
+      "pc": "0xbef26a0",
+      "source": "third_party/oneharness/internal/tools/finish.go:50"
+    },
+    "151693": {
+      "byte_sha256": "f07575c442e5dda6c414ea8c20c096712278437b8fab29adf2319c3382cfc7f0",
+      "end_exclusive": "0xbef26e0",
+      "instructions": 5,
+      "name": "tools/tools.(*FinishTool).ParameterSchema",
+      "pc": "0xbef26c0",
+      "source": "third_party/oneharness/internal/tools/finish.go:55"
+    },
+    "151694": {
+      "byte_sha256": "6d00cd4b301f2c6ba54be2628e23f616c6b872978871b464a32c00ae632264b9",
+      "end_exclusive": "0xbef2ce0",
+      "instructions": 305,
+      "name": "tools/tools.(*FinishTool).Execute",
+      "pc": "0xbef26e0",
+      "source": "third_party/oneharness/internal/tools/finish.go:60"
+    },
+    "151699": {
+      "byte_sha256": "8c45ad4440efb7caece930cce7306974275f2db24c3f4d77e61f7c07845abc47",
+      "end_exclusive": "0xbef3620",
+      "instructions": 3,
+      "name": "tools/tools.(*GenerateImageTool).Name",
+      "pc": "0xbef3600",
+      "source": "third_party/oneharness/internal/tools/generate_image.go:114"
+    },
+    "151700": {
+      "byte_sha256": "e594e3d13e7dd5b966c9a87fa9d80d6f5d382ad55e7eabcb6827884fb671365e",
+      "end_exclusive": "0xbef3640",
+      "instructions": 3,
+      "name": "tools/tools.(*GenerateImageTool).Description",
+      "pc": "0xbef3620",
+      "source": "third_party/oneharness/internal/tools/generate_image.go:119"
+    },
+    "151701": {
+      "byte_sha256": "4b83cb84678b735bf137ab3d3801d2e5164fd28988cabd7762ff4470b3b063bf",
+      "end_exclusive": "0xbef36a0",
+      "instructions": 22,
+      "name": "tools/tools.(*GenerateImageTool).ParameterSchema",
+      "pc": "0xbef3640",
+      "source": "third_party/oneharness/internal/tools/generate_image.go:124"
+    },
+    "151702": {
+      "byte_sha256": "943119c8c26ef78078d4535c05a4df9cdd2d246ed275c09472ac01a73726eeb3",
+      "end_exclusive": "0xbef44e0",
+      "instructions": 730,
+      "name": "tools/tools.(*GenerateImageTool).Execute",
+      "pc": "0xbef36a0",
+      "source": "third_party/oneharness/internal/tools/generate_image.go:130"
+    },
+    "151717": {
+      "byte_sha256": "e5c3232e90318fea6b8a4db0805da8b79a8b052c6a6f7d7fabf2852383a71a4e",
+      "end_exclusive": "0xbef6b60",
+      "instructions": 3,
+      "name": "tools/tools.(*InvokeSubagentTool).Name",
+      "pc": "0xbef6b40",
+      "source": "third_party/oneharness/internal/tools/invoke_subagent.go:138"
+    },
+    "151718": {
+      "byte_sha256": "ace06ba09f79cf8a5e52fbba4a92c1ba79acf3113586ace1f55755ccdaca31e2",
+      "end_exclusive": "0xbef6b80",
+      "instructions": 4,
+      "name": "tools/tools.(*InvokeSubagentTool).Description",
+      "pc": "0xbef6b60",
+      "source": "third_party/oneharness/internal/tools/invoke_subagent.go:143"
+    },
+    "151719": {
+      "byte_sha256": "e528748f4ed329549a9055802589e0b4fb6e41be8eb99b1a85b1d8c3a5abb48f",
+      "end_exclusive": "0xbef6ba0",
+      "instructions": 5,
+      "name": "tools/tools.(*InvokeSubagentTool).ParameterSchema",
+      "pc": "0xbef6b80",
+      "source": "third_party/oneharness/internal/tools/invoke_subagent.go:148"
+    },
+    "151720": {
+      "byte_sha256": "50ad34af5ef7a71e34f5fd989a435aa4b61c2abf184fccbad4a009c32af66855",
+      "end_exclusive": "0xbef77c0",
+      "instructions": 636,
+      "name": "tools/tools.(*InvokeSubagentTool).Execute",
+      "pc": "0xbef6ba0",
+      "source": "third_party/oneharness/internal/tools/invoke_subagent.go:153"
+    },
+    "151723": {
+      "byte_sha256": "08690b9eb7ec8ebfdf2783b58734723d728c2c97c655af620457e2e73028ff97",
+      "end_exclusive": "0xbef80a0",
+      "instructions": 186,
+      "name": "tools/tools.(*InvokeSubagentTool).buildSpec",
+      "pc": "0xbef7de0",
+      "source": "third_party/oneharness/internal/tools/invoke_subagent.go:275"
+    },
+    "151724": {
+      "byte_sha256": "4216c34d148fb76e33b87cad7059a8acc9049349eba52ea95667559a32d5a785",
+      "end_exclusive": "0xbef85e0",
+      "instructions": 286,
+      "name": "tools/tools.(*InvokeSubagentTool).buildSpecs",
+      "pc": "0xbef80a0",
+      "source": "third_party/oneharness/internal/tools/invoke_subagent.go:304"
+    },
+    "151726": {
+      "byte_sha256": "e82b1117943197d96bec2fe44611abb157f40fb3ca6a832e9264a4f8868fe952",
+      "end_exclusive": "0xbef8be0",
+      "instructions": 163,
+      "name": "tools/tools.(*InvokeSubagentTool).launch",
+      "pc": "0xbef8880",
+      "source": "third_party/oneharness/internal/tools/invoke_subagent.go:345"
+    },
+    "151732": {
+      "byte_sha256": "869d965a1dc6197ecfb5da0a1b2a9c3c5fbad4dc27375c05acf260714740f888",
+      "end_exclusive": "0xbefaf20",
+      "instructions": 652,
+      "name": "tools/tools.(*InvokeSubagentTool).launchSubagent",
+      "pc": "0xbefa260",
+      "source": "third_party/oneharness/internal/tools/invoke_subagent.go:480"
+    },
+    "151733": {
+      "byte_sha256": "693ebd3adc9c98f4e39a20ffbf00c6596ea0e3e037b4c0bf29ad439657a732a8",
+      "end_exclusive": "0xbefb160",
+      "instructions": 140,
+      "name": "tools/tools.(*InvokeSubagentTool).resolveWorkspaceURIs",
+      "pc": "0xbefaf20",
+      "source": "third_party/oneharness/internal/tools/invoke_subagent.go:567"
+    },
+    "151735": {
+      "byte_sha256": "58e2931814f982233de2a5bbdc1e8393ba12511f620dd4f10f0fd4b45b96e6b6",
+      "end_exclusive": "0xbefb700",
+      "instructions": 109,
+      "name": "tools/tools.invokeSubagentOutput",
+      "pc": "0xbefb4e0",
+      "source": "third_party/oneharness/internal/tools/invoke_subagent.go:596"
+    },
+    "151740": {
+      "byte_sha256": "92b6205c7f28eb5a17b0b34c2d15ec3f141ea969f5b8d7733538b4791ea72bf7",
+      "end_exclusive": "0xbefc980",
+      "instructions": 3,
+      "name": "tools/tools.(*ManageSubagentsTool).Name",
+      "pc": "0xbefc960",
+      "source": "third_party/oneharness/internal/tools/manage_subagents.go:118"
+    },
+    "151741": {
+      "byte_sha256": "8157f184360f2652f831f7cef41bfbc975344e62bb78b774a42d28adbc9323d4",
+      "end_exclusive": "0xbefc9c0",
+      "instructions": 9,
+      "name": "tools/tools.(*ManageSubagentsTool).Description",
+      "pc": "0xbefc980",
+      "source": "third_party/oneharness/internal/tools/manage_subagents.go:123"
+    },
+    "151742": {
+      "byte_sha256": "16055c287c384f82e80dd583526f922f8d029abe8bed6418d34b6d94db17cc62",
+      "end_exclusive": "0xbefca60",
+      "instructions": 39,
+      "name": "tools/tools.(*ManageSubagentsTool).ParameterSchema",
+      "pc": "0xbefc9c0",
+      "source": "third_party/oneharness/internal/tools/manage_subagents.go:131"
+    },
+    "151743": {
+      "byte_sha256": "421547af266874a9ac7a4fdb04196823c6910bd7334fd8fc8b751574850cc02b",
+      "end_exclusive": "0xbefd4c0",
+      "instructions": 523,
+      "name": "tools/tools.(*ManageSubagentsTool).Execute",
+      "pc": "0xbefca60",
+      "source": "third_party/oneharness/internal/tools/manage_subagents.go:139"
+    },
+    "151748": {
+      "byte_sha256": "54faaea4955c42731aace3164b89038cf08f0374d6e6a592315150ee3c437212",
+      "end_exclusive": "0xbefe680",
+      "instructions": 119,
+      "name": "tools/tools.(*ManageSubagentsTool).list",
+      "pc": "0xbefe420",
+      "source": "third_party/oneharness/internal/tools/manage_subagents.go:281"
+    },
+    "151749": {
+      "byte_sha256": "6bf818ec00f10e7eb879c3ef555e9567f098b61625c0a5949918b132dd934df4",
+      "end_exclusive": "0xbeff140",
+      "instructions": 495,
+      "name": "tools/tools.(*ManageSubagentsTool).buildListResult",
+      "pc": "0xbefe680",
+      "source": "third_party/oneharness/internal/tools/manage_subagents.go:292"
+    },
+    "151750": {
+      "byte_sha256": "cc3f4a0e87e12aa8eae23e0c3d965723879c7d6c6d93d38296fcc74b68487af2",
+      "end_exclusive": "0xbf00420",
+      "instructions": 1007,
+      "name": "tools/tools.(*ManageSubagentsTool).kill",
+      "pc": "0xbeff140",
+      "source": "third_party/oneharness/internal/tools/manage_subagents.go:323"
+    },
+    "151756": {
+      "byte_sha256": "3d1099be4f3b147302ff82a64917afe1af8bf399a8742e8149085b6749df0ba1",
+      "end_exclusive": "0xbf01360",
+      "instructions": 3,
+      "name": "tools/tools.(*ManageTaskTool).Name",
+      "pc": "0xbf01340",
+      "source": "third_party/oneharness/internal/tools/manage_task.go:79"
+    },
+    "151757": {
+      "byte_sha256": "41a0b873ccb620904037ec6df4432175ed14c2a1b62e9f547cb9dbb8a93754d7",
+      "end_exclusive": "0xbf01380",
+      "instructions": 3,
+      "name": "tools/tools.(*ManageTaskTool).Description",
+      "pc": "0xbf01360",
+      "source": "third_party/oneharness/internal/tools/manage_task.go:84"
+    },
+    "151758": {
+      "byte_sha256": "6d571123132593d86186cc111fb7b9f38971a67a21208121f183236d3228463e",
+      "end_exclusive": "0xbf013e0",
+      "instructions": 21,
+      "name": "tools/tools.(*ManageTaskTool).ParameterSchema",
+      "pc": "0xbf01380",
+      "source": "third_party/oneharness/internal/tools/manage_task.go:89"
+    },
+    "151759": {
+      "byte_sha256": "32f2bce5c6cc7143c3f87e6bbb68926f7cbf388a855765e7735ae5f9b82a20ff",
+      "end_exclusive": "0xbf01a00",
+      "instructions": 310,
+      "name": "tools/tools.(*ManageTaskTool).Execute",
+      "pc": "0xbf013e0",
+      "source": "third_party/oneharness/internal/tools/manage_task.go:94"
+    },
+    "151763": {
+      "byte_sha256": "e6ac9a90f3376e5f484f41dee1eac6ad5d7da90916babec58793dd1f1de741fd",
+      "end_exclusive": "0xbf03840",
+      "instructions": 703,
+      "name": "tools/tools.(*ManageTaskTool).list",
+      "pc": "0xbf029e0",
+      "source": "third_party/oneharness/internal/tools/manage_task.go:235"
+    },
+    "151764": {
+      "byte_sha256": "829702dfcfcdf54df9b5932de469515637ecdd2ae0ef5c94cce3ee8e6cc52758",
+      "end_exclusive": "0xbf03fe0",
+      "instructions": 386,
+      "name": "tools/tools.(*ManageTaskTool).kill",
+      "pc": "0xbf03840",
+      "source": "third_party/oneharness/internal/tools/manage_task.go:296"
+    },
+    "151765": {
+      "byte_sha256": "c7ec08ddb4833a5d304139a96cf5902081e0d7114a96739f9a91aa44d40f767d",
+      "end_exclusive": "0xbf04580",
+      "instructions": 280,
+      "name": "tools/tools.(*ManageTaskTool).status",
+      "pc": "0xbf03fe0",
+      "source": "third_party/oneharness/internal/tools/manage_task.go:328"
+    },
+    "151766": {
+      "byte_sha256": "e7e23161ab60e79d41abe593921cbe7637e67e614264f48abd74c00d61a2f0b9",
+      "end_exclusive": "0xbf04800",
+      "instructions": 122,
+      "name": "tools/tools.formatStatusOutput",
+      "pc": "0xbf04580",
+      "source": "third_party/oneharness/internal/tools/manage_task.go:348"
+    },
+    "151768": {
+      "byte_sha256": "6e0a3e0396cc7f75afd6db95c3ef69e88b0899b547f76f542cdbd24b912c2893",
+      "end_exclusive": "0xbf04c60",
+      "instructions": 152,
+      "name": "tools/tools.(*ManageTaskTool).readLogSignals",
+      "pc": "0xbf04a00",
+      "source": "third_party/oneharness/internal/tools/manage_task.go:386"
+    },
+    "151769": {
+      "byte_sha256": "b0d106f4e0881c00726365316690980883dcc508fb053ceb5e7fe284351e7bf4",
+      "end_exclusive": "0xbf05300",
+      "instructions": 326,
+      "name": "tools/tools.(*ManageTaskTool).sendInput",
+      "pc": "0xbf04c60",
+      "source": "third_party/oneharness/internal/tools/manage_task.go:413"
+    },
+    "151770": {
+      "byte_sha256": "9373fdc19e117e99b3a2bd4edfd0fe541279d4419c377f2a4ea4d957e9528643",
+      "end_exclusive": "0xbf05740",
+      "instructions": 218,
+      "name": "tools/tools.resolveTaskID",
+      "pc": "0xbf05300",
+      "source": "third_party/oneharness/internal/tools/manage_task.go:445"
+    },
+    "151796": {
+      "byte_sha256": "bb996e7292907addf7a52fd5e5bb55cb741e0c4f729a33b482aefd7986081bab",
+      "end_exclusive": "0xbf0ab40",
+      "instructions": 3,
+      "name": "tools/tools.(*ReadFileTool).Name",
+      "pc": "0xbf0ab20",
+      "source": "third_party/oneharness/internal/tools/read_file.go:131"
+    },
+    "151797": {
+      "byte_sha256": "52d5008a8b01785efa66f4d806f37d697ff8a7f654fc316283e34155da5893b6",
+      "end_exclusive": "0xbf0b1a0",
+      "instructions": 342,
+      "name": "tools/tools.(*ReadFileTool).Description",
+      "pc": "0xbf0ab40",
+      "source": "third_party/oneharness/internal/tools/read_file.go:136"
+    },
+    "151798": {
+      "byte_sha256": "9ede21c6f3d23883fb09fe3d12535d4dc9d24073f34f8087294207b9618e9ece",
+      "end_exclusive": "0xbf0b3a0",
+      "instructions": 105,
+      "name": "tools/tools.(*ReadFileTool).ParameterSchema",
+      "pc": "0xbf0b1a0",
+      "source": "third_party/oneharness/internal/tools/read_file.go:182"
+    },
+    "151800": {
+      "byte_sha256": "f28fdfa287faf5c8b71316916506104435197ae2b40ed8f32b0bddc1c4e7002d",
+      "end_exclusive": "0xbf0b480",
+      "instructions": 2,
+      "name": "tools/tools.(*ReadFileTool).CanRunConcurrently",
+      "pc": "0xbf0b460",
+      "source": "third_party/oneharness/internal/tools/read_file.go:202"
+    },
+    "151801": {
+      "byte_sha256": "82e661bf3300a445936e4f0c322f36f0805d9cc74deff317f1e3381f33e34d0c",
+      "end_exclusive": "0xbf0b780",
+      "instructions": 177,
+      "name": "tools/tools.validateArgs",
+      "pc": "0xbf0b480",
+      "source": "third_party/oneharness/internal/tools/read_file.go:206"
+    },
+    "151806": {
+      "byte_sha256": "af5c43f09bd007909551785cb1606f250d0060033a3d6bb3cd97ad7a28cf1410",
+      "end_exclusive": "0xbf0d4a0",
+      "instructions": 1075,
+      "name": "tools/tools.(*ReadFileTool).Execute",
+      "pc": "0xbf0bda0",
+      "source": "third_party/oneharness/internal/tools/read_file.go:321"
+    },
+    "151812": {
+      "byte_sha256": "ec8fe8918cb9318cb16114bb787dedd3ad24500bb180458cea9ca984097010a4",
+      "end_exclusive": "0xbf0f3a0",
+      "instructions": 1184,
+      "name": "tools/tools.(*ReadFileTool).scanStream",
+      "pc": "0xbf0db00",
+      "source": "third_party/oneharness/internal/tools/read_file.go:541"
+    },
+    "151813": {
+      "byte_sha256": "1d1ace19827237cdf052a8a4975fc74c1f745966588dc8c52c8f285652db531e",
+      "end_exclusive": "0xbf0f420",
+      "instructions": 38,
+      "name": "tools/tools.nextChunk",
+      "pc": "0xbf0f3a0",
+      "source": "third_party/oneharness/internal/tools/read_file.go:684"
+    },
+    "151814": {
+      "byte_sha256": "d974db3b2490738d0bb941f3c7a56d587e5c8c1f716bb481b7460c9090bde5c7",
+      "end_exclusive": "0xbf10080",
+      "instructions": 588,
+      "name": "tools/tools.(*ReadFileTool).scanDecodedText",
+      "pc": "0xbf0f420",
+      "source": "third_party/oneharness/internal/tools/read_file.go:697"
+    },
+    "151815": {
+      "byte_sha256": "97a6de79fa69dd24951f4c695b9419fa6b256901bf1cbbda537ab5358a74a865",
+      "end_exclusive": "0xbf102a0",
+      "instructions": 113,
+      "name": "tools/tools.(*ReadFileTool).executeEmpty",
+      "pc": "0xbf10080",
+      "source": "third_party/oneharness/internal/tools/read_file.go:756"
+    },
+    "151816": {
+      "byte_sha256": "c89560986a42196940f7e3085fb332cdf9713d262c3769ac03ffa97c5ad5d899",
+      "end_exclusive": "0xbf115c0",
+      "instructions": 925,
+      "name": "tools/tools.(*ReadFileTool).executeBinary",
+      "pc": "0xbf102a0",
+      "source": "third_party/oneharness/internal/tools/read_file.go:776"
+    },
+    "151817": {
+      "byte_sha256": "54e8a7747e9fe54d883c6d8c16da5454f865451a8772b8082bd30b588f71fedd",
+      "end_exclusive": "0xbf11ec0",
+      "instructions": 450,
+      "name": "tools/tools.(*ReadFileTool).executeText",
+      "pc": "0xbf115c0",
+      "source": "third_party/oneharness/internal/tools/read_file.go:863"
+    },
+    "151821": {
+      "byte_sha256": "5040118722653006fd93ff9cc416b808ebaf4aac392c9d852bbc5e7ca07b8e89",
+      "end_exclusive": "0xbf12800",
+      "instructions": 3,
+      "name": "tools/tools.(*RunCommandTool).Name",
+      "pc": "0xbf127e0",
+      "source": "third_party/oneharness/internal/tools/run_command.go:222"
+    },
+    "151822": {
+      "byte_sha256": "5f0942c47b88fc26e42411a4209df3d026fe67989781a9ef2282bd6a14892bdc",
+      "end_exclusive": "0xbf12d20",
+      "instructions": 272,
+      "name": "tools/tools.(*RunCommandTool).Description",
+      "pc": "0xbf12800",
+      "source": "third_party/oneharness/internal/tools/run_command.go:230"
+    },
+    "151824": {
+      "byte_sha256": "b65153beb90affb7a216367217ccacfdbed8cf92709d2ab4e087320daa962d27",
+      "end_exclusive": "0xbf130c0",
+      "instructions": 143,
+      "name": "tools/tools.(*RunCommandTool).ParameterSchema",
+      "pc": "0xbf12e00",
+      "source": "third_party/oneharness/internal/tools/run_command.go:273"
+    },
+    "151828": {
+      "byte_sha256": "17780b70fd0aac44196addde5f812ad4509619fc09ffeb0f7d1314fb9a126017",
+      "end_exclusive": "0xbf13f80",
+      "instructions": 399,
+      "name": "tools/tools.(*RunCommandTool).Execute",
+      "pc": "0xbf13720",
+      "source": "third_party/oneharness/internal/tools/run_command.go:346"
+    },
+    "151830": {
+      "byte_sha256": "f28fdfa287faf5c8b71316916506104435197ae2b40ed8f32b0bddc1c4e7002d",
+      "end_exclusive": "0xbf14100",
+      "instructions": 2,
+      "name": "tools/tools.(*RunCommandTool).CanRunConcurrently",
+      "pc": "0xbf140e0",
+      "source": "third_party/oneharness/internal/tools/run_command.go:385"
+    },
+    "151832": {
+      "byte_sha256": "fe92e80840362b63979c93a513a23bb9607df8cd5c3608e9935c0921b35cd633",
+      "end_exclusive": "0xbf156a0",
+      "instructions": 523,
+      "name": "tools/tools.(*RunCommandTool).runCommand",
+      "pc": "0xbf14ac0",
+      "source": "third_party/oneharness/internal/tools/run_command.go:449"
+    },
+    "151834": {
+      "byte_sha256": "e46670b4d23bbc8980fc5c6a57c6ca8981b1a6a74ccd7011c19fc4bb9f3ae4c8",
+      "end_exclusive": "0xbf15900",
+      "instructions": 67,
+      "name": "tools/tools.(*runningCommand).wait",
+      "pc": "0xbf157a0",
+      "source": "third_party/oneharness/internal/tools/run_command.go:540"
+    },
+    "151836": {
+      "byte_sha256": "cb855db9a97a19f4f50d81f9540ecab22b0196ccadf153a3cdffa6704e2ed191",
+      "end_exclusive": "0xbf16380",
+      "instructions": 58,
+      "name": "tools/tools.(*runningCommand).terminate",
+      "pc": "0xbf16280",
+      "source": "third_party/oneharness/internal/tools/run_command.go:643"
+    },
+    "151838": {
+      "byte_sha256": "7bff34ed9f023e0646608f17a248881cbe15c88cdcd392f6354f3e38344723fc",
+      "end_exclusive": "0xbf16740",
+      "instructions": 138,
+      "name": "tools/tools.(*runningCommand).complete",
+      "pc": "0xbf164c0",
+      "source": "third_party/oneharness/internal/tools/run_command.go:661"
+    },
+    "151846": {
+      "byte_sha256": "da846a6fce6abf43f250b3c0065e9caa79b3e3e43ef445ae4508152c19910301",
+      "end_exclusive": "0xbf181e0",
+      "instructions": 638,
+      "name": "tools/tools.(*RunCommandTool).buildCommandOptions",
+      "pc": "0xbf17360",
+      "source": "third_party/oneharness/internal/tools/run_command.go:841"
+    },
+    "151850": {
+      "byte_sha256": "0aa4c60f9f90a98b9c0588f2dcd29e480876741ff309f09f45c4d9761d9bfeb2",
+      "end_exclusive": "0xbf19800",
+      "instructions": 854,
+      "name": "tools/tools.(*RunCommandTool).buildResult",
+      "pc": "0xbf18780",
+      "source": "third_party/oneharness/internal/tools/run_command.go:967"
+    },
+    "151858": {
+      "byte_sha256": "a4693efb39689a989510df87b94d0e49a660a648e6a81ede188ecc5e5fca8889",
+      "end_exclusive": "0xbf1aaa0",
+      "instructions": 322,
+      "name": "tools/tools.(*scheduleArgs).validate",
+      "pc": "0xbf1a5a0",
+      "source": "third_party/oneharness/internal/tools/schedule.go:49"
+    },
+    "151860": {
+      "byte_sha256": "8202db9803501ca83438b25bda63d0d5ddcbe9980b5455341d18cb981900a91f",
+      "end_exclusive": "0xbf1abc0",
+      "instructions": 3,
+      "name": "tools/tools.(*ScheduleTool).Name",
+      "pc": "0xbf1aba0",
+      "source": "third_party/oneharness/internal/tools/schedule.go:126"
+    },
+    "151861": {
+      "byte_sha256": "e18f90337f40abde2e2763d1dc391196a10ba1bbef0f5adb06fde20691bb5fa1",
+      "end_exclusive": "0xbf1ac20",
+      "instructions": 20,
+      "name": "tools/tools.(*ScheduleTool).Description",
+      "pc": "0xbf1abc0",
+      "source": "third_party/oneharness/internal/tools/schedule.go:131"
+    },
+    "151862": {
+      "byte_sha256": "ba0798d3d1959551930849e34c1bb8a75091ae7d5d40576db83732f7fb19d9a8",
+      "end_exclusive": "0xbf1ac80",
+      "instructions": 22,
+      "name": "tools/tools.(*ScheduleTool).ParameterSchema",
+      "pc": "0xbf1ac20",
+      "source": "third_party/oneharness/internal/tools/schedule.go:136"
+    },
+    "151863": {
+      "byte_sha256": "08c2515d8afab105caef4acb68c8a0c262c07393f3bfeb2824076c05edc675a0",
+      "end_exclusive": "0xbf1af40",
+      "instructions": 147,
+      "name": "tools/tools.(*ScheduleTool).Execute",
+      "pc": "0xbf1ac80",
+      "source": "third_party/oneharness/internal/tools/schedule.go:143"
+    },
+    "151865": {
+      "byte_sha256": "d395ef5baa74b69a1da831357f28fea48f4ffadb27d6aebe8eb9ebbdd5d4af00",
+      "end_exclusive": "0xbf1c040",
+      "instructions": 620,
+      "name": "tools/tools.(*ScheduleTool).startTimer",
+      "pc": "0xbf1b3c0",
+      "source": "third_party/oneharness/internal/tools/schedule.go:185"
+    },
+    "151867": {
+      "byte_sha256": "7ed2ba390032ab23749b59d2e996bf4f39d99c0b19b40bd58fbfc3de5390c3fc",
+      "end_exclusive": "0xbf1ccc0",
+      "instructions": 262,
+      "name": "tools/tools.(*ScheduleTool).startCron",
+      "pc": "0xbf1c700",
+      "source": "third_party/oneharness/internal/tools/schedule.go:282"
+    },
+    "151868": {
+      "byte_sha256": "0c8d2ecf249083b45342b03211220e8afd8674582a8d2fc3bb323beef37e4cb9",
+      "end_exclusive": "0xbf1d6e0",
+      "instructions": 465,
+      "name": "tools/tools.(*ScheduleTool).continueCron",
+      "pc": "0xbf1ccc0",
+      "source": "third_party/oneharness/internal/tools/schedule.go:312"
+    },
+    "151869": {
+      "byte_sha256": "763aaf1da64fe1c275bfb6d3f868d280da7695c085630f2f553f70736b0e3210",
+      "end_exclusive": "0xbf1d8a0",
+      "instructions": 89,
+      "name": "tools/tools.(*ScheduleTool).cronJitter",
+      "pc": "0xbf1d6e0",
+      "source": "third_party/oneharness/internal/tools/schedule.go:360"
+    },
+    "151870": {
+      "byte_sha256": "5a620dfb82a925bb69cdd699e21685ad8e73b1688d657281649392e069d4ae6b",
+      "end_exclusive": "0xbf1d9a0",
+      "instructions": 54,
+      "name": "tools/tools.cronDeadline",
+      "pc": "0xbf1d8a0",
+      "source": "third_party/oneharness/internal/tools/schedule.go:369"
+    },
+    "151871": {
+      "byte_sha256": "fd60282557e29c3945e0c194964baf0683ad68e69e8ad22eeebadf78aca11793",
+      "end_exclusive": "0xbf1de00",
+      "instructions": 252,
+      "name": "tools/tools.(*ScheduleTool).pendingCancellation",
+      "pc": "0xbf1d9a0",
+      "source": "third_party/oneharness/internal/tools/schedule.go:384"
+    },
+    "151872": {
+      "byte_sha256": "41e7ea6ec269dd3646164e05c8bf538996dd1f9b0ead1b560bb22d5e47c82b4b",
+      "end_exclusive": "0xbf1e260",
+      "instructions": 240,
+      "name": "tools/tools.checkTimerCondition",
+      "pc": "0xbf1de00",
+      "source": "third_party/oneharness/internal/tools/schedule.go:415"
+    },
+    "151873": {
+      "byte_sha256": "d472851a7b31dd132edbbbb038e9cc75e3735957fdc118f94e018266ab995eca",
+      "end_exclusive": "0xbf1e380",
+      "instructions": 80,
+      "name": "tools/tools.isFinishedTask",
+      "pc": "0xbf1e260",
+      "source": "third_party/oneharness/internal/tools/schedule.go:435"
+    },
+    "151874": {
+      "byte_sha256": "d07efbaae2324e2e370e171f192dd000d8ddb1b1f779cf57b428a619f06b6a9b",
+      "end_exclusive": "0xbf1e660",
+      "instructions": 173,
+      "name": "tools/tools.checkOverlappingTimers",
+      "pc": "0xbf1e380",
+      "source": "third_party/oneharness/internal/tools/schedule.go:446"
+    },
+    "151881": {
+      "byte_sha256": "903c6b2aad86eebfa15fee21298906e97f1d41afec71f61dc50e2324a9d69e91",
+      "end_exclusive": "0xbf1f2c0",
+      "instructions": 3,
+      "name": "tools/tools.(*SearchWebTool).Name",
+      "pc": "0xbf1f2a0",
+      "source": "third_party/oneharness/internal/tools/search_web.go:64"
+    },
+    "151882": {
+      "byte_sha256": "a46495d2d562b8bba8268d15f31c2503a479fc3fc4f0847a4b8b137dbcdc8747",
+      "end_exclusive": "0xbf1f2e0",
+      "instructions": 3,
+      "name": "tools/tools.(*SearchWebTool).Description",
+      "pc": "0xbf1f2c0",
+      "source": "third_party/oneharness/internal/tools/search_web.go:69"
+    },
+    "151883": {
+      "byte_sha256": "1d7c02c5a10b99f31f24fce26a630bbcf3d28cfac01eecc6aa72277c10ead094",
+      "end_exclusive": "0xbf1f340",
+      "instructions": 21,
+      "name": "tools/tools.(*SearchWebTool).ParameterSchema",
+      "pc": "0xbf1f2e0",
+      "source": "third_party/oneharness/internal/tools/search_web.go:74"
+    },
+    "151884": {
+      "byte_sha256": "f28fdfa287faf5c8b71316916506104435197ae2b40ed8f32b0bddc1c4e7002d",
+      "end_exclusive": "0xbf1f360",
+      "instructions": 2,
+      "name": "tools/tools.(*SearchWebTool).CanRunConcurrently",
+      "pc": "0xbf1f340",
+      "source": "third_party/oneharness/internal/tools/search_web.go:80"
+    },
+    "151885": {
+      "byte_sha256": "b120c6e0fd88f0ff97033a7164518256a05a37a43f26ebae56f43562d6d6ec8c",
+      "end_exclusive": "0xbf1fb20",
+      "instructions": 419,
+      "name": "tools/tools.(*SearchWebTool).Execute",
+      "pc": "0xbf1f360",
+      "source": "third_party/oneharness/internal/tools/search_web.go:85"
+    },
+    "151894": {
+      "byte_sha256": "fcd58357b694fe0163a6926cde180ef1f18253ff03c4c23650830f6cb727685e",
+      "end_exclusive": "0xbf21300",
+      "instructions": 3,
+      "name": "tools/tools.(*SendMessageTool).Name",
+      "pc": "0xbf212e0",
+      "source": "third_party/oneharness/internal/tools/send_message.go:79"
+    },
+    "151895": {
+      "byte_sha256": "eb13bc70f519535ca612f537cb01313669bfff654974dbfaf6d4f9a8d5b2423a",
+      "end_exclusive": "0xbf21340",
+      "instructions": 9,
+      "name": "tools/tools.(*SendMessageTool).Description",
+      "pc": "0xbf21300",
+      "source": "third_party/oneharness/internal/tools/send_message.go:84"
+    },
+    "151896": {
+      "byte_sha256": "859800d7386f69c0443e1c19e6b21d0f92031295cf7145ab0979ae150efecbe5",
+      "end_exclusive": "0xbf21400",
+      "instructions": 40,
+      "name": "tools/tools.(*SendMessageTool).ParameterSchema",
+      "pc": "0xbf21340",
+      "source": "third_party/oneharness/internal/tools/send_message.go:92"
+    },
+    "151897": {
+      "byte_sha256": "491effb38d184c21b025d7ad2673fd3e7d55e0b953bece10591de9f289902a02",
+      "end_exclusive": "0xbf21c00",
+      "instructions": 431,
+      "name": "tools/tools.(*SendMessageTool).Execute",
+      "pc": "0xbf21400",
+      "source": "third_party/oneharness/internal/tools/send_message.go:101"
+    },
+    "151901": {
+      "byte_sha256": "bdd24b52c6e965a238fdbe69bd6de95288222eeaaab1af6605bd7dccc5e3eae0",
+      "end_exclusive": "0xbf22a00",
+      "instructions": 189,
+      "name": "tools/tools.subagentResolver.resolve",
+      "pc": "0xbf22600",
+      "source": "third_party/oneharness/internal/tools/subagent_resolver.go:51"
+    },
+    "151920": {
+      "byte_sha256": "52415dac2e2e93fad85ce4fec65e986732c727d624512fde381cbab35197f488",
+      "end_exclusive": "0xbf25b20",
+      "instructions": 55,
+      "name": "tools/tools.decodeText",
+      "pc": "0xbf25a40",
+      "source": "third_party/oneharness/internal/tools/text_encoding.go:44"
+    },
+    "151921": {
+      "byte_sha256": "be66bca25443a748188d8a33144ca1c95610f09f8da2a894f05c94d1a14f0d5a",
+      "end_exclusive": "0xbf25c00",
+      "instructions": 60,
+      "name": "tools/tools.utf16ByBOM",
+      "pc": "0xbf25b20",
+      "source": "third_party/oneharness/internal/tools/text_encoding.go:57"
+    },
+    "151922": {
+      "byte_sha256": "9a4c5f1786d81fcee8c64e9f106f1b1d9d07294eadbbc38f4a8d09cb502cf937",
+      "end_exclusive": "0xbf25da0",
+      "instructions": 94,
+      "name": "tools/tools.decodeUTF16",
+      "pc": "0xbf25c00",
+      "source": "third_party/oneharness/internal/tools/text_encoding.go:67"
+    },
+    "151923": {
+      "byte_sha256": "26eb174c4f9d81a39b9caf31b94f7f7686fcbe3fc7d1a345f4cf5d73fcb9968a",
+      "end_exclusive": "0xbf25e40",
+      "instructions": 43,
+      "name": "tools/tools.readTextFile",
+      "pc": "0xbf25da0",
+      "source": "third_party/oneharness/internal/tools/text_encoding.go:75"
+    },
+    "151929": {
+      "byte_sha256": "395b59f8f25cb2c8ceea59616aa061c3cb4561b4d716863a3ea225b55566d2e4",
+      "end_exclusive": "0xbf26ea0",
+      "instructions": 3,
+      "name": "tools/tools.(*WriteFileTool).Name",
+      "pc": "0xbf26e80",
+      "source": "third_party/oneharness/internal/tools/write_file.go:84"
+    },
+    "151930": {
+      "byte_sha256": "bf22d260e346bf399442dd1ac2e7f138f180ed111499dd0f06cd6238a6e02d92",
+      "end_exclusive": "0xbf26f00",
+      "instructions": 23,
+      "name": "tools/tools.(*WriteFileTool).Description",
+      "pc": "0xbf26ea0",
+      "source": "third_party/oneharness/internal/tools/write_file.go:89"
+    },
+    "151931": {
+      "byte_sha256": "3ef1753e0480fcd95a9c8e1c407d1bbda1123cbe17e7f47c7ea8044763051a8a",
+      "end_exclusive": "0xbf26fa0",
+      "instructions": 39,
+      "name": "tools/tools.(*WriteFileTool).ParameterSchema",
+      "pc": "0xbf26f00",
+      "source": "third_party/oneharness/internal/tools/write_file.go:98"
+    },
+    "151933": {
+      "byte_sha256": "1da10115cdd715a0dec0a8d4c8762fbf045a7bdd0736bee0e47cd485ed8abf4b",
+      "end_exclusive": "0xbf277c0",
+      "instructions": 382,
+      "name": "tools/tools.(*WriteFileTool).Execute",
+      "pc": "0xbf27060",
+      "source": "third_party/oneharness/internal/tools/write_file.go:112"
+    },
+    "151936": {
+      "byte_sha256": "c5ef6c36d099c4154625507def8875d9816acc58087a1e47bd942a81ba7c6149",
+      "end_exclusive": "0xbf28080",
+      "instructions": 397,
+      "name": "tools/tools.(*WriteFileTool).validateArgs",
+      "pc": "0xbf27960",
+      "source": "third_party/oneharness/internal/tools/write_file.go:187"
+    },
+    "151937": {
+      "byte_sha256": "6e483b429073bc7ae50f7c70bba6385504e9c917a50a4ab218b1ba486a43eea9",
+      "end_exclusive": "0xbf28380",
+      "instructions": 168,
+      "name": "tools/tools.(*WriteFileTool).buildFileEdit",
+      "pc": "0xbf28080",
+      "source": "third_party/oneharness/internal/tools/write_file.go:233"
+    },
+    "156348": {
+      "byte_sha256": "f28fdfa287faf5c8b71316916506104435197ae2b40ed8f32b0bddc1c4e7002d",
+      "end_exclusive": "0xc158560",
+      "instructions": 2,
+      "name": "cortex/core/tools/searchweb/searchweb.(*Tool).CanRunConcurrently",
+      "pc": "0xc158540",
+      "source": "third_party/jetski/cortex/core/tools/searchweb/search_web.go:189"
+    },
+    "156351": {
+      "byte_sha256": "0fb7389724fde5a716f95d02cc7e9a7081b873f3b317dd1b7dc85fde9b538cd0",
+      "end_exclusive": "0xc158860",
+      "instructions": 3,
+      "name": "cortex/core/tools/searchweb/searchweb.(*Tool).Name",
+      "pc": "0xc158840",
+      "source": "third_party/jetski/cortex/core/tools/searchweb/search_web.go:228"
+    },
+    "156352": {
+      "byte_sha256": "0c5ecf5cd5150659a7b48e634216bad6a521fc721b596ed70f7f88116322a52e",
+      "end_exclusive": "0xc1588c0",
+      "instructions": 22,
+      "name": "cortex/core/tools/searchweb/searchweb.(*Tool).Description",
+      "pc": "0xc158860",
+      "source": "third_party/jetski/cortex/core/tools/searchweb/search_web.go:233"
+    },
+    "156353": {
+      "byte_sha256": "739087be619cf1e5fbcbe521237e43fee052a1c904c24bdcfc67072bc4c0c159",
+      "end_exclusive": "0xc158920",
+      "instructions": 23,
+      "name": "cortex/core/tools/searchweb/searchweb.(*Tool).ParameterSchema",
+      "pc": "0xc1588c0",
+      "source": "third_party/jetski/cortex/core/tools/searchweb/search_web.go:241"
+    },
+    "156354": {
+      "byte_sha256": "8c934c30e94075eafad4ace35b36707504f2e193ce12498a07a57740c45e7e90",
+      "end_exclusive": "0xc158ea0",
+      "instructions": 297,
+      "name": "cortex/core/tools/searchweb/searchweb.(*Tool).Execute",
+      "pc": "0xc158920",
+      "source": "third_party/jetski/cortex/core/tools/searchweb/search_web.go:249"
+    },
+    "156429": {
+      "byte_sha256": "98129f7d8a9d8915a8ab0b5e4d22125d97b4a4cc819f8864b7ded8b819f89b04",
+      "end_exclusive": "0xc166840",
+      "instructions": 3,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).Name",
+      "pc": "0xc166820",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow.go:368"
+    },
+    "156430": {
+      "byte_sha256": "3543285a6fc254d366e304dc4dc3010c2596d1dd29401bafcfdfacee8702aafb",
+      "end_exclusive": "0xc166980",
+      "instructions": 81,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).Description",
+      "pc": "0xc166840",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow.go:373"
+    },
+    "156431": {
+      "byte_sha256": "360ca12438fd99e8d156ff7c632933c808770ab78cfa7b64bf902b60103903b4",
+      "end_exclusive": "0xc1669e0",
+      "instructions": 22,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).ParameterSchema",
+      "pc": "0xc166980",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow.go:384"
+    },
+    "156433": {
+      "byte_sha256": "61c080e0d270d14b53b896e1a025daddcf6171ce80ab5f34646f727be3db767e",
+      "end_exclusive": "0xc168640",
+      "instructions": 1221,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).Execute",
+      "pc": "0xc166c00",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow.go:417"
+    },
+    "156437": {
+      "byte_sha256": "d170bf8855b44314963b2552768388d49b3be7fb50e0345687ac539618a5e156",
+      "end_exclusive": "0xc169220",
+      "instructions": 192,
+      "name": "cortex/core/tools/runworkflow/runworkflow.validateWorkflowArgs",
+      "pc": "0xc168ea0",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow.go:643"
+    },
+    "156438": {
+      "byte_sha256": "c45e674e427509c4a252efa49426fd3ac4cf032a1ae84f5b5fdb24df61579f85",
+      "end_exclusive": "0xc169360",
+      "instructions": 69,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).workflowContext",
+      "pc": "0xc169220",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow.go:667"
+    },
+    "156439": {
+      "byte_sha256": "464c351db84ede9c77e64a22590c50263ec4e0baf7a23bca1805c62b613bb607",
+      "end_exclusive": "0xc169540",
+      "instructions": 117,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).loadScript",
+      "pc": "0xc169360",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow.go:684"
+    },
+    "156440": {
+      "byte_sha256": "b2d01c646ac6d5b084435394c8153f339a516be963c2c43de85de95df9cdba48",
+      "end_exclusive": "0xc16a100",
+      "instructions": 591,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).dispatchPrimitive",
+      "pc": "0xc169540",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow.go:709"
+    },
+    "156451": {
+      "byte_sha256": "6a58b75ef1c01a3170dcbba5cb959f5ab37c19e57fbb74aee770f375d8104dd7",
+      "end_exclusive": "0xc16bc60",
+      "instructions": 380,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).runRegisteredAgent",
+      "pc": "0xc16b300",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow_agents.go:49"
+    },
+    "156452": {
+      "byte_sha256": "ffbaf761e4ee8265695aedadf4388ba0d8a4a121e2f1bb3c99582d0f92e142eb",
+      "end_exclusive": "0xc16c0c0",
+      "instructions": 159,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).runAgentWithManager",
+      "pc": "0xc16bc60",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow_agents.go:84"
+    },
+    "156453": {
+      "byte_sha256": "743598196461f2fcab683a3cf19b013e39038728ea7a01536018be104435b05c",
+      "end_exclusive": "0xc16ce20",
+      "instructions": 604,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).createWorkflowAgent",
+      "pc": "0xc16c0c0",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow_agents.go:110"
+    },
+    "156454": {
+      "byte_sha256": "99761de2490e53193b5f429e29486d04245d322c62691e2a9a77962747f749ad",
+      "end_exclusive": "0xc16d540",
+      "instructions": 354,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).runAgentTurn",
+      "pc": "0xc16ce20",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow_agents.go:171"
+    },
+    "156462": {
+      "byte_sha256": "7cbb561b11f6aee017028f844b7c2c2ed74f736a5811d5c16e1ab32cae8d6128",
+      "end_exclusive": "0xc16e6c0",
+      "instructions": 88,
+      "name": "cortex/core/tools/runworkflow/runworkflow.trajectoryTokenUsage",
+      "pc": "0xc16e560",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow_agents.go:360"
+    },
+    "156463": {
+      "byte_sha256": "3b3ceb66a3a83c00d58ebea5c687ce6ca238714d987d8ddfd918b9d6be6ecc29",
+      "end_exclusive": "0xc16e940",
+      "instructions": 139,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).agentFinishResult",
+      "pc": "0xc16e6c0",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow_agents.go:390"
+    },
+    "156465": {
+      "byte_sha256": "8818f9dfc36d32725facbf0d1c3afcd33d6357e428eb19cd33a1266ae99648ce",
+      "end_exclusive": "0xc16ec20",
+      "instructions": 142,
+      "name": "cortex/core/tools/runworkflow/runworkflow.finishResult",
+      "pc": "0xc16e9c0",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow_agents.go:414"
+    },
+    "156481": {
+      "byte_sha256": "b17c29cacc3c0867fb55648eae511a70fb525bfca2b5cba266de7928d72e7179",
+      "end_exclusive": "0xc171c20",
+      "instructions": 43,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*multiUseAgents).kill",
+      "pc": "0xc171b60",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow_agents.go:736"
+    },
+    "156487": {
+      "byte_sha256": "d81a82b44a3cbdfce9d08adee67c9eec38f0e121787627323a352c664b86ed0d",
+      "end_exclusive": "0xc173520",
+      "instructions": 193,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).dispatchTurn",
+      "pc": "0xc173100",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow_agents.go:862"
+    },
+    "156489": {
+      "byte_sha256": "607870b6cf7e8a7158fc1f70e070efcecacc9b2e6e7ba7be6d9adbc8c529a95c",
+      "end_exclusive": "0xc174340",
+      "instructions": 487,
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).multiUseTurn",
+      "pc": "0xc173900",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow_agents.go:930"
+    },
+    "156490": {
+      "byte_sha256": "89e109d8ca71c2d85e6e4a8e34e2ca2e72954ad58c305a8392cfb47769bb6fa0",
+      "end_exclusive": "0xc1744a0",
+      "instructions": 79,
+      "name": "cortex/core/tools/runworkflow/runworkflow.waitForAgentIdle",
+      "pc": "0xc174340",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow_agents.go:982"
+    },
+    "156526": {
+      "byte_sha256": "2580d5e24945453987825eb915e05ab3e08334400811177b9c2c95549f8b521f",
+      "end_exclusive": "0xc17e0a0",
+      "instructions": 482,
+      "name": "cortex/core/tools/runworkflow/runworkflow.runPythonWorkflow",
+      "pc": "0xc17d6a0",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow_python.go:234"
+    },
+    "156529": {
+      "byte_sha256": "928585b592bf71f40e76afe92e059a4441aa9a520d6a3efc6ffb57b5b554090e",
+      "end_exclusive": "0xc17ed00",
+      "instructions": 409,
+      "name": "cortex/core/tools/runworkflow/runworkflow.serveWorkflowRPC",
+      "pc": "0xc17e4e0",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow_python.go:322"
+    },
+    "156539": {
+      "byte_sha256": "b72f69a8113f82115677ced181f0642199497bda244a0850de2f275826a772aa",
+      "end_exclusive": "0xc182de0",
+      "instructions": 366,
+      "name": "cortex/core/tools/runworkflow/runworkflow.parseWorkflowTrajectoryFilter",
+      "pc": "0xc1826e0",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow_trajectory.go:44"
+    },
+    "156542": {
+      "byte_sha256": "3847fab39d51a154900f808355797f187d84fcf3bbcb03a200ce7cd7b0c8245f",
+      "end_exclusive": "0xc183e60",
+      "instructions": 322,
+      "name": "cortex/core/tools/runworkflow/runworkflow.workflowStepAt",
+      "pc": "0xc1838a0",
+      "source": "third_party/jetski/cortex/core/tools/runworkflow/run_workflow_trajectory.go:119"
+    },
+    "157670": {
+      "byte_sha256": "bf17d1afd524a3a5417b57b42921e2f4f60d9caa97ffd51a302ed8d5bd1d1cfc",
+      "end_exclusive": "0xc278c40",
+      "instructions": 3,
+      "name": "cortex/core/tools/tools.(*updateStepsTool).Name",
+      "pc": "0xc278c20",
+      "source": "third_party/jetski/cortex/core/tools/update_steps.go:85"
+    },
+    "157671": {
+      "byte_sha256": "9c4d9a34ce768fe1e74048ca18f54ab39c71f5dd3b0a0a4f4c3fba2db20ee492",
+      "end_exclusive": "0xc278c60",
+      "instructions": 4,
+      "name": "cortex/core/tools/tools.(*updateStepsTool).Description",
+      "pc": "0xc278c40",
+      "source": "third_party/jetski/cortex/core/tools/update_steps.go:90"
+    },
+    "157672": {
+      "byte_sha256": "2a8e309b7d12e7d1e46bca82e6215de82715a9fbd5e5f753693e718ece97ffcc",
+      "end_exclusive": "0xc278cc0",
+      "instructions": 19,
+      "name": "cortex/core/tools/tools.(*updateStepsTool).ParameterSchema",
+      "pc": "0xc278c60",
+      "source": "third_party/jetski/cortex/core/tools/update_steps.go:95"
+    },
+    "157673": {
+      "byte_sha256": "f28fdfa287faf5c8b71316916506104435197ae2b40ed8f32b0bddc1c4e7002d",
+      "end_exclusive": "0xc278ce0",
+      "instructions": 2,
+      "name": "cortex/core/tools/tools.(*updateStepsTool).CanRunConcurrently",
+      "pc": "0xc278cc0",
+      "source": "third_party/jetski/cortex/core/tools/update_steps.go:101"
+    },
+    "157675": {
+      "byte_sha256": "13e8fa30ab249dadcc631e71cde8e8bc6074d6ff536099b3684b068dd08812a7",
+      "end_exclusive": "0xc279460",
+      "instructions": 151,
+      "name": "cortex/core/tools/tools.(*updateStepsTool).Execute",
+      "pc": "0xc279180",
+      "source": "third_party/jetski/cortex/core/tools/update_steps.go:136"
+    },
+    "157783": {
+      "byte_sha256": "b4ff641e7274e8de28610159a65d43d028a286ea4a941c68d1e90505c3c1cc17",
+      "end_exclusive": "0xc28a300",
+      "instructions": 125,
+      "name": "cortex/core/core.NewAgent",
+      "pc": "0xc28a0a0",
+      "source": "third_party/jetski/cortex/core/agent.go:16"
+    },
+    "157784": {
+      "byte_sha256": "01c282cde20d981a03225db0ec385d4a5dfa91ff83023231079b83de2dc776b7",
+      "end_exclusive": "0xc28a920",
+      "instructions": 323,
+      "name": "cortex/core/core.assembleAgent",
+      "pc": "0xc28a300",
+      "source": "third_party/jetski/cortex/core/agent.go:42"
+    },
+    "157785": {
+      "byte_sha256": "d77adad154c37f872a01c0036e57b44e714d8e74f78ba93885bedc4d9bd1423f",
+      "end_exclusive": "0xc28aa20",
+      "instructions": 66,
+      "name": "cortex/core/core.wireRunWorkflowNested",
+      "pc": "0xc28a920",
+      "source": "third_party/jetski/cortex/core/agent.go:101"
+    },
+    "157786": {
+      "byte_sha256": "e723d853cf3c2552da5503e3b1732068592375daa1748f1019d18fc79dece13e",
+      "end_exclusive": "0xc28b8a0",
+      "instructions": 719,
+      "name": "cortex/core/core.addFundamentalComponents",
+      "pc": "0xc28aa20",
+      "source": "third_party/jetski/cortex/core/fundamental_components.go:76"
+    },
+    "157793": {
+      "byte_sha256": "bdbdef3a4ca6da69d9ddff25ab247c6cb67ed8e403990d577ea8405f6290de20",
+      "end_exclusive": "0xc28c1e0",
+      "instructions": 180,
+      "name": "cortex/core/core.applyToolOverrides",
+      "pc": "0xc28bf20",
+      "source": "third_party/jetski/cortex/core/tool_overrides.go:17"
+    },
+    "157832": {
+      "byte_sha256": "2f0c4664e6c5f75ce6892317446682cb38e5ac7d3b5e2362f3e84fbb5628bcbd",
+      "end_exclusive": "0xc293020",
+      "instructions": 470,
+      "name": "agentexecutor/agentexecutor.(*AgentExecutor).constructCoreExecution",
+      "pc": "0xc292560",
+      "source": "third_party/oneharness/internal/agentexecutor/agentexecutor.go:1078"
+    },
+    "157858": {
+      "byte_sha256": "8f80fbae023f542e1f473136524c1a47bd3c03ff520c13a8f19a70603829b629",
+      "end_exclusive": "0xc299be0",
+      "instructions": 920,
+      "name": "agentexecutor/agentexecutor.(*AgentExecutor).newCoreExecution",
+      "pc": "0xc2988c0",
+      "source": "third_party/oneharness/internal/agentexecutor/core_execution.go:62"
+    },
+    "157859": {
+      "byte_sha256": "6f6576edeb4564a050dd1867aeb005baad50dfb168abd4cb98326593250855b2",
+      "end_exclusive": "0xc29aa20",
+      "instructions": 796,
+      "name": "agentexecutor/agentexecutor.(*coreExecution).run",
+      "pc": "0xc299be0",
+      "source": "third_party/oneharness/internal/agentexecutor/core_execution.go:168"
+    },
+    "157862": {
+      "byte_sha256": "81f91c2567ad5d86490aaaca2b3f59c9ee17c5947636a0a0439ad10dfe818553",
+      "end_exclusive": "0xc29aec0",
+      "instructions": 111,
+      "name": "agentexecutor/agentexecutor.retryConfigFromCortex",
+      "pc": "0xc29ad40",
+      "source": "third_party/oneharness/internal/agentexecutor/core_execution.go:332"
+    },
+    "157863": {
+      "byte_sha256": "3a7ddec77edbc87151d6a8546e4c30938950accb693f38b73e02df8db2496ab3",
+      "end_exclusive": "0xc29afc0",
+      "instructions": 72,
+      "name": "agentexecutor/agentexecutor.buildCompletionConfig",
+      "pc": "0xc29aec0",
+      "source": "third_party/oneharness/internal/agentexecutor/core_execution.go:373"
+    },
+    "157867": {
+      "byte_sha256": "3c1ef93c3f7f56264ac8c4ac6e24c73b5b46ae50322d9ace97dd49dba72edc60",
+      "end_exclusive": "0xc29d780",
+      "instructions": 1729,
+      "name": "agentexecutor/agentexecutor.ConstructEnvLowLevel",
+      "pc": "0xc29b300",
+      "source": "third_party/oneharness/internal/agentexecutor/env.go:32"
+    },
+    "157917": {
+      "byte_sha256": "2fa4b98773bbc564c1ebde61bfa926e6073385e75374d6716910a17ea311e3ab",
+      "end_exclusive": "0xc2a3060",
+      "instructions": 161,
+      "name": "agentexecutor/agentexecutor.newExecutionConstructor.func1",
+      "pc": "0xc2a2ca0",
+      "source": "third_party/oneharness/internal/agentexecutor/convertinputs.go:568"
+    },
+    "158072": {
+      "byte_sha256": "efeb051c01d967be549ad749d1d67d9648f99ac23006a7680cb753e7d89a429a",
+      "end_exclusive": "0xc2a7920",
+      "instructions": 46,
+      "name": "agentexecutor/agentexecutor.(*coreExecution).run-fm",
+      "pc": "0xc2a7840",
+      "source": "<autogenerated>:1"
+    },
+    "196570": {
+      "byte_sha256": "b12c20496a24e71bd2678700579131da16c4381eddc8ccfd6205b66b28653c9f",
+      "end_exclusive": "0xcefcde0",
+      "instructions": 39,
+      "name": "cli/backend/backend.ContextWindow.MaxTokenLimit",
+      "pc": "0xcefcd60",
+      "source": "third_party/jetski/cli/backend/context_window.go:67"
+    },
+    "217237": {
+      "byte_sha256": "43e6f6bb1c683a6f63952d34080c3da7b5175dcf093cabfee01f21155ec6a9c3",
+      "end_exclusive": "0xd56f760",
+      "instructions": 433,
+      "name": "model_api/codecs/genaisdk/genaisdk.(*Client).Generate",
+      "pc": "0xd56eee0",
+      "source": "third_party/jetski/model_api/codecs/genaisdk/codec.go:149"
+    },
+    "217244": {
+      "byte_sha256": "9e20aab6d7aaa0edc01e7a6b2283747dcf0cb1e30724b371dc3d34e9468fb9b3",
+      "end_exclusive": "0xd570860",
+      "instructions": 474,
+      "name": "model_api/codecs/genaisdk/genaisdk.(*modelResponseStream).Receive",
+      "pc": "0xd570080",
+      "source": "third_party/jetski/model_api/codecs/genaisdk/codec.go:363"
+    },
+    "217342": {
+      "byte_sha256": "5da54ac2658d54c1bf197cb77fd6b48278c7da75ce576c6d2552d1c58f1a5984",
+      "end_exclusive": "0xd589920",
+      "instructions": 2215,
+      "name": "model_api/codecs/genaisdk/genaisdk.buildGenerateContentRequest",
+      "pc": "0xd586e40",
+      "source": "third_party/jetski/model_api/codecs/genaisdk/request.go:375"
+    },
+    "217344": {
+      "byte_sha256": "a16ab1211944bed5d2a80e8168237b359367feea4499bd43fbc15c8fa6b7a69b",
+      "end_exclusive": "0xd589ba0",
+      "instructions": 87,
+      "name": "model_api/codecs/genaisdk/genaisdk.attachMessageThoughtSignature",
+      "pc": "0xd589a60",
+      "source": "third_party/jetski/model_api/codecs/genaisdk/request.go:717"
+    },
+    "217345": {
+      "byte_sha256": "f04062f3453b4970ed8b61eb588c347cb7de6b07949afa03534dfc2bd5530d23",
+      "end_exclusive": "0xd58b0a0",
+      "instructions": 978,
+      "name": "model_api/codecs/genaisdk/genaisdk.convertGeminiResponseToModelResponseChunk",
+      "pc": "0xd589ba0",
+      "source": "third_party/jetski/model_api/codecs/genaisdk/response.go:18"
+    },
+    "239289": {
+      "byte_sha256": "d5a0be2ad793a3f21a98080884212de6a4e1c97d6c0f8f5e8e7a77b5c60f88e1",
+      "end_exclusive": "0xdf3d960",
+      "instructions": 14,
+      "name": "cli/store/store.AutoCompactOverrideSpec",
+      "pc": "0xdf3d920",
+      "source": "third_party/jetski/cli/store/context_window.go:34"
+    },
+    "239290": {
+      "byte_sha256": "941292e6a3ef1822a675651dc9852f1ee9d721be4d4229fa77a697b94c091c81",
+      "end_exclusive": "0xdf3db20",
+      "instructions": 132,
+      "name": "cli/store/store.AutoCompactOverride",
+      "pc": "0xdf3d960",
+      "source": "third_party/jetski/cli/store/context_window.go:43"
+    },
+    "239291": {
+      "byte_sha256": "1ce0fd077cccf4b2ccdc3fda70fbaacc4556a4fe1322c3ee48631da6c8a7efef",
+      "end_exclusive": "0xdf3dc60",
+      "instructions": 89,
+      "name": "cli/store/store.parseOverrideTokens",
+      "pc": "0xdf3db20",
+      "source": "third_party/jetski/cli/store/context_window.go:76"
+    },
+    "239292": {
+      "byte_sha256": "69638998b401a62dcff52a1ee22cab0d9ce906a80942a13d351ac49332395684",
+      "end_exclusive": "0xdf3dd40",
+      "instructions": 57,
+      "name": "cli/store/store.parseUnsignedDecimalRat",
+      "pc": "0xdf3dc60",
+      "source": "third_party/jetski/cli/store/context_window.go:105"
+    },
+    "239293": {
+      "byte_sha256": "18bd892b48e399b949d2ec19815d4978990cc36ede5cb018f0510496016d3e35",
+      "end_exclusive": "0xdf3de00",
+      "instructions": 45,
+      "name": "cli/store/store.ratFloorUint64",
+      "pc": "0xdf3dd40",
+      "source": "third_party/jetski/cli/store/context_window.go:133"
+    },
+    "239298": {
+      "byte_sha256": "576ab127c231295f51860d28182af71b6d2fa2ffb1aafe3db89dd1a50b1e97f8",
+      "end_exclusive": "0xdf3ef20",
+      "instructions": 160,
+      "name": "cli/store/store.(*Store).AutoCompactWindow",
+      "pc": "0xdf3ecc0",
+      "source": "third_party/jetski/cli/store/context_window.go:218"
+    }
+  },
+  "layout": {
+    "codeium_common_go_proto.ModelUsageStats": {
+      "address": "0x10e69a98",
+      "layout": {
+        "CacheReadTokens": [
+          "0x38",
+          "uint64"
+        ],
+        "InputTokens": [
+          "0x10",
+          "uint64"
+        ],
+        "OutputTokens": [
+          "0x18",
+          "uint64"
+        ],
+        "ResponseOutputTokens": [
+          "0x28",
+          "uint64"
+        ],
+        "ThinkingOutputTokens": [
+          "0x20",
+          "uint64"
+        ]
+      }
+    },
+    "core.LoopState": {
+      "address": "0x10db0770",
+      "layout": {
+        "CurrentToolStepIdx": [
+          "0x48",
+          "int"
+        ],
+        "GenerateRetry": [
+          "0x40",
+          "*core.GenerateRetryState"
+        ],
+        "LastStopReason": [
+          "0x50",
+          "core.ModelStopReason"
+        ],
+        "OutputRetryCount": [
+          "0x38",
+          "int"
+        ]
+      }
+    },
+    "core.Machine": {
+      "address": "0x10b8ab90",
+      "layout": {
+        "input": [
+          "0x8",
+          "*core.RunInput"
+        ],
+        "state": [
+          "0x20",
+          "*core.LoopState"
+        ]
+      }
+    },
+    "core.OutputRetryConfig": {
+      "address": "0x10600470",
+      "layout": {
+        "FailOnToolParseError": [
+          "0x8",
+          "bool"
+        ],
+        "FeedbackMode": [
+          "0xc",
+          "cortex_go_proto.OutputRetryFeedbackMode"
+        ],
+        "MaxRetries": [
+          "0x0",
+          "int"
+        ]
+      }
+    },
+    "core.RunInput": {
+      "address": "0x10d22300",
+      "layout": {
+        "APIRetry": [
+          "0x20",
+          "core.RetryConfig"
+        ],
+        "OutputRetry": [
+          "0x48",
+          "core.OutputRetryConfig"
+        ],
+        "ToolRuntime": [
+          "0x58",
+          "*core.ToolRuntime"
+        ]
+      }
+    },
+    "core.ToolRuntime": {
+      "address": "0x10c5d898",
+      "layout": {
+        "MaxParallelTools": [
+          "0x58",
+          "int"
+        ]
+      }
+    },
+    "core.streamResult": {
+      "address": "0x10e23808",
+      "layout": {
+        "StopMessage": [
+          "0x38",
+          "string"
+        ],
+        "StopReason": [
+          "0x20",
+          "core.ModelStopReason"
+        ],
+        "ToolParseErr": [
+          "0x28",
+          "error"
+        ]
+      }
+    },
+    "cortex_go_proto.CascadeExecutorConfig": {
+      "address": "0x10f04e00",
+      "layout": {
+        "MaxConsecutiveEmptyOutputRetries": [
+          "0xb8",
+          "*int32"
+        ],
+        "MaxParallelTools": [
+          "0xf0",
+          "*int32"
+        ]
+      }
+    },
+    "cortex_go_proto.CheckpointConfig": {
+      "address": "0x10f1b720",
+      "layout": {
+        "IncludeRunningTaskSnapshots": [
+          "0x68",
+          "*bool"
+        ],
+        "MaxOutputTokens": [
+          "0x10",
+          "uint32"
+        ],
+        "MaxSubagentSnapshots": [
+          "0x28",
+          "int32"
+        ],
+        "MaxUserRequestBytes": [
+          "0x1c",
+          "int32"
+        ],
+        "MaxUserRequests": [
+          "0x18",
+          "int32"
+        ],
+        "TokenThreshold": [
+          "0xc8",
+          "uint32"
+        ]
+      }
+    },
+    "tools.ReadFileTool": {
+      "address": "0x10cfea90",
+      "layout": {
+        "maxBytesPerRead": [
+          "0x18",
+          "int"
+        ],
+        "maxFileSizeBytes": [
+          "0x30",
+          "int"
+        ],
+        "maxLinesPerRead": [
+          "0x10",
+          "int"
+        ]
+      }
+    },
+    "tools.asyncRunCommandWithSandboxArgs": {
+      "address": "0x107e52e0",
+      "layout": {
+        "NotificationTimeoutSeconds": [
+          "0x38",
+          "uint64"
+        ],
+        "WaitMsBeforeAsync": [
+          "0x28",
+          "uint64"
+        ]
+      }
+    },
+    "tools.scheduleArgs": {
+      "address": "0x10b9ad60",
+      "layout": {
+        "CronExpression": [
+          "0x8",
+          "string"
+        ],
+        "DurationSeconds": [
+          "0x0",
+          "int64"
+        ],
+        "ExactTiming": [
+          "0x41",
+          "bool"
+        ],
+        "IsDaemon": [
+          "0x40",
+          "bool"
+        ],
+        "MaxIterations": [
+          "0x18",
+          "int64"
+        ],
+        "TimerCondition": [
+          "0x20",
+          "string"
+        ]
+      }
+    }
+  },
+  "output_switch": {
+    "address": "0xee75c80",
+    "targets_by_enum": [
+      "0xaefd9b4",
+      "0xaefd9b4",
+      "0xaefda5b",
+      "0xaefda67",
+      "0xaefda85",
+      "0xaefdaa5",
+      "0xaefdac5",
+      "0xaefdad8",
+      "0xaefdb35"
+    ]
+  },
+  "reference": {
+    "go": "go1.28-20261207-RC00",
+    "go_text": "0x94ac080",
+    "instructions": 1211128,
+    "nfiles": 8146,
+    "nfunc": 249145,
+    "oneharness_internal": 1728,
+    "pc_header": "0x1e211f0",
+    "prelude": {
+      "api": {
+        "BudgetExceeded": {
+          "args": null,
+          "kind": "ClassDef",
+          "lines": [
+            60,
+            61
+          ]
+        },
+        "ToolError": {
+          "args": null,
+          "kind": "ClassDef",
+          "lines": [
+            64,
+            77
+          ]
+        },
+        "agent": {
+          "args": "prompt=None, schema=None, role=None, type_name='self', workspace='inherit', model=None",
+          "kind": "FunctionDef",
+          "lines": [
+            478,
+            492
+          ]
+        },
+        "call_tool": {
+          "args": "name, **args",
+          "kind": "FunctionDef",
+          "lines": [
+            183,
+            187
+          ]
+        },
+        "log": {
+          "args": "*args",
+          "kind": "FunctionDef",
+          "lines": [
+            190,
+            193
+          ]
+        },
+        "parallel": {
+          "args": "items, fn",
+          "kind": "FunctionDef",
+          "lines": [
+            549,
+            551
+          ]
+        },
+        "phase": {
+          "args": "name",
+          "kind": "FunctionDef",
+          "lines": [
+            196,
+            198
+          ]
+        },
+        "pipeline": {
+          "args": "items, fn",
+          "kind": "FunctionDef",
+          "lines": [
+            554,
+            556
+          ]
+        },
+        "tokens_used": {
+          "args": "agent_or_scope=None",
+          "kind": "FunctionDef",
+          "lines": [
+            589,
+            601
+          ]
+        },
+        "trajectory": {
+          "args": "last=None, types=None, tools=None, min_index=None, max_index=None",
+          "kind": "AsyncFunctionDef",
+          "lines": [
+            735,
+            759
+          ]
+        },
+        "with_budget": {
+          "args": "awaitable, max_tokens=None, max_agents=None, max_seconds=None, *, timeout=None",
+          "kind": "AsyncFunctionDef",
+          "lines": [
+            634,
+            707
+          ]
+        }
+      },
+      "bytes": 27945,
+      "data": "0x8cf82f3",
+      "descriptor": "0x11529780",
+      "primitives": [
+        "log",
+        "phase",
+        "agent",
+        "parallel",
+        "pipeline",
+        "trajectory",
+        "tokens_used",
+        "with_budget",
+        "BudgetExceeded"
+      ],
+      "referenced_at": "0xc17d987",
+      "sha256": "61e1e0cc1f26919f7750d7e96b851e794550e40dece96d42f4a2e3b7dba9f210"
+    },
+    "selected_names": 8824,
+    "sha256": "54665b3dac7445b08a0c2807e6db12de03ff5872e3d3adb59f8a0a8b1ead9c78",
+    "version": "1.5.30"
+  }
+}
