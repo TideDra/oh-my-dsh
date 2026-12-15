@@ -33,11 +33,12 @@ oh-my-dsh/
 | Directory | Package | Description |
 | --- | --- | --- |
 | [`plugins/dsh-agent-teams-enhance`](plugins/dsh-agent-teams-enhance) | `@local/dsh-agent-teams-enhance` | Per-member `agentPreset` selection and automatic tool/prompt mounting for AgentTeams |
+| [`plugins/dsh-archive-manager`](plugins/dsh-archive-manager) | `@local/dsh-archive-manager` | Archive, search and move sessions, or fork a whole conversation or a completed turn into another workspace |
 | [`plugins/dsh-discord`](plugins/dsh-discord) | `@local/dsh-discord` | Discord-style multi-agent DMs and group chats with `@mentions` grouped by workspace |
 | [`plugins/dsh-git-worktrees`](plugins/dsh-git-worktrees) | `@local/dsh-git-worktrees` | Isolate parallel agent sessions by Git worktree with Web UI management |
 | [`plugins/dsh-sidechat`](plugins/dsh-sidechat) | `@local/dsh-sidechat` | Server-tracked side chat with text-selection Q&A and reflow to main conversation |
 | [`plugins/dsh-temp-session-workspace`](plugins/dsh-temp-session-workspace) | `@local/dsh-temp-session-workspace` | Isolated temporary workspaces for quick sessions with auto-cleanup and expiration |
-| [`plugins/fork-to-workspace`](plugins/fork-to-workspace) | `@local/fork-to-workspace` | Fork an ordinary session into another workspace directory |
+| [`plugins/fork-to-workspace`](plugins/fork-to-workspace) | `@local/fork-to-workspace` | Legacy standalone bundle. Workspace forking is included in `@local/dsh-archive-manager` |
 
 ### Integrations, Memory & Web UI
 | Directory | Package | Description |
