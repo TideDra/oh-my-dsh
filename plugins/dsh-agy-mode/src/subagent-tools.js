@@ -127,6 +127,24 @@ function prepareChildWorkspace(parentState, childConvId, workspaceMode = 'inheri
   }
 }
 
+// Swarm helpers are independent agents even when they use their
+// creator's temporary checkout. Count the users of that checkout and
+// clean it only after the last one exits. A Git share also depends on
+// its source repository while a local clone is self-contained.
+function workspaceLifetime(workspace, parent, mode) {
+  const dependency = mode === 'branch' ? null : parent.workspaceLifetime
+  if (!workspace.cleanup && !dependency) return null
+  dependency?.retain()
+  let users = 1
+  return {
+    retain() { users++ },
+    release() {
+      if (users === 0 || --users) return
+      try { workspace.cleanup?.() } finally { dependency?.release() }
+    },
+  }
+}
+
 export function resolveChildModelOptions(ctx, parentAgent, modelTier = 'inherit') {
   const current =
     parentAgent?.model?.current?.() ??
@@ -298,18 +316,21 @@ export async function spawnAgyChildConversation(
 
   // Validate agent type, schema and model before creating an ephemeral
   // workspace. Unwind both the DSH scope and the workspace on setup failure.
+  if (parentState.disposed || boardMember?.swarm.owner.disposed) throw new Error('parent session disposed')
   const wsInfo = prepareChildWorkspace(parentState, childConvId, workspaceMode)
+  const lifetime = workspaceLifetime(wsInfo, parentState, workspaceMode)
+  const owner = boardMember?.swarm.owner?.agent ?? parentAgent
   let handle
   try {
     handle = await ctx.agents.create({
       sessionId: childSessionId,
-      parentAgent,
+      parentAgent: owner,
       ...(seedEvents !== undefined ? { seed: seedEvents } : {}),
       ...(resolvedParentSource !== undefined ? { parentSource: resolvedParentSource } : {}),
       ...(inheritedEventCount !== undefined ? { inheritedEventCount } : {}),
       meta: {
         cwd: wsInfo.cwd,
-        parentSession: parentAgent.id,
+        parentSession: owner.id,
         origin: 'subagent',
         delegationDepth: nextDepth,
         ...(seedEvents !== undefined ? { isSeeded: true } : {}),
@@ -370,7 +391,7 @@ export async function spawnAgyChildConversation(
     try {
       if (childStateRef) await cleanupAgySessionState(childStateRef)
     } finally {
-      wsInfo.cleanup?.()
+      lifetime?.release()
     }
     throw error
   }
@@ -379,6 +400,7 @@ export async function spawnAgyChildConversation(
   const childState =
     childStateRef ?? ensureAgySessionState(ctx, childAgent, pluginConfig, { conversationId: childConvId })
 
+  childState.workspaceLifetime = lifetime
   const childRecord = {
     role,
     type: typeName,
@@ -390,7 +412,7 @@ export async function spawnAgyChildConversation(
     killed: false,
     handle,
     childState,
-    workspaceCleanup: wsInfo.cleanup,
+    workspaceCleanup: lifetime?.release,
     replaceFinish,
     async killTree() {
       if (childRecord.killed) return [role]
@@ -406,13 +428,13 @@ export async function spawnAgyChildConversation(
         await handle.dispose()
       } catch {}
       try {
-        wsInfo.cleanup?.()
+        lifetime?.release()
       } catch {}
       return killedRoles
     },
   }
 
-  if (parentState.disposed) {
+  if (parentState.disposed || boardMember?.swarm.owner.disposed) {
     await childRecord.killTree()
     throw new Error('parent session disposed')
   }

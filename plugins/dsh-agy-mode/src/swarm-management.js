@@ -13,7 +13,7 @@ function boardFor(state) {
   mkdirSync(dir, { recursive: true })
   if (!existsSync(boardPath)) writeFileSync(boardPath, '', 'utf8')
   return state.swarm = {
-    owner: state, title: '', messages: [], seq: 0, boardPath, members: new Map(),
+    owner: state, title: '', messages: [], seq: 0, boardPath, members: new Map(), reserved: new Set(),
   }
 }
 
@@ -55,7 +55,7 @@ export function addPlan(args, board) {
   const names = Array.from({ length: count }, (_, i) => count === 1 ? base : base + '-' + (i + 1))
   for (const name of names) {
     validateName(name)
-    if (board?.members.has(name)) throw new Error(`the swarm already has a member named "${name}"`)
+    if (board?.members.has(name) || board?.reserved?.has(name)) throw new Error(`the swarm already has a member named "${name}"`)
   }
   const assignments = slices.map((text, i) => {
     if (!text.trim()) throw new Error(`tasks[${i}] is empty: every worker needs an assignment`)
@@ -96,9 +96,19 @@ async function add(ctx, state, opts, args, createUserMessage) {
     await ctx.get('llm').resolveModelInfo(target.provider, target.model, state.agent.lifetimeSignal)
   }
   const board = boardFor(state)
-  const seq = postBoard(state, plan.text, createUserMessage, true)
+  if (state.disposed || board.owner.disposed) throw new Error('parent session disposed')
+  // A different worker may have claimed a name while we checked the
+  // route. Reserve the complete group before publishing its only brief.
+  for (const name of plan.names) {
+    if (board.members.has(name) || board.reserved.has(name)) {
+      throw new Error(`the swarm already has a member named "${name}"`)
+    }
+  }
+  for (const name of plan.names) board.reserved.add(name)
   const ids = []
+  let seq
   try {
+    seq = postBoard(state, plan.text, createUserMessage, true)
     for (const [i, name] of plan.names.entries()) {
       const childRec = await spawnAgyChildConversation(ctx, state, opts.pluginConfig, {
         typeName: 'self', role: `Swarm worker ${name}`, initialPrompt: plan.prompt(i, seq),
@@ -107,7 +117,13 @@ async function add(ctx, state, opts, args, createUserMessage) {
         workspaceMode, modelTier: args.model || 'inherit', ...seed,
         syncToolsForAgent: opts.syncToolsForAgent,
       })
-      state.directSubagents.set(childRec.conversationId, childRec)
+      // The coordinator owns every member. The worker which added a
+      // helper manages it, but its own kill must not recurse into it.
+      if (state.disposed || board.owner.disposed) {
+        await childRec.killTree()
+        throw new Error('parent session disposed')
+      }
+      board.owner.directSubagents.set(childRec.conversationId, childRec)
       board.members.set(name, { name, model, workspace: workspaceMode, childRec, manager: state, killed: false })
       ids.push(childRec.conversationId)
     }
@@ -116,12 +132,17 @@ async function add(ctx, state, opts, args, createUserMessage) {
     for (const name of plan.names.slice(0, ids.length)) {
       const entry = board.members.get(name)
       await entry.childRec.killTree()
-      state.directSubagents.delete(entry.childRec.conversationId)
+      board.owner.directSubagents.delete(entry.childRec.conversationId)
       entry.killed = true
     }
     throw error
+  } finally {
+    for (const name of plan.names) board.reserved.delete(name)
   }
-  const note = swarmWire.addedNote.replace('{seq}', String(seq))
+  let note = swarmWire.addedNote.replace('{seq}', String(seq))
+  if (board.owner !== state) {
+    note = `The brief is on the board as #${seq}, where every member of the swarm can read it. You added it, so its results are yours to integrate: a post that names @${state.swarmName} wakes you, so if the brief does not already say so, post to @${args.name} now telling it to report back to @${state.swarmName} by name (not @coordinator) when it is done, and swarm_wait for it. You may kill it or switch its model; killing you does not kill it, so kill it yourself once its work is done and integrated.`
+  }
   return ids.length === 1 ? { status: 'added', name: plan.names[0], model, conversation_id: ids[0], note }
     : { status: 'added', names: plan.names, model, conversation_ids: ids, note }
 }
@@ -139,7 +160,7 @@ function targets(state, name) {
 
 function checkManager(state, member, action) {
   if (state !== state.swarm.owner && state !== member.manager) {
-    throw new Error(`you cannot ${action} @${member.name}; you may ${action} only the workers you added`)
+    throw new Error(`you may ${action} only the workers you added, not @${member.name}; ask @coordinator on the board`)
   }
 }
 
@@ -151,8 +172,8 @@ async function kill(state, name) {
     if (member.killed) continue
     member.killed = true
     await member.childRec.killTree()
-    member.manager.directSubagents.delete(member.childRec.conversationId)
-    notifySessionWakeup(member.manager)
+    state.swarm.owner.directSubagents.delete(member.childRec.conversationId)
+    notifySessionWakeup(state.swarm.owner)
   }
   return matched.length === 1 ? { status: 'killed', name: matched[0].name }
     : { status: 'killed', names: matched.map(m => m.name) }
@@ -206,6 +227,9 @@ export async function manageSwarm(ctx, state, args, options) {
     case 'title': {
       const title = (args.title || '').trim()
       if (!title) throw new Error('title is required')
+      if (state.swarm && state.swarm.owner !== state) {
+        throw new Error(`failed to set the swarm title: only the coordinator may do this: "${state.swarmName}" is not the coordinator`)
+      }
       boardFor(state).title = title
       return { status: 'titled', title }
     }

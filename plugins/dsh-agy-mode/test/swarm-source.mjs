@@ -1,7 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { setTimeout as delay } from 'node:timers/promises'
-import { call, normalized, pair } from './pair-harness.mjs'
+import { execFileSync } from 'node:child_process'
+import { existsSync, readdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { call, normalized, pair, capture } from './pair-harness.mjs'
 
 const isWorker = b => b.messages[0].content.includes('<swarm_worker>')
 const at = (b, id) => b.messages.find(m => m.tool_call_id === id)?.content
@@ -124,4 +127,155 @@ test('coordinator changes its own DSH model once the board exists', async () => 
   assert.equal(actual[2].effort, 'medium')
   assert.equal(actual[2].tools.length, 18)
   if (native) assert.deepEqual(actual, routes(native))
+})
+
+test('only the coordinator can retitle the board, and helpers outlive the worker that added them', async () => {
+  const { native, candidate } = await pair({
+    timeoutMs: 25000,
+    async respond(body, index) {
+      const seen = id => Boolean(at(body, id))
+      const who = /You are ([^,]+), one agent in a swarm/.exec(body.messages[0].content)?.[1]
+      if (!index) return tool({ action: 'add', name: 'reader', brief: 'Review' }, 'reader')
+      if (who === 'reader') {
+        if (!seen('title')) return tool({ action: 'title', title: 'Changed' }, 'title')
+        if (!seen('helper')) return tool({ action: 'add', name: 'helper', brief: 'Help reader' }, 'helper')
+        return { content: 'Reader done' }
+      }
+      if (who === 'helper') {
+        if (!seen('up')) return tool({ action: 'kill', name: 'reader' }, 'up')
+        if (!seen('route')) return tool({ action: 'model', name: 'reader', model: 'gemini-3.8-flash-medium' }, 'route')
+        return { content: 'Help done' }
+      }
+      if (!seen('stop1')) {
+        await delay(1700)
+        return tool({ action: 'kill', name: 'reader' }, 'stop1')
+      }
+      if (!seen('roster')) return tool({ action: 'status' }, 'roster')
+      if (!seen('wake')) return tool({ action: 'model', name: 'helper', model: 'gemini-3.8-flash-medium' }, 'wake')
+      if (!seen('stop2')) {
+        await delay(1000)
+        return tool({ action: 'kill', name: 'helper' }, 'stop2')
+      }
+      return { content: 'OK' }
+    },
+  })
+  function inspect(trace) {
+    const requests = normalized(trace)
+    const result = id => requests.map(r => at(r, id)).find(Boolean)
+    assert.match(result('title'), /only the coordinator may do this/)
+    assert.match(result('up'), /you may kill only the workers you added/)
+    assert.match(result('route'), /you may switch the model of only the workers you added/)
+    const roster = JSON.parse(result('roster'))
+    assert.equal(roster.title, '')
+    const view = roster.members.map(({ name, state, killed }) => ({ name, state, killed }))
+    assert.ok(view.some(m => m.name === 'helper' && !m.killed && m.state === 'waiting'))
+    assert.ok(requests.some(b => b.model === 'gemini-3.8-flash' && b.messages[0].content.includes('You are helper,')))
+    return { view, results: ['title', 'helper', 'up', 'route', 'stop1', 'stop2', 'wake'].map(result) }
+  }
+  const actual = inspect(candidate)
+  if (native) assert.deepEqual(actual, inspect(native))
+})
+
+function worker(body) {
+  return /You are ([^,]+), one agent in a swarm/.exec(body.messages[0].content)?.[1]
+}
+
+function assertCleanup({ app }) {
+  const checkout = join(app, 'workspaces')
+  if (existsSync(checkout)) assert.deepEqual(readdirSync(checkout), [])
+}
+
+function repository({ cwd }) {
+  const git = (...argv) => execFileSync('git', argv, { cwd, stdio: 'pipe' })
+  git('init', '-q')
+  writeFileSync(join(cwd, 'hello.txt'), 'checkout is live\n')
+  git('add', 'hello.txt')
+  git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'fixture')
+}
+
+test('DSH retains a shared worker checkout for its last helper, then reaps it', async () => {
+  const helperReady = Promise.withResolvers()
+  const checked = Promise.withResolvers()
+  let probe
+  const trace = await capture(false, {
+    timeoutMs: 22000, prepare: repository, inspect: assertCleanup,
+    async respond(body, i, { cwd }) {
+      if (!i) return tool({ action: 'add', name: 'reader', brief: 'Review', workspace: 'share' }, 'reader')
+      if (worker(body) === 'reader') {
+        if (!at(body, 'child')) return tool({ action: 'add', name: 'assistant', brief: 'Check a file' }, 'child')
+        return { content: 'Reader done' }
+      }
+      if (worker(body) === 'assistant') {
+        const dir = body.messages[0].content.match(/Command Working Directory: (.*)/)[1]
+        assert.notEqual(dir, cwd)
+        probe = join(dir, 'hello.txt')
+        if (body.model === 'gemini-4-hydrogen') {
+          helperReady.resolve()
+          return { content: 'Waiting' }
+        }
+        if (!at(body, 'read')) return call('read_file', { Path: probe }, 'read')
+        checked.resolve(at(body, 'read'))
+        return { content: 'Done' }
+      }
+      if (!at(body, 'terminate')) {
+        await Promise.race([helperReady.promise, delay(4500, undefined, { ref: false })])
+        await delay(250)
+        return tool({ action: 'kill', name: 'reader' }, 'terminate')
+      }
+      if (!at(body, 'resume')) {
+        assert.ok(existsSync(probe), 'inherited workspace deleted with its creator')
+        return tool({ action: 'model', name: 'assistant', model: 'gemini-3.8-flash-medium' }, 'resume')
+      }
+      if (!at(body, 'close')) {
+        assert.match(await Promise.race([checked.promise, delay(4500, 'timeout', { ref: false })]), /checkout is live/)
+        await delay(150)
+        return tool({ action: 'kill', name: 'assistant' }, 'close')
+      }
+      assert.equal(existsSync(probe), false)
+      return { content: 'OK' }
+    },
+  })
+  assert.match(at(trace.bodies.at(-1), 'close'), /"status":"killed"/)
+})
+
+test('DSH concurrent managers claim a helper name only once and publish one brief', async () => {
+  const both = Promise.withResolvers()
+  const settled = Promise.withResolvers()
+  const created = new Set()
+  const results = []
+  let arrived = 0
+  const trace = await capture(false, {
+    timeoutMs: 22000, prepare: repository, inspect: assertCleanup,
+    async respond(body, i) {
+      if (!i) return tool({ action: 'add', name: 'review', n: 2, brief: 'Review together' }, 'start')
+      const who = worker(body)
+      if (who?.startsWith('review-')) {
+        if (at(body, 'add')) {
+          results.push(at(body, 'add'))
+          if (results.length === 2) settled.resolve()
+          return { content: 'done' }
+        }
+        if (++arrived === 2) both.resolve()
+        await Promise.race([both.promise, delay(4500, undefined, { ref: false })])
+        return tool({ action: 'add', name: 'unique', workspace: 'branch', brief: 'One helper' }, 'add')
+      }
+      if (who === 'unique') {
+        created.add(body.messages[0].content.match(/Conversation ID: ([^\n]+)/)[1])
+        return { content: 'done' }
+      }
+      if (!at(body, 'status')) {
+        await Promise.race([settled.promise, delay(5000, undefined, { ref: false })])
+        await delay(300)
+        return tool({ action: 'status' }, 'status')
+      }
+      if (!at(body, 'stop')) return tool({ action: 'kill', name: 'unique' }, 'stop')
+      return { content: 'done' }
+    },
+  })
+  assert.equal(created.size, 1)
+  assert.equal(results.filter(m => m.includes('already has a member')).length, 1)
+  assert.equal(results.filter(m => m.includes('"status":"added"')).length, 1)
+  const roster = JSON.parse(at(trace.bodies.at(-1), 'status'))
+  assert.equal(roster.head, 2)
+  assert.deepEqual(roster.members.map(m => m.name), ['coordinator', 'review-1', 'review-2', 'unique'])
 })

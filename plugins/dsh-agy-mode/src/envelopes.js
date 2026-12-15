@@ -516,7 +516,7 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
       state.lastProviderBlockReason = null
       state.lastProviderBlockReasonMessage = ''
       state.currentSteps = null
-      const parentState = state.callerId
+      const parentState = state.subagentRoleKind === 'swarm' ? state.swarm?.owner : state.callerId
         ? getAgySessionByAgentId(`session-${state.callerId}`) ?? getAgySessionByAgentId(state.callerId)
         : null
       const childRec = parentState?.directSubagents?.get(state.conversationId)
@@ -668,7 +668,8 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
 
       // If this session is a child subagent, update its status in parent's `directSubagents`
       if (state.callerId) {
-        for (const candidateParentId of [state.callerId, `session-${state.callerId}`]) {
+        const ownerId = state.subagentRoleKind === 'swarm' ? state.swarm.owner.conversationId : state.callerId
+        for (const candidateParentId of [ownerId, `session-${ownerId}`]) {
           const parentState = getAgySessionByAgentId(candidateParentId)
           const childRec = parentState?.directSubagents?.get(state.conversationId)
           if (childRec) {
