@@ -26,6 +26,10 @@ FAMILIES = (
     JET + 'cortex/core/core.', JET + 'cortex/config/config.', JET + 'cortex/utils/utils.',
     JET + 'cli/store/store.', JET + 'cli/backend/backend.', JET + 'cortex/handlers/handlers.',
 )
+# Include the exact helpers reached by go_utils.Truncate in the
+# decision study. Keep the original multi-version inventory stable.
+TRUNCATION = {JET + 'go_utils/go_utils.' + name for name in
+              ('truncate', 'truncateFromEnd', 'truncateFromStart', 'CutOffEnd', 'CutOffStart')}
 CS = Cs(CS_ARCH_X86, CS_MODE_64)
 
 
@@ -41,7 +45,7 @@ def slot(pc, size, op):
 
 def decode(g, i):
     name = g.names[i]
-    require(name.startswith(FAMILIES), 'outside inspected harness packages')
+    require(name.startswith(FAMILIES) or name in TRUNCATION, 'outside inspected harness packages')
     code = g.text_bytes(i)
     start = g.entries[i]
     insns = list(CS.disasm_lite(code, start))

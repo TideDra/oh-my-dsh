@@ -162,4 +162,3 @@ test('scientific notation and negative decimals use the same finish validator in
   }
   assert.equal(closes, 3)
 })
-

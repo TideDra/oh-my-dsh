@@ -1,6 +1,6 @@
 import { cronDescription, cronJitterMs, parseCron } from './cron.js'
 import { allocateTaskIndex, deliverAgySystemMessage, notifySessionWakeup } from './session-state.js'
-import { formatAgyTimestamp } from './truncation.js'
+import { formatAgyTimestamp, formatTaskDuration } from './truncation.js'
 import { join } from 'node:path'
 import { mkdirSync, writeFileSync } from 'node:fs'
 
@@ -68,15 +68,20 @@ export function startSchedule(state, args, callId, createUserMessage, scheduleLo
   const duration = timerLabel(args.DurationSeconds ?? 0)
   const emit = content => deliverAgySystemMessage(state, { sender: taskId, content }, createUserMessage)
   let handle
+  const started = Date.now()
+  const complete = () => {
+    task.status = 'COMPLETED'
+    task.trajectoryOutput = 'Duration: ' + formatTaskDuration(Date.now() - started)
+  }
   const stop = () => {
     handle?.clear()
     if (task.status === 'RUNNING') {
-      task.status = 'COMPLETED'
+      complete()
       notifySessionWakeup(state)
     }
   }
   const task = {
-    taskId, kind: spec ? 'schedule_cron' : 'schedule_timer', toolName: 'schedule',
+    taskId, stepIndex: seq, kind: spec ? 'schedule_cron' : 'schedule_timer', toolName: 'schedule',
     toolSummary: spec ? `cron (${cronDescription(cron)})` : duration + ' timer',
     description: spec ? `Cron: ${cron}, Prompt: ${args.Prompt}` : `Timer: ${duration}, Prompt: ${args.Prompt}`,
     startTime: formatAgyTimestamp(), checkpointStart: new Date().toISOString(), logPath: path, logUri: 'file://' + path,
@@ -87,7 +92,7 @@ export function startSchedule(state, args, callId, createUserMessage, scheduleLo
   if (!spec) {
     handle = scheduleLongTimeout(() => {
       if (task.status !== 'RUNNING' || state.disposed) return
-      task.status = 'COMPLETED'
+      complete()
       emit(args.Prompt)
     }, BigInt(args.DurationSeconds) * 1000n)
   } else {
@@ -106,7 +111,7 @@ export function startSchedule(state, args, callId, createUserMessage, scheduleLo
         iterations++
         emit(`${args.Prompt} (iteration ${iterations})`)
         if (args.MaxIterations > 0 && iterations >= args.MaxIterations) {
-          task.status = 'COMPLETED'
+          complete()
           emit(`Cron schedule completed after reaching its maximum of ${iterations} iterations.`)
         } else arm()
       }, deadline > now ? Math.ceil(deadline - now) : 1000, { unref: task.isDaemon })

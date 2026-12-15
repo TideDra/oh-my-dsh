@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import proof from '../docs/analysis/agy-1.5.30-logic.json' with { type: 'json' }
 import { classifyAgyProviderFinish, classifyAgyFailureMessage, resolveAgyRejectedOutput } from '../src/envelopes.js'
+import { AgyTranscriptLogger } from '../src/transcript.js'
+import { truncateAgyToolOutput } from '../src/truncation.js'
 import { AGY_FINISH_FEEDBACK } from '../src/finish.js'
 import { cleanupAgySessionState, ensureAgySessionState } from '../src/session-state.js'
 import { installEnvelopeProjection, prepareAgyReplay } from '../src/wire-bridge.js'
@@ -144,3 +146,57 @@ test('the bridge preserves JSON Schema and converts only legacy Gemini Schema', 
   }
 })
 
+test('workflow tail scan spans UTF-8 buffers, skips damaged lines and resumes at the committed step', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'agy-trajectory-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const location = { appDataDir: dir, conversationId: randomUUID() }
+  const log = new AgyTranscriptLogger(location)
+  const text = '🙂中a'.repeat(28000)
+  log.appendStep({ type: 'USER_INPUT', content: 'initial' })
+  log.appendStep({ type: 'PLANNER_RESPONSE', content: text })
+  log.appendStep({ type: 'GENERIC', toolName: 'sample', content: '🌏'.repeat(200001) })
+  appendFileSync(log.fullPath, '\ninvalid JSON\n')
+  const restored = new AgyTranscriptLogger(location)
+  assert.equal(restored.peekNextStepIndex(), 3)
+  assert.equal(restored.readTrajectory({ last: 1, types: ['planner_response'] })[0].text, text)
+  assert.deepEqual(restored.readTrajectory({ beforeStepIndex: 2, last: 1 }).map(e => e.index), [1])
+  assert.deepEqual(restored.readTrajectory({ last: 2 }).map(e => e.index), [1, 2])
+  assert.equal(restored.readTrajectory({ tools: ['sample'] })[0].output, '🌏'.repeat(200000) + '…[truncated]')
+})
+
+test('workflow JSON limit preserves the newest matching suffix without splitting records', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'agy-trajectory-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const log = new AgyTranscriptLogger({ appDataDir: dir, conversationId: randomUUID() })
+  const template = { index: 1, type: 'USER_INPUT', status: 'DONE', text: '' }
+  const content = 'a'.repeat(16 * 1024 * 1024 - 2 - Buffer.byteLength(JSON.stringify(template)))
+  log.appendStep({ type: 'USER_INPUT', content: 'old' })
+  log.appendStep({ type: 'USER_INPUT', content })
+  assert.deepEqual(log.readTrajectory().map(step => step.index), [1])
+  log.appendStep({ type: 'USER_INPUT', content: 'new' })
+  assert.deepEqual(log.readTrajectory().map(step => step.index), [2])
+})
+
+test('truncateOutput reuses the original step file and omits unavailable file links', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'agy-spill-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  for (const [bytes, action] of Object.entries(proof.truncation.over_limit)) {
+    const input = 'a'.repeat(Number(bytes))
+    const options = { artifactDir: dir, stepIndex: Number(bytes) }
+    const result = truncateAgyToolOutput(input, options)
+    assert.equal(result.truncated, action === 'truncate')
+    if (!result.truncated) continue
+    assert.equal(readFileSync(result.outputFilePath, 'utf8'), input)
+    const [head, tail] = result.text.split('truncated:\n').at(-1).split(/\n<truncated [^>]+>\n/)
+    assert.equal(head.length, tail.length)
+    assert.equal(head.length * 2 + result.omittedBytes, Number(bytes))
+    truncateAgyToolOutput('b'.repeat(Number(bytes)), options)
+    assert.equal(readFileSync(result.outputFilePath, 'utf8'), input)
+  }
+  const blocked = join(dir, 'not-a-directory')
+  writeFileSync(blocked, 'original')
+  const preview = truncateAgyToolOutput('x'.repeat(11000), { artifactDir: blocked })
+  assert.equal(preview.outputFilePath, null)
+  assert.ok(!preview.text.includes('file://'))
+  assert.equal(readFileSync(blocked, 'utf8'), 'original')
+})

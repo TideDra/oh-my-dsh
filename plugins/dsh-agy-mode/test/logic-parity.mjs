@@ -207,3 +207,72 @@ describe('recovery, task numbers and history', { concurrency: 2 }, () => {
   }
 })
 
+describe('background workflow settlement', { concurrency: 2 }, () => {
+  const workflow = (script, wait = 10) => ['run_workflow', {
+    Script: script, WaitMsBeforeAsync: wait, Description: 'Example',
+  }]
+  const status = ['manage_task', { Action: 'status', TaskId: 'task-2' }]
+  const launched = 'import asyncio\nawait asyncio.sleep(1.1)\n'
+
+  test('an error wakes the same task with the execution error, partial output and log', async () => {
+    const steps = [[workflow(launched + 'print("before")\nraise ValueError("sample")')], example, [status], example]
+    const traces = await pair({ respond: (_, i, { cwd }) => generate(steps[i] ?? example, i, cwd) })
+    const requests = checkRequests(traces, 4)
+    const wake = requests[2].messages.at(-1)
+    assert.match(wake.content, /priority=MESSAGE_PRIORITY_HIGH content=Task id ".+" failed with result:\nEncountered error in tool execution:/)
+    assert.match(wake.content, /ValueError: sample/)
+    assert.match(wake.content, /Output:\nbefore\nLog: /)
+    assert.match(requests[3].messages.at(-1).content, /Status: ERROR/)
+  })
+
+  test('a kill is acknowledged separately and its completion stays passive', async () => {
+    const steps = [[workflow('import asyncio\nawait asyncio.sleep(12)')],
+      [['manage_task', { Action: 'kill', TaskId: 'task-2' }]], [status], [status], example]
+    const traces = await pair({ async respond(_, i, { cwd }) {
+      // Let the process exit while generation is active. The next tool
+      // result must carry the pending low-priority notification once.
+      if (i === 2) await new Promise(resolve => setTimeout(resolve, 900))
+      return generate(steps[i] ?? example, i, cwd)
+    } })
+    const requests = checkRequests(traces, 5)
+    assert.match(requests[2].messages.at(-1).content, /cancelled\.$/)
+    assert.match(requests[3].messages.at(-1).content, /Status: CANCELED/)
+    const last = JSON.stringify(requests.at(-1).messages)
+    assert.equal(last.split('priority=MESSAGE_PRIORITY_LOW').length, 2)
+    assert.match(last, /Tool execution was canceled/)
+  })
+
+  for (const deferred of [false, true]) {
+    test((deferred ? 'deferred' : 'immediate') + ' spill uses the planned tool index and UTF-8 bytes', async () => {
+      const value = 'z😸中'.repeat(1600)
+      const steps = [[workflow((deferred ? launched : '') + 'print("z😸中"*1600)', deferred ? 10 : 5000)], example]
+      const full = []
+      const traces = await pair({
+        respond: (_, i, { cwd }) => generate(steps[i] ?? example, i, cwd),
+        inspect({ app }) {
+          const base = join(app, 'brain')
+          const id = readdirSync(base).find(x => /^[0-9a-f-]{36}$/.test(x))
+          const directory = join(base, id, '.system_generated', 'steps')
+          const text = readFileSync(join(directory, '2', 'output.txt'), 'utf8')
+          if (deferred) assert.match(text, /^Duration: [1-9]\d*s\n/)
+          full.push(text.replace(/^Duration: [1-9]\d*s\n/, ''))
+        },
+      })
+      for (const result of full) assert.equal(result, 'Workflow "Example" completed.\nOutput:\n' + value)
+      const inspect = trace => {
+        const requests = normalized(trace)
+        assert.equal(requests.length, deferred ? 3 : 2)
+        const item = requests.at(-1).messages.at(-1)
+        assert.match(item.content, /\/steps\/2\/output\.txt/)
+        assert.ok(!item.content.includes('\uFFFD'))
+        if (deferred) {
+          assert.match(item.content, /Duration: [1-9]\d*s\n/)
+          item.content = item.content.replace(/Duration: [1-9]\d*s\n/, 'Duration: <elapsed>\n')
+        }
+        return requests
+      }
+      const actual = inspect(traces.candidate)
+      if (traces.native) assert.deepEqual(actual, inspect(traces.native))
+    })
+  }
+})

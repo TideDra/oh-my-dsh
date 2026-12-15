@@ -554,6 +554,13 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
       return
     }
 
+    if (event.type === 'user/message' && event.data.source?.kind === 'agy-system-message') {
+      state.transcript.appendStep({
+        source: 'SYSTEM', type: 'SYSTEM_MESSAGE', status: 'DONE',
+        createdAt: formatAgyTimestamp(event.time), content: extractPlainTextFromContent(event.data.content),
+      })
+      return
+    }
     // A forced invocation becomes a user-input step only when admitted.
     // It must not reset the current structured task's reminder counter.
     if (event.type === 'user/message' && event.data.source?.kind === 'agy-finish-reminder') {
@@ -712,12 +719,17 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
       } else if (!kind && !msg?.isError && text.startsWith('{"error":"Encountered error in tool validation: ')) {
         try { invalid = JSON.parse(text).error.slice('Encountered error in tool validation: '.length) } catch {}
       }
+      const canceled = !msg?.isError && callMeta?.name === 'run_command' &&
+        text === '{"error":"Tool execution was canceled"}'
       const isErr = Boolean(msg?.isError) || (!kind && text.startsWith('{"error":"Encountered error'))
+      const index = state.activeStepIndexes?.get(callId)
+      const task = index == null ? undefined : state.tasks.get(state.conversationId + '/task-' + index)
+      const running = task?.status === 'RUNNING' && task.toolName === callMeta?.name
       const errDetail = invalid ?? event.data?.error?.reason ?? event.data?.error?.message ?? event.data?.error?.code
       state.transcript.appendStep({
         source: 'MODEL',
         type: 'GENERIC',
-        status: invalid ? 'INVALID' : isErr ? 'ERROR' : 'DONE',
+        status: invalid ? 'INVALID' : canceled ? 'CANCELED' : isErr ? 'ERROR' : running ? 'RUNNING' : 'DONE',
         createdAt: new Date(event.time || Date.now()).toISOString(),
         content: kind ? AGY_FINISH_FEEDBACK : text,
         toolName: callMeta?.name ?? msg?.toolName,

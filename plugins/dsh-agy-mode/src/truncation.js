@@ -1,4 +1,5 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { lstatSync, mkdirSync, writeFileSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
 import { dirname, join } from 'node:path'
 
 export const AGY_TOOL_OUTPUT_MAX_BYTES = 10_240
@@ -140,7 +141,7 @@ export function truncateAgyToolOutput(fullText, {
     }
   }
 
-  const outputFilePath = join(
+  let outputFilePath = join(
     artifactDir,
     '.system_generated',
     'steps',
@@ -149,14 +150,18 @@ export function truncateAgyToolOutput(fullText, {
   )
   try {
     mkdirSync(dirname(outputFilePath), { recursive: true })
-    writeFileSync(outputFilePath, buf)
-  } catch {
-    // Best-effort spill write if filesystem is strictly read-only
+    writeFileSync(outputFilePath, buf, { flag: 'wx', mode: 0o600 })
+  } catch (error) {
+    // output_truncation.go:212-223 reuses the original step file. If a
+    // spill is unavailable, do not advertise a file the model cannot read.
+    if (error?.code !== 'EEXIST' || !lstatSync(outputFilePath, { throwIfNoEntry: false })?.isFile()) {
+      outputFilePath = null
+    }
   }
 
-  const preamble =
-    `The tool's output was truncated due to being too long. You can find the full output in a file at file://${outputFilePath}.\n\n` +
-    `Here is a preview with the middle of the output truncated:\n`
+  const location = outputFilePath ? ` You can find the full output in a file at ${pathToFileURL(outputFilePath).href}.` : ''
+  const preamble = `The tool's output was truncated due to being too long.${location}\n\n` +
+    'Here is a preview with the middle of the output truncated:\n'
   const preambleBytes = Buffer.byteLength(preamble, 'utf8')
 
   // Worst-case marker length uses `totalBytes` digits twice (`<truncated TOTAL of TOTAL bytes...>`)
@@ -164,15 +169,15 @@ export function truncateAgyToolOutput(fullText, {
   const worstMarkerBytes = Buffer.byteLength(worstMarker, 'utf8')
 
   const remainingBudget = Math.max(0, maxBytes - preambleBytes - worstMarkerBytes)
-  const headBudget = Math.floor(remainingBudget / 2)
-  const tailBudget = remainingBudget - headBudget
-
-  const headBuf = utf8SafeHead(buf, headBudget)
-  const tailBuf = utf8SafeTail(buf, tailBudget)
+  // go_utils/truncation.go:134-136 passes the same floor to both cuts.
+  const half = Math.floor(remainingBudget / 2)
+  const headBuf = utf8SafeHead(buf, half)
+  const tailBuf = utf8SafeTail(buf, half)
   const omittedBytes = Math.max(0, totalBytes - headBuf.length - tailBuf.length)
 
-  const marker = `\n<truncated ${omittedBytes} of ${totalBytes} bytes from the middle of the output>\n`
-  const combined = `${preamble}${headBuf.toString('utf8')}${marker}${tailBuf.toString('utf8')}`
+  const marker = `<truncated ${omittedBytes} of ${totalBytes} bytes from the middle of the output>`
+  const preview = [headBuf.toString('utf8'), marker, tailBuf.toString('utf8')].filter(Boolean).join('\n')
+  const combined = preamble + preview
 
   return {
     text: combined,

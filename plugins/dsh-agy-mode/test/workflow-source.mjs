@@ -135,3 +135,95 @@ test('a failed turn remains billable but is excluded from the workflow result bu
   assert.match(out, /WorkflowError .*'total_tokens': 0\} 1300\nyes .*'total_tokens': 1280\} 20$/)
   if (native) assert.deepEqual(actual, normalized(native))
 })
+
+// Exercise the native Step(dict) view, including dynamic background
+// state, while leaving DSH's original tool events and assistant history intact.
+const readSteps = (filter = '', id = 'view') => call('run_workflow', {
+  Script: `import json\nprint(json.dumps([dict(s) for s in await trajectory(${filter})], sort_keys=True))`,
+  Description: 'Read steps', WaitMsBeforeAsync: 6000,
+}, id)
+const textOnly = { content: 'Ready' }
+
+async function workflowHistory(sequence, { expected = sequence.length, delayAt } = {}) {
+  const { native, candidate } = await pair({
+    async respond(_, i) {
+      if (i === delayAt) await new Promise(resolve => setTimeout(resolve, 950))
+      return sequence[i] ?? textOnly
+    },
+  })
+  const requests = normalized(candidate)
+  assert.equal(requests.length, expected)
+  if (native) assert.deepEqual(requests, normalized(native))
+  return id => {
+    const result = requests.at(-1).messages.find(m => m.tool_call_id === id)
+    assert.ok(result, 'missing history response ' + id)
+    return JSON.parse(result.content.split('Output:\n').at(-1))
+  }
+}
+
+test('workflowStepAt retains errors as steps without adding rendered diagnostic text or invalid output', async () => {
+  const get = await workflowHistory([
+    { content: 'discarded', finishReason: 'length' }, { content: '' },
+    call('bad_tool', { example: 1 }, 'unknown'),
+    call('edit_file', { Path: 'x', Edits: [{ Target: 'x' }] }, 'invalid'),
+    readSteps(), textOnly,
+  ])
+  const steps = get('view')
+  const errors = steps.filter(s => s.type === 'ERROR_MESSAGE')
+  assert.equal(errors.length, 2)
+  assert.ok(errors.every(s => !Object.hasOwn(s, 'text')))
+  const invalid = steps.filter(s => s.status === 'INVALID')
+  assert.deepEqual(invalid.map(s => s.tool), ['bad_tool', 'edit_file'])
+  assert.ok(invalid.every(s => !Object.hasOwn(s, 'output')))
+  assert.deepEqual(invalid[0].args, { example: 1 })
+})
+
+test('workflowTrajectory folds step types only and applies last after inclusive bounds', async () => {
+  const list = i => call('manage_task', { Action: 'list' }, 'list-' + i)
+  const get = await workflowHistory([list(0), list(1),
+    readSteps("types=['gEnErIc'],tools=['manage_task'],min_index=1,max_index=4,last=1", 'filtered'),
+    readSteps("tools=['MANAGE_TASK']", 'case'), readSteps('max_index=0', 'zero'), textOnly])
+  assert.deepEqual(get('filtered').map(s => s.index), [4])
+  assert.deepEqual(get('case'), [])
+  assert.equal(get('zero')[0].type, 'USER_INPUT')
+})
+
+test('the same step becomes done when a one-shot timer fires and exposes the raw system payload', async () => {
+  const get = await workflowHistory([call('schedule', { Prompt: 'tick', DurationSeconds: 2 }, 'timer'),
+    readSteps('min_index=2,max_index=2', 'early'), textOnly, readSteps('', 'late'), textOnly])
+  const [early] = get('early')
+  assert.equal(early.status, 'RUNNING')
+  assert.ok(!Object.hasOwn(early, 'output'))
+  const late = get('late')
+  assert.equal(late[2].status, 'DONE')
+  assert.equal(late[2].output, 'Duration: 2s')
+  const system = late.filter(s => s.type === 'SYSTEM_MESSAGE')
+  assert.equal(system.length, 1)
+  assert.match(system[0].text, /^\[Message\] timestamp=<time> .*content=tick$/)
+})
+
+test('the initial background handoff never becomes the script result on failure', async () => {
+  const get = await workflowHistory([
+    call('run_workflow', { Script: 'import asyncio\nawait asyncio.sleep(1)\nraise ValueError("test")',
+      Description: 'Example', WaitMsBeforeAsync: 10 }, 'child'),
+    textOnly, readSteps('min_index=2,max_index=2'), textOnly,
+  ])
+  const [step] = get('view')
+  assert.equal(step.status, 'ERROR')
+  assert.ok(!Object.hasOwn(step, 'output'))
+})
+
+test('a passive workflow cancellation is admitted after the in-flight call and retains its own step index', async () => {
+  const get = await workflowHistory([
+    call('run_workflow', { Script: 'import asyncio\nawait asyncio.sleep(12)',
+      Description: 'Example', WaitMsBeforeAsync: 10 }, 'child'),
+    call('manage_task', { Action: 'kill', TaskId: 'task-2' }, 'kill'),
+    call('manage_task', { Action: 'list' }, 'list'), readSteps(), textOnly,
+  ], { delayAt: 2 })
+  const steps = get('view')
+  assert.equal(steps[2].status, 'CANCELED')
+  assert.ok(!Object.hasOwn(steps[2], 'output'))
+  assert.equal(steps[6].tool, 'manage_task')
+  assert.equal(steps[7].type, 'SYSTEM_MESSAGE')
+  assert.match(steps[7].text, /priority=MESSAGE_PRIORITY_LOW/)
+})

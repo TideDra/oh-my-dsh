@@ -208,7 +208,6 @@ async function switchModel(ctx, state, args, createUserMessage, syncTools) {
   const instruction = target === board.owner ? 'Continue coordinating the swarm from where you left off.'
     : 'If your assignment is unfinished, carry on with it where you left off; otherwise call swarm_wait.'
   const envelopeText = `The following is a <SYSTEM_MESSAGE> not actually sent by the user. It is provided by the system as important information to pay attention to.\n\n<SYSTEM_MESSAGE>\n${changed} the model ${model}. ${instruction}\n</SYSTEM_MESSAGE>`
-  target.transcript.appendStep({ source: 'SYSTEM', type: 'SYSTEM_MESSAGE', content: envelopeText })
   if (self) {
     target.pendingSystemMessages.push({ sender: 'system', priority: 'MESSAGE_PRIORITY_HIGH', envelopeText, agyModelSwitch: true })
   } else {

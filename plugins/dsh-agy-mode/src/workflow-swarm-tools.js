@@ -23,10 +23,9 @@ import {
   notifySessionWakeup,
 } from './session-state.js'
 import { spawnAgyChildConversation } from './subagent-tools.js'
-import { killProcessGroupGracefully } from './task-manager.js'
+import { deliverTaskCompletion, killProcessGroupGracefully } from './task-manager.js'
 import {
   formatAgyTimestamp,
-  formatTaskDuration,
   formatAgyToolErrorWire,
   truncateAgyToolOutput,
 } from './truncation.js'
@@ -383,6 +382,7 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
             if (req.url === '/trajectory') {
               const steps = state.transcript.readTrajectory({
                 beforeStepIndex: capturedBeforeStep,
+                tasks: state.tasks,
                 last: payload.last,
                 types: payload.types,
                 tools: payload.tools,
@@ -613,6 +613,7 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
         const taskRecord = {
           taskId,
           kind: 'run_workflow',
+          stepIndex: taskSeq,
           toolName: 'run_workflow',
           pid: pyChild.pid,
           toolSummary: wfDescription,
@@ -648,8 +649,16 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
           exited = true
           exitCode = typeof code === 'number' ? code : 1
           taskRecord.status = cancelled ? 'CANCELLED' : exitCode === 0 ? 'COMPLETED' : 'FAILED'
-          if (pyChild.pid && !cancelled) await killProcessGroupGracefully(pyChild.pid)
-          await cleanupWorkflowResources()
+          const release = async () => {
+            if (pyChild.pid && !cancelled) await killProcessGroupGracefully(pyChild.pid)
+            await cleanupWorkflowResources()
+          }
+          // A successful exit can race turn-stopping during child cleanup.
+          // Keep ownership until the result has a chance to wake the loop.
+          if (backgrounded && !cancelled) {
+            taskRecord.closing = release()
+            try { await taskRecord.closing } finally { taskRecord.closing = null }
+          } else await release()
           pyChild.stdout?.destroy()
           pyChild.stderr?.destroy()
           exec.signal?.removeEventListener('abort', onAbort)
@@ -659,19 +668,7 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
             return
           }
           if (!cancelled && !state.disposed) {
-            const body = formatWorkflowOutcomeBody()
-            const truncated = truncateAgyToolOutput(body, {
-              artifactDir: state.artifactDir,
-              stepIndex: state.transcript.peekNextStepIndex() + 1,
-            })
-            deliverAgySystemMessage(
-              state,
-              {
-                sender: taskId,
-                content: `Task id "${taskId}" finished with result:\nDuration: ${formatTaskDuration(Date.now() - createdAt)}\n${truncated.text}\nLog: file://${taskLogPath}`,
-              },
-              createUserMessage,
-            )
+            deliverTaskCompletion(state, taskRecord, formatWorkflowOutcomeBody(), createdAt, createUserMessage)
           } else {
             notifySessionWakeup(state)
           }
@@ -694,7 +691,7 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
             const fullSync = formatWorkflowOutcomeBody()
             const tr = truncateAgyToolOutput(fullSync, {
               artifactDir: state.artifactDir,
-              stepIndex: capturedBeforeStep + 1,
+              stepIndex: taskSeq,
             })
             return { text: tr.text }
           }

@@ -1,8 +1,52 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { appendFileSync, closeSync, existsSync, fstatSync, mkdirSync, openSync, readSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
+// run_workflow_trajectory.go:79-111 picks newest matching steps within
+// the JSON array budget, then restores chronological order.
+const TRAJECTORY_MAX_BYTES = 16 * 1024 * 1024
 const COMPACT_CONTENT_MAX_BYTES = 4096
 const COMPACT_TOOL_ARG_MAX_BYTES = 2048
+
+export function nativeTaskStatus(status) {
+  return { COMPLETED: 'DONE', FAILED: 'ERROR', CANCELLED: 'CANCELED' }[status] ?? status
+}
+
+// Scan from the most recent committed record. Split bytes on LF before
+// decoding so a multibyte code point can safely straddle two buffers.
+function* newestSteps(file) {
+  const fd = openSync(file, 'r')
+  try {
+    let end = fstatSync(fd).size
+    let parts = []
+    const record = () => {
+      const bytes = parts.length === 1 ? parts[0] : Buffer.concat(parts.reverse())
+      parts = []
+      try { return JSON.parse(bytes.toString('utf8')) } catch { return null }
+    }
+    while (end > 0) {
+      const start = Math.max(0, end - 65536)
+      const chunk = Buffer.allocUnsafe(end - start)
+      let read = 0
+      while (read < chunk.length) {
+        const n = readSync(fd, chunk, read, chunk.length - read, start + read)
+        if (!n) return
+        read += n
+      }
+      let right = chunk.length
+      for (let i = right - 1; i >= 0; i--) {
+        if (chunk[i] !== 10) continue
+        if (i + 1 < right) parts.push(chunk.subarray(i + 1, right))
+        if (parts.length) yield record()
+        right = i
+      }
+      if (right) parts.push(chunk.subarray(0, right))
+      end = start
+    }
+    if (parts.length) yield record()
+  } finally {
+    closeSync(fd)
+  }
+}
 
 function truncateUtf8String(str, maxBytes) {
   if (typeof str !== 'string') return { value: str, truncated: false }
@@ -35,10 +79,12 @@ export class AgyTranscriptLogger {
 
     if (existsSync(this.fullPath)) {
       try {
-        const existing = readFileSync(this.fullPath, 'utf8')
-          .split('\n')
-          .filter((l) => l.trim().length > 0)
-        this.nextStepIndex = existing.length
+        for (const record of newestSteps(this.fullPath)) {
+          if (Number.isSafeInteger(record?.step_index) && record.step_index >= 0) {
+            this.nextStepIndex = record.step_index + 1
+            break
+          }
+        }
       } catch {
         this.nextStepIndex = 0
       }
@@ -146,6 +192,7 @@ export class AgyTranscriptLogger {
    */
   readTrajectory({
     beforeStepIndex = Infinity,
+    tasks,
     last = null,
     types = null,
     tools = null,
@@ -153,23 +200,15 @@ export class AgyTranscriptLogger {
     maxIndex = null,
   } = {}) {
     if (!existsSync(this.fullPath)) return []
-    const typeSet = Array.isArray(types) && types.length > 0 ? new Set(types) : null
+    const typeSet = Array.isArray(types) && types.length > 0 ? new Set(types.map(t => t.toUpperCase())) : null
     const toolSet = Array.isArray(tools) && tools.length > 0 ? new Set(tools) : null
     const out = []
+    let size = 2 // empty JSON array
     try {
-      const lines = readFileSync(this.fullPath, 'utf8')
-        .split('\n')
-        .filter((l) => l.trim().length > 0)
-      for (const ln of lines) {
-        let rec
-        try {
-          rec = JSON.parse(ln)
-        } catch {
-          continue
-        }
-        const idx = rec.step_index
+      for (const rec of newestSteps(this.fullPath)) {
+        const idx = rec?.step_index
         if (typeof idx !== 'number' || idx >= beforeStepIndex) continue
-        if (typeof minIndex === 'number' && idx < minIndex) continue
+        if (typeof minIndex === 'number' && idx < minIndex) break
         if (typeof maxIndex === 'number' && idx > maxIndex) continue
         if (typeSet && !typeSet.has(rec.type)) continue
         if (toolSet) {
@@ -180,25 +219,42 @@ export class AgyTranscriptLogger {
           type: rec.type,
           status: rec.status ?? 'DONE',
         }
+        const cleared = stepObj.status === 'CLEARED'
         if (rec.type === 'GENERIC') {
           stepObj.tool = rec.tool_name ?? null
           stepObj.args = rec.tool_args ?? {}
-          if (rec.content && rec.status !== 'ERROR' && rec.status !== 'CLEARED') {
-            const data = String(rec.content)
+          const task = tasks?.get(this.conversationId + '/task-' + idx)
+          const active = !cleared && task?.stepIndex === idx && task.toolName === rec.tool_name
+          if (active) stepObj.status = nativeTaskStatus(task.status)
+          // workflowStepAt reads the tool result, never the initial
+          // handoff acknowledgement or the rendered validation error.
+          const data = active ? task.trajectoryOutput : rec.content
+          if (stepObj.status === 'DONE' && data) {
             const chars = data.length > 200000 ? [...data] : null
             stepObj.output = chars?.length > 200000 ? chars.slice(0, 200000).join('') + '…[truncated]' : data
           }
-        } else if (rec.content) {
+        } else if (rec.content && (rec.type === 'USER_INPUT' || rec.type === 'PLANNER_RESPONSE')) {
           stepObj.text = rec.content
+        } else if (rec.type === 'SYSTEM_MESSAGE' && !cleared && rec.content) {
+          const payload = rec.content.match(/\n<SYSTEM_MESSAGE>\n([\s\S]*)\n<\/SYSTEM_MESSAGE>$/)
+          stepObj.text = payload?.[1] ?? rec.content
         }
+        const encoded = JSON.stringify(stepObj)
+        // Go encoding/json additionally escapes HTML and JS line separators.
+        size += Buffer.byteLength(encoded) + (out.length ? 1 : 0)
+        if (size <= TRAJECTORY_MAX_BYTES) {
+          for (const [ch] of encoded.matchAll(/[<>&\u2028\u2029]/g)) {
+            size += 6 - Buffer.byteLength(ch)
+            if (size > TRAJECTORY_MAX_BYTES) break
+          }
+        }
+        if (size > TRAJECTORY_MAX_BYTES) break
         out.push(stepObj)
+        if (last > 0 && out.length === last) break
       }
     } catch {
       return []
     }
-    if (typeof last === 'number' && last >= 0 && out.length > last) {
-      return out.slice(out.length - last)
-    }
-    return out
+    return out.reverse()
   }
 }

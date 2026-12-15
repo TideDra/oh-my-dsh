@@ -448,13 +448,6 @@ export async function spawnAgyChildConversation(
         priority: 'MESSAGE_PRIORITY_HIGH',
         content: initialPrompt,
       })
-      childState.transcript.appendStep({
-        source: 'SYSTEM',
-        type: 'SYSTEM_MESSAGE',
-        status: 'DONE',
-        createdAt: ts,
-        content: sysEnvelope,
-      })
       if (boardMember) {
         const boardEnvelope = formatSystemMessageEnvelope({
           timestampIso: ts, sender: 'system', priority: 'MESSAGE_PRIORITY_HIGH',

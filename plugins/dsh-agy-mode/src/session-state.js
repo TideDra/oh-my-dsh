@@ -275,7 +275,7 @@ export function notifySessionWakeup(state) {
 
 /**
  * Enqueue a `<SYSTEM_MESSAGE>` into `targetState`, cancelling any matching `TimerCondition`
- * one-shot timers (`"any"` or matching `sender`), logging to `transcript.jsonl`, and
+ * one-shot timers (`"any"` or matching `sender`), and
  * waking the target agent if it is parked in `turn-stopping` or `idle`.
  */
 export function deliverAgySystemMessage(
@@ -308,14 +308,8 @@ export function deliverAgySystemMessage(
     content,
   })
 
-  targetState.transcript.appendStep({
-    source: 'SYSTEM',
-    type: 'SYSTEM_MESSAGE',
-    status: 'DONE',
-    createdAt: timestampIso,
-    content: envelopeText,
-  })
-
+  // DSH may still be generating a response or executing siblings.
+  // Log this message once the owning loop actually admits it.
   targetState.pendingSystemMessages.push({
     sender,
     priority,

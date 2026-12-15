@@ -1,3 +1,4 @@
+import { nativeTaskStatus } from './transcript.js'
 import { parseCron } from './cron.js'
 import { startSchedule } from './timers.js'
 import { commandArgv } from './host-execution.js'
@@ -107,8 +108,40 @@ export function scheduleLongTimeout(
   }
 }
 
-function nativeTaskStatus(status) {
-  return { COMPLETED: 'DONE', FAILED: 'ERROR', CANCELLED: 'CANCELED' }[status] ?? status
+// go_command.go:1363-1383,1501 distinguishes a real cancellation
+// signal from a successful wait that yields a non-zero exit status.
+function isCancellationSignal(signal) {
+  const n = typeof signal === 'string' ? osConstants.signals[signal] : signal
+  return n > 0 && [osConstants.signals.SIGHUP, osConstants.signals.SIGINT, osConstants.signals.SIGTERM].includes(n)
+}
+
+// cortex_backgrounder.go:190-240 and 270-279. Construct the tool result
+// first. The notification and log URI sit outside its preview budget.
+export function deliverTaskCompletion(state, task, body, createdAt, createUserMessage) {
+  if (state.disposed || task.isDaemon) return
+  let verb, output
+  if (task.status === 'CANCELLED') {
+    verb = 'was canceled'
+    output = 'Tool execution was canceled'
+  } else if (task.status === 'FAILED') {
+    verb = 'failed'
+    output = 'Encountered error in tool execution: ' + body
+  } else {
+    verb = 'finished'
+    const result = `Duration: ${formatTaskDuration(Date.now() - createdAt)}\n${body}`
+    output = truncateAgyToolOutput(result, { artifactDir: state.artifactDir, stepIndex: task.stepIndex }).text
+    task.trajectoryOutput = output
+  }
+  return deliverAgySystemMessage(state, {
+    sender: task.taskId,
+    priority: task.status === 'CANCELLED' ? 'MESSAGE_PRIORITY_LOW' : 'MESSAGE_PRIORITY_HIGH',
+    content: `Task id "${task.taskId}" ${verb} with result:\n${output}\nLog: ${task.logUri}`,
+  }, createUserMessage)
+}
+
+function commandResult(code, output) {
+  const result = output ? `Command output:\n${output}` : 'No output from the command.'
+  return `Command exited with code ${code}.\n\n${result}`
 }
 
 // manage_task.go:445-477. Parse the final slash-delimited component,
@@ -345,7 +378,7 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
           'tasks',
           `task-${taskSeq}.log`,
         )
-        const stepIndex = state.transcript.peekNextStepIndex() + 1
+        const stepIndex = taskSeq
 
         try {
           mkdirSync(dirname(taskLogPath), { recursive: true })
@@ -409,11 +442,7 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
           exited = true
           clearNotificationTimer()
           exitCode = resolveAgyCommandExitCode(code, sig)
-          if (cancelled) {
-            taskRecord.status = 'CANCELLED'
-          } else {
-            taskRecord.status = exitCode === 0 ? 'COMPLETED' : 'FAILED'
-          }
+          taskRecord.status = cancelled || isCancellationSignal(sig) ? 'CANCELLED' : 'COMPLETED'
 
           if (ptyProc) {
             try {
@@ -437,27 +466,15 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
           }
 
           // Backgrounded task finished after `WaitMsBeforeAsync`!
-          if (!isDaemon && procPid) {
-            void killProcessGroupGracefully(procPid)
+          if (!isDaemon && procPid && !cancelled) {
+            taskRecord.closing = killProcessGroupGracefully(procPid).finally(() => {
+              taskRecord.closing = null
+              notifySessionWakeup(state)
+            })
           }
           if (!isDaemon && !cancelled && !state.disposed) {
-            const rawOut = readCurrentOutput()
-            const outBody =
-              rawOut.length > 0
-                ? `Command exited with code ${exitCode}.\n\nCommand output:\n${rawOut}\nLog: file://${taskLogPath}`
-                : `Command exited with code ${exitCode}.\n\nNo output from the command.\nLog: file://${taskLogPath}`
-            const truncatedWake = truncateAgyToolOutput(outBody, {
-              artifactDir: state.artifactDir,
-              stepIndex: state.transcript.peekNextStepIndex() + 1,
-            })
-            deliverAgySystemMessage(
-              state,
-              {
-                sender: taskId,
-                content: `Task id "${taskId}" finished with result:\nDuration: ${formatTaskDuration(Date.now() - createdAt)}\n${truncatedWake.text}`,
-              },
-              createUserMessage,
-            )
+            deliverTaskCompletion(state, taskRecord, commandResult(exitCode, readCurrentOutput()),
+              createdAt, createUserMessage)
           } else {
             notifySessionWakeup(state)
           }
@@ -536,6 +553,7 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
         const taskRecord = {
           taskId,
           kind: 'run_command',
+          stepIndex,
           toolName: 'run_command',
           toolSummary,
           description: commandLine,
@@ -679,12 +697,8 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
           if (!isDaemon && procPid) {
             await killProcessGroupGracefully(procPid)
           }
-          const combinedOutput = readCurrentOutput()
-          const codeNum = exitCode ?? 0
-          const syncBody =
-            combinedOutput.length > 0
-              ? `Command exited with code ${codeNum}.\n\nCommand output:\n${combinedOutput}`
-              : `Command exited with code ${codeNum}.\n\nNo output from the command.`
+          if (taskRecord.status === 'CANCELLED') return { text: JSON.stringify({ error: 'Tool execution was canceled' }) }
+          const syncBody = commandResult(exitCode ?? 0, readCurrentOutput())
           const truncated = truncateAgyToolOutput(syncBody, {
             artifactDir: state.artifactDir,
             stepIndex,
@@ -818,7 +832,7 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
             (rawLog ? `Log output:\n${taskLogPreview(rawLog)}\nLast progress: ${progressSec}s ago\n` : '')
           const truncated = truncateAgyToolOutput(body, {
             artifactDir: state.artifactDir,
-            stepIndex: state.transcript.peekNextStepIndex() + 1,
+            stepIndex: state.activeStepIndexes?.get(exec.callId) ?? state.transcript.peekNextStepIndex(),
           })
           return { text: truncated.text }
         }
@@ -849,14 +863,11 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
           // manage_task.go:310-322 acknowledges the cancellation request.
           // cortex_backgrounder.go:165-216 emits a separate, passive event
           // on completion. Track cleanup through teardown and turn stopping.
-          const active = task.kind === 'run_command' && !task.isDaemon && exec.agent.status === 'running'
+          const active = (task.kind === 'run_command' || task.kind === 'run_workflow') &&
+            !task.isDaemon && exec.agent.status === 'running'
           if (active) {
             task.closing = task.terminate('CANCELLED').then(() => {
-              deliverAgySystemMessage(state, {
-                sender: task.taskId,
-                priority: 'MESSAGE_PRIORITY_LOW',
-                content: `Task id "${task.taskId}" was canceled with result:\nTool execution was canceled\nLog: ${task.logUri}`,
-              }, createUserMessage)
+              deliverTaskCompletion(state, task, null, null, createUserMessage)
             }).finally(() => {
               task.closing = null
               notifySessionWakeup(state)
