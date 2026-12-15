@@ -315,8 +315,13 @@ export async function spawnAgyChildConversation(
   const lifetime = workspaceLifetime(wsInfo, parentState, workspaceMode)
   const owner = boardMember?.swarm.owner?.agent ?? parentAgent
   let handle
+  let childScopeClosing = false
   try {
-    handle = await ctx.agents.create({
+    // DSH drains a child when the caller's scope closes. Making a retained
+    // preset own its own last child would make each wait for the other's
+    // teardown. Keep this lifetime on the parent agent instead.
+    const agents = owner.ctx?.agents ?? ctx.agents
+    handle = await agents.create({
       sessionId: childSessionId,
       parentAgent: owner,
       ...(seedEvents !== undefined ? { seed: seedEvents } : {}),
@@ -332,9 +337,12 @@ export async function spawnAgyChildConversation(
       },
       agentOptions: childModelOpts,
       setup: async (childCtx, childAgent) => {
+        childCtx.effect(() => () => { childScopeClosing = true }, 'agy-mode.childScope()')
         installModelSelection(childCtx)
-        if (parentPreset && ctx.get('agentPresets')) {
-          await ctx.get('agentPresets').mount(childCtx, parentPreset)
+        // A parent may still be running a retired preset revision.
+        const presets = parentPreset && ctx.get('agentPresets')
+        if (presets && (!owner.ctx || presets.composeFrom?.(childCtx, owner.ctx) === undefined)) {
+          await presets.mount(childCtx, parentPreset)
         }
         childStateRef = ensureAgySessionState(ctx, childAgent, pluginConfig, {
           conversationId: childConvId,
@@ -418,9 +426,13 @@ export async function spawnAgyChildConversation(
         killedRoles.push(...subRoles)
       }
       await cleanupAgySessionState(childState, { killNonDaemonTasks: true })
-      try {
-        await handle.dispose()
-      } catch {}
+      // Closing the last child scope can itself trigger preset collection.
+      // Its owner already awaits that handle, so never join it from teardown.
+      if (!childScopeClosing) {
+        try {
+          await handle.dispose()
+        } catch {}
+      }
       try {
         lifetime?.release()
       } catch {}

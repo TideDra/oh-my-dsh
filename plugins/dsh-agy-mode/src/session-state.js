@@ -205,6 +205,8 @@ export function ensureAgySessionState(ctx, agent, pluginConfig = {}, overrideSpe
   }
 
   const state = {
+    // A preset id is shared by all retained DSH revisions. The mount context is unique.
+    owner: ctx,
     agent,
     agentId: agentKey,
     conversationId,
@@ -418,6 +420,6 @@ export async function cleanupAgySessionState(state, { killNonDaemonTasks = true 
   if (SESSION_BY_CONV_ID.get(state.conversationId) === state) SESSION_BY_CONV_ID.delete(state.conversationId)
 }
 
-export function listAllActiveAgySessions() {
-  return [...SESSION_BY_AGENT_ID.values()]
+export function listAllActiveAgySessions(owner) {
+  return [...SESSION_BY_AGENT_ID.values()].filter(state => !owner || state.owner === owner)
 }

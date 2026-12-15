@@ -5,7 +5,7 @@ import childWire from './agy-child.json' with { type: 'json' }
 import { formatUserRequestEnvelope } from './prompts.js'
 import { AGY_EMPTY_MODEL_OUTPUT_ERROR_TEXT, classifyAgyProviderFinish } from './envelopes.js'
 import { AGY_MAIN_15_TOOL_NAMES, AGY_RESEARCH_6_TOOL_NAMES } from './schemas.js'
-import { getAgySessionByConversationId, isRegisteredAgySession } from './session-state.js'
+import { getAgySessionByConversationId } from './session-state.js'
 
 const MAIN_ORDER_INDEX = new Map(
   [...AGY_MAIN_15_TOOL_NAMES.slice(0, -1), 'post_message', 'read_board', 'swarm_wait', 'ask_question', 'finish'].map((name, idx) => [name, idx]),
@@ -242,10 +242,10 @@ function restoreGeminiThoughts(messages, recoveries) {
 // DSH titles, search, copy and forks consume the original user event. Only
 // the provider sees the envelope. Store the exact timestamp/mode decision
 // alongside the raw message so later replay never consults the current mode.
-function shapeRequest(options) {
+function shapeRequest(options, owner) {
   if (!options?.sessionId || (options.purpose && options.purpose !== 'compaction')) return options
   const state = getAgySessionByConversationId(options.sessionId)
-  if (!state) return options
+  if (!state || state.disposed || state.owner !== owner) return options
   const admitted = state.truncatedReplies.size
     ? options.messages.filter(m => m.role !== 'assistant' || !state.truncatedReplies.has(m.id))
     : options.messages
@@ -343,7 +343,7 @@ export function installEnvelopeProjection(ctx) {
   if (typeof llm?.forAdapter !== 'function') return false
   const original = llm.forAdapter
   const project = function (options, adapter) {
-    return shapeRequest(original.call(this, options, adapter))
+    return shapeRequest(original.call(this, options, adapter), ctx)
   }
   ctx.effect(() => overrideMethod(llm, 'forAdapter', project), 'agy-mode.envelopeProjection()')
   return true
@@ -361,12 +361,11 @@ export function installEnvelopeProjection(ctx) {
  */
 export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToolsForAgent = null) {
   // 1. Scoped native tool declaration order + zero host `working-directory:current` leakage (`FG-06`)
-  if (ctx.systemPrompt && typeof ctx.systemPrompt.assemble === 'function') {
-    const origAssemble = ctx.systemPrompt.assemble
-    const origRefreshContext =
-      typeof ctx.systemPrompt.refreshContext === 'function'
-        ? ctx.systemPrompt.refreshContext
-        : null
+  const service = ctx.systemPrompt
+  if (typeof service?.assemble === 'function') {
+    const origAssemble = service.assemble
+    const origRefreshContext = service.refreshContext
+    let active = true
 
     const wrappedAssemble = async function agyScopedSystemPromptAssemble(assembleCtx = {}) {
       const agent = assembleCtx?.agent ?? assembleCtx?.scope
@@ -375,8 +374,8 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
           syncToolsForAgent(agent)
         } catch {}
       }
-      const res = await origAssemble.call(ctx.systemPrompt, assembleCtx)
-      if (!agent || !isOwnedAgyAgent(agent)) {
+      const res = await origAssemble.call(this, assembleCtx)
+      if (!active || !agent || !isOwnedAgyAgent(agent)) {
         return res
       }
       const state = getAgySessionByConversationId(agent.id)
@@ -389,9 +388,9 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
       }
     }
 
-    const wrappedRefreshContext = origRefreshContext
+    const wrappedRefreshContext = typeof origRefreshContext === 'function'
       ? function agyScopedRefreshContext(assembly, refreshCtx = {}) {
-          const res = origRefreshContext.call(ctx.systemPrompt, assembly, refreshCtx)
+          const res = origRefreshContext.call(this, assembly, refreshCtx)
           const agent = refreshCtx?.agent ?? refreshCtx?.scope
           if (!agent || !isOwnedAgyAgent(agent)) {
             return res
@@ -403,9 +402,15 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
         }
       : null
 
-    ctx.effect(() => overrideMethod(ctx.systemPrompt, 'assemble', wrappedAssemble), 'agy-mode.toolOrder()')
+    ctx.effect(() => {
+      const restore = overrideMethod(service, 'assemble', wrappedAssemble)
+      return () => {
+        active = false
+        restore()
+      }
+    }, 'agy-mode.toolOrder()')
     if (wrappedRefreshContext) {
-      ctx.effect(() => overrideMethod(ctx.systemPrompt, 'refreshContext', wrappedRefreshContext), 'agy-mode.context()')
+      ctx.effect(() => overrideMethod(service, 'refreshContext', wrappedRefreshContext), 'agy-mode.context()')
     }
   }
 
@@ -429,7 +434,6 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
           !bridgeActive ||
           model?.api !== 'openai-completions' ||
           !streamOptions?.sessionId ||
-          !isRegisteredAgySession(streamOptions.sessionId) ||
           typeof streamOptions.onPayload === 'function' ||
           typeof streamOptions.onProviderStreamEvent === 'function'
         ) {
@@ -437,7 +441,7 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
         }
 
         const session = getAgySessionByConversationId(streamOptions.sessionId)
-        if (!session) {
+        if (!session || session.disposed || session.owner !== ctx) {
           return origStreamSimple(model, context, streamOptions)
         }
 

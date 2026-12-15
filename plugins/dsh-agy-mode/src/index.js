@@ -61,12 +61,13 @@ export async function apply(ctx, config = {}) {
   const isOwnedAgyAgent = (agent) => {
     if (!agent) return false
     if (!isScopedPreset) return true
-    if (getAgySessionByAgentId(agent.id)?.agent === agent) return true
-    try {
-      for (const s of scopeChainOf(agent)) {
-        if (s === mountScope) return true
-      }
-    } catch {}
+    // A retained revision and its replacement have the same preset name.
+    // A bound scope is authoritative, including after a blank session moves.
+    const chain = scopeChainOf?.(agent) ?? []
+    if (chain.includes(mountScope)) return true
+    if (chain.length > 1) return false
+    const state = getAgySessionByAgentId(agent.id)
+    if (state?.agent === agent) return state.owner === ctx
     const presetSvc = ctx.get('agentPresets')
     if (presetSvc && agent.session && presetSvc.presetForSession(agent.session) === 'agy') {
       return true
@@ -138,12 +139,20 @@ export async function apply(ctx, config = {}) {
     ctx.on('agent/created', ({ agent }) => {
       if (isOwnedAgyAgent(agent)) syncToolsForAgent(agent)
     })
-    ctx.on('session/event', (session, event) => {
-      if (event?.type !== 'agent-preset/selected') return
-      const agent = ctx.agents.get(session.id)
-      if (agent && isOwnedAgyAgent(agent)) syncToolsForAgent(agent)
-    })
   }
+
+  // session/event is already routed to the new preset. The registry's
+  // unscoped selection notification reaches the outgoing preset as well,
+  // so its adapter stops projecting AGY tool order onto the next request.
+  ctx.on('agent-preset/selected', (sessionId) => {
+    const agent = ctx.agents.get(sessionId)
+    if (!agent) return
+    if (isOwnedAgyAgent(agent)) return syncToolsForAgent(agent)
+    const state = getAgySessionByAgentId(agent.id)
+    if (state?.owner !== ctx || state.agent !== agent) return
+    agentToolRegistry?.set(agent, [])
+    return cleanupAgySessionState(state)
+  })
 
   // 2. Only when `config.restrictGlobalTools === true`, mask inherited Host global tools;
   //    in Web `preset-agy` (`restrictGlobalTools: false`), all Host-mounted global tools remain visible!
@@ -236,13 +245,13 @@ export async function apply(ctx, config = {}) {
   //    while keeping `IsDaemon: true` background servers detached and alive!
   ctx.on('agent/disposed', ({ agent }) => {
     const state = agent ? getAgySessionByAgentId(agent.id) : undefined
-    if (state?.agent === agent) {
+    if (state?.owner === ctx && state.agent === agent) {
       void cleanupAgySessionState(state, { killNonDaemonTasks: true })
     }
   })
 
   const signalActiveNonDaemonTasks = (sig = 'SIGTERM') => {
-    for (const state of listAllActiveAgySessions()) {
+    for (const state of listAllActiveAgySessions(ctx)) {
       for (const task of state.tasks.values()) {
         if (task.status !== 'RUNNING' && !task.closing) continue
         if (task.isDaemon) {
@@ -296,7 +305,7 @@ export async function apply(ctx, config = {}) {
       process.off('SIGTERM', onSigterm)
       process.off('SIGINT', onSigint)
       process.off('SIGHUP', onSighup)
-      for (const state of listAllActiveAgySessions()) {
+      for (const state of listAllActiveAgySessions(ctx)) {
         await cleanupAgySessionState(state, { killNonDaemonTasks: true })
       }
     },

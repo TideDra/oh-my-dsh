@@ -540,7 +540,7 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
   // handle `FinishReason: MAX_TOKENS` 4-retry continuation (`FG-03`), and detect idle subagents.
   ctx.on('session/event', (session, event) => {
     const state = getAgySessionByAgentId(session?.id)
-    if (!state || state.disposed || state.agent.session !== session) return
+    if (!state || state.disposed || state.owner !== ctx || state.agent.session !== session) return
 
     if (event.type === 'compaction/summary') {
       // Only report a checkpoint after DSH accepts a useful reduction.
