@@ -10,7 +10,7 @@
  *
  * Supported capabilities:
  *   1. `systemInstruction` -> OpenAI `role: "system"` message
- *   2. `tools[].functionDeclarations` -> OpenAI `tools` (recursive Gemini Schema normalization:
+ *   2. `tools[].functionDeclarations` -> OpenAI `tools` (preserve JsonSchema and convert legacy Gemini Schema:
  *      uppercase types `OBJECT`/`STRING`/etc., `nullable`, `anyOf`/`oneOf`, `propertyOrdering` strip)
  *   3. `toolConfig.functionCallingConfig` (`AUTO` / `NONE` / `ANY` + `allowedFunctionNames`) -> `tool_choice`
  *   4. `generationConfig`:
@@ -180,6 +180,16 @@ export function convertGeminiSchemaToJsonSchema(schema) {
   }
 
   return out;
+}
+
+// Gemini's *JsonSchema fields already carry JSON Schema. Normalizing
+// them as OpenAPI drops array-valued types and can narrow a subschema
+// that uses properties without asserting an object type.
+function projectJsonSchema(schema) {
+  if (!schema || typeof schema !== 'object' || Array.isArray(schema)) return schema;
+  const copy = { ...schema };
+  delete copy.$schema;
+  return copy;
 }
 
 function encodeOpaqueSignature(opaqueStr) {
@@ -533,11 +543,10 @@ export function convertGeminiRequestToOpenAI(
     const decls = t?.functionDeclarations || t?.function_declarations || [];
     for (const fd of decls) {
       if (!fd || !fd.name) continue;
-      const rawParams = fd.parametersJsonSchema || fd.parameters_json_schema || fd.parameters;
-      const parameters = rawParams
-        ? convertGeminiSchemaToJsonSchema(rawParams)
-        : { type: 'object', properties: {} };
-      if (!parameters.type && !parameters.anyOf && !parameters.oneOf) {
+      const jsonSchema = fd.parametersJsonSchema ?? fd.parameters_json_schema;
+      const parameters = jsonSchema != null ? projectJsonSchema(jsonSchema)
+        : fd.parameters ? convertGeminiSchemaToJsonSchema(fd.parameters) : { type: 'object', properties: {} };
+      if (jsonSchema == null && !parameters.type && !parameters.anyOf && !parameters.oneOf) {
         parameters.type = 'object';
       }
       openAITools.push({
@@ -619,18 +628,15 @@ export function convertGeminiRequestToOpenAI(
   }
 
   const respMime = genCfg.responseMimeType ?? genCfg.response_mime_type;
-  const respSchema =
-    genCfg.responseJsonSchema ??
-    genCfg.response_json_schema ??
-    genCfg.responseSchema ??
-    genCfg.response_schema;
+  const jsonSchema = genCfg.responseJsonSchema ?? genCfg.response_json_schema;
+  const respSchema = jsonSchema ?? genCfg.responseSchema ?? genCfg.response_schema;
   if (respMime === 'application/json') {
-    if (respSchema) {
+    if (respSchema != null) {
       openAIBody.response_format = {
         type: 'json_schema',
         json_schema: {
           name: 'response_schema',
-          schema: convertGeminiSchemaToJsonSchema(respSchema),
+          schema: jsonSchema != null ? projectJsonSchema(respSchema) : convertGeminiSchemaToJsonSchema(respSchema),
         },
       };
     } else {

@@ -82,6 +82,25 @@ async function runUnitTests() {
     required: ['Path'],
   });
 
+  // The JSON Schema fields must not pass through the legacy OpenAPI
+  // conversion. Preserve union types, conditionals and property names.
+  const exact = { type: 'object', properties: {
+    union: { type: ['integer', 'string'] },
+    free: { allOf: [{ properties: { x: { const: 3 } } }] },
+    type: { type: 'string', example: 'test' },
+  } };
+  const tagged = { ...exact, $schema: 'https://json-schema.org/draft/2020-12/schema' };
+  const projected = convertGeminiRequestToOpenAI({
+    tools: [{ functionDeclarations: [
+      { name: 'example_a', parametersJsonSchema: tagged },
+      { name: 'example_b', parameters_json_schema: tagged },
+    ] }],
+    generationConfig: { responseMimeType: 'application/json', responseJsonSchema: tagged },
+  }, 'gemini-4-hydrogen');
+  for (const tool of projected.tools) assert.deepEqual(tool.function.parameters, exact);
+  assert.deepEqual(projected.response_format.json_schema.schema, exact);
+  assert.ok(tagged.$schema);
+
   // 3. Request conversion: systemInstruction, toolConfig, thoughtSignature, role=model functionResponse, inlineData
   const rawOpaque = 'opaque-token-xyz-987';
   const sigB64 = Buffer.from(rawOpaque, 'utf8').toString('base64');

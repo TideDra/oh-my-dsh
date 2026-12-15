@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -54,7 +54,10 @@ export async function capture(native, options) {
     await prepare?.({ dir, app, cwd, env })
     let command, args
     if (native) {
-      bridge = createGeminiBridgeServer({ upstreamBaseUrl: mock.baseUrl, quiet: true })
+      bridge = createGeminiBridgeServer({
+        upstreamBaseUrl: mock.baseUrl, quiet: true,
+        ...(options.inspectGemini ? { captureDir: join(dir, 'wire') } : {}),
+      })
       await new Promise(r => bridge.server.listen(0, '127.0.0.1', r))
       command = binary
       args = ['--model', model, '--effort', effort, '--dangerously-skip-permissions', '--prompt=' + prompt]
@@ -96,6 +99,11 @@ export async function capture(native, options) {
     const result = await runProcess(command, args, { cwd, env, timeoutMs })
     if (errors.length) throw errors[0]
     if (success) assert.equal(result.code, 0, (result.stderr + result.stdout).slice(-500))
+    if (native && options.inspectGemini) {
+      const lines = readFileSync(join(dir, 'wire', 'bridge-captures.jsonl'), 'utf8').trim().split('\n')
+      assert.equal(lines.length, mock.captured.length)
+      for (const line of lines) await options.inspectGemini(JSON.parse(line).geminiRequest)
+    }
     await options.inspect?.({ dir, app, cwd, native, result })
     return { dir, result, bodies: mock.captured.map(r => r.body) }
   } finally {
