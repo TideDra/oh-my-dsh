@@ -2,7 +2,10 @@
 from copy import deepcopy
 from unittest import TestCase, main
 
-from audit_paired import LENGTH_FEEDBACK, check_step, digest, normalize
+from audit_paired import (
+    LENGTH_FEEDBACK, MALFORMED_FEEDBACK, POLICY_FEEDBACK,
+    audit_transition, check_step, digest, normalize,
+)
 
 
 def request():
@@ -59,9 +62,45 @@ class Controls(TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 check_step({**cut, **bad}, after)
         with self.assertRaises(ValueError):
-            check_step(cut, after, prior_length_retries=4)
+            check_step(cut, after, prior_output_retries=4)
         after['openAIRequest']['messages'][-1] = {**feedback, 'content': LENGTH_FEEDBACK + '2'}
-        self.assertEqual(check_step(cut, after, prior_length_retries=1), 0)
+        self.assertEqual(check_step(cut, after, prior_output_retries=1), 0)
+
+    def test_shared_budget_rejects_reset_after_mixed_stops(self):
+        snap = request()
+        used = 0
+        for code, prefix, kind, remaining in [
+            ('length', LENGTH_FEEDBACK, 'length', 3),
+            ('SAFETY', POLICY_FEEDBACK, 'policy', 2),
+            ('length', LENGTH_FEEDBACK, 'length', 1),
+            ('MALFORMED_FUNCTION_CALL', MALFORMED_FEEDBACK, 'malformed', 0),
+        ]:
+            before = {'openAIRequest': snap, 'finishReason': code, 'toolCalls': [{'id': 'cut', 'name': 'item_0'}]}
+            after = {'openAIRequest': deepcopy(snap)}
+            after['openAIRequest']['messages'].append({'role': 'user', 'content': prefix + str(remaining)})
+            if remaining != 3:
+                reset = deepcopy(after)
+                reset['openAIRequest']['messages'][-1]['content'] = prefix + '3'
+                with self.assertRaisesRegex(ValueError, 'invalid .* retry'):
+                    audit_transition(before, reset, used)
+            used, replayed, discarded, reason = audit_transition(before, after, used)
+            self.assertEqual((used, replayed, discarded, reason), (4 - remaining, 0, 1, kind))
+            snap = after['openAIRequest']
+        with self.assertRaisesRegex(ValueError, 'budget exceeded'):
+            audit_transition({'openAIRequest': snap, 'finishReason': 'OTHER'}, {'openAIRequest': snap}, used)
+        end = {'openAIRequest': snap, 'finishReason': 'stop'}
+        self.assertEqual(audit_transition(end, end, used), (0, 0, 0, None))
+
+    def test_silent_retry_preserves_history_and_spends_the_same_budget(self):
+        snap = request()
+        cut = {'openAIRequest': snap, 'finishReason': 'MALFORMED_RESPONSE',
+               'toolCalls': [{'id': 'cut', 'name': 'write_file'}]}
+        self.assertEqual(audit_transition(cut, cut, 2), (3, 0, 1, 'silent'))
+        leak = deepcopy(cut)
+        leak['openAIRequest']['messages'].append({'role': 'assistant', 'content': 'partial'})
+        with self.assertRaisesRegex(ValueError, 'changed history'):
+            audit_transition(cut, leak, 2)
+        self.assertEqual(audit_transition({'openAIRequest': snap, 'errorStatus': 429}, cut, 2), (2, 0, 0, None))
 
     def test_replay_links_and_prefix(self):
         snapshot = request()

@@ -63,31 +63,69 @@ def normalize(request):
     return body
 
 
-# A length stop discards the entire candidate including any tool-call
-# deltas already seen. Validate the replacement explicitly. Ordinary calls
-# must still replay with the original name, ID, signature and matching result.
-LENGTH_STOPS = {'length', 'MAX_TOKENS', 'CONTINUATION'}
+# Match the raw Gemini / Chat Completions terminal code. Validate
+# rejected candidates independently of how many tool deltas arrived.
+# The expected feedback comes from the pinned native probes.
+ACCEPTED = {'STOP', 'END', 'TOOL_CALLS', 'FUNCTION_CALL', 'FINISH_REASON_UNSPECIFIED',
+            'MISSING_THOUGHT_SIGNATURE'}
+LENGTH_STOPS = {'LENGTH', 'MAX_TOKENS', 'CONTINUATION'}
+POLICY_STOPS = {'SAFETY', 'PROHIBITED_CONTENT', 'RECITATION', 'BLOCKLIST', 'SPII', 'ESCALATION',
+                'MODEL_ARMOR', 'PUP_LIMITED_DISABLED', 'IMAGE_SAFETY', 'IMAGE_OTHER',
+                'IMAGE_RECITATION', 'IMAGE_PROHIBITED_CONTENT', 'CONTENT_FILTER'}
+MALFORMED_STOPS = {'MALFORMED_FUNCTION_CALL', 'UNEXPECTED_TOOL_CALL'}
 LENGTH_FEEDBACK = (
     'Error: A response attempt was discarded because its combined reasoning and output exceeded the output token limit\n'
     'Please keep your reasoning and response shorter\nRetries remaining: '
 )
+POLICY_FEEDBACK = (
+    'Error: A response attempt was blocked by content safety filters\n'
+    'Please provide a response that complies with content policies, or briefly explain to the user why you cannot help with this request\n'
+    'Retries remaining: '
+)
+MALFORMED_FEEDBACK = (
+    'Error: A response attempt was discarded because it contained an improperly formatted function call\n'
+    'Please use a properly formatted function call\nRetries remaining: '
+)
 
 
-def check_step(previous, current, *, prior_length_retries=0):
+def disposition(row):
+    if row.get('errorStatus') or not row.get('finishReason'):
+        return 'transport'
+    code = row['finishReason'].upper().replace('-', '_')
+    if code in ACCEPTED:
+        return 'accepted'
+    if code in LENGTH_STOPS:
+        return 'length'
+    if code in POLICY_STOPS:
+        return 'policy'
+    if code in MALFORMED_STOPS:
+        return 'malformed'
+    return 'silent'
+
+
+def check_step(previous, current, *, prior_output_retries=0):
     old = previous['openAIRequest']
     new = current['openAIRequest']
     n = len(old['messages'])
     require(new['messages'][:n] == old['messages'], 'history prefix changed')
     require({k: v for k, v in new.items() if k != 'messages'} ==
             {k: v for k, v in old.items() if k != 'messages'}, 'settings/tools changed')
-    if previous.get('errorStatus') or not previous.get('finishReason'):
+    kind = disposition(previous)
+    if kind == 'transport':
         return 0
-    if previous['finishReason'] in LENGTH_STOPS:
-        require(not previous.get('streamError'), 'length stop with a stream error')
-        require(0 <= prior_length_retries < 4, 'output retry budget exceeded')
-        feedback = LENGTH_FEEDBACK + str(3 - prior_length_retries)
+    if kind != 'accepted':
+        require(not previous.get('streamError'), 'terminal rejection with a stream error')
+        require(0 <= prior_output_retries < 4, 'output retry budget exceeded')
+        if kind == 'silent':
+            require(new['messages'] == old['messages'], 'silent retry changed history')
+            return 0
+        template = {'length': LENGTH_FEEDBACK, 'policy': POLICY_FEEDBACK, 'malformed': MALFORMED_FEEDBACK}[kind]
+        detail = previous.get('finishMessage')
+        if detail:
+            template = template.replace('\n', ': ' + detail + '\n', 1)
+        feedback = template + str(3 - prior_output_retries)
         require(new['messages'][n:] == [{'role': 'user', 'content': feedback}],
-                'invalid length retry or leaked candidate/tool result')
+                f'invalid {kind} retry or leaked candidate/tool result')
         return 0
     expected = previous.get('toolCalls', [])
     if not expected:
@@ -104,6 +142,16 @@ def check_step(previous, current, *, prior_length_retries=0):
     require(bool(delta[0].get('reasoning_opaque')) and 'reasoning_text' not in delta[0],
             'incorrect Gemini signature or thought replay')
     return len(calls)
+
+
+def audit_transition(prev, current, used):
+    replayed = check_step(prev, current, prior_output_retries=used)
+    kind = disposition(prev)
+    if kind == 'transport':
+        return used, 0, 0, None
+    if kind == 'accepted':
+        return 0, replayed, 0, None
+    return used + 1, 0, len(prev.get('toolCalls', [])), kind
 
 
 def load_job(path, names, partial, dataset=None):
@@ -127,13 +175,13 @@ def load_job(path, names, partial, dataset=None):
             'version': trial['agent_info']['version'],
             'requests': 0, 'auxiliary': 0, 'http_errors': Counter(), 'sse_incomplete': 0,
             'flags_after_finish': 0, 'done_frames': 0, 'missing_usage': 0, 'tool_calls': 0, 'replayed_calls': 0,
-            'discarded_calls': 0, 'length_retries': 0,
+            'discarded_calls': 0, 'output_retries': Counter(),
             'prompt': 0, 'cached': 0, 'output': 0, 'tools': Counter(), 'steps_checked': 0,
         }
     if not partial:
         require(set(results) == set(names), 'missing tasks')
     conversations = {}
-    lengths = Counter()
+    output_retries = Counter()
     seen = set()
     captures = path / '_wire_captures' / 'bridge-captures.jsonl'
     with captures.open() as file:
@@ -190,13 +238,12 @@ def load_job(path, names, partial, dataset=None):
             else:
                 prev = conversations[session]
                 require(prev['trialId'] == tag, 'conversation identity reused')
-                trial['replayed_calls'] += check_step(prev, row, prior_length_retries=lengths[session])
-                if prev.get('finishReason') in LENGTH_STOPS and not prev.get('errorStatus'):
-                    trial['discarded_calls'] += len(prev.get('toolCalls', []))
-                    trial['length_retries'] += 1
-                    lengths[session] += 1
-                else:
-                    lengths[session] = 0
+                used, replayed, discarded, reason = audit_transition(prev, row, output_retries[session])
+                output_retries[session] = used
+                trial['replayed_calls'] += replayed
+                trial['discarded_calls'] += discarded
+                if reason:
+                    trial['output_retries'][reason] += 1
                 trial['steps_checked'] += 1
             trial['tools'].update(c['name'] for c in row.get('toolCalls', []))
             trial['tool_calls'] += len(row.get('toolCalls', []))
@@ -217,8 +264,9 @@ def passed(t):
 def summarize(rows):
     times = [t['agent_s'] for t in rows]
     totals = {k: sum(t[k] for t in rows) for k in ('requests', 'steps_checked', 'tool_calls',
-        'replayed_calls', 'discarded_calls', 'length_retries', 'prompt', 'cached', 'output', 'sse_incomplete', 'flags_after_finish',
+        'replayed_calls', 'discarded_calls', 'prompt', 'cached', 'output', 'sse_incomplete', 'flags_after_finish',
         'done_frames', 'missing_usage', 'auxiliary', 'checkpoint_calls', 'main_http_errors')}
+    totals['output_retries'] = dict(sum((row['output_retries'] for row in rows), Counter()))
     return dict(totals, clean=sum(passed(t) for t in rows), score=sum(t['reward'] or 0 for t in rows),
                 peak_tokens=max(t['peak_tokens'] for t in rows),
                 mean_s=round(mean(times), 2), median_s=round(median(times), 2),
