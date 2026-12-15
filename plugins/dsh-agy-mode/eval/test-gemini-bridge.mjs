@@ -349,6 +349,7 @@ async function runLiveBridgeAndRealAgyTests() {
 
       const agyCfgDir = path.join(tmpHome, '.gemini', 'antigravity-cli');
       fs.mkdirSync(agyCfgDir, { recursive: true });
+      fs.writeFileSync(path.join(agyCfgDir, 'last_check.timestamp'), '');
       fs.writeFileSync(
         path.join(agyCfgDir, 'settings.json'),
         JSON.stringify(

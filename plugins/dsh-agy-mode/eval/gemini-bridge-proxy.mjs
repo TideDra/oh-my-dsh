@@ -1226,6 +1226,7 @@ export function createGeminiBridgeServer(config = {}) {
     let opaqueAcc = '';
     let latestUsage = null;
     let finishReason = null;
+    let finishMessage;
     let responseId = null;
     let modelVersion = openAIBody.model;
     let flushedFinal = false;
@@ -1276,6 +1277,7 @@ export function createGeminiBridgeServer(config = {}) {
               parts: finalParts,
             },
             finishReason: mapFinishReasonToGemini(reasonStr || finishReason || 'stop'),
+            ...(finishMessage == null ? {} : { finishMessage }),
             index: 0,
           },
         ],
@@ -1416,6 +1418,7 @@ export function createGeminiBridgeServer(config = {}) {
 
       if (choice.finish_reason) {
         finishReason = choice.finish_reason;
+        finishMessage = choice.finish_reason_message;
         // If usage is already attached on the finish_reason chunk (as on localhost:4141), flush now!
         if (latestUsage) {
           flushPendingAndFinish(finishReason);

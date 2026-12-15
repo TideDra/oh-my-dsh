@@ -1,3 +1,5 @@
+import { parseCron } from './cron.js'
+import { startSchedule } from './timers.js'
 import { commandArgv } from './host-execution.js'
 import { spawn } from 'node:child_process'
 import {
@@ -55,6 +57,7 @@ export function scheduleLongTimeout(
   {
     maxSliceMs = MAX_TIMEOUT_SLICE_MS,
     nowFn = Date.now,
+    unref = false,
     setTimeoutFn = setTimeout,
     clearTimeoutFn = clearTimeout,
   } = {},
@@ -88,6 +91,7 @@ export function scheduleLongTimeout(
         arm()
       }
     }, sliceMs)
+    if (unref) timer?.unref?.()
   }
 
   arm()
@@ -105,6 +109,41 @@ export function scheduleLongTimeout(
 
 function nativeTaskStatus(status) {
   return { COMPLETED: 'DONE', FAILED: 'ERROR', CANCELLED: 'CANCELED' }[status] ?? status
+}
+
+// manage_task.go:445-477. Parse the final slash-delimited component,
+// then verify ownership before reading the local trajectory.
+function resolveTask(state, raw, callId) {
+  if (!raw) throw new Error('TaskId is required for this action; run the "list" action to get the ids of the running tasks')
+  const slash = raw.lastIndexOf('/')
+  const local = raw.slice(slash + 1)
+  const value = local.slice(5)
+  const signed = /^[+-]?\d+$/.test(value)
+  const num = signed && value.replace(/^[+-]?0*/, '').length <= 19 ? BigInt(value) : null
+  if (!local.startsWith('task-') || num == null || BigInt.asIntN(64, num) !== num) {
+    if (slash < 0) throw new Error('invalid task ID format: ' + JSON.stringify(raw))
+    if (!local.startsWith('task-')) throw new Error('invalid local task ID format: ' + JSON.stringify(local))
+    const error = signed ? 'value out of range' : 'invalid syntax'
+    throw new Error(`invalid step index in local task ID ${JSON.stringify(local)}: strconv.Atoi: parsing ${JSON.stringify(value)}: ${error}`)
+  }
+  if (slash >= 0 && raw.slice(0, slash) !== state.conversationId) {
+    throw new Error(`task ${JSON.stringify(raw)} belongs to a different conversation`)
+  }
+  const taskId = `${state.conversationId}/task-${num}`
+  const task = state.tasks.get(taskId)
+  if (task) return task
+
+  const index = Number(num)
+  const current = state.activeStepIndexes?.get(callId)
+  let count = state.transcript.peekNextStepIndex()
+  for (const slot of state.activeStepIndexes?.values() ?? []) count = Math.max(count, slot + 1)
+  if (num < 0 || num >= count) {
+    throw new Error(`task "${taskId}" refers to a non-existent step index ${num} (total steps: ${count})`)
+  }
+  // A normal step has a status, but no writable process or task log.
+  const status = index === current ? 'RUNNING' : index > current ? 'PENDING'
+    : state.transcript.readTrajectory({ minIndex: index, maxIndex: index })[0]?.status ?? 'DONE'
+  return { taskId, status, stepOnly: true }
 }
 
 function clampWaitMs(rawWaitMs) {
@@ -213,61 +252,12 @@ export function killProcessGroupGracefully(pid) {
   })
 }
 
-/**
- * Evaluate whether `date` (minute precision) matches a standard 5-field cron expression
- * (`minute hour dayOfMonth month dayOfWeek`).
- */
 export function matchesFiveFieldCron(cronExpr, date = new Date()) {
-  const parts = String(cronExpr ?? '')
-    .trim()
-    .split(/\s+/)
-  if (parts.length !== 5) return null
-
-  const matchField = (expr, val, min, max) => {
-    if (expr === '*') return true
-    for (const alt of expr.split(',')) {
-      const stepParts = alt.split('/')
-      const step = stepParts.length > 1 ? Number(stepParts[1]) : 1
-      if (!Number.isInteger(step) || step <= 0) return false
-      const rangePart = stepParts[0]
-      let lo = min
-      let hi = max
-      if (rangePart !== '*') {
-        if (rangePart.includes('-')) {
-          const [a, b] = rangePart.split('-').map(Number)
-          if (!Number.isInteger(a) || !Number.isInteger(b)) return false
-          lo = a
-          hi = b
-        } else {
-          const exact = Number(rangePart)
-          if (!Number.isInteger(exact)) return false
-          if (stepParts.length === 1) {
-            if (exact === val || (max === 7 && exact === 7 && val === 0)) return true
-            continue
-          }
-          lo = exact
-        }
-      }
-      if (val >= lo && val <= hi && (val - lo) % step === 0) return true
-    }
-    return false
-  }
-
-  return (
-    matchField(parts[0], date.getUTCMinutes(), 0, 59) &&
-    matchField(parts[1], date.getUTCHours(), 0, 23) &&
-    matchField(parts[2], date.getUTCDate(), 1, 31) &&
-    matchField(parts[3], date.getUTCMonth() + 1, 1, 12) &&
-    matchField(parts[4], date.getUTCDay(), 0, 7)
-  )
+  try { return parseCron(cronExpr).matches?.(date) ?? null } catch { return null }
 }
 
 export function validateFiveFieldCron(cronExpr) {
-  const parts = String(cronExpr ?? '')
-    .trim()
-    .split(/\s+/)
-  if (parts.length !== 5) return false
-  return matchesFiveFieldCron(cronExpr, new Date()) !== null
+  return matchesFiveFieldCron(cronExpr) !== null
 }
 
 /**
@@ -332,33 +322,16 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
         const isDaemon = args.IsDaemon === true
         const waitMs = clampWaitMs(args.WaitMsBeforeAsync)
 
-        if (typeof commandLine !== 'string') {
-          return {
-            text: formatAgyToolErrorWire('CommandLine is required and must be a string'),
+        for (const key of ['WaitMsBeforeAsync', 'NotificationTimeoutSeconds']) {
+          const raw = args[key]
+          if (raw !== undefined && (raw < 0 || BigInt(raw) > MAX_UINT64)) {
+            return { text: formatAgyToolErrorWire(
+              `run_command: invalid arguments: json: cannot unmarshal number ${BigInt(raw)} into Go struct field asyncRunCommandWithSandboxArgs.${key} of type uint64`,
+            ) }
           }
         }
-
-        let notificationTimeoutSeconds = 0
-        if (args.NotificationTimeoutSeconds !== undefined) {
-          const rawNotif = args.NotificationTimeoutSeconds
-          const isValidUint64 =
-            typeof rawNotif === 'number' &&
-            Number.isInteger(rawNotif) &&
-            rawNotif >= 0 &&
-            BigInt(rawNotif) <= MAX_UINT64
-          if (!isValidUint64) {
-            const detail =
-              typeof rawNotif === 'number' && Number.isFinite(rawNotif)
-                ? `number ${Number.isInteger(rawNotif) ? BigInt(rawNotif).toString() : String(rawNotif)}`
-                : typeof rawNotif
-            return {
-              text: formatAgyToolErrorWire(
-                `run_command: invalid arguments: json: cannot unmarshal ${detail} into Go struct field asyncRunCommandWithSandboxArgs.NotificationTimeoutSeconds of type uint64`,
-              ),
-            }
-          }
-          notificationTimeoutSeconds = rawNotif
-        }
+        if (!commandLine) return { text: formatAgyToolErrorWire('run_command: CommandLine is required') }
+        const notificationTimeoutSeconds = args.NotificationTimeoutSeconds ?? 0
 
         const state = exec?.agent
           ? ensureAgySessionState(ctx, exec.agent, pluginConfig)
@@ -567,6 +540,7 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
           toolSummary,
           description: commandLine,
           startTime: formatAgyTimestamp(createdAt),
+          checkpointStart: new Date(createdAt).toISOString(),
           logPath: taskLogPath,
           logUri: `file://${taskLogPath}`,
           isDaemon,
@@ -785,7 +759,7 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
         if (result.isError || !result.value) return result.content
         return [{ type: 'text', text: result.value.text }]
       },
-      isConcurrencySafe: (args) => args?.Action === 'list' || args?.Action === 'status',
+      isConcurrencySafe: () => false,
       async execute(rawArgs, exec) {
         const createdAt = Date.now()
         const args = rawArgs && typeof rawArgs === 'object' ? rawArgs : {}
@@ -818,17 +792,20 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
           return { text: body }
         }
 
-        const taskId = args.TaskId
-        if (typeof taskId !== 'string' || taskId.trim().length === 0) {
-          return {
-            text: formatAgyToolErrorWire(`TaskId is required for Action="${action}"`),
-          }
+        if (action === 'send_input' && !args.Input) {
+          return { text: formatAgyToolErrorWire('Input is required for the "send_input" action') }
         }
-        const task = state.tasks.get(taskId)
-        if (!task) {
-          return {
-            text: formatAgyToolErrorWire(`task "${taskId}" not found`),
-          }
+        let task
+        try {
+          task = resolveTask(state, args.TaskId, exec.callId)
+        } catch (error) {
+          return { text: formatAgyToolErrorWire(error.message) }
+        }
+        const { taskId } = task
+        if (action !== 'status' && (task.stepOnly || (action !== 'kill' && task.status !== 'RUNNING'))) {
+          return { text: formatAgyToolErrorWire(
+            `cannot ${action} task "${taskId}": task is not running (status: ${nativeTaskStatus(task.status)})`,
+          ) }
         }
 
         if (action === 'status') {
@@ -837,7 +814,7 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
           const body =
             `Task: ${task.taskId}\n` +
             `Status: ${nativeTaskStatus(task.status)}\n` +
-            `Log: ${task.logUri}\n` +
+            (task.logUri ? `Log: ${task.logUri}\n` : '') +
             (rawLog ? `Log output:\n${taskLogPreview(rawLog)}\nLast progress: ${progressSec}s ago\n` : '')
           const truncated = truncateAgyToolOutput(body, {
             artifactDir: state.artifactDir,
@@ -847,11 +824,6 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
         }
 
         if (action === 'send_input') {
-          if (typeof args.Input !== 'string') {
-            return {
-              text: formatAgyToolErrorWire('Input is required for Action="send_input"'),
-            }
-          }
           if (task.status !== 'RUNNING' || typeof task.sendInput !== 'function') {
             return {
               text: formatAgyToolErrorWire(`task "${taskId}" is not running or does not accept input`),
@@ -874,25 +846,24 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
             const status = nativeTaskStatus(task.status)
             return { text: `Task "${taskId}" is not running (status: ${status}); nothing to kill.` }
           }
-          const wasRunningCommand = task.status === 'RUNNING' && task.kind === 'run_command' && !task.isDaemon
-          if (typeof task.terminate === 'function') {
-            await task.terminate('CANCELLED')
-          } else {
-            task.status = 'CANCELLED'
-          }
-          // Native `agy 1.5.9` posts a `MESSAGE_PRIORITY_LOW` cancellation `<SYSTEM_MESSAGE>` when an
-          // active turn cancels a background `run_command` task (passive next-step delivery; never wakes idle).
-          if (wasRunningCommand && exec?.agent?.status === 'running') {
-            deliverAgySystemMessage(
-              state,
-              {
+          // manage_task.go:310-322 acknowledges the cancellation request.
+          // cortex_backgrounder.go:165-216 emits a separate, passive event
+          // on completion. Track cleanup through teardown and turn stopping.
+          const active = task.kind === 'run_command' && !task.isDaemon && exec.agent.status === 'running'
+          if (active) {
+            task.closing = task.terminate('CANCELLED').then(() => {
+              deliverAgySystemMessage(state, {
                 sender: task.taskId,
                 priority: 'MESSAGE_PRIORITY_LOW',
                 content: `Task id "${task.taskId}" was canceled with result:\nTool execution was canceled\nLog: ${task.logUri}`,
-              },
-              createUserMessage,
-            )
+              }, createUserMessage)
+            }).finally(() => {
+              task.closing = null
+              notifySessionWakeup(state)
+            })
           } else {
+            if (task.terminate) await task.terminate('CANCELLED')
+            else task.status = 'CANCELLED'
             notifySessionWakeup(state)
           }
           return {
@@ -919,250 +890,14 @@ export async function registerAgyTaskAndCommandTools(ctx, pluginConfig = {}, too
         schema: GENERIC_TEXT_OUTPUT_SCHEMA,
         render: (_args, val) => [{ type: 'text', text: val.text }],
       },
-      isConcurrencySafe: () => true,
+      isConcurrencySafe: () => false,
       async execute(rawArgs, exec) {
-        const createdAt = Date.now()
-        const args = rawArgs && typeof rawArgs === 'object' ? rawArgs : {}
-        const promptText = args.Prompt
-        const hasDuration = typeof args.DurationSeconds === 'number' && Number.isFinite(args.DurationSeconds)
-        const hasCron = typeof args.CronExpression === 'string' && args.CronExpression.trim().length > 0
-
-        if (typeof promptText !== 'string' || promptText.length === 0) {
-          return { text: formatAgyToolErrorWire('Prompt is required and must be non-empty') }
-        }
-        if (hasDuration && hasCron) {
-          return {
-            text: formatAgyToolErrorWire(
-              'DurationSeconds and CronExpression are mutually exclusive',
-            ),
-          }
-        }
-        if (!hasDuration && !hasCron) {
-          return {
-            text: formatAgyToolErrorWire(
-              'Exactly one of DurationSeconds or CronExpression must be provided',
-            ),
-          }
-        }
-
-        const state = exec?.agent ? ensureAgySessionState(ctx, exec.agent, pluginConfig) : null
-        if (!state) {
-          return { text: formatAgyToolErrorWire('no active conversation state') }
-        }
-
-        const taskSeq = allocateTaskIndex(state, exec.callId)
-        const taskId = `${state.conversationId}/task-${taskSeq}`
-        const taskLogPath = join(
-          state.artifactDir,
-          '.system_generated',
-          'tasks',
-          `task-${taskSeq}.log`,
-        )
+        const state = exec?.agent && ensureAgySessionState(ctx, exec.agent, pluginConfig)
+        if (!state) return { text: formatAgyToolErrorWire('no active conversation state') }
         try {
-          mkdirSync(dirname(taskLogPath), { recursive: true })
-          appendFileSync(
-            taskLogPath,
-            `[${formatAgyTimestamp(createdAt)}] Scheduled ${hasDuration ? `timer (${args.DurationSeconds}s)` : `cron (${args.CronExpression})`}\n`,
-            'utf8',
-          )
-        } catch {}
-
-        if (hasDuration) {
-          const durationMs = Math.max(0, Math.trunc(args.DurationSeconds * 1000))
-          const timerCondition =
-            typeof args.TimerCondition === 'string' && args.TimerCondition.trim()
-              ? args.TimerCondition.trim()
-              : 'never'
-          let timerHandle = null
-          let lastProgressMs = Date.now()
-
-          const taskRecord = {
-            taskId,
-            kind: 'schedule_timer',
-            toolName: 'schedule',
-            toolSummary: `One-shot timer (${args.DurationSeconds}s)`,
-            description: promptText,
-            startTime: formatAgyTimestamp(createdAt),
-            logPath: taskLogPath,
-            logUri: `file://${taskLogPath}`,
-            isDaemon: false,
-            timerCondition,
-            status: 'RUNNING',
-            getLastProgressSeconds: () => Math.max(0, Math.floor((Date.now() - lastProgressMs) / 1000)),
-            getOutput: () => {
-              try {
-                return existsSync(taskLogPath) ? readFileSync(taskLogPath, 'utf8') : ''
-              } catch {
-                return ''
-              }
-            },
-            cancelEarly() {
-              if (taskRecord.status !== 'RUNNING') return
-              taskRecord.status = 'CANCELLED'
-              if (timerHandle) {
-                clearTimeout(timerHandle)
-                timerHandle = null
-              }
-              try {
-                appendFileSync(
-                  taskLogPath,
-                  `[${formatAgyTimestamp()}] Timer cancelled early by matching message condition (${timerCondition}).\n`,
-                  'utf8',
-                )
-              } catch {}
-            },
-            async terminate(nextStatus = 'CANCELLED') {
-              if (taskRecord.status !== 'RUNNING') return
-              taskRecord.status = nextStatus
-              if (timerHandle) {
-                clearTimeout(timerHandle)
-                timerHandle = null
-              }
-              try {
-                appendFileSync(taskLogPath, `[${formatAgyTimestamp()}] Schedule cancelled.\n`, 'utf8')
-              } catch {}
-            },
-          }
-
-          // CRITICAL (`FG-01`): Keep active non-daemon one-shot schedule timers referenced until they fire
-          // or are cancelled so Headless Node.js never exits early with `exit 0` while waiting on `schedule`!
-          timerHandle = setTimeout(() => {
-            timerHandle = null
-            if (taskRecord.status !== 'RUNNING' || state.disposed) return
-            taskRecord.status = 'COMPLETED'
-            lastProgressMs = Date.now()
-            try {
-              appendFileSync(
-                taskLogPath,
-                `[${formatAgyTimestamp()}] Timer fired: ${promptText}\n`,
-                'utf8',
-              )
-            } catch {}
-            deliverAgySystemMessage(
-              state,
-              {
-                sender: taskId,
-                content: promptText,
-              },
-              createUserMessage,
-            )
-          }, durationMs)
-
-          state.tasks.set(taskId, taskRecord)
-        } else {
-          const cronExpr = args.CronExpression.trim()
-          if (!validateFiveFieldCron(cronExpr)) {
-            return {
-              text: formatAgyToolErrorWire(
-                `invalid 5-field CronExpression: "${cronExpr}"`,
-              ),
-            }
-          }
-          const isDaemon = args.IsDaemon === true
-          const exactTiming = args.ExactTiming === true
-          const maxIterations =
-            typeof args.MaxIterations === 'number' && args.MaxIterations > 0
-              ? Math.trunc(args.MaxIterations)
-              : Infinity
-          let iterations = 0
-          let lastFiredMinuteKey = null
-          let lastProgressMs = Date.now()
-          let intervalHandle = null
-
-          const taskRecord = {
-            taskId,
-            kind: 'schedule_cron',
-            toolName: 'schedule',
-            toolSummary: `Cron schedule (${cronExpr})`,
-            description: promptText,
-            startTime: formatAgyTimestamp(createdAt),
-            logPath: taskLogPath,
-            logUri: `file://${taskLogPath}`,
-            isDaemon,
-            status: 'RUNNING',
-            getLastProgressSeconds: () => Math.max(0, Math.floor((Date.now() - lastProgressMs) / 1000)),
-            getOutput: () => {
-              try {
-                return existsSync(taskLogPath) ? readFileSync(taskLogPath, 'utf8') : ''
-              } catch {
-                return ''
-              }
-            },
-            detachForExit() {
-              if (intervalHandle) {
-                clearInterval(intervalHandle)
-                intervalHandle = null
-              }
-            },
-            async terminate(nextStatus = 'CANCELLED') {
-              if (taskRecord.status !== 'RUNNING') return
-              taskRecord.status = nextStatus
-              if (intervalHandle) {
-                clearInterval(intervalHandle)
-                intervalHandle = null
-              }
-              try {
-                appendFileSync(taskLogPath, `[${formatAgyTimestamp()}] Cron cancelled.\n`, 'utf8')
-              } catch {}
-            },
-          }
-
-          intervalHandle = setInterval(() => {
-            if (taskRecord.status !== 'RUNNING' || state.disposed) {
-              clearInterval(intervalHandle)
-              intervalHandle = null
-              return
-            }
-            const now = new Date()
-            const minuteKey = `${now.getUTCFullYear()}-${now.getUTCMonth()}-${now.getUTCDate()}-${now.getUTCHours()}-${now.getUTCMinutes()}`
-            if (minuteKey === lastFiredMinuteKey) return
-            if (matchesFiveFieldCron(cronExpr, now)) {
-              lastFiredMinuteKey = minuteKey
-              const jitterMs = exactTiming ? 0 : Math.floor(Math.random() * 1500)
-              const fire = () => {
-                if (taskRecord.status !== 'RUNNING' || state.disposed) return
-                iterations += 1
-                lastProgressMs = Date.now()
-                try {
-                  appendFileSync(
-                    taskLogPath,
-                    `[${formatAgyTimestamp()}] Cron trigger #${iterations}: ${promptText}\n`,
-                    'utf8',
-                  )
-                } catch {}
-                if (iterations >= maxIterations) {
-                  taskRecord.status = 'COMPLETED'
-                  clearInterval(intervalHandle)
-                  intervalHandle = null
-                }
-                deliverAgySystemMessage(
-                  state,
-                  {
-                    sender: taskId,
-                    content: promptText,
-                  },
-                  createUserMessage,
-                )
-              }
-              if (jitterMs > 0) {
-                const jt = setTimeout(fire, jitterMs)
-                if (isDaemon) jt.unref?.()
-              } else {
-                fire()
-              }
-            }
-          }, 1000)
-          if (isDaemon) {
-            intervalHandle.unref?.()
-          }
-
-          state.tasks.set(taskId, taskRecord)
-        }
-
-        return {
-          text:
-            `Tool is running as a background task with task id: ${taskId}\n` +
-            `Task logs are available at: file://${taskLogPath}`,
+          return { text: startSchedule(state, rawArgs, exec.callId, createUserMessage, scheduleLongTimeout) }
+        } catch (error) {
+          return { text: formatAgyToolErrorWire(error.message) }
         }
       },
     },

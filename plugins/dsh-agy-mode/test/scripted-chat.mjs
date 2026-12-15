@@ -122,6 +122,7 @@ export async function startScriptedOpenAIServer(responderFn) {
                     : {}),
                 },
                 finish_reason: plan.finishReason ?? 'stop',
+                finish_reason_message: plan.detail,
               },
             ],
             usage: plan.usage ?? {

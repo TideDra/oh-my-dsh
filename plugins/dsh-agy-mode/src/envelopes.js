@@ -32,6 +32,9 @@ export const AGY_SAFETY_BLOCK_FINISH_REASONS = Object.freeze(
     'RECITATION',
     'BLOCKLIST',
     'SPII',
+    'ESCALATION',
+    'MODEL_ARMOR',
+    'PUP_LIMITED_DISABLED',
     'IMAGE_SAFETY',
     'IMAGE_OTHER',
     'IMAGE_RECITATION',
@@ -49,18 +52,19 @@ export const AGY_SAFETY_BLOCK_FINISH_REASONS = Object.freeze(
 export function classifyAgyFinishReason(rawReason, blockReasonMessage = '') {
   if (typeof rawReason !== 'string' || rawReason.trim().length === 0) return null
   const normalized = rawReason.trim().toUpperCase()
-  if (normalized === 'MAX_TOKENS' || normalized === 'MAX-TOKENS' || normalized === 'LENGTH') {
-    return { kind: 'max_tokens', rawReason: rawReason.trim() }
+  const detail = typeof blockReasonMessage === 'string' ? blockReasonMessage : ''
+  if (['CONTINUATION', 'MAX_TOKENS', 'MAX-TOKENS', 'LENGTH'].includes(normalized)) {
+    return { kind: 'max_tokens', rawReason: rawReason.trim(), blockReasonMessage: detail }
   }
   if (AGY_SAFETY_BLOCK_FINISH_REASONS.has(normalized)) {
     return {
       kind: 'safety_block',
       rawReason: rawReason.trim(),
-      blockReasonMessage: typeof blockReasonMessage === 'string' ? blockReasonMessage.trim() : '',
+      blockReasonMessage: detail,
     }
   }
   if (normalized === 'MALFORMED_FUNCTION_CALL' || normalized === 'UNEXPECTED_TOOL_CALL') {
-    return { kind: 'malformed_function_call', rawReason: rawReason.trim() }
+    return { kind: 'malformed_function_call', rawReason: rawReason.trim(), blockReasonMessage: detail }
   }
   return null
 }
@@ -79,7 +83,7 @@ export function classifyAgyProviderFinish({
   const trimmedBlockReason = typeof blockReason === 'string' ? blockReason.trim() : ''
   if (
     trimmedBlockReason.length > 0 &&
-    trimmedBlockReason.toUpperCase() !== 'BLOCK_REASON_UNSPECIFIED'
+    !['BLOCKED_REASON_UNSPECIFIED', 'BLOCK_REASON_UNSPECIFIED'].includes(trimmedBlockReason.toUpperCase())
   ) {
     return {
       kind: 'safety_block',
@@ -90,12 +94,12 @@ export function classifyAgyProviderFinish({
   const reason = classifyAgyFinishReason(finishReason, blockReasonMessage)
   if (reason || typeof finishReason !== 'string') return reason
   const normalized = finishReason.trim().toUpperCase()
-  if (!normalized || ['STOP', 'END', 'FUNCTION_CALL', 'TOOL_CALLS', 'FINISH_REASON_UNSPECIFIED'].includes(normalized)) {
+  if (!normalized || ['STOP', 'END', 'FUNCTION_CALL', 'TOOL_CALLS', 'FINISH_REASON_UNSPECIFIED', 'MISSING_THOUGHT_SIGNATURE'].includes(normalized)) {
     return null
   }
   // Only a provider's explicit finish_reason belongs here. Connection and
   // request failures stay under the host's normal retry policy.
-  return { kind: 'provider_stop', rawReason: normalized }
+  return { kind: 'provider_stop', rawReason: normalized, blockReasonMessage }
 }
 
 /**
@@ -168,8 +172,8 @@ export function formatAgyMaxTokensExhaustedError(maxRetries = AGY_DEFAULT_MAX_OU
  * Verbatim `agy 1.5.26` content safety / policy block retry prompt (`3 -> 2 -> 1 -> 0`).
  */
 export function formatAgySafetyBlockContinuationPrompt(retriesRemaining, blockReasonMessage = '') {
-  const detail = typeof blockReasonMessage === 'string' && blockReasonMessage.trim().length > 0
-    ? `: ${blockReasonMessage.trim()}`
+  const detail = typeof blockReasonMessage === 'string' && blockReasonMessage.length > 0
+    ? `: ${blockReasonMessage}`
     : ''
   return (
     `Error: A response attempt was blocked by content safety filters${detail}\n` +
@@ -182,8 +186,8 @@ export function formatAgySafetyBlockExhaustedError(
   blockReasonMessage = '',
   maxRetries = AGY_DEFAULT_MAX_OUTPUT_RETRIES,
 ) {
-  const detail = typeof blockReasonMessage === 'string' && blockReasonMessage.trim().length > 0
-    ? `: ${blockReasonMessage.trim()}`
+  const detail = typeof blockReasonMessage === 'string' && blockReasonMessage.length > 0
+    ? `: ${blockReasonMessage}`
     : ''
   return (
     `A response attempt was blocked by content safety filters${detail}\n` +
@@ -589,7 +593,7 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
           arguments: b.arguments,
         }))
 
-      if (!hitMaxTokens && !hitSafetyBlock && !hitMalformedCall && (text.trim().length > 0 || toolCalls.length > 0)) {
+      if (!hitMaxTokens && !hitSafetyBlock && !hitMalformedCall && (text.length > 0 || toolCalls.length > 0)) {
         state.emptyOutputRetryCount = 0
         state.outputRetryCount = 0
       }
@@ -669,6 +673,7 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
           const childRec = parentState?.directSubagents?.get(state.conversationId)
           if (childRec) {
             childRec.state = 'idle'
+            childRec.lastStepTime = formatAgyTimestamp(event.time)
             if (state.subagentRoleKind !== 'swarm' && state.sentMessagesThisTurn === 0 && !childRec.killed) {
               deliverAgySystemMessage(
                 parentState,
@@ -767,6 +772,13 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
     } else {
       const detail = rawReason === 'MALFORMED_RESPONSE' ? 'a generation error' : 'an unspecified provider stop reason'
       exhausted = `A response attempt was discarded due to ${detail}\nOutput retries exhausted after ${maxOutputRetries} attempts`
+    }
+    // OneHarness run.go:304-318 appends the provider's stop detail to
+    // the first line before checking the shared retry budget.
+    if (blockReasonMessage && kind !== 'safety_block') {
+      const withDetail = line => line.replace('\n', () => ': ' + blockReasonMessage + '\n')
+      if (text) text = withDetail(text)
+      exhausted = withDetail(exhausted)
     }
     if (used >= maxOutputRetries) {
       state.transcript.appendStep({
@@ -1052,7 +1064,7 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
         const isMalformed = activeClass?.kind === 'malformed_function_call'
         const blocks = Array.isArray(ev.data?.message?.content) ? ev.data.message.content : []
         const hasVisibleText = blocks.some(
-          (b) => b?.type === 'text' && typeof b.text === 'string' && b.text.trim().length > 0,
+          (b) => b?.type === 'text' && typeof b.text === 'string' && b.text.length > 0,
         )
         const hasToolCalls = blocks.some((b) => b?.type === 'tool-call')
         if (!sawLatestAsst) {

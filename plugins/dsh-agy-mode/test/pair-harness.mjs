@@ -27,6 +27,9 @@ export async function capture(native, options) {
   const app = join(dir, '.gemini', 'antigravity-cli')
   const xdg = join(dir, 'run')
   for (const path of [app, cwd, xdg]) mkdirSync(path, { recursive: true })
+  // Isolated HOME: avoid launching the native binary's background
+  // updater while a version-pinned differential suite is in progress.
+  writeFileSync(join(app, 'last_check.timestamp'), '')
   writeFileSync(join(app, 'settings.json'), JSON.stringify({
     modelProvider: 'gemini', agentMode: 'auto', experimental: { skills: true },
   }))

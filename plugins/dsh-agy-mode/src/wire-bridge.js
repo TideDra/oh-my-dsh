@@ -216,9 +216,16 @@ function shapeRequest(options) {
         message.source?.kind === 'agy-system-message' &&
         message.content.length === 1 && part.type === 'text') {
       const current = prior.content[0]
-      projected[projected.length - 1] = { ...prior, content: [{
-        ...current, text: current.text + '\n\n' + part.text,
-      }] }
+      let text = current.text + '\n\n' + part.text
+      // The model receives an error string within the structured error
+      // object. Appending XML after the JSON would break the wire contract.
+      if (current.text.startsWith('{"error":"Encountered error in tool ')) {
+        try {
+          const error = JSON.parse(current.text)
+          text = JSON.stringify({ ...error, error: error.error + '\n\n' + part.text })
+        } catch { /* ordinary text */ }
+      }
+      projected[projected.length - 1] = { ...prior, content: [{ ...current, text }] }
       changed = true
     } else projected.push(message)
   }
@@ -456,6 +463,11 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
               }
               if (choice?.finish_reason) {
                 state.lastProviderFinishReason = String(choice.finish_reason)
+                // response.go:112-115. Pi expects the OpenAI spelling of
+                // a normal stop, even if a Gemini relay sends the raw enum.
+                if (/^(?:STOP|FINISH_REASON_UNSPECIFIED|MISSING_THOUGHT_SIGNATURE)$/.test(choice.finish_reason)) {
+                  choice.finish_reason = 'stop'
+                }
                 if (
                   typeof choice?.finish_reason_message === 'string' &&
                   choice.finish_reason_message.length > 0

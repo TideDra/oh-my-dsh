@@ -183,14 +183,13 @@ export class AgyTranscriptLogger {
         if (rec.type === 'GENERIC') {
           stepObj.tool = rec.tool_name ?? null
           stepObj.args = rec.tool_args ?? {}
-          stepObj.output =
-            typeof rec.content === 'string'
-              ? rec.content.slice(0, 200_000)
-              : rec.error
-                ? String(rec.error).slice(0, 200_000)
-                : ''
-        } else {
-          stepObj.text = typeof rec.content === 'string' ? rec.content : ''
+          if (rec.content && rec.status !== 'ERROR' && rec.status !== 'CLEARED') {
+            const data = String(rec.content)
+            const chars = data.length > 200000 ? [...data] : null
+            stepObj.output = chars?.length > 200000 ? chars.slice(0, 200000).join('') + '…[truncated]' : data
+          }
+        } else if (rec.content) {
+          stepObj.text = rec.content
         }
         out.push(stepObj)
       }

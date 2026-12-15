@@ -259,6 +259,12 @@ class AgyNativeAgent(_HarborAntigravityCli):
             environment,
             command=self._build_settings_command(model, register_model=False),
         )
+        # Skip the CLI background updater in this throwaway trial home.
+        # The pinned binary itself is mounted read-only.
+        await self.exec_as_agent(
+            environment,
+            command='mkdir -p "$HOME/.gemini/antigravity-cli" && touch "$HOME/.gemini/antigravity-cli/last_check.timestamp"',
+        )
 
         register_model = False
         if model:

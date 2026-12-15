@@ -1,3 +1,4 @@
+import { validateToolArgs } from './tool-validation.js'
 import { spawn } from 'node:child_process'
 import { addedWorker, postBoard, registerBoardTools, swarmModel, swarmStatus } from './swarm-board.js'
 import { randomUUID } from 'node:crypto'
@@ -9,6 +10,7 @@ import {
   appendFileSync,
   existsSync,
   mkdirSync,
+  statSync,
   writeFileSync,
 } from 'node:fs'
 import { dirname, isAbsolute, join } from 'node:path'
@@ -26,7 +28,6 @@ import {
   formatAgyTimestamp,
   formatTaskDuration,
   formatAgyToolErrorWire,
-  formatAgyToolValidationErrorWire,
   truncateAgyToolOutput,
 } from './truncation.js'
 
@@ -43,89 +44,29 @@ export function deliverSwarmBoardWakeup(targetState, content, createUserMessageF
   )
 }
 
-function jsonSchemaTypeLabel(val) {
-  if (val === null) return 'null'
-  if (Array.isArray(val)) return 'array'
-  const t = typeof val
-  if (t === 'number') return Number.isInteger(val) ? 'integer' : 'number'
-  return t
+export function validateAskQuestionArgs(rawArgs) {
+  return validateToolArgs(getAgyMainToolSpecMap().get('ask_question').parameters, rawArgs)
 }
 
-/**
- * Validate `ask_question` arguments against `agy 1.5.9`'s exact JSON Schema (`santhosh-tekuri/jsonschema`
- * error format verified byte-for-byte via live MITM on `.re-artifacts/agy-cli/agy`).
- */
-export function validateAskQuestionArgs(rawArgs) {
-  if (!rawArgs || typeof rawArgs !== 'object' || Array.isArray(rawArgs)) {
-    return [`at '': got ${jsonSchemaTypeLabel(rawArgs)}, want object`]
+// run_workflow_agents.go:360-384 adds uncached inputs, outputs (including
+// reasoning) and cache reads once per completed child generation. Advance
+// the cursor per child, including across schema changes on a reused handle.
+function takeTurnUsage(child) {
+  const session = child.handle.agent.session
+  const usage = { input_tokens: 0, output_tokens: 0, cache_read_tokens: 0 }
+  const from = child.usageCursor ?? 0
+  child.usageCursor = session.seq
+  for (let at = from; at < child.usageCursor; at++) {
+    const event = session.eventAt(at)
+    if (event?.type !== 'assistant/message') continue
+    const count = event.data?.usage
+    if (!count) continue
+    usage.input_tokens += count.inputTokens ?? 0
+    usage.output_tokens += count.outputTokens ?? count.reasoningTokens ?? 0
+    usage.cache_read_tokens += count.cacheReadTokens ?? 0
   }
-  const issues = []
-  for (const k of Object.keys(rawArgs)) {
-    if (k !== 'questions') {
-      issues.push(`at '': additional properties '${k}' not allowed`)
-    }
-  }
-  if (!('questions' in rawArgs)) {
-    issues.push("at '': missing properties: 'questions'")
-    return issues
-  }
-  const questions = rawArgs.questions
-  if (!Array.isArray(questions)) {
-    issues.push(`at '/questions': got ${jsonSchemaTypeLabel(questions)}, want array`)
-    return issues
-  }
-  if (questions.length < 1) {
-    issues.push("at '/questions': minItems: got 0, want 1")
-    return issues
-  }
-
-  const ALLOWED_Q_KEYS = new Set(['question', 'options', 'is_multi_select'])
-  for (const [i, q] of questions.entries()) {
-    const qPtr = `/questions/${i}`
-    if (!q || typeof q !== 'object' || Array.isArray(q)) {
-      issues.push(`at '${qPtr}': got ${jsonSchemaTypeLabel(q)}, want object`)
-      continue
-    }
-    const extraKeys = Object.keys(q).filter((k) => !ALLOWED_Q_KEYS.has(k))
-    if (extraKeys.length > 0) {
-      issues.push(
-        `at '${qPtr}': additional properties ${extraKeys.map((k) => `'${k}'`).join(', ')} not allowed`,
-      )
-    }
-    const missing = ['question', 'options'].filter((reqKey) => !(reqKey in q))
-    if (missing.length > 0) {
-      issues.push(`at '${qPtr}': missing properties: ${missing.map((k) => `'${k}'`).join(', ')}`)
-    }
-    if ('is_multi_select' in q && typeof q.is_multi_select !== 'boolean') {
-      issues.push(
-        `at '${qPtr}/is_multi_select': got ${jsonSchemaTypeLabel(q.is_multi_select)}, want boolean`,
-      )
-    }
-    if ('question' in q) {
-      if (typeof q.question !== 'string') {
-        issues.push(`at '${qPtr}/question': got ${jsonSchemaTypeLabel(q.question)}, want string`)
-      } else if ([...q.question].length < 1) {
-        issues.push(`at '${qPtr}/question': minLength: got 0, want 1`)
-      }
-    }
-    if ('options' in q) {
-      if (!Array.isArray(q.options)) {
-        issues.push(`at '${qPtr}/options': got ${jsonSchemaTypeLabel(q.options)}, want array`)
-      } else {
-        if (q.options.length < 2) {
-          issues.push(`at '${qPtr}/options': minItems: got ${q.options.length}, want 2`)
-        }
-        for (const [oi, opt] of q.options.entries()) {
-          if (typeof opt !== 'string') {
-            issues.push(
-              `at '${qPtr}/options/${oi}': got ${jsonSchemaTypeLabel(opt)}, want string`,
-            )
-          }
-        }
-      }
-    }
-  }
-  return issues
+  usage.total_tokens = usage.input_tokens + usage.output_tokens + usage.cache_read_tokens
+  return usage
 }
 
 const GENERIC_TEXT_OUTPUT_SCHEMA = {
@@ -240,10 +181,6 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
       },
       isConcurrencySafe: () => false,
       async execute(rawArgs, exec) {
-        const validationIssues = validateAskQuestionArgs(rawArgs)
-        if (validationIssues.length > 0) {
-          return { text: formatAgyToolValidationErrorWire(validationIssues) }
-        }
         const questions = rawArgs.questions
 
         // In Web UI with a live connected browser client, bridge through `ctx.userQuestions`;
@@ -309,43 +246,51 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
         if (result.isError || !result.value) return result.content
         return [{ type: 'text', text: result.value.text }]
       },
-      isConcurrencySafe: () => true,
+      isConcurrencySafe: () => false,
       async execute(rawArgs, exec) {
         const createdAt = Date.now()
         const args = rawArgs && typeof rawArgs === 'object' ? rawArgs : {}
         const hasScript = typeof args.Script === 'string' && args.Script.length > 0
         const hasScriptPath = typeof args.ScriptPath === 'string' && args.ScriptPath.length > 0
 
-        if ((hasScript && hasScriptPath) || (!hasScript && !hasScriptPath)) {
-          return {
-            text: formatAgyToolErrorWire('Set exactly one of Script and ScriptPath'),
-          }
+        if (args.WaitMsBeforeAsync < 0) {
+          return { text: formatAgyToolErrorWire(
+            `declaring permissions: failed to unmarshal args: json: cannot unmarshal number ${args.WaitMsBeforeAsync} into Go struct field runWorkflowArgs.WaitMsBeforeAsync of type uint64`,
+          ) }
+        }
+        if (hasScript === hasScriptPath) {
+          return { text: formatAgyToolErrorWire(hasScript
+            ? 'set only one of Script and ScriptPath' : 'one of Script or ScriptPath is required') }
         }
         if (hasScriptPath && !isAbsolute(args.ScriptPath)) {
-          return {
-            text: formatAgyToolErrorWire(
-              `declaring permissions: failed to parse path: ${args.ScriptPath} must be an absolute path: path is not absolute`,
-            ),
-          }
+          return { text: formatAgyToolErrorWire(
+            `permission check failed for read_file ${JSON.stringify(args.ScriptPath)}: Permission denied for read_file(${args.ScriptPath}). ${args.ScriptPath} must be an absolute path: path is not absolute`,
+          ) }
         }
-        if (typeof args.Cwd === 'string' && args.Cwd.length > 0 && !isAbsolute(args.Cwd)) {
-          return {
-            text: formatAgyToolErrorWire(
-              `declaring permissions: failed to parse path: ${args.Cwd} must be an absolute path: path is not absolute`,
-            ),
+        if (args.Cwd) {
+          if (!isAbsolute(args.Cwd)) {
+            return { text: formatAgyToolErrorWire(`invalid Cwd ${JSON.stringify(args.Cwd)}: must be an absolute path`) }
+          }
+          try {
+            if (!statSync(args.Cwd).isDirectory()) {
+              return { text: formatAgyToolErrorWire(`invalid Cwd ${JSON.stringify(args.Cwd)}: not a directory`) }
+            }
+          } catch (error) {
+            const reason = error.code === 'ENOENT' ? 'no such file or directory' : error.message
+            return { text: formatAgyToolErrorWire(`invalid Cwd: stat ${args.Cwd}: ${reason}`) }
           }
         }
 
         let scriptSource = args.Script
-        let scriptName = '<workflow>'
         if (hasScriptPath) {
           if (!existsSync(args.ScriptPath)) {
-            return { text: formatAgyToolErrorWire(`ScriptPath "${args.ScriptPath}" does not exist`) }
+            return { text: formatAgyToolErrorWire(
+              `failed to read workflow script ${JSON.stringify(args.ScriptPath)}: lstat ${args.ScriptPath}: no such file or directory`,
+            ) }
           }
           try {
             const file = loadWorkflowFiles(args.ScriptPath)
             scriptSource = file.text
-            scriptName = file.path
           } catch (err) {
             return { text: formatAgyToolErrorWire(err.message || 'failed to read ScriptPath') }
           }
@@ -378,10 +323,11 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
         mkdirSync(dirname(taskLogPath), { recursive: true })
 
         const [program, ...programArgs] = await commandArgv(ctx, exec, state,
-          ['python3', '-I', '-c', PYTHON_WORKFLOW_HARNESS])
+          ['python3', '-I', '-X', 'utf8', '-c', PYTHON_WORKFLOW_HARNESS])
         exec.signal?.throwIfAborted()
         const ipcToken = randomUUID()
         const lifecycle = new AbortController()
+        let scriptError = ''
         const wfLogs = []
         const childLogs = new Map()
         const persistentAgents = new Map()
@@ -411,6 +357,11 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
           }
 
           try {
+            if (req.url === '/failure') {
+              scriptError = String(payload.error ?? '')
+              sendJson({ ok: true })
+              return
+            }
             if (req.url === '/log') {
               const line = String(payload.line ?? '')
               wfLogs.push(line)
@@ -422,6 +373,7 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
             }
             if (req.url === '/phase') {
               const ph = String(payload.name ?? '')
+              if (ph.trim()) wfLogs.push('[phase] ' + ph)
               try {
                 appendFileSync(taskLogPath, `[phase] ${ph}\n`, 'utf8')
               } catch {}
@@ -476,6 +428,15 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
               }
               return
             }
+            if (req.url === '/agent_close') {
+              const child = persistentAgents.get(payload.agent_id)
+              if (child) {
+                persistentAgents.delete(payload.agent_id)
+                await child.killTree()
+              }
+              sendJson({ ok: true })
+              return
+            }
             if (req.url === '/agent_cancel') {
               const child = invocations.get(payload.invocation)
               if (child) {
@@ -491,6 +452,18 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
                 return
               }
               const once = req.url === '/agent_once'
+              if (payload.model && !['inherit', 'flash_lite', 'flash', 'pro'].includes(payload.model)) {
+                throw new Error(`agent: invalid model ${JSON.stringify(payload.model)} (valid choices: inherit, flash_lite, flash, pro)`)
+              }
+              if (typeof payload.schema === 'string') {
+                try { payload.schema = JSON.parse(payload.schema) }
+                catch { throw new Error(`agent: schema must be a JSON schema, got ${JSON.stringify(payload.schema)}`) }
+              }
+              const type = payload.type_name
+              if (!['research', 'self', 'image-generator'].includes(type) && !state.customSubagentDefs.has(type)) {
+                const quoted = JSON.stringify(type)
+                throw new Error(`failed to resolve agent ${quoted}: subagent ${quoted} not found or not allowed to be invoked`)
+              }
               const prompt = String(payload.prompt ?? '')
               const initial = payload.standing_prompt ? `${payload.standing_prompt}\n\n${prompt}` : prompt
               const finishInstruction = '\n\nWhen you are done, call the finish tool with your result.'
@@ -536,8 +509,9 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
                 const error = finishCalled ? undefined : `agent "${id}": the agent ended without calling finish`
                 const turn = childRec.turns > 1 ? `, turn ${childRec.turns}` : ''
                 childLogs.set(id, `[agent:${childRec.type}] ${childRec.role}: ${error ? 'error' : 'done'}${turn} (${id}): ${error ?? JSON.stringify(finishResult)}`)
+                const usage = takeTurnUsage(childRec)
                 if (once) await childRec.killTree()
-                sendJson({ ok: finishCalled, agent_id: id, result: finishResult, error })
+                sendJson({ ok: finishCalled, agent_id: id, result: finishResult, usage, error })
               } catch (err) {
                 if (once) await childRec.killTree()
                 sendJson({ ok: false, agent_id: id, error: err.message })
@@ -578,7 +552,6 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
               AGY_WF_CONV_ID: state.conversationId,
               AGY_WF_STEP_INDEX: String(capturedBeforeStep),
               AGY_WF_WORKSPACES: JSON.stringify(state.workspaces),
-              AGY_WF_SCRIPT_NAME: scriptName,
             },
             stdio: ['pipe', 'pipe', 'pipe'],
           })
@@ -602,8 +575,9 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
 
         const formatWorkflowOutcomeBody = () => {
           const printed = Buffer.concat(pyChunks).toString('utf8').trim()
-          if (exitCode !== 0 && printed.startsWith('workflow execution failed')) return printed
-          const sections = [`Workflow "${wfDescription}" ${exitCode === 0 ? 'completed' : 'failed'}.`]
+          if (exitCode !== 0 && scriptError) return scriptError + (printed ? '\nOutput:\n' + printed : '')
+          const label = args.Description ? ' ' + JSON.stringify(args.Description) : ''
+          const sections = [`Workflow${label} ${exitCode === 0 ? 'completed' : 'failed'}.`]
           const logs = [...wfLogs, ...childLogs.values()].filter(Boolean)
           if (logs.length > 0) {
             sections.push(`Logs:\n${logs.map((l) => `- ${l}`).join('\n')}`)
@@ -641,6 +615,7 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
           toolSummary: wfDescription,
           description: wfDescription,
           startTime: formatAgyTimestamp(createdAt),
+          checkpointStart: new Date(createdAt).toISOString(),
           logPath: taskLogPath,
           logUri: `file://${taskLogPath}`,
           isDaemon: false,
@@ -746,7 +721,7 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
         schema: GENERIC_TEXT_OUTPUT_SCHEMA,
         render: (_args, val) => [{ type: 'text', text: val.text }],
       },
-      isConcurrencySafe: (args) => args?.action === 'status' || args?.action === 'models',
+      isConcurrencySafe: () => false,
       async execute(rawArgs, exec) {
         const createdAt = Date.now()
         const args = rawArgs && typeof rawArgs === 'object' ? rawArgs : {}

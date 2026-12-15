@@ -338,7 +338,7 @@ export function hasPendingHighPrioritySystemMessage(state) {
 export function hasPendingNonDaemonWork(state) {
   if (!state || state.disposed) return false
   for (const task of state.tasks.values()) {
-    if (task.status === 'RUNNING' && !task.isDaemon) {
+    if ((task.status === 'RUNNING' || task.closing) && !task.isDaemon) {
       return true
     }
   }
@@ -359,6 +359,7 @@ export async function cleanupAgySessionState(state, { killNonDaemonTasks = true 
   state.disposed = true
 
   for (const task of state.tasks.values()) {
+    if (task.closing) await task.closing
     if (task.status !== 'RUNNING') continue
     if (task.isDaemon) {
       // CRITICAL: Detach & preserve `IsDaemon: true` processes across session/CLI exit!

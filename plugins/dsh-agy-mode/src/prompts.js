@@ -6,6 +6,7 @@
  * XML tag case matches live `agy 1.5.30` wire captures byte-for-byte.
  */
 
+import { checkpointRequests, checkpointSubagents, checkpointTasks } from './checkpoint-snapshots.js'
 import { pathToFileURL } from 'node:url'
 import child from './agy-child.json' with { type: 'json' }
 import swarm from './agy-swarm.json' with { type: 'json' }
@@ -576,35 +577,27 @@ export function formatSystemMessageEnvelope({
   return `The following is a <SYSTEM_MESSAGE> not actually sent by the user. It is provided by the system as important information to pay attention to.\n\n<SYSTEM_MESSAGE>\n[Message] timestamp=${timestampIso} sender=${sender} priority=${priority} content=${content}\n</SYSTEM_MESSAGE>`
 }
 
-/**
- * Format the `<CONTEXT_SUMMARY>` replacement message after Checkpointer / `/compact` compaction.
- * Matches `agy_1.5.9_context_summary_injected_example.txt` byte-for-byte.
- */
+// step_formatters.go:290-365 treats the model's entire text as the
+// previous summary. Its tags and leading/trailing spaces are data.
 export function formatContextSummaryMessage({
   generatedAtIso,
   recentUserRequests = [],
   summaryXml,
+  tasks = [],
+  subagents = [],
 }) {
-  const trimmed = String(summaryXml || '').trim()
-  const wrappedSummary = trimmed.startsWith('<summary>')
-    ? trimmed
-    : `<summary>\n${trimmed}\n</summary>`
-  const reqList = recentUserRequests
-    .slice(-10)
-    .map((reqText, idx) => `${idx + 1}. ${reqText.replace(/\r?\n/g, ' ').trim()}`)
-    .join('\n')
-  const userRequestsBlock =
-    recentUserRequests.length > 0
-      ? `\n# User Requests\nThe following were the most recent user requests in chronological order:\n${reqList}\n`
-      : '\n'
-
+  const sections = [
+    'This summary was generated at ' + generatedAtIso + '.',
+    recentUserRequests.length && '# User Requests\nThe following were the most recent user requests in chronological order:\n' +
+      checkpointRequests(recentUserRequests),
+    summaryXml && '# Previous Session Summary:\n' + summaryXml,
+    checkpointSubagents(subagents),
+    checkpointTasks(tasks),
+  ].filter(Boolean)
   return `<CONTEXT_SUMMARY>
 The following is a summary of the conversation history that has been truncated to fit within the context window:
 
-This summary was generated at ${generatedAtIso}.
-${userRequestsBlock}
-# Previous Session Summary:
-${wrappedSummary}
+${sections.join('\n\n')}
 
 # Conversation Logs
 Start with the compact transcript; if a step has \`truncated_fields\`, read only that specific line in \`transcript_full.jsonl\`:

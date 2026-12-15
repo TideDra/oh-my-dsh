@@ -1,3 +1,4 @@
+import { withValidatedArguments } from './tool-validation.js'
 import { importDshPackage } from './dsh-deps.js'
 import { installAgyCompactionHook } from './compaction-hook.js'
 import { registerAgyEnvelopesAndLifecycle } from './envelopes.js'
@@ -101,7 +102,8 @@ export async function apply(ctx, config = {}) {
 
   const toolHost = {
     syncToolsForAgent,
-    register(def, predicate) {
+    register(definition, predicate) {
+      const def = withValidatedArguments(definition)
       if (agentToolRegistry) {
         ctx.effect(() => agentToolRegistry.register(def), `agy-mode.tool.${def.name}`)
         conditionalToolEntries.push({ name: def.name, predicate })
@@ -242,7 +244,7 @@ export async function apply(ctx, config = {}) {
   const signalActiveNonDaemonTasks = (sig = 'SIGTERM') => {
     for (const state of listAllActiveAgySessions()) {
       for (const task of state.tasks.values()) {
-        if (task.status !== 'RUNNING') continue
+        if (task.status !== 'RUNNING' && !task.closing) continue
         if (task.isDaemon) {
           try {
             task.detachForExit?.()
