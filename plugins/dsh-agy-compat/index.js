@@ -1,6 +1,6 @@
 import { realpathSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { importDshPackage } from './src/dsh-deps.js'
+import { importDshPackage, overrideMethod } from './src/dsh-deps.js'
 
 const [{ default: z }] = await Promise.all([
   importDshPackage('@deepseek-ai/schemastery'),
@@ -398,28 +398,30 @@ export async function apply(ctx, rawConfig = {}) {
     return deny
   }
 
-  const syncAgentScheduleTools = (agent) => {
-    if (!agent?.ctx || !agent?.session) return
-    const id = String(agent.id)
-    const shouldMount =
-      Boolean(toolSchedulePlugin) &&
-      config.enableDshSchedule &&
-      ctx.get('schedule') !== undefined &&
-      isRootAgent(agent) &&
-      isTargetPresetAgent(ctx, agent, config.targetPreset)
+  const releaseSchedule = (id) => {
+    const fork = mountedScheduleForks.get(id)
+    if (!fork) return
+    mountedScheduleForks.delete(id)
+    return fork.dispose()
+  }
 
-    if (!shouldMount) {
-      const prev = mountedScheduleForks.get(id)
-      if (prev) {
-        mountedScheduleForks.delete(id)
-        try { prev.dispose?.() } catch {}
-      }
-      return
-    }
-    if (mountedScheduleForks.has(id)) return
+  // Both Compat bundles mount the same native tools on the same agent scope.
+  // Release on the prepended pass, acquire on the ordinary pass. Otherwise
+  // the incoming registration can collide with the outgoing one.
+  const offScheduleLeave = ctx.on('agent-preset/selected', (sessionId, preset) => {
+    if (preset !== config.targetPreset) return releaseSchedule(String(sessionId))
+  }, { prepend: true })
+
+  const syncAgentScheduleTools = (agent) => {
+    if (!toolSchedulePlugin || !agent?.ctx || !isRootAgent(agent)) return
+    const id = String(agent.id)
+    if (mountedScheduleForks.has(id) || !isTargetPresetAgent(ctx, agent, config.targetPreset)) return
+    if (ctx.get('schedule') === undefined) return
     try {
       mountedScheduleForks.set(id, agent.ctx.plugin(toolSchedulePlugin))
-    } catch {}
+    } catch (error) {
+      ctx.logger.warn('Failed to mount Schedule tools: ' + error.message)
+    }
   }
 
   const syncAgentSkillFilesystem = (agent) => {
@@ -509,17 +511,13 @@ export async function apply(ctx, rawConfig = {}) {
       trackedAgents.delete(id)
       try { entry.dispose?.() } catch {}
     }
-    const schedFork = mountedScheduleForks.get(id)
-    if (schedFork) {
-      mountedScheduleForks.delete(id)
-      try { schedFork.dispose?.() } catch {}
-    }
     const skillFork = mountedSkillFsForks.get(id)
     if (skillFork) {
       mountedSkillFsForks.delete(id)
       try { skillFork.dispose?.() } catch {}
     }
     sessionDshSkillSnapshot.delete(id)
+    return releaseSchedule(id)
   })
   const offPresetSelected = ctx.on('agent-preset/selected', (sessionId) => {
     const live = ctx.agents.get(sessionId)
@@ -530,22 +528,25 @@ export async function apply(ctx, rawConfig = {}) {
   ctx.effect(() => () => {
     offCreated?.()
     offDisposed?.()
+    offScheduleLeave()
     offPresetSelected?.()
     offToolsChange?.()
     for (const entry of [...trackedAgents.values()]) { try { entry.dispose?.() } catch {} }
     trackedAgents.clear()
-    for (const fork of [...mountedScheduleForks.values()]) { try { fork.dispose?.() } catch {} }
-    mountedScheduleForks.clear()
     for (const fork of [...mountedSkillFsForks.values()]) { try { fork.dispose?.() } catch {} }
     mountedSkillFsForks.clear()
     sessionDshSkillSnapshot.clear()
+    return Promise.all([...mountedScheduleForks.keys()].map(releaseSchedule))
   }, 'agy-compat.toolRestrictionsScheduleAndSkills()')
 
-  if (typeof ctx.systemPrompt.assemble === 'function') {
-    const origAssemble = ctx.systemPrompt.assemble.bind(ctx.systemPrompt)
+  const service = ctx.systemPrompt
+  if (typeof service.assemble === 'function') {
+    const origAssemble = service.assemble
+    let active = true
 
     const wrappedAssemble = async function agyCompatSystemPromptAssemble(assembleCtx = {}) {
-      const res = await origAssemble(assembleCtx)
+      const res = await origAssemble.call(this, assembleCtx)
+      if (!active) return res
       const agent = assembleCtx?.agent ?? assembleCtx?.scope
       if (!isTargetPresetAgent(ctx, agent, config.targetPreset)) return res
       if (!Array.isArray(res?.sections) || res.sections.length === 0) return res
@@ -564,6 +565,7 @@ export async function apply(ctx, rawConfig = {}) {
         const skillFork = syncAgentSkillFilesystem(agent)
         if (skillFork?.ready) {
           try { await skillFork.ready } catch {}
+          if (!active) return res
         }
         const id = String(agent.id)
         let snapshot = sessionDshSkillSnapshot.get(id)
@@ -579,6 +581,7 @@ export async function apply(ctx, rawConfig = {}) {
           } catch {
             snapshot = []
           }
+          if (!active) return res
           sessionDshSkillSnapshot.set(id, snapshot)
         }
         nextText = mergeDshSkillsIntoAgySkillsSection(nextText, snapshot, {
@@ -600,13 +603,14 @@ export async function apply(ctx, rawConfig = {}) {
 
       if (nextText === baseText) return res
       const nextSections = [{ ...first, text: nextText, interpolate: false }, ...res.sections.slice(1)]
-      return rebuildAssemblyWithSections(ctx.systemPrompt, assembleCtx, res, nextSections)
+      return rebuildAssemblyWithSections(service, assembleCtx, res, nextSections)
     }
 
-    ctx.systemPrompt.assemble = wrappedAssemble
-    ctx.effect(() => () => {
-      if (ctx.systemPrompt.assemble === wrappedAssemble) {
-        ctx.systemPrompt.assemble = origAssemble
+    ctx.effect(() => {
+      const restore = overrideMethod(service, 'assemble', wrappedAssemble)
+      return () => {
+        active = false
+        restore()
       }
     }, 'agy-compat.systemPromptAssemble()')
   }
