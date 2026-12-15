@@ -54,6 +54,34 @@ export function isRegisteredAgySession(idOrSessionId) {
   return getAgySessionByConversationId(idOrSessionId) !== undefined
 }
 
+// Some providers commit output cut off at the token cap as an ordinary
+// assistant message with a typed finish chunk. DSH retains it for the UI.
+// Index just its stable ID, both on the live stream and on cold resume.
+export function indexAgyTruncatedReply(ids, data) {
+  const id = data.message?.id
+  if (!id || !Array.isArray(data.stream)) return false
+  const finish = data.stream.findLast(r => r.type === 'chunk' && r.chunk?.type === 'finish')
+  if (finish?.chunk.reason?.kind !== 'max-tokens') return false
+  ids.add(id)
+  return true
+}
+
+// Tool call IDs can repeat across batches. Key exceptional replay cases by
+// the durable DSH message ID and reconstruct them from the same events on
+// resume. Never infer success, denial or dispatch failure from user text.
+export function indexAgyToolResult(index, { message, meta, error }) {
+  if (!message?.id) return
+  if (message.isError) {
+    if (error?.code === 'UNKNOWN_TOOL') index.set(message.id, 'unknown')
+    return
+  }
+  const kind = meta?.agyFinish
+  if (kind === 'object' || kind === 'wrapped') {
+    index.set(message.id, 'finish')
+    return kind
+  }
+}
+
 /**
  * Create or return the immutable-prefix Antigravity session record for `agent`.
  */
@@ -154,10 +182,14 @@ export function ensureAgySessionState(ctx, agent, pluginConfig = {}, overrideSpe
 
   // Restore human prompts and model labels from committed DSH events.
   // Queued messages remain owned by the DSH inbox.
+  const toolReplay = new Map()
+  const truncatedReplies = new Set()
   const recentUserRequests = []
   let lastModelLabel = null
   if (!overrideSpec && typeof agent.session?.snapshotEvents === 'function') {
     for (const event of agent.session.snapshotEvents()) {
+      if (event.type === 'tool/result') indexAgyToolResult(toolReplay, event.data)
+      if (event.type === 'assistant/message') indexAgyTruncatedReply(truncatedReplies, event.data)
       if (event.type === 'user/message' && event.data.source?.kind === 'user') {
         const part = event.data.content?.find?.(b => b.type === 'text')
         if (!part) continue
@@ -188,6 +220,8 @@ export function ensureAgySessionState(ctx, agent, pluginConfig = {}, overrideSpe
     callerId,
     allowedToolsSet: overrideSpec?.allowedTools ? new Set(overrideSpec.allowedTools) : null,
     finishToolSpec: overrideSpec?.finishToolSpec ?? null,
+    toolReplay,
+    truncatedReplies,
     finishResult: undefined,
     finishCalled: false,
     staticSystemInstruction,

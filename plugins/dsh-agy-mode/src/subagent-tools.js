@@ -278,13 +278,7 @@ export async function spawnAgyChildConversation(
   }
 
   let childStateRef = null
-  const makeChildFinish = schema => makeFinishTool(ctx, schema, {
-    workflow: true,
-    onFinish(value) {
-      childStateRef.finishResult = value
-      childStateRef.finishCalled = true
-    },
-  })
+  const makeChildFinish = schema => makeFinishTool(ctx, schema, { workflow: true })
   const finishSpec = finishSchema != null ? await makeChildFinish(finishSchema) : null
   if (finishSpec && subagentKind === 'self') subagentKind = 'workflow'
   let replaceFinish = null

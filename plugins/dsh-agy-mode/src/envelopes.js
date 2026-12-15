@@ -1,3 +1,4 @@
+import { AGY_FINISH_FEEDBACK } from './finish.js'
 import { boardReminder } from './swarm-board.js'
 import { importDshPackage } from './dsh-deps.js'
 import { formatHumanModelSelectionLabel, formatUserRequestEnvelope } from './prompts.js'
@@ -5,6 +6,8 @@ import {
   deliverAgySystemMessage,
   ensureAgySessionState,
   getAgySessionByAgentId,
+  indexAgyToolResult,
+  indexAgyTruncatedReply,
   hasPendingHighPrioritySystemMessage,
   hasPendingNonDaemonWork,
   notifySessionWakeup,
@@ -99,7 +102,8 @@ export function classifyAgyProviderFinish({
   }
   // Only a provider's explicit finish_reason belongs here. Connection and
   // request failures stay under the host's normal retry policy.
-  return { kind: 'provider_stop', rawReason: normalized, blockReasonMessage }
+  const generated = ['LANGUAGE', 'MALFORMED_RESPONSE', 'TOO_MANY_TOOL_CALLS'].includes(normalized)
+  return { kind: generated ? 'generation_error' : 'provider_stop', rawReason: normalized, blockReasonMessage }
 }
 
 /**
@@ -108,6 +112,8 @@ export function classifyAgyProviderFinish({
  */
 export function classifyAgyFailureMessage(failure) {
   if (!failure || typeof failure !== 'object') return null
+  // Copilot's explicit protocol error is handled by its own retry policy.
+  if (failure.code === 'PROVIDER_FINISH_ERROR') return null
   const blockReasonClass = classifyAgyProviderFinish({
     blockReason: failure.blockReason,
     blockReasonMessage: failure.blockReasonMessage,
@@ -212,6 +218,52 @@ export function formatAgyMalformedFunctionCallExhaustedError(
   )
 }
 
+// Native 1.5.30 shares four retries across ALL rejected candidates. A
+// generation/unknown stop replays an identical request, with no extra user
+// message. Token, policy and function-call failures add a specific message.
+export function resolveAgyRejectedOutput(reason, used, maxOutputRetries = AGY_DEFAULT_MAX_OUTPUT_RETRIES) {
+  const left = maxOutputRetries - used - 1
+  const { kind, blockReasonMessage, rawReason } = reason
+  let text, source, exhausted
+  if (kind === 'max_tokens') {
+    text = formatAgyMaxTokensContinuationPrompt(left)
+    source = { kind: 'agy-max-tokens-continue', retriesRemaining: left }
+    exhausted = formatAgyMaxTokensExhaustedError(maxOutputRetries)
+  } else if (kind === 'safety_block') {
+    text = formatAgySafetyBlockContinuationPrompt(left, blockReasonMessage)
+    source = { kind: 'agy-safety-block-retry', retriesRemaining: left, reason: rawReason }
+    exhausted = formatAgySafetyBlockExhaustedError(blockReasonMessage, maxOutputRetries)
+  } else if (kind === 'malformed_function_call') {
+    text = formatAgyMalformedFunctionCallContinuationPrompt(left)
+    source = { kind: 'agy-malformed-call-retry', retriesRemaining: left }
+    exhausted = formatAgyMalformedFunctionCallExhaustedError(maxOutputRetries)
+  } else {
+    const detail = kind === 'generation_error' ? 'a generation error' : 'an unspecified provider stop reason'
+    exhausted = `A response attempt was discarded due to ${detail}\nOutput retries exhausted after ${maxOutputRetries} attempts`
+  }
+  // OneHarness run.go:304-318 appends the provider's stop detail to
+  // the first line before checking the shared retry budget.
+  if (blockReasonMessage && kind !== 'safety_block') {
+    const withDetail = line => line.replace('\n', () => ': ' + blockReasonMessage + '\n')
+    if (text) text = withDetail(text)
+    exhausted = withDetail(exhausted)
+  }
+  return used >= maxOutputRetries ? { exhausted } : { text, source }
+}
+
+// run_stream.go:372-396. A rejected candidate has a planner step in
+// the trajectory, even when no feedback is sent to the model.
+function plannerError(reason) {
+  if (!reason) return undefined
+  const message = {
+    max_tokens: 'response exceeded the output token limit',
+    safety_block: 'response was blocked by content safety filters',
+    malformed_function_call: 'response contained an improperly formatted function call',
+    generation_error: 'response encountered a generation error',
+  }[reason.kind] ?? 'response stopped due to an unspecified provider reason'
+  return reason.blockReasonMessage ? message + ': ' + reason.blockReasonMessage : message
+}
+
 function extractPlainTextFromContent(content) {
   if (typeof content === 'string') return content
   if (!Array.isArray(content)) return ''
@@ -309,7 +361,7 @@ export function enforcePromptImageCapOnSession(session, maxPromptImages = 15) {
  * lifecycle hooks.
  */
 export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, scopeGuardFn) {
-  const [{ z }, { brandString }, { createUserMessage, lastAssistantStreamChunk }, { SessionSeq }] =
+  const [{ z }, { brandString }, { createUserMessage, lastAssistantStreamChunk, assembleAssistantStream, LlmError }, { SessionSeq }] =
     await Promise.all([
       importDshPackage('zod', ctx),
       importDshPackage('@deepseek-ai/dsh-brand', ctx),
@@ -502,6 +554,15 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
       return
     }
 
+    // A forced invocation becomes a user-input step only when admitted.
+    // It must not reset the current structured task's reminder counter.
+    if (event.type === 'user/message' && event.data.source?.kind === 'agy-finish-reminder') {
+      state.transcript.appendStep({
+        source: 'USER_EXPLICIT', type: 'USER_INPUT', status: 'DONE',
+        createdAt: formatAgyTimestamp(event.time), content: extractPlainTextFromContent(event.data.content),
+      })
+      return
+    }
     if (event.type === 'step/start') state.hasStartedStep = true
     if (event.type === 'turn/start') {
       state.hasStartedStep = false
@@ -552,19 +613,13 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
     if (event.type === 'assistant/message') {
       const msg = event.data?.message
       const usage = event.data?.usage ?? {}
-      const streamRecs = Array.isArray(event.data?.stream) ? event.data.stream : []
       const providerFinish = classifyAgyProviderFinish({
         finishReason: state.lastProviderFinishReason,
         blockReason: state.lastProviderBlockReason,
         blockReasonMessage: state.lastProviderBlockReasonMessage,
       })
-      const hitMaxTokens =
-        streamRecs.some(
-          (r) =>
-            r?.type === 'chunk' &&
-            r?.chunk?.type === 'finish' &&
-            r?.chunk?.reason?.kind === 'max-tokens',
-        ) || providerFinish?.kind === 'max_tokens'
+      const hitMaxTokens = indexAgyTruncatedReply(state.truncatedReplies, event.data) ||
+        providerFinish?.kind === 'max_tokens'
       const hitSafetyBlock = providerFinish?.kind === 'safety_block'
       const hitMalformedCall = providerFinish?.kind === 'malformed_function_call'
 
@@ -580,7 +635,7 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
         .filter((b) => b && b.type === 'text' && typeof b.text === 'string')
         .map((b) => b.text)
         .join('')
-      state.lastAssistantText = text
+      if (!hitMaxTokens && !providerFinish) state.lastAssistantText = text
       const thinking = contentBlocks
         .filter((b) => b && b.type === 'reasoning' && typeof b.text === 'string')
         .map((b) => b.text)
@@ -620,10 +675,12 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
         }
       }
 
+      const rejection = providerFinish ?? (hitMaxTokens ? { kind: 'max_tokens' } : null)
       state.transcript.appendStep({
         source: 'MODEL',
         type: 'PLANNER_RESPONSE',
-        status: 'DONE',
+        status: rejection ? 'ERROR' : 'DONE',
+        error: plannerError(rejection),
         createdAt: new Date(event.time || Date.now()).toISOString(),
         content: text,
         thinking: thinking || undefined,
@@ -642,17 +699,27 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
       const callMeta =
         callId && state.recordedToolCallsById ? state.recordedToolCallsById.get(callId) : undefined
       const text = extractPlainTextFromContent(msg?.content)
-      const isErr = Boolean(msg?.isError) || text.startsWith('{"error":"Encountered error')
-      const errDetail =
-        event.data?.error?.reason ??
-        event.data?.error?.message ??
-        event.data?.error?.code
+      // Publish the last successful finish in model order after DSH has
+      // applied policy, cancellation and output validation to each call.
+      const kind = indexAgyToolResult(state.toolReplay, event.data)
+      if (kind && callMeta?.name === 'finish') {
+        state.finishResult = kind === 'wrapped' ? callMeta.args.result : callMeta.args
+        state.finishCalled = true
+      }
+      let invalid
+      if (event.data?.error?.code === 'UNKNOWN_TOOL' && callMeta) {
+        invalid = 'unknown tool: ' + JSON.stringify(callMeta.name) + ' — check spelling'
+      } else if (!kind && !msg?.isError && text.startsWith('{"error":"Encountered error in tool validation: ')) {
+        try { invalid = JSON.parse(text).error.slice('Encountered error in tool validation: '.length) } catch {}
+      }
+      const isErr = Boolean(msg?.isError) || (!kind && text.startsWith('{"error":"Encountered error'))
+      const errDetail = invalid ?? event.data?.error?.reason ?? event.data?.error?.message ?? event.data?.error?.code
       state.transcript.appendStep({
         source: 'MODEL',
         type: 'GENERIC',
-        status: isErr ? 'ERROR' : 'DONE',
+        status: invalid ? 'INVALID' : isErr ? 'ERROR' : 'DONE',
         createdAt: new Date(event.time || Date.now()).toISOString(),
-        content: text,
+        content: kind ? AGY_FINISH_FEEDBACK : text,
         toolName: callMeta?.name ?? msg?.toolName,
         toolArgs: callMeta?.args,
         error: errDetail,
@@ -724,7 +791,7 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
       source: 'SYSTEM',
       type: 'ERROR_MESSAGE',
       status: 'DONE',
-      error: errorText ?? text,
+      error: errorText ?? text.replace(/^Error: /, ''),
       createdAt: nowIso,
       content: text,
     })
@@ -752,46 +819,16 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
     })
   }
 
-  // Native 1.5.30 shares four retries across ALL rejected candidates. A
-  // generation/unknown stop replays an identical request, with no extra user
-  // message. Token, policy and function-call failures add a specific message.
-  const nextOutputRetry = (state, reason) => {
+  const nextOutputRetry = (state, reason, failure) => {
     const used = state.outputRetryCount ?? 0
-    const left = maxOutputRetries - used - 1
-    const { kind, blockReasonMessage, rawReason } = reason
-    let text, source, exhausted
-    if (kind === 'max_tokens') {
-      text = formatAgyMaxTokensContinuationPrompt(left)
-      source = { kind: 'agy-max-tokens-continue', retriesRemaining: left }
-      exhausted = formatAgyMaxTokensExhaustedError(maxOutputRetries)
-    } else if (kind === 'safety_block') {
-      text = formatAgySafetyBlockContinuationPrompt(left, blockReasonMessage)
-      source = { kind: 'agy-safety-block-retry', retriesRemaining: left, reason: rawReason }
-      exhausted = formatAgySafetyBlockExhaustedError(blockReasonMessage, maxOutputRetries)
-    } else if (kind === 'malformed_function_call') {
-      text = formatAgyMalformedFunctionCallContinuationPrompt(left)
-      source = { kind: 'agy-malformed-call-retry', retriesRemaining: left }
-      exhausted = formatAgyMalformedFunctionCallExhaustedError(maxOutputRetries)
-    } else {
-      const detail = rawReason === 'MALFORMED_RESPONSE' ? 'a generation error' : 'an unspecified provider stop reason'
-      exhausted = `A response attempt was discarded due to ${detail}\nOutput retries exhausted after ${maxOutputRetries} attempts`
-    }
-    // OneHarness run.go:304-318 appends the provider's stop detail to
-    // the first line before checking the shared retry budget.
-    if (blockReasonMessage && kind !== 'safety_block') {
-      const withDetail = line => line.replace('\n', () => ': ' + blockReasonMessage + '\n')
-      if (text) text = withDetail(text)
-      exhausted = withDetail(exhausted)
-    }
-    if (used >= maxOutputRetries) {
-      state.transcript.appendStep({
-        source: 'SYSTEM', type: 'ERROR_MESSAGE', status: 'ERROR',
-        createdAt: formatAgyTimestamp(), error: exhausted, content: exhausted,
-      })
-      return null
+    const result = resolveAgyRejectedOutput(reason, used, maxOutputRetries)
+    if (result.exhausted) {
+      // The fifth rejection is the terminal planner error. Do not append
+      // another feedback step or fall through to the host retry policy.
+      throw LlmError.fromFailure({ code: 'UNKNOWN', ...failure, message: result.exhausted })
     }
     state.outputRetryCount = used + 1
-    return { text, source }
+    return result
   }
 
   ctx.on(
@@ -812,9 +849,27 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
       state.lastProviderBlockReasonMessage = ''
 
       const finishClass = providerFinish ?? classifyAgyFailureMessage(failure)
+      // DSH commits failed generations as assistant/attempt. Only a real
+      // candidate gets a planner slot, never a connection failure. Keep
+      // this local to the trajectory, outside model history and dispatch.
+      const latestSeq = Number(agent.session?.seq ?? 0) - 1
+      const latest = latestSeq >= 0 ? agent.session.eventAt(SessionSeq(latestSeq)) : null
+      if (latest?.type === 'assistant/attempt' &&
+          (finishClass || (failure?.code === 'EMPTY_RESPONSE' && terminal))) {
+        const stream = latest.data.stream ?? []
+        const usage = lastAssistantStreamChunk(stream, 'usage')?.usage
+        const blocks = assembleAssistantStream(stream).interruptedBlocks()
+        state.transcript.appendStep({
+          source: 'MODEL', type: 'PLANNER_RESPONSE', status: finishClass ? 'ERROR' : 'DONE',
+          createdAt: formatAgyTimestamp(latest.time), model: agent.model?.current()?.model,
+          error: plannerError(finishClass),
+          content: extractPlainTextFromContent(blocks) || undefined,
+          inputTokens: usage?.inputTokens, outputTokens: usage?.outputTokens,
+          cacheReadTokens: usage?.cacheReadTokens,
+        })
+      }
       if (finishClass) {
-        const retry = nextOutputRetry(state, finishClass)
-        if (!retry) return undefined
+        const retry = nextOutputRetry(state, finishClass, failure)
         if (retry.text) await appendAgyRetryMessageAndWait(state, agent, signal, retry)
         else await waitRetryBackoff(signal)
         return signal.aborted || state.disposed ? undefined : { kind: 'retry' }
@@ -829,10 +884,8 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
         code === 'TRANSPORT' &&
         msg.includes('Stream ended without finish_reason')
       ) {
-        const latestSeq = Number(agent.session?.seq ?? 0) - 1
-        const latestEv = latestSeq >= 0 ? agent.session.eventAt(SessionSeq(latestSeq)) : null
-        if (latestEv?.type === 'assistant/attempt') {
-          const stream = Array.isArray(latestEv.data?.stream) ? latestEv.data.stream : []
+        if (latest?.type === 'assistant/attempt') {
+          const stream = Array.isArray(latest.data?.stream) ? latest.data.stream : []
           const hasAnyContentChunk = stream.some(
             (r) =>
               r?.type === 'chunk' &&
@@ -1128,8 +1181,8 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
       const retry = nextOutputRetry(state, rejected)
       if (retry?.text && typeof agent.followup === 'function') {
         state.transcript.appendStep({
-          source: 'SYSTEM', type: 'USER_INPUT', status: 'DONE',
-          createdAt: formatAgyTimestamp(), content: retry.text,
+          source: 'SYSTEM', type: 'ERROR_MESSAGE', status: 'DONE',
+          createdAt: formatAgyTimestamp(), content: retry.text, error: retry.text.replace(/^Error: /, ''),
         })
         agent.followup(createUserMessage({
           content: [{ type: 'text', text: retry.text }], source: retry.source,

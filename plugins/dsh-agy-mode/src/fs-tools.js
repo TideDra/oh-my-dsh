@@ -1115,13 +1115,7 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
 
   // Child workflow scopes own their finish definition and validation.
   if (pluginConfig.jsonSchema) {
-    const finish = await makeFinishTool(ctx, pluginConfig.jsonSchema, {
-      onFinish(value, exec) {
-        const state = ensureAgySessionState(ctx, exec.agent, pluginConfig)
-        state.finishResult = value
-        state.finishCalled = true
-      },
-    })
+    const finish = await makeFinishTool(ctx, pluginConfig.jsonSchema)
     registerTool(finish, (_agent, state) => state?.subagentRoleKind === 'main')
   }
 }
