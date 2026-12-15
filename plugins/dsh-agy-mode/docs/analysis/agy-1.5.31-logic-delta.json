@@ -1,0 +1,293 @@
+{
+  "base": "54665b3dac7445b08a0c2807e6db12de03ff5872e3d3adb59f8a0a8b1ead9c78",
+  "patch": "e7d3e36a732ab4feca4021f6443ed154999314ae6674a250c7fee2c8acb05aec",
+  "selected": 100,
+  "same_normalized_code": 90,
+  "changed_normalized_code": [
+    {
+      "name": "cortex/command/command.(*goRunner).Run",
+      "index": [
+        99848,
+        100314
+      ],
+      "instructions": [
+        4408,
+        4567
+      ],
+      "opcodes_added": {
+        "cmp": 1,
+        "mov": 116,
+        "test": 2,
+        "je": 1,
+        "jmp": 2,
+        "xor": 8,
+        "movzx": 3,
+        "jne": 2,
+        "call": 3
+      },
+      "opcodes_removed": {}
+    },
+    {
+      "name": "core/core.(*parkedStep).cancel",
+      "index": [
+        101003,
+        101507
+      ],
+      "instructions": [
+        114,
+        115
+      ],
+      "opcodes_added": {
+        "test": 1
+      },
+      "opcodes_removed": {}
+    },
+    {
+      "name": "core/serializers/serializers.DefaultSerializer.Serialize",
+      "index": [
+        107264,
+        107804
+      ],
+      "instructions": [
+        479,
+        499
+      ],
+      "opcodes_added": {
+        "movups": 16
+      },
+      "opcodes_removed": {}
+    },
+    {
+      "name": "core/serializers/serializers.DefaultSerializer.serialize",
+      "index": [
+        107265,
+        107805
+      ],
+      "instructions": [
+        1187,
+        1204
+      ],
+      "opcodes_added": {
+        "movups": 16
+      },
+      "opcodes_removed": {}
+    },
+    {
+      "name": "core/serializers/serializers.DefaultSerializer.mergeSystemMessagesIntoPrecedingToolResult",
+      "index": [
+        107277,
+        107817
+      ],
+      "instructions": [
+        391,
+        394
+      ],
+      "opcodes_added": {
+        "movups": 2
+      },
+      "opcodes_removed": {}
+    },
+    {
+      "name": "core/serializers/serializers.DefaultSerializer.plannerResponseToMessage",
+      "index": [
+        107282,
+        107822
+      ],
+      "instructions": [
+        550,
+        553
+      ],
+      "opcodes_added": {
+        "movups": 2
+      },
+      "opcodes_removed": {}
+    },
+    {
+      "name": "cortex/core/posthooks/posthooks.newEmptyOutputContinuationCheckHook.func1",
+      "index": [
+        151426,
+        152492
+      ],
+      "instructions": [
+        317,
+        318
+      ],
+      "opcodes_added": {
+        "mov": 1
+      },
+      "opcodes_removed": {}
+    },
+    {
+      "name": "tools/tools.(*runningCommand).waitInBackground",
+      "index": [
+        151835,
+        152901
+      ],
+      "instructions": [
+        452,
+        453
+      ],
+      "opcodes_added": {
+        "mov": 1,
+        "movups": 2,
+        "xor": 2
+      },
+      "opcodes_removed": {}
+    },
+    {
+      "name": "tools/tools.(*runningCommand).complete",
+      "index": [
+        151838,
+        152906
+      ],
+      "instructions": [
+        138,
+        144
+      ],
+      "opcodes_added": {
+        "mov": 5
+      },
+      "opcodes_removed": {}
+    }
+  ],
+  "missing_names": [
+    [
+      151850,
+      "tools/tools.(*RunCommandTool).buildResult"
+    ]
+  ],
+  "serializer_config_offsets": [
+    {
+      "MaxTokensPerStep": "0x0",
+      "MaxTokensPerUserInput": "0x8",
+      "MaxCheckpointTokens": "0x10",
+      "MaxCheckpointTotalUserRequestBytes": "0x18",
+      "MaxCheckpointTotalUserRequestMediaTokens": "0x20",
+      "MaxCheckpointArtifactSectionBytes": "0x28",
+      "IncludeConversationLog": "0x30",
+      "DisableSystemMessageMerging": "0x31",
+      "EnableContextRole": "0x32",
+      "AllowContextRoleWithoutPrecedingUserTurn": "0x33",
+      "DisableSystemMessageTag": "0x34",
+      "OmitCheckpointTimestamps": "0x35",
+      "TokensPerImageOverride": "0x38",
+      "MediaTokensPerSecond": "0x40",
+      "ErrorOnTruncationWithoutCheckpoint": "0x48",
+      "UseRawUserMessage": "0x49",
+      "IgnoreUserInputTimestamp": "0x4a",
+      "ShowModelSelectionChange": "0x4b",
+      "TaskDetailsSuffix": "0x50",
+      "ContinuationPromptOverride": "0x60",
+      "MediaFilter": "0x70",
+      "ModelCatalog": "0x78",
+      "EnableFaithfulContentReplay": "0x88",
+      "EnableMCDI": "0x89",
+      "IgnoreConfigSteps": "0x8a"
+    },
+    {
+      "MaxTokensPerStep": "0x0",
+      "MaxTokensPerUserInput": "0x8",
+      "MaxCheckpointTokens": "0x10",
+      "MaxCheckpointTotalUserRequestBytes": "0x18",
+      "MaxCheckpointTotalUserRequestMediaTokens": "0x20",
+      "MaxCheckpointArtifactSectionBytes": "0x28",
+      "IncludeConversationLog": "0x30",
+      "ConversationLogsPromptOverride": "0x38",
+      "DisableSystemMessageMerging": "0x48",
+      "EnableContextRole": "0x49",
+      "AllowContextRoleWithoutPrecedingUserTurn": "0x4a",
+      "DisableSystemMessageTag": "0x4b",
+      "OmitCheckpointTimestamps": "0x4c",
+      "TokensPerImageOverride": "0x50",
+      "MediaTokensPerSecond": "0x58",
+      "ErrorOnTruncationWithoutCheckpoint": "0x60",
+      "UseRawUserMessage": "0x61",
+      "IgnoreUserInputTimestamp": "0x62",
+      "ShowModelSelectionChange": "0x63",
+      "TaskDetailsSuffix": "0x68",
+      "ContinuationPromptOverride": "0x78",
+      "MediaFilter": "0x88",
+      "ModelCatalog": "0x90",
+      "EnableFaithfulContentReplay": "0xa0",
+      "EnableMCDI": "0xa1",
+      "IgnoreConfigSteps": "0xa2"
+    }
+  ],
+  "subagent_fork_type": 6,
+  "patch_calls": [
+    {
+      "source": "tools/tools.(*taskLogWriter).flush",
+      "target": "tools/tools.splitCompleteUTF8Bytes",
+      "locations": [
+        [
+          "0xc1a68a7",
+          "run_command.go:680"
+        ]
+      ]
+    },
+    {
+      "source": "tools/tools.(*RunCommandTool).Execute",
+      "target": "tools/tools.(*RunCommandTool).buildResultWithCwd",
+      "locations": [
+        [
+          "0xc1a3e31",
+          "run_command.go:356"
+        ]
+      ]
+    },
+    {
+      "source": "tools/tools.(*RunCommandTool).runCommand",
+      "target": "tools/tools.(*RunCommandTool).buildResultWithCwd",
+      "locations": [
+        [
+          "0xc1a5207",
+          "run_command.go:473"
+        ]
+      ]
+    },
+    {
+      "source": "tools/tools.(*runningCommand).canceledResult",
+      "target": "tools/tools.(*RunCommandTool).buildResultWithCwd",
+      "locations": [
+        [
+          "0xc1a6fa3",
+          "run_command.go:756"
+        ]
+      ]
+    },
+    {
+      "source": "tools/tools.(*runningCommand).complete",
+      "target": "tools/tools.(*RunCommandTool).buildResultWithCwd",
+      "locations": [
+        [
+          "0xc1a70c0",
+          "run_command.go:761"
+        ]
+      ]
+    },
+    {
+      "source": "agentexecutor/agentexecutor.priorRequestOverrideConfig",
+      "target": "agentexecutor/agentexecutor.subagentForkBoundaryStepIndex",
+      "locations": [
+        [
+          "0xc573b00",
+          "agentexecutor.go:1187"
+        ]
+      ]
+    },
+    {
+      "source": "agentexecutor/agentexecutor.priorRequestOverrideConfig",
+      "target": "agentexecutor/agentexecutor.lastUserInputOverrideConfigAfter",
+      "locations": [
+        [
+          "0xc573b8d",
+          "agentexecutor.go:1196"
+        ],
+        [
+          "0xc573ba5",
+          "agentexecutor.go:1198"
+        ]
+      ]
+    }
+  ]
+}

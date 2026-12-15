@@ -164,3 +164,14 @@ npm run test:logic
   The optional viewer test needs Playwright and Chromium. The final npm
   command exercises both applications against the same local scripted
   service using fresh profiles. No API account is needed for these checks.
+
+### Check the adjacent patch separately
+
+Use `"$py" tools/agy1530/compare_logic.py "$AGY_BIN" "$NEXT_BIN" --check docs/analysis/agy-1.5.31-logic-delta.json`
+to compare the same function names against the verified 1.5.31 executable.
+The [static difference record](../../docs/analysis/agy-1.5.31-logic-delta.json)
+also verifies the fork reference type and field offsets, task log writer
+calls and serializer configuration layout. A matching normalized fingerprint
+can still hide changes to referenced data or callees. A changed fingerprint
+can result from register allocation or a different struct size. Reproduce
+the separate local board scenario with `patch_probe.py` above.
