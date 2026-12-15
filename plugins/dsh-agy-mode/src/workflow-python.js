@@ -372,6 +372,9 @@ class _WorkflowAgentHandle:
                 self._id = None
                 raise
             self._id = reply.get("agent_id") or self._id
+            # Native _run_single:379-384 and _TurnPromise._run:464-475
+            # raise before result unwrapping. Only delivered results count
+            # here. DSH still retains usage of failed calls on the session.
             if not reply.get("ok"):
                 raise WorkflowError(reply.get("error") or "workflow agent failed")
             _charge(self, reply.get("usage"))

@@ -108,3 +108,30 @@ test('workflow tokens use per-turn child metadata including cache reads and gene
   assert.match(out[1], /'total_tokens': 2560/)
   assert.match(out[2], /ok ok .*'total_tokens': 1280/)
 })
+
+// Native lines 379-384 and 464-475 raise a failed agent reply before
+// unwrapping a result. These counters differ from provider billing.
+test('a failed turn remains billable but is excluded from the workflow result budget', async () => {
+  const { native, candidate } = await pair({
+    respond(body, i) {
+      if (!i) return call('run_workflow', { Description: 'Retry', WaitMsBeforeAsync: 9999, Script: [
+        'a=agent("sys", {"type":"string"})',
+        'async def go(b):',
+        '    try: await a("first")',
+        '    except Exception as e:',
+        '        print(type(e).__name__, tokens_used(a), tokens_used(b), tokens_used(), b.remaining_tokens)',
+        '    print(await a("retry"), tokens_used(a), tokens_used(b), tokens_used(), b.remaining_tokens)',
+        'await with_budget(go, max_tokens=1300)',
+      ].join('\n') })
+      if (!body.tools.some(t => t.function.name === 'finish')) return { content: 'Done' }
+      const usage = { prompt_tokens: 1200, completion_tokens: 80, total_tokens: 1280 }
+      if (body.messages.at(-1).content.includes('retry')) return { ...call('finish', { result: 'yes' }), usage }
+      return { content: 'No result', usage }
+    },
+  })
+  const actual = normalized(candidate)
+  assert.equal(actual.length, 7)
+  const out = actual.at(-1).messages.at(-1).content
+  assert.match(out, /WorkflowError .*'total_tokens': 0\} 1300\nyes .*'total_tokens': 1280\} 20$/)
+  if (native) assert.deepEqual(actual, normalized(native))
+})

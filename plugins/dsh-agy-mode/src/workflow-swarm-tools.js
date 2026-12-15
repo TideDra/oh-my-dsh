@@ -509,7 +509,10 @@ export async function registerAgyWorkflowSwarmSearchAskTools(ctx, pluginConfig =
                 const error = finishCalled ? undefined : `agent "${id}": the agent ended without calling finish`
                 const turn = childRec.turns > 1 ? `, turn ${childRec.turns}` : ''
                 childLogs.set(id, `[agent:${childRec.type}] ${childRec.role}: ${error ? 'error' : 'done'}${turn} (${id}): ${error ?? JSON.stringify(finishResult)}`)
-                const usage = takeTurnUsage(childRec)
+                // Advance on failures too. Counting these generations in a
+                // later success would corrupt the native result budget.
+                const turnUsage = takeTurnUsage(childRec)
+                const usage = finishCalled ? turnUsage : undefined
                 if (once) await childRec.killTree()
                 sendJson({ ok: finishCalled, agent_id: id, result: finishResult, usage, error })
               } catch (err) {

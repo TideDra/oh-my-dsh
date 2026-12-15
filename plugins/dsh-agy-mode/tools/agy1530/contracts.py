@@ -223,6 +223,16 @@ def prelude(g, verify_api=False):
                          'kind': type(node).__name__,
                          'args': ast.unparse(node.args) if hasattr(node, 'args') else None}
         if verify_api:
+            for owner, method in [('_Agent', '_run_single'), ('_TurnPromise', '_run')]:
+                fn = next(node for node in definitions[owner].body
+                          if isinstance(node, ast.AsyncFunctionDef) and node.name == method)
+                guarded = next(node for node in fn.body if isinstance(node, ast.If)
+                               and "reply.get('error')" in ast.unparse(node.test))
+                require('_raise_reply_error(reply)' in ast.unparse(guarded) and
+                        isinstance(fn.body[-1], ast.Return) and
+                        '_unwrap_agent_result' in ast.unparse(fn.body[-1]) and
+                        guarded.lineno < fn.body[-1].lineno,
+                        f'{owner}: failed replies must precede result accounting')
             require(sha256(code).hexdigest() == '61e1e0cc1f26919f7750d7e96b851e794550e40dece96d42f4a2e3b7dba9f210',
                     'unexpected workflow program')
             script = (ROOT / 'src/workflow-python.js').read_text()
