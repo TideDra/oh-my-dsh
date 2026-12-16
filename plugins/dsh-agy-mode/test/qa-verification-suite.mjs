@@ -366,15 +366,15 @@ console.log('=== [QA-2/4] Boot Isolated Headless Engine: UTF-8 Pagination, Error
     // --- [2b] Boundary Errors & `workspace-write` Sandbox Enforcement ---
     assert.match(
       (await callTool('read_file', { Path: utf8BigPath, StartLine: 999 })).text,
-      /StartLine \(999\) exceeds total lines in file \(500\)/,
+      /^Showing lines 500-500 of 500\n500: 第500行/,
     )
     assert.match(
       (await callTool('read_file', { Path: utf8BigPath, StartLine: 20, EndLine: 10 })).text,
-      /EndLine \(10\) must be >= StartLine \(20\)/,
+      /invalid line range: StartLine 20 is greater than EndLine 10/,
     )
     assert.match(
       (await callTool('read_file', { Path: utf8BigPath, StartLine: 1, EndLine: 5, ByteOffset: 999999 })).text,
-      /ByteOffset \(999999\) exceeds byte length of line range/,
+      /invalid ByteOffset: offset 999999 is beyond the content length/,
     )
     assert.match(
       (await callTool('write_file', { Path: '/var/empty/escape.txt', Content: 'nope' })).text,
@@ -1134,13 +1134,12 @@ console.log('=== [QA-5/5] Round-1 Benchmark Fidelity Gap Regressions (FG-01..FG-
       'FG-05: >128KiB opaque PNG MUST be transcoded via exact media.CompressMedia (JPEG Q85) on the wire!',
     )
 
-    // FG-04 cancel notice on Step 3 (`fgCaptured[2]`):
-    const step3Req = fgCaptured[2]
-    assert.ok(
-      JSON.stringify(step3Req.messages).includes('priority=MESSAGE_PRIORITY_LOW') &&
-        JSON.stringify(step3Req.messages).includes('Tool execution was canceled'),
-      'FG-04: manage_task(kill) inside active turn must deliver MESSAGE_PRIORITY_LOW cancel <SYSTEM_MESSAGE>!',
-    )
+    // The low-priority notice is asynchronous. It must be delivered
+    // exactly once by the next wakeup, with the original task identity.
+    const canceledId = step2Req.messages.find(m => m.tool_call_id === 'fg_c1_bg').content.match(/task id: ([^\n]+)/)[1]
+    const messages = fgCaptured[3].messages.map(m => String(m.content)).join('\n')
+    assert.equal(messages.split('Tool execution was canceled').length - 1, 1)
+    assert.ok(messages.includes(`sender=${canceledId} priority=MESSAGE_PRIORITY_LOW content=Task id "${canceledId}" was canceled`))
 
     // FG-02: On Step 4 (`fgCaptured[3]`, right after `<SYSTEM_MESSAGE>` `FG_SCHED_FIRED_OK` woke the pure-text wait Step 3!),
     // ALL 3 prior assistant messages MUST retain their exact `reasoning_opaque`, and empty-thinking steps MUST NOT set `reasoning_text: ""`!

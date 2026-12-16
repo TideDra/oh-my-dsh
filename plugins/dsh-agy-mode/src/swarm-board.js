@@ -28,7 +28,7 @@ export function swarmStatus(board) {
       ...(last ? { last_post_seq: last.seq, last_post_time: last.time } : {}),
     }
   }).sort((a, b) => a.name.localeCompare(b.name))
-  return { title: board.title, board: 'local', head: board.seq, tail_from_seq: 1, members: roster }
+  return { title: board.title, board: 'local', head: board.seq, tail_from_seq: board.messages[0]?.seq ?? 0, members: roster }
 }
 
 function concerns(state, message) {
@@ -36,7 +36,9 @@ function concerns(state, message) {
   const wait = state.boardWait
   if (wait && message.seq <= wait.since) return false
   const mentions = (message.text.match(/@[\w.-]+/g) ?? []).map(name => name.replace(/\.+$/, ''))
+  const group = state.swarmName.match(/^(.+)-[1-9]\d*$/)?.[1]
   return wait?.mentions_only === false || mentions.includes('@all') || mentions.includes('@' + state.swarmName)
+    || Boolean(group && mentions.includes('@' + group))
 }
 
 function wake(state, message, createUserMessage) {
@@ -66,14 +68,6 @@ export function postBoard(state, text, createUserMessage, brief = false) {
   state.lastReadSeq = item.seq
   for (const member of members(board)) wake(member, item, createUserMessage)
   return item.seq
-}
-
-export function addedWorker(member, seq) {
-  return {
-    status: 'added', name: member.name, model: member.model,
-    conversation_id: member.childRec.conversationId,
-    note: swarmWire.addedNote.replace('{seq}', String(seq)),
-  }
 }
 
 export function boardReminder(state) {

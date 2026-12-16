@@ -39,6 +39,23 @@ function isToolAdmittedForSession(ctx, stepCtx, toolName, pluginConfig) {
   return state.allowedToolsSet.has(toolName)
 }
 
+// agentname.Validate runs before the duplicate/built-in lookup. Names
+// are byte-limited, ASCII and case-sensitive, including leading spaces.
+function invalidAgentName(name, defined) {
+  const q = JSON.stringify(name)
+  const n = Buffer.byteLength(name)
+  if (n > 64) return `agent name ${q} is too long: ${n} bytes, limit is 64`
+  if (name === '.' || name === '..') return `agent name ${q} is reserved`
+  if (/[/\\]/.test(name)) return `agent name ${q} must not contain a path separator`
+  if (!/^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(name)) {
+    return `agent name ${q} is invalid: it must start with a letter or digit and contain only letters, digits, '_', '-', and '.'`
+  }
+  if (defined.has(name)) return `agent ${q} already exists, please use a different name`
+  if (['self', 'research', 'image-generator'].includes(name)) {
+    return `agent ${q} is a reserved or built-in name, please use a different name`
+  }
+}
+
 function prepareChildWorkspace(parentState, childConvId, workspaceMode = 'inherit') {
   const mode = workspaceMode || 'inherit'
   if (mode === 'inherit') {
@@ -110,7 +127,25 @@ function prepareChildWorkspace(parentState, childConvId, workspaceMode = 'inheri
   }
 }
 
-function resolveChildModelOptions(ctx, parentAgent, modelTier = 'inherit') {
+// Swarm helpers are independent agents even when they use their
+// creator's temporary checkout. Count the users of that checkout and
+// clean it only after the last one exits. A Git share also depends on
+// its source repository while a local clone is self-contained.
+function workspaceLifetime(workspace, parent, mode) {
+  const dependency = mode === 'branch' ? null : parent.workspaceLifetime
+  if (!workspace.cleanup && !dependency) return null
+  dependency?.retain()
+  let users = 1
+  return {
+    retain() { users++ },
+    release() {
+      if (users === 0 || --users) return
+      try { workspace.cleanup?.() } finally { dependency?.release() }
+    },
+  }
+}
+
+export function resolveChildModelOptions(ctx, parentAgent, modelTier = 'inherit') {
   const current =
     parentAgent?.model?.current?.() ??
     parentAgent?.session?.requestHeader()?.config ??
@@ -217,9 +252,7 @@ export async function spawnAgyChildConversation(
   } else {
     const customDef = parentState.customSubagentDefs.get(typeName)
     if (!customDef) {
-      throw new Error(
-        `unknown subagent TypeName "${typeName}". Available subagents: self, research, image-generator${parentState.customSubagentDefs.size > 0 ? `, ${[...parentState.customSubagentDefs.keys()].join(', ')}` : ''}`,
-      )
+      throw new Error(`subagent ${JSON.stringify(typeName)} not found or not allowed to be invoked`)
     }
     subagentKind = 'custom'
     customSystemPrompt = customDef.systemPrompt
@@ -245,13 +278,7 @@ export async function spawnAgyChildConversation(
   }
 
   let childStateRef = null
-  const makeChildFinish = schema => makeFinishTool(ctx, schema, {
-    workflow: true,
-    onFinish(value) {
-      childStateRef.finishResult = value
-      childStateRef.finishCalled = true
-    },
-  })
+  const makeChildFinish = schema => makeFinishTool(ctx, schema, { workflow: true })
   const finishSpec = finishSchema != null ? await makeChildFinish(finishSchema) : null
   if (finishSpec && subagentKind === 'self') subagentKind = 'workflow'
   let replaceFinish = null
@@ -283,18 +310,26 @@ export async function spawnAgyChildConversation(
 
   // Validate agent type, schema and model before creating an ephemeral
   // workspace. Unwind both the DSH scope and the workspace on setup failure.
+  if (parentState.disposed || boardMember?.swarm.owner.disposed) throw new Error('parent session disposed')
   const wsInfo = prepareChildWorkspace(parentState, childConvId, workspaceMode)
+  const lifetime = workspaceLifetime(wsInfo, parentState, workspaceMode)
+  const owner = boardMember?.swarm.owner?.agent ?? parentAgent
   let handle
+  let childScopeClosing = false
   try {
-    handle = await ctx.agents.create({
+    // DSH drains a child when the caller's scope closes. Making a retained
+    // preset own its own last child would make each wait for the other's
+    // teardown. Keep this lifetime on the parent agent instead.
+    const agents = owner.ctx?.agents ?? ctx.agents
+    handle = await agents.create({
       sessionId: childSessionId,
-      parentAgent,
+      parentAgent: owner,
       ...(seedEvents !== undefined ? { seed: seedEvents } : {}),
       ...(resolvedParentSource !== undefined ? { parentSource: resolvedParentSource } : {}),
       ...(inheritedEventCount !== undefined ? { inheritedEventCount } : {}),
       meta: {
         cwd: wsInfo.cwd,
-        parentSession: parentAgent.id,
+        parentSession: owner.id,
         origin: 'subagent',
         delegationDepth: nextDepth,
         ...(seedEvents !== undefined ? { isSeeded: true } : {}),
@@ -302,9 +337,12 @@ export async function spawnAgyChildConversation(
       },
       agentOptions: childModelOpts,
       setup: async (childCtx, childAgent) => {
+        childCtx.effect(() => () => { childScopeClosing = true }, 'agy-mode.childScope()')
         installModelSelection(childCtx)
-        if (parentPreset && ctx.get('agentPresets')) {
-          await ctx.get('agentPresets').mount(childCtx, parentPreset)
+        // A parent may still be running a retired preset revision.
+        const presets = parentPreset && ctx.get('agentPresets')
+        if (presets && (!owner.ctx || presets.composeFrom?.(childCtx, owner.ctx) === undefined)) {
+          await presets.mount(childCtx, parentPreset)
         }
         childStateRef = ensureAgySessionState(ctx, childAgent, pluginConfig, {
           conversationId: childConvId,
@@ -355,7 +393,7 @@ export async function spawnAgyChildConversation(
     try {
       if (childStateRef) await cleanupAgySessionState(childStateRef)
     } finally {
-      wsInfo.cleanup?.()
+      lifetime?.release()
     }
     throw error
   }
@@ -364,6 +402,7 @@ export async function spawnAgyChildConversation(
   const childState =
     childStateRef ?? ensureAgySessionState(ctx, childAgent, pluginConfig, { conversationId: childConvId })
 
+  childState.workspaceLifetime = lifetime
   const childRecord = {
     role,
     type: typeName,
@@ -375,7 +414,7 @@ export async function spawnAgyChildConversation(
     killed: false,
     handle,
     childState,
-    workspaceCleanup: wsInfo.cleanup,
+    workspaceCleanup: lifetime?.release,
     replaceFinish,
     async killTree() {
       if (childRecord.killed) return [role]
@@ -387,17 +426,21 @@ export async function spawnAgyChildConversation(
         killedRoles.push(...subRoles)
       }
       await cleanupAgySessionState(childState, { killNonDaemonTasks: true })
+      // Closing the last child scope can itself trigger preset collection.
+      // Its owner already awaits that handle, so never join it from teardown.
+      if (!childScopeClosing) {
+        try {
+          await handle.dispose()
+        } catch {}
+      }
       try {
-        await handle.dispose()
-      } catch {}
-      try {
-        wsInfo.cleanup?.()
+        lifetime?.release()
       } catch {}
       return killedRoles
     },
   }
 
-  if (parentState.disposed) {
+  if (parentState.disposed || boardMember?.swarm.owner.disposed) {
     await childRecord.killTree()
     throw new Error('parent session disposed')
   }
@@ -416,13 +459,6 @@ export async function spawnAgyChildConversation(
         sender: initialSenderId ?? parentState.conversationId,
         priority: 'MESSAGE_PRIORITY_HIGH',
         content: initialPrompt,
-      })
-      childState.transcript.appendStep({
-        source: 'SYSTEM',
-        type: 'SYSTEM_MESSAGE',
-        status: 'DONE',
-        createdAt: ts,
-        content: sysEnvelope,
       })
       if (boardMember) {
         const boardEnvelope = formatSystemMessageEnvelope({
@@ -486,28 +522,22 @@ export async function registerAgySubagentTools(ctx, pluginConfig = {}, toolHost 
         schema: GENERIC_TEXT_OUTPUT_SCHEMA,
         render: (_args, val) => [{ type: 'text', text: val.text }],
       },
-      isConcurrencySafe: () => true,
+      isConcurrencySafe: () => false,
       async execute(rawArgs, exec) {
-        const createdAt = Date.now()
         const args = rawArgs && typeof rawArgs === 'object' ? rawArgs : {}
         const recipient = args.Recipient
         const message = args.Message
 
-        if (typeof recipient !== 'string' || recipient.trim().length === 0) {
-          return { text: formatAgyToolErrorWire('Recipient must be a non-empty string') }
-        }
-        if (typeof message !== 'string' || message.length === 0) {
-          return { text: formatAgyToolErrorWire('Message must be a non-empty string') }
+        if (recipient.includes('/task-')) {
+          return { text: formatAgyToolErrorWire(
+            "send_message does not deliver input to tasks; use the manage_task tool with action 'send_input' instead",
+          ) }
         }
 
         const senderState = exec?.agent ? ensureAgySessionState(ctx, exec.agent, pluginConfig) : null
-        const targetState = getAgySessionByConversationId(recipient.trim())
+        const targetState = getAgySessionByConversationId(recipient)
         if (!targetState || targetState.disposed) {
-          return {
-            text: formatAgyToolErrorWire(
-              `recipient agent conversation "${recipient}" not found or no longer active`,
-            ),
-          }
+          return { text: formatAgyToolErrorWire(`recipient ${JSON.stringify(recipient)} not found`) }
         }
 
         if (senderState) {
@@ -524,7 +554,7 @@ export async function registerAgySubagentTools(ctx, pluginConfig = {}, toolHost 
         )
 
         return {
-          text: `Message sent to "${recipient}".`,
+          text: `Message sent to ${JSON.stringify(recipient)}.`,
         }
       },
     },
@@ -544,37 +574,21 @@ export async function registerAgySubagentTools(ctx, pluginConfig = {}, toolHost 
       },
       isConcurrencySafe: () => false,
       async execute(rawArgs, exec) {
-        const createdAt = Date.now()
         const args = rawArgs && typeof rawArgs === 'object' ? rawArgs : {}
         const name = args.Name
         const description = args.Description
         const systemPrompt = args.SystemPrompt
-
-        if (typeof name !== 'string' || name.trim().length === 0) {
-          return { text: formatAgyToolErrorWire('Name is required and must be non-empty') }
-        }
-        if (typeof description !== 'string' || description.trim().length === 0) {
-          return { text: formatAgyToolErrorWire('Description is required and must be non-empty') }
-        }
-        if (typeof systemPrompt !== 'string' || systemPrompt.trim().length === 0) {
-          return { text: formatAgyToolErrorWire('SystemPrompt is required and must be non-empty') }
-        }
-        if (['self', 'research', 'image-generator'].includes(name.trim())) {
-          return {
-            text: formatAgyToolErrorWire(
-              `cannot redefine built-in subagent type "${name.trim()}"`,
-            ),
-          }
-        }
 
         const state = exec?.agent ? ensureAgySessionState(ctx, exec.agent, pluginConfig) : null
         if (!state) {
           return { text: formatAgyToolErrorWire('no active conversation state') }
         }
 
-        state.customSubagentDefs.set(name.trim(), {
-          name: name.trim(),
-          description: description.trim(),
+        const invalid = invalidAgentName(name, state.customSubagentDefs)
+        if (invalid) return { text: formatAgyToolErrorWire(invalid) }
+        state.customSubagentDefs.set(name, {
+          name,
+          description,
           systemPrompt,
           enableWriteTools: args.EnableWriteTools === true,
           enableSubagentTools: args.EnableSubagentTools === true,
@@ -582,7 +596,7 @@ export async function registerAgySubagentTools(ctx, pluginConfig = {}, toolHost 
         })
 
         return {
-          text: `Subagent "${name.trim()}" defined successfully. It can now be invoked via invoke_subagent.`,
+          text: `Subagent "${name}" defined successfully. It can now be invoked via invoke_subagent.`,
         }
       },
     },
@@ -600,32 +614,16 @@ export async function registerAgySubagentTools(ctx, pluginConfig = {}, toolHost 
         schema: GENERIC_TEXT_OUTPUT_SCHEMA,
         render: (_args, val) => [{ type: 'text', text: val.text }],
       },
-      isConcurrencySafe: () => true,
+      isConcurrencySafe: () => false,
       async execute(rawArgs, exec) {
-        const createdAt = Date.now()
         const args = rawArgs && typeof rawArgs === 'object' ? rawArgs : {}
         const typeName = args.TypeName
         const role = args.Role
         const prompt = args.Prompt
 
-        if (typeof typeName !== 'string' || typeName.trim().length === 0) {
-          return { text: formatAgyToolErrorWire('TypeName is required and must be non-empty') }
-        }
-        if (typeof role !== 'string' || role.trim().length === 0) {
-          return { text: formatAgyToolErrorWire('Role is required and must be non-empty') }
-        }
-        if (typeof prompt !== 'string' || prompt.trim().length === 0) {
-          return { text: formatAgyToolErrorWire('Prompt is required and must be non-empty') }
-        }
-
-        const workspaceMode = args.Workspace ?? 'inherit'
-        if (!['inherit', 'branch', 'share'].includes(workspaceMode)) {
-          return {
-            text: formatAgyToolErrorWire(
-              `invalid Workspace mode "${workspaceMode}": must be 'inherit', 'branch', or 'share'`,
-            ),
-          }
-        }
+        if (!typeName) return { text: formatAgyToolErrorWire('TypeName is required') }
+        if (!prompt) return { text: formatAgyToolErrorWire('Prompt is required') }
+        const workspaceMode = ['branch', 'share'].includes(args.Workspace) ? args.Workspace : 'inherit'
 
         const parentState = exec?.agent ? ensureAgySessionState(ctx, exec.agent, pluginConfig) : null
         if (!parentState) {
@@ -635,8 +633,8 @@ export async function registerAgySubagentTools(ctx, pluginConfig = {}, toolHost 
         let childRecord
         try {
           childRecord = await spawnAgyChildConversation(ctx, parentState, pluginConfig, {
-            typeName: typeName.trim(),
-            role: role.trim(),
+            typeName,
+            role: role || typeName,
             initialPrompt: prompt,
             workspaceMode,
             modelTier: args.Model ?? 'inherit',
@@ -682,9 +680,8 @@ export async function registerAgySubagentTools(ctx, pluginConfig = {}, toolHost 
         schema: GENERIC_TEXT_OUTPUT_SCHEMA,
         render: (_args, val) => [{ type: 'text', text: val.text }],
       },
-      isConcurrencySafe: (args) => args?.Action === 'list',
+      isConcurrencySafe: () => false,
       async execute(rawArgs, exec) {
-        const createdAt = Date.now()
         const args = rawArgs && typeof rawArgs === 'object' ? rawArgs : {}
         const action = args.Action
         const parentState = exec?.agent ? ensureAgySessionState(ctx, exec.agent, pluginConfig) : null
@@ -702,6 +699,7 @@ export async function registerAgySubagentTools(ctx, pluginConfig = {}, toolHost 
                 conversationId: rec.conversationId,
                 transcript: rec.transcriptUri,
                 state: rec.state,
+                ...(rec.lastStepTime ? { lastStepTime: rec.lastStepTime } : {}),
               })
             }
           }
@@ -717,14 +715,14 @@ export async function registerAgySubagentTools(ctx, pluginConfig = {}, toolHost 
             const ids = Array.isArray(args.ConversationIds) ? args.ConversationIds : null
             if (!ids || ids.length === 0) {
               return {
-                text: formatAgyToolErrorWire('ConversationIds is required for Action="kill"'),
+                text: formatAgyToolErrorWire('the "kill" action requires ConversationIds; run "list" to get the ids of the active subagents, or use "kill_all" to kill all of them'),
               }
             }
             for (const cid of ids) {
               const rec = parentState.directSubagents.get(String(cid))
               if (!rec) {
                 return {
-                  text: formatAgyToolErrorWire(`subagent "${cid}" not found`),
+                  text: formatAgyToolErrorWire(`conversation ${JSON.stringify(cid)} is not an active subagent of this conversation, so nothing was killed; run the "list" action to see the active subagents and their ids`),
                 }
               }
               if (!rec.killed) targets.push(rec)
@@ -742,7 +740,7 @@ export async function registerAgySubagentTools(ctx, pluginConfig = {}, toolHost 
           const body =
             allKilledRoles.length > 0
               ? `Successfully killed ${allKilledRoles.length} subagent(s) and their descendants.\nKilled roles: ${allKilledRoles.join(', ')}`
-              : 'Successfully killed 0 subagent(s) and their descendants.'
+              : 'No active subagents to kill.'
           return { text: body }
         }
 

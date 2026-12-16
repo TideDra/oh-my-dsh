@@ -1,4 +1,4 @@
-import { importDshPackage } from './src/dsh-deps.js'
+import { importDshPackage, overrideMethod } from './src/dsh-deps.js'
 
 const [{ default: z }] = await Promise.all([
   importDshPackage('@deepseek-ai/schemastery'),
@@ -164,34 +164,32 @@ export async function apply(ctx, rawConfig = {}) {
     ? await loadDshToolSchedulePlugin(ctx)
     : null
 
-  const mountedScheduleForks = new Map() // agentId -> forkDispose
+  const mountedScheduleForks = new Map()
+
+  const releaseSchedule = (id) => {
+    const fork = mountedScheduleForks.get(id)
+    if (!fork) return
+    mountedScheduleForks.delete(id)
+    return fork.dispose()
+  }
+
+  // Both Compat bundles mount the same native tools on the same agent scope.
+  // Release on the prepended pass, acquire on the ordinary pass. Otherwise
+  // the incoming registration can collide with the outgoing one.
+  const offScheduleLeave = ctx.on('agent-preset/selected', (sessionId, preset) => {
+    if (preset !== config.targetPreset) return releaseSchedule(String(sessionId))
+  }, { prepend: true })
 
   const syncAgentScheduleTools = (agent) => {
-    if (!agent?.ctx || !agent?.session) return
+    if (!toolSchedulePlugin || !agent?.ctx || !isRootAgent(agent)) return
     const id = String(agent.id)
-    const shouldMount =
-      Boolean(toolSchedulePlugin) &&
-      config.enableDshSchedule &&
-      ctx.get('schedule') !== undefined &&
-      isRootAgent(agent) &&
-      isTargetPresetAgent(ctx, agent, config.targetPreset)
-
-    if (!shouldMount) {
-      const prev = mountedScheduleForks.get(id)
-      if (prev) {
-        mountedScheduleForks.delete(id)
-        try {
-          prev.dispose?.()
-        } catch {}
-      }
-      return
-    }
-
-    if (mountedScheduleForks.has(id)) return
+    if (mountedScheduleForks.has(id) || !isTargetPresetAgent(ctx, agent, config.targetPreset)) return
+    if (ctx.get('schedule') === undefined) return
     try {
-      const fork = agent.ctx.plugin(toolSchedulePlugin)
-      mountedScheduleForks.set(id, fork)
-    } catch {}
+      mountedScheduleForks.set(id, agent.ctx.plugin(toolSchedulePlugin))
+    } catch (error) {
+      ctx.logger.warn('Failed to mount Schedule tools: ' + error.message)
+    }
   }
 
   // Attach to already-live root agents (supporting hot-install without restart)
@@ -214,13 +212,7 @@ export async function apply(ctx, rawConfig = {}) {
   const offDisposed = ctx.on('agent/disposed', ({ agent }) => {
     if (!agent) return
     const id = String(agent.id)
-    const schedFork = mountedScheduleForks.get(id)
-    if (schedFork) {
-      mountedScheduleForks.delete(id)
-      try {
-        schedFork.dispose?.()
-      } catch {}
-    }
+    return releaseSchedule(id)
   })
 
   const offPresetSelected = ctx.on('agent-preset/selected', (sessionId) => {
@@ -233,21 +225,20 @@ export async function apply(ctx, rawConfig = {}) {
   ctx.effect(() => () => {
     offCreated?.()
     offDisposed?.()
+    offScheduleLeave()
     offPresetSelected?.()
-    for (const fork of [...mountedScheduleForks.values()]) {
-      try {
-        fork.dispose?.()
-      } catch {}
-    }
-    mountedScheduleForks.clear()
+    return Promise.all([...mountedScheduleForks.keys()].map(releaseSchedule))
   }, 'codex-compat.dshSchedule()')
 
   // Forward DSH `tool:schedule` guidance into `codex`'s `complete: true` system prompt assembly.
-  if (typeof ctx.systemPrompt.assemble === 'function') {
-    const origAssemble = ctx.systemPrompt.assemble.bind(ctx.systemPrompt)
+  const service = ctx.systemPrompt
+  if (typeof service.assemble === 'function') {
+    const origAssemble = service.assemble
+    let active = true
 
     const wrappedAssemble = async function codexCompatSystemPromptAssemble(assembleCtx = {}) {
-      const res = await origAssemble(assembleCtx)
+      const res = await origAssemble.call(this, assembleCtx)
+      if (!active) return res
       const agent = assembleCtx?.agent ?? assembleCtx?.scope
       if (!isTargetPresetAgent(ctx, agent, config.targetPreset)) {
         return res
@@ -274,13 +265,14 @@ export async function apply(ctx, rawConfig = {}) {
       }
 
       const nextSections = [{ ...first, text: nextText, interpolate: false }, ...res.sections.slice(1)]
-      return rebuildAssemblyWithSections(ctx.systemPrompt, assembleCtx, res, nextSections)
+      return rebuildAssemblyWithSections(service, assembleCtx, res, nextSections)
     }
 
-    ctx.systemPrompt.assemble = wrappedAssemble
-    ctx.effect(() => () => {
-      if (ctx.systemPrompt.assemble === wrappedAssemble) {
-        ctx.systemPrompt.assemble = origAssemble
+    ctx.effect(() => {
+      const restore = overrideMethod(service, 'assemble', wrappedAssemble)
+      return () => {
+        active = false
+        restore()
       }
     }, 'codex-compat.systemPromptAssemble()')
   }

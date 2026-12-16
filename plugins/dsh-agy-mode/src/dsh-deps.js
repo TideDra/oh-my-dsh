@@ -149,15 +149,35 @@ export function resolveBundledRipgrepDir(ctx) {
   }
 }
 
-// Cordis returns a fresh tracing proxy each time a service method is read.
-// Compare the stored descriptor for ownership, then restore the exact
-// previous slot (including inherited methods) when this fiber unloads.
+// Standalone bundles recognize each other's retired hooks without a shared
+// service. Only our own functions carry the marker.
+const retired = Symbol.for('oh-my-dsh.retired-method.v1')
+
+// A third party may keep this function bound after unload. Capture only the
+// replaceable slot so it can release the original plugin's context.
+function forward(slot) {
+  return function (...args) {
+    return Reflect.apply(slot.invoke, this, args)
+  }
+}
+
 export function overrideMethod(service, key, wrapper) {
-  const previous = Object.getOwnPropertyDescriptor(service, key)
-  service[key] = wrapper
+  // Cordis wraps each method read in a caller-specific proxy. Keep the raw
+  // implementation for pass-through and the exact descriptor for restoration.
+  const descriptor = Object.getOwnPropertyDescriptor(service, key)
+  const method = descriptor?.value ?? Object.getPrototypeOf(service)?.[key] ?? service[key]
+  const slot = { invoke: wrapper }
+  const installed = forward(slot)
+  service[key] = installed
   return () => {
-    if (Object.getOwnPropertyDescriptor(service, key)?.value !== wrapper) return
-    if (previous) Object.defineProperty(service, key, previous)
+    // DSH may collect older preset revisions before the outermost one.
+    // Skip retired layers without overwriting a different plugin's method.
+    let previous = { method, descriptor }
+    while (previous.method[retired]) previous = previous.method[retired]
+    slot.invoke = previous.method
+    installed[retired] = previous
+    if (Object.getOwnPropertyDescriptor(service, key)?.value !== installed) return
+    if (previous.descriptor) Object.defineProperty(service, key, previous.descriptor)
     else delete service[key]
   }
 }

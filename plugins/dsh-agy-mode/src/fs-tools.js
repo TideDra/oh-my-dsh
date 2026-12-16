@@ -1,5 +1,4 @@
 import {
-  appendFileSync,
   existsSync,
   mkdirSync,
   readFileSync,
@@ -9,14 +8,13 @@ import {
 import { basename, dirname, extname, isAbsolute, resolve } from 'node:path'
 import * as zlib from 'node:zlib'
 import { importDshPackage, resolveHostSharp } from './dsh-deps.js'
+import { decodeForEdit, encodeForWrite, lineBreak, readContent, validateReadRange, withLineBreak } from './file-content.js'
+import { artifactTarget, prepareArtifactMetadata } from './artifacts.js'
 import { makeFinishTool } from './finish.js'
 import { getAgyMainToolSpecMap } from './schemas.js'
 import { ensureAgySessionState, getAgySessionByAgentId } from './session-state.js'
 import {
-  AGY_READ_FILE_MAX_BYTES,
-  AGY_READ_FILE_MAX_LINES,
   formatAgyToolErrorWire,
-  utf8SafeHead,
 } from './truncation.js'
 
 const IMAGE_MIME_BY_EXT = {
@@ -25,21 +23,6 @@ const IMAGE_MIME_BY_EXT = {
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
   '.gif': 'image/gif',
-}
-
-const OTHER_BINARY_MIME_BY_EXT = {
-  '.pdf': 'application/pdf',
-  '.mp4': 'video/mp4',
-  '.webm': 'video/webm',
-  '.mov': 'video/quicktime',
-  '.mp3': 'audio/mpeg',
-  '.wav': 'audio/wav',
-  '.ogg': 'audio/ogg',
-  '.flac': 'audio/flac',
-  '.zip': 'application/zip',
-  '.gz': 'application/gzip',
-  '.tar': 'application/x-tar',
-  '.wasm': 'application/wasm',
 }
 
 const PNG_SIG = [137, 80, 78, 71, 13, 10, 26, 10]
@@ -465,15 +448,14 @@ function findLeadingImageMagicOffset(buf, expectedMime) {
   return -1
 }
 
-function detectOtherBinaryMime(buf, ext) {
-  if (OTHER_BINARY_MIME_BY_EXT[ext]) return OTHER_BINARY_MIME_BY_EXT[ext]
-  if (matchesAscii(buf, 0, '%PDF-')) return 'application/pdf'
-  // Check first 8 KiB for NUL bytes indicating raw binary
-  const probeLen = Math.min(buf.length, 8192)
-  for (let i = 0; i < probeLen; i++) {
-    if (buf[i] === 0) return 'application/octet-stream'
+function regularFileError(path) {
+  try {
+    const stat = statSync(path)
+    if (stat.isDirectory()) return path + ' is a directory, not a file'
+    if (!stat.isFile()) return path + ' is a device, pipe, or socket, not a standard file'
+  } catch (error) {
+    return error.message
   }
-  return null
 }
 
 // Keep the native error text, and let DSH check the physical target again
@@ -482,11 +464,10 @@ function detectOtherBinaryMime(buf, ext) {
 async function prepareWrite(ctx, exec, path, state) {
   const policy = ctx.get('sandboxPolicy')?.resolve({ session: exec.agent.session })
   if (!policy || policy.mode === 'danger-full-access') {
-    return async (content, append = false, create = false) => {
+    return async (content, create = false) => {
       exec.signal?.throwIfAborted()
       mkdirSync(dirname(path), { recursive: true })
-      if (append) appendFileSync(path, content, 'utf8')
-      else writeFileSync(path, content, { encoding: 'utf8', flag: create ? 'wx' : 'w' })
+      writeFileSync(path, content, { flag: create ? 'wx' : 'w' })
     }
   }
   if (policy.mode === 'read-only') throw new Error(`write access denied under read-only sandbox mode: ${path}`)
@@ -501,11 +482,23 @@ async function prepareWrite(ctx, exec, path, state) {
   }
   const info = await fs.stat(target, exec.signal)
   if (info?.type === 'other') throw new Error('not a regular file')
-  return async (content, append = false, create = false) => {
+  return async (content, create = false) => {
     const intent = create || !info ? { kind: 'createIfAbsent' } : { kind: 'replaceIfVersion', version: info.version }
-    const bytes = Buffer.from(content, 'utf8')
-    const body = append && info ? Buffer.concat([await fs.readBytes(target, exec.signal, info.size + 1), bytes]) : bytes
-    await fs.writeBytes(target, body, intent, exec.signal, { ...policy, additionalWritableRoots: roots })
+    await fs.writeBytes(target, content, intent, exec.signal, { ...policy, additionalWritableRoots: roots })
+  }
+}
+
+async function prepareFileEdit(ctx, exec, path, state, metadata, writing) {
+  const artifact = artifactTarget(path, state, metadata, writing)
+  const prepare = file => prepareWrite(ctx, exec, file, state)
+  const write = await prepare(path)
+  const writeMetadata = await prepareArtifactMetadata(artifact, prepare)
+  return {
+    artifact,
+    async publish(bytes, create) {
+      await write(bytes, create)
+      await writeMetadata?.()
+    },
   }
 }
 
@@ -620,12 +613,11 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
       },
       isConcurrencySafe: () => true,
       async execute(rawArgs, exec) {
-        const createdAt = Date.now()
         const args = rawArgs && typeof rawArgs === 'object' ? rawArgs : {}
         const rawPath = args.Path
         if (typeof rawPath !== 'string' || rawPath.length === 0) {
           return {
-            text: formatAgyToolErrorWire('Path is required and must be a non-empty string'),
+            text: formatAgyToolErrorWire('Path is required'),
           }
         }
         if (!isAbsolute(rawPath)) {
@@ -636,195 +628,70 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
           }
         }
 
-        if (!existsSync(rawPath)) {
-          return { text: formatAgyToolErrorWire('file does not exist') }
-        }
-
-        let st
+        const error = validateReadRange(args)
+        if (error) return { text: formatAgyToolErrorWire(error) }
+        let content
         try {
-          st = statSync(rawPath)
-        } catch (err) {
-          return { text: formatAgyToolErrorWire(err.message || 'file does not exist') }
-        }
-        if (st.isDirectory()) {
-          return { text: formatAgyToolErrorWire('path is a directory, not a file') }
-        }
-
-        let rawBuf
-        try {
-          rawBuf = readFileSync(rawPath)
-        } catch (err) {
-          return { text: formatAgyToolErrorWire(err.message || 'failed to read file') }
-        }
-
-        if (rawBuf.length === 0) {
-          return { text: 'File is empty' }
-        }
-
-        const ext = extname(rawPath).toLowerCase()
-        const imgMime = detectImageMimeFromMagic(rawBuf)
-        if (!imgMime) {
-          const extImgMime = IMAGE_MIME_BY_EXT[ext] ?? null
-          if (extImgMime) {
-            const leadingOffset = findLeadingImageMagicOffset(rawBuf, extImgMime)
-            if (leadingOffset > 0) {
-              return {
-                text: formatAgyToolErrorWire(
-                  formatImageReadError(
-                    rawPath,
-                    extImgMime,
-                    rawBuf.length,
-                    `header found at byte offset ${leadingOffset} after leading non-image bytes`,
-                    { corrupt: false },
-                  ),
-                ),
-              }
+          content = await readContent(rawPath, args, exec?.signal, (prefix, size) => {
+            const mime = detectImageMimeFromMagic(prefix)
+            if (mime) return mime
+            const suggested = IMAGE_MIME_BY_EXT[extname(rawPath).toLowerCase()]
+            const offset = suggested && findLeadingImageMagicOffset(prefix, suggested)
+            if (offset > 0) {
+              throw new Error(formatImageReadError(rawPath, suggested, size,
+                `header found at byte offset ${offset} after leading non-image bytes`, { corrupt: false }))
             }
+          })
+        } catch (err) {
+          exec?.signal?.throwIfAborted()
+          return { text: formatAgyToolErrorWire(err.code === 'ENOENT' ? 'file does not exist' : err.message) }
+        }
+        if (!content.image) return { text: content.text }
+        const { image: imgMime, bytes: rawBuf } = content
+        let prepared
+        try {
+          prepared = await validateAndPrepareImageForInline(rawBuf, imgMime, hostSharp)
+        } catch (err) {
+          prepared = { error: normalizeImageDecodeError(err, imgMime) }
+        }
+        if (prepared.error) {
+          return {
+            text: formatAgyToolErrorWire(
+              formatImageReadError(rawPath, imgMime, rawBuf.length, prepared.error, {
+                corrupt: true,
+              }),
+            ),
           }
         }
-        if (imgMime) {
-          let prepared
+
+        const textOut = `Showing binary file of type ${imgMime}`
+        const attachments = ctx.get('attachments')
+        if (attachments && attachments.imageLimits?.mediaTypes?.includes(prepared.mediaType)) {
           try {
-            prepared = await validateAndPrepareImageForInline(rawBuf, imgMime, hostSharp)
-          } catch (err) {
-            prepared = { error: normalizeImageDecodeError(err, imgMime) }
-          }
-          if (prepared.error) {
+            const ref = await attachments.saveImage({
+              data: prepared.data,
+              mediaType: prepared.mediaType,
+              name: basename(rawPath),
+            })
             return {
-              text: formatAgyToolErrorWire(
-                formatImageReadError(rawPath, imgMime, rawBuf.length, prepared.error, {
-                  corrupt: true,
-                }),
-              ),
+              text: textOut,
+              image: {
+                attachmentId: ref.attachmentId,
+                mediaType: ref.mediaType,
+                bytes: ref.bytes,
+                width: ref.width,
+                height: ref.height,
+                ...(ref.name === undefined ? {} : { name: ref.name }),
+                ...(ref.originalDimensions === undefined
+                  ? {}
+                  : { originalDimensions: { ...ref.originalDimensions } }),
+              },
             }
-          }
-
-          const textOut = `Showing binary file of type ${imgMime}`
-          const attachments = ctx.get('attachments')
-          if (attachments && attachments.imageLimits?.mediaTypes?.includes(prepared.mediaType)) {
-            try {
-              const ref = await attachments.saveImage({
-                data: prepared.data,
-                mediaType: prepared.mediaType,
-                name: basename(rawPath),
-              })
-              return {
-                text: textOut,
-                image: {
-                  attachmentId: ref.attachmentId,
-                  mediaType: ref.mediaType,
-                  bytes: ref.bytes,
-                  width: ref.width,
-                  height: ref.height,
-                  ...(ref.name === undefined ? {} : { name: ref.name }),
-                  ...(ref.originalDimensions === undefined
-                    ? {}
-                    : { originalDimensions: { ...ref.originalDimensions } }),
-                },
-              }
-            } catch {
-              // If attachment admission fails (e.g., text-only model policy), return validated text output cleanly
-            }
-          }
-          return { text: textOut }
-        }
-
-        const otherBinMime = detectOtherBinaryMime(rawBuf, ext)
-        if (otherBinMime) {
-          // Do NOT attach `image_url` for non-`image/*` (such as `application/pdf`), avoiding HTTP 400
-          // on `/v1/chat/completions` while returning `agy`'s exact binary file summary header.
-          return {
-            text: `Showing binary file of type ${otherBinMime}`,
+          } catch {
+            // If attachment admission fails (e.g., text-only model policy), return validated text output cleanly
           }
         }
-
-        const textContent = rawBuf.toString('utf8')
-        const rawLines = textContent.split('\n')
-        if (textContent.endsWith('\n') && rawLines.length > 0) {
-          rawLines.pop()
-        }
-        const totalLines = rawLines.length
-        if (totalLines === 0) {
-          return { text: 'File is empty' }
-        }
-
-        const startLine =
-          typeof args.StartLine === 'number' && Number.isFinite(args.StartLine)
-            ? Math.max(1, Math.trunc(args.StartLine))
-            : 1
-        if (startLine > totalLines) {
-          return {
-            text: formatAgyToolErrorWire(
-              `StartLine (${startLine}) exceeds total lines in file (${totalLines})`,
-            ),
-          }
-        }
-
-        if (
-          typeof args.EndLine === 'number' &&
-          Number.isFinite(args.EndLine) &&
-          Math.trunc(args.EndLine) < startLine
-        ) {
-          return {
-            text: formatAgyToolErrorWire(
-              `EndLine (${Math.trunc(args.EndLine)}) must be >= StartLine (${startLine})`,
-            ),
-          }
-        }
-
-        const requestedEnd =
-          typeof args.EndLine === 'number' && Number.isFinite(args.EndLine)
-            ? Math.min(totalLines, Math.trunc(args.EndLine))
-            : totalLines
-        const endLine = Math.min(requestedEnd, startLine + AGY_READ_FILE_MAX_LINES - 1)
-
-        const selectedLines = rawLines.slice(startLine - 1, endLine)
-        const formattedRange = selectedLines
-          .map((lineText, idx) => `${startLine + idx}: ${lineText}`)
-          .join('\n')
-        const rangeBuf = Buffer.from(formattedRange, 'utf8')
-        const totalRangeBytes = rangeBuf.length
-
-        const byteOffset =
-          typeof args.ByteOffset === 'number' && Number.isFinite(args.ByteOffset)
-            ? Math.max(0, Math.trunc(args.ByteOffset))
-            : 0
-
-        if (byteOffset > totalRangeBytes) {
-          return {
-            text: formatAgyToolErrorWire(
-              `ByteOffset (${byteOffset}) exceeds byte length of line range (${totalRangeBytes})`,
-            ),
-          }
-        }
-
-        if (byteOffset === 0 && totalRangeBytes <= AGY_READ_FILE_MAX_BYTES) {
-          return {
-            text: `Showing lines ${startLine}-${endLine} of ${totalLines}\n${formattedRange}`,
-          }
-        }
-
-        // Advance `effectiveStart` if `byteOffset` lands mid-UTF-8 character
-        let effectiveStart = byteOffset
-        while (effectiveStart < totalRangeBytes && (rangeBuf[effectiveStart] & 0xc0) === 0x80) {
-          effectiveStart++
-        }
-        const safeSlice = utf8SafeHead(
-          rangeBuf.subarray(effectiveStart),
-          AGY_READ_FILE_MAX_BYTES,
-        )
-        const nextByteOffset = effectiveStart + safeSlice.length
-        const bodyText = safeSlice.toString('utf8')
-
-        if (nextByteOffset < totalRangeBytes) {
-          return {
-            text: `Partial read (lines ${startLine}-${endLine} of ${totalLines}). Showing bytes ${effectiveStart}-${nextByteOffset} of ${totalRangeBytes} in this line range, truncated at the ${AGY_READ_FILE_MAX_BYTES}-byte limit. To read the rest of this line range, call this tool again with the same StartLine and EndLine and ByteOffset=${nextByteOffset}.\n${bodyText}`,
-          }
-        }
-
-        return {
-          text: `Partial read (lines ${startLine}-${endLine} of ${totalLines}). Showing bytes ${effectiveStart}-${nextByteOffset} of ${totalRangeBytes} in this line range.\n${bodyText}`,
-        }
+        return { text: textOut }
       },
       presentCall(args) {
         return {
@@ -851,7 +718,6 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
       },
       isConcurrencySafe: () => false,
       async execute(rawArgs, exec) {
-        const createdAt = Date.now()
         const args = rawArgs && typeof rawArgs === 'object' ? rawArgs : {}
         const rawPath = args.Path
         const content = args.Content
@@ -875,21 +741,21 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
         }
 
         const state = exec?.agent ? getAgySessionByAgentId(exec.agent.id) : null
-        let publish
+        let publish, artifact
         try {
-          publish = await prepareWrite(ctx, exec, rawPath, state)
+          ({ publish, artifact } = await prepareFileEdit(ctx, exec, rawPath, state, args.ArtifactMetadata, true))
         } catch (error) {
           return { text: formatAgyToolErrorWire(error.message) }
         }
 
-        if (existsSync(rawPath)) {
-          try {
-            const st = statSync(rawPath)
-            if (st.isDirectory()) {
-              return { text: formatAgyToolErrorWire('path is a directory, not a file') }
-            }
-          } catch {}
+        const exists = existsSync(rawPath)
+        if (exists) {
+          const error = regularFileError(rawPath)
+          if (error) return { text: formatAgyToolErrorWire(error) }
           if (args.Overwrite !== true && args.Append !== true) {
+            if (artifact) {
+              return { text: formatAgyToolErrorWire(`${rawPath} already exists. Edit the existing artifact instead`) }
+            }
             return {
               text: formatAgyToolErrorWire(
                 `${rawPath} already exists. To overwrite it, retry with Overwrite=true. To edit it, view its contents first and use a code edit tool. Otherwise, choose a different file name`,
@@ -899,7 +765,14 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
         }
 
         try {
-          await publish(content, args.Append === true, !args.Append && !args.Overwrite)
+          const previous = exists ? decodeForEdit(readFileSync(rawPath)) : { text: '', encoding: 'utf-8' }
+          let updated = content
+          if (args.Append && previous.text) {
+            const eol = lineBreak(previous.text)
+            const separator = previous.text.endsWith('\n') ? '' : eol || '\n'
+            updated = previous.text + separator + withLineBreak(content, eol)
+          }
+          await publish(encodeForWrite(updated, previous.encoding, rawPath), !exists && !args.Overwrite)
         } catch (err) {
           return {
             text: formatAgyToolErrorWire(err.message || `failed to write ${rawPath}`),
@@ -935,7 +808,6 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
       },
       isConcurrencySafe: () => false,
       async execute(rawArgs, exec) {
-        const createdAt = Date.now()
         const args = rawArgs && typeof rawArgs === 'object' ? rawArgs : {}
         const rawPath = args.Path
         const editsArg = args.Edits
@@ -989,7 +861,7 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
         const state = exec?.agent ? getAgySessionByAgentId(exec.agent.id) : null
         let publish
         try {
-          publish = await prepareWrite(ctx, exec, rawPath, state)
+          ({ publish } = await prepareFileEdit(ctx, exec, rawPath, state, args.ArtifactMetadata, false))
         } catch (error) {
           return { text: formatAgyToolErrorWire(error.message) }
         }
@@ -1002,31 +874,21 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
           }
         }
 
-        let st
+        const fileError = regularFileError(rawPath)
+        if (fileError) return { text: formatAgyToolErrorWire(fileError) }
+        let original
         try {
-          st = statSync(rawPath)
-        } catch (err) {
-          return { text: formatAgyToolErrorWire(err.message || `${rawPath} does not exist`) }
-        }
-        if (st.isDirectory()) {
-          return { text: formatAgyToolErrorWire('path is a directory, not a file') }
-        }
-
-        let originalText
-        try {
-          originalText = readFileSync(rawPath, 'utf8')
+          original = decodeForEdit(readFileSync(rawPath))
         } catch (err) {
           return { text: formatAgyToolErrorWire(err.message || `failed to read ${rawPath}`) }
         }
+        const originalText = original.text
+        const eol = lineBreak(originalText)
+        const save = text => publish(encodeForWrite(text, original.encoding, rawPath))
 
         const computeLineDiffStats = (beforeText, afterText) => {
           if (beforeText === afterText) return { added: 0, removed: 0 }
-          const splitLines = (text) => {
-            if (text === '') return []
-            const lines = text.split('\n')
-            if (text.endsWith('\n')) lines.pop()
-            return lines
-          }
+          const splitLines = text => text.match(/[^\n]*\n|[^\n]+$/g) ?? []
           const oldLines = splitLines(beforeText)
           const newLines = splitLines(afterText)
           let start = 0
@@ -1076,8 +938,9 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
         }
 
         if (!hasEdits) {
-          const singleReplacement = replacement ?? ''
-          const firstIdx = originalText.indexOf(target)
+          const singleReplacement = withLineBreak(replacement ?? '', eol)
+          const singleTarget = withLineBreak(target, eol)
+          const firstIdx = originalText.indexOf(singleTarget)
           if (firstIdx === -1) {
             return {
               text: formatAgyToolErrorWire(
@@ -1087,7 +950,7 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
           }
 
           const startLine = originalText.slice(0, firstIdx).split('\n').length
-          const segments = originalText.split(target)
+          const segments = originalText.split(singleTarget)
           const count = segments.length - 1
           const updatedText = segments.join(singleReplacement)
 
@@ -1097,7 +960,7 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
           )
 
           try {
-            await publish(updatedText)
+            await save(updatedText)
           } catch (err) {
             return { text: formatAgyToolErrorWire(err.message || `failed to write ${rawPath}`) }
           }
@@ -1121,8 +984,8 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
 
         for (let i = 0; i < editsArg.length; i++) {
           const editNum = i + 1
-          const entryTarget = editsArg[i].Target
-          const entryReplacement = editsArg[i].Replacement ?? ''
+          const entryTarget = withLineBreak(editsArg[i].Target, eol)
+          const entryReplacement = withLineBreak(editsArg[i].Replacement, eol)
           if (seenByTarget.has(entryTarget)) {
             const prev = seenByTarget.get(entryTarget)
             if (prev.replacement !== entryReplacement) {
@@ -1225,7 +1088,7 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
         )
 
         try {
-          await publish(updatedText)
+          await save(updatedText)
         } catch (err) {
           return { text: formatAgyToolErrorWire(err.message || `failed to write ${rawPath}`) }
         }
@@ -1252,13 +1115,7 @@ export async function registerAgyFilesystemTools(ctx, pluginConfig = {}, toolHos
 
   // Child workflow scopes own their finish definition and validation.
   if (pluginConfig.jsonSchema) {
-    const finish = await makeFinishTool(ctx, pluginConfig.jsonSchema, {
-      onFinish(value, exec) {
-        const state = ensureAgySessionState(ctx, exec.agent, pluginConfig)
-        state.finishResult = value
-        state.finishCalled = true
-      },
-    })
+    const finish = await makeFinishTool(ctx, pluginConfig.jsonSchema)
     registerTool(finish, (_agent, state) => state?.subagentRoleKind === 'main')
   }
 }

@@ -1,6 +1,6 @@
 # FrontierHarness matched evaluation
 
-This suite targets **Antigravity CLI 1.5.30** and **DSH 0.2.3-alpha.4**. The [new report](results/agy-1.5.30.md) uses the ten Linux tasks in [tasks-10.txt](tasks-10.txt). Historical 30-task results remain in [results](results). This short set uses the same task names as the Codex upgrade workflow.
+This suite targets **Antigravity CLI 1.5.30** and **DSH 0.2.3-alpha.4**. The [decision study](results/agy-1.5.30-logic.md) reuses the verified native captures. The [source-alignment report](results/agy-1.5.30-source.md) adds two new DSH builds and a fresh native run. The [earlier report](results/agy-1.5.30.md) uses the ten Linux tasks in [tasks-10.txt](tasks-10.txt). Historical 30-task results remain in [results](results). This short set uses the same task names as the Codex upgrade workflow.
 
 ## Requirements
 
@@ -40,3 +40,67 @@ The CLI uses [gemini-bridge-proxy.mjs](gemini-bridge-proxy.mjs) to translate Gem
 [audit_paired.py](audit_paired.py) checks matching task checksums, model, reasoning effort, limits and the entire normalized first request. With `FRONTIER_DATASET_PATH` set, it also checks the entire user task against the original instruction file. It verifies subsequent histories by conversation ID, including immutable prefixes, call order, tool results and Gemini signatures. It counts new calls once and separates missing usage, HTTP errors, missing terminal frames and connections closed after completion. A partial audit with `--partial` only counts pairs that have finished. Use a full audit for reporting.
 
 Test the translator separately with `node eval/test-gemini-bridge.mjs`. This calls the local model relay and compares token accounting with the native transcript.
+
+
+## Rejected candidates
+
+The paired auditor counts every new tool-call record in the response stream.
+If a candidate ends at the length limit, with a policy rejection or with a
+malformed call, the next request must retain the full prior prefix and add
+only the matching retry feedback. An unspecified rejection requires an
+unchanged request. Four rejections share one allowance. A normal stop,
+including an empty STOP before its separate recovery hook, resets it.
+Validated discarded records are counted separately from replayed calls.
+Missing ordinary tool results still fail the audit.
+
+The live recorder has names and call IDs. It checks result order and the
+presence of a Gemini signature on the following request. Use the scripted
+tests for direct comparisons of argument objects and signatures. Run
+`python3 eval/test_audit_paired.py` for the negative controls.
+
+## Offline timing and gateway controls
+
+For the [decision-study results](results/agy-1.5.30-logic.md), run these
+commands from the plugin root with the same verified binaries as above.
+
+```bash
+bash test/terminal-docker.sh --measure > "$jobs/loop-control.json"
+node eval/replay-gemini.mjs "$jobs/native/_wire_captures/bridge-captures.jsonl"
+```
+
+The first command runs six independent pairs in a disposable four-CPU
+container with external networking disabled. Each pair alternates launch
+order and compares all 17 normalized requests and the final file contents.
+It reports raw millisecond samples and medians. The first interval runs from
+test setup to entry at the first local responder, including profile and
+process startup. Later intervals run between consecutive responder entries.
+The last interval includes the final scripted response and process exit.
+
+The second command reprojects every archived Gemini request and compares
+the entire serialized JSON value against the previously recorded OpenAI
+request. A mismatch returns nonzero. For a run with a non-default image cap,
+pass the recorded cap as a second argument. The source captures are private
+and are never written into the report. In this study, `parametersJsonSchema`
+and `responseJsonSchema` retain native JSON Schema semantics. Only legacy
+Gemini OpenAPI `parameters` and `responseSchema` go through type conversion.
+The root dialect marker is stripped from JSON Schema for the relay.
+
+## Compare the recorded clocks
+
+Use `python3 eval/time_profile.py "$jobs/native" "$jobs/candidate" "$jobs/summary.json" --out "$jobs/clock.json"`
+after a complete paired run. `python3 eval/test_time_profile.py` checks the
+timestamp bounds and deliberate input mismatches. The parser requires
+one ordered main-model conversation per trial, matching request counts and
+per-response output tokens, and a complete reference report checked
+against the dataset. Parallel conversations and partial runs fall outside
+this comparison.
+
+The native gateway records the end of an upstream response. Native planner
+creation times have second resolution. The native active interval ranges
+from the latest to the earliest possible creation instant in that second,
+bounded by adjacent responses and the trial start. The DSH gateway records
+request arrival. The other endpoint is the timestamp of the durable
+assistant message. Both spans include network and host work. The intervals
+between replies and subsequent requests also include tool execution,
+external processes, waiting and request construction. These clocks cannot
+isolate model inference time.

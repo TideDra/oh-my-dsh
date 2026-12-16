@@ -1,0 +1,5325 @@
+{
+  "sha256": "54665b3dac7445b08a0c2807e6db12de03ff5872e3d3adb59f8a0a8b1ead9c78",
+  "definitions": {
+    "status": {
+      "CORTEX_STEP_STATUS_UNSPECIFIED": 0,
+      "CORTEX_STEP_STATUS_GENERATING": 8,
+      "CORTEX_STEP_STATUS_QUEUED": 11,
+      "CORTEX_STEP_STATUS_PENDING": 1,
+      "CORTEX_STEP_STATUS_RUNNING": 2,
+      "CORTEX_STEP_STATUS_WAITING": 9,
+      "CORTEX_STEP_STATUS_DONE": 3,
+      "CORTEX_STEP_STATUS_INVALID": 4,
+      "CORTEX_STEP_STATUS_CLEARED": 5,
+      "CORTEX_STEP_STATUS_CANCELED": 6,
+      "CORTEX_STEP_STATUS_ERROR": 7,
+      "CORTEX_STEP_STATUS_INTERRUPTED": 12
+    },
+    "reason": {
+      "EXECUTOR_TERMINATION_REASON_UNSPECIFIED": 0,
+      "EXECUTOR_TERMINATION_REASON_ERROR": 1,
+      "EXECUTOR_TERMINATION_REASON_USER_CANCELED": 2,
+      "EXECUTOR_TERMINATION_REASON_MAX_INVOCATIONS": 3,
+      "EXECUTOR_TERMINATION_REASON_NO_TOOL_CALL": 4,
+      "EXECUTOR_TERMINATION_REASON_MAX_FORCED_INVOCATIONS": 6,
+      "EXECUTOR_TERMINATION_REASON_EARLY_CONTINUE": 7,
+      "EXECUTOR_TERMINATION_REASON_TERMINAL_STEP_TYPE": 8,
+      "EXECUTOR_TERMINATION_REASON_TERMINAL_CUSTOM_HOOK": 9,
+      "EXECUTOR_TERMINATION_REASON_INJECTED_RESPONSE": 10,
+      "EXECUTOR_TERMINATION_REASON_MAX_TOKEN_BUDGET_EXCEEDED": 11,
+      "EXECUTOR_TERMINATION_REASON_CHAINED": 12
+    },
+    "type": {
+      "CORTEX_STEP_TYPE_FINISH": 2,
+      "CORTEX_STEP_TYPE_SUGGESTED_RESPONSES": 27,
+      "CORTEX_STEP_TYPE_SYSTEM_MESSAGE": 101,
+      "CORTEX_STEP_TYPE_GENERIC": 132,
+      "CORTEX_STEP_TYPE_USER_INPUT": 14,
+      "CORTEX_STEP_TYPE_PLANNER_RESPONSE": 15
+    },
+    "source": {
+      "CORTEX_STEP_SOURCE_UNSPECIFIED": 0,
+      "CORTEX_STEP_SOURCE_MODEL": 2,
+      "CORTEX_STEP_SOURCE_USER_IMPLICIT": 3,
+      "CORTEX_STEP_SOURCE_USER_EXPLICIT": 4,
+      "CORTEX_STEP_SOURCE_SYSTEM": 5,
+      "CORTEX_STEP_SOURCE_SYSTEM_SDK": 6
+    }
+  },
+  "advance": {
+    "PRE_INVOCATION": "preHooks",
+    "GENERATE": "generate",
+    "TOOL_DISPATCH": "dispatch",
+    "POST_INVOCATION": "postHooks",
+    "STOP_HOOKS": "stopHooks",
+    "DONE": "done",
+    "UNDEFINED": "error",
+    "active+GENERATE": "resumeActive"
+  },
+  "step": {
+    "*core.PausedEffect": "pause",
+    "core.ContinueEffect": "continue",
+    "*core.ToolDispatchEffect": "dispatch",
+    "*core.DoneEffect": "done",
+    "*core.GenerateEffect": "generate",
+    "*core.RetryWaitEffect": "wait",
+    "*core.HookEffect": "hook"
+  },
+  "after_generate": {
+    "POST_INVOCATION_retry_0": "yield",
+    "POST_INVOCATION_retry_1": "yield",
+    "GENERATE_retry_0": "yield",
+    "GENERATE_retry_1": "advance"
+  },
+  "hook_columns": [
+    "exit",
+    "phase_write",
+    "InvocationNum",
+    "TotalInvocations",
+    "OutputRetryCount",
+    "GenerateRetry",
+    "CurrentToolStepIdx"
+  ],
+  "hook_start_values": [
+    4,
+    4,
+    3,
+    7,
+    11
+  ],
+  "hooks": {
+    "pre_invocation": {
+      "EXECUTOR_TERMINATION_REASON_UNSPECIFIED": [
+        "phase",
+        "GENERATE",
+        4,
+        4,
+        0,
+        0,
+        -1
+      ],
+      "EXECUTOR_TERMINATION_REASON_ERROR": [
+        "toStopHooks",
+        null,
+        4,
+        4,
+        3,
+        7,
+        11
+      ],
+      "EXECUTOR_TERMINATION_REASON_USER_CANCELED": [
+        "toStopHooks",
+        null,
+        4,
+        4,
+        3,
+        7,
+        11
+      ],
+      "EXECUTOR_TERMINATION_REASON_MAX_INVOCATIONS": [
+        "toStopHooks",
+        null,
+        4,
+        4,
+        3,
+        7,
+        11
+      ],
+      "EXECUTOR_TERMINATION_REASON_NO_TOOL_CALL": [
+        "toStopHooks",
+        null,
+        4,
+        4,
+        3,
+        7,
+        11
+      ],
+      "EXECUTOR_TERMINATION_REASON_MAX_FORCED_INVOCATIONS": [
+        "toStopHooks",
+        null,
+        4,
+        4,
+        3,
+        7,
+        11
+      ],
+      "EXECUTOR_TERMINATION_REASON_EARLY_CONTINUE": [
+        "phase",
+        "PRE_INVOCATION",
+        5,
+        5,
+        3,
+        7,
+        11
+      ],
+      "EXECUTOR_TERMINATION_REASON_TERMINAL_STEP_TYPE": [
+        "toStopHooks",
+        null,
+        4,
+        4,
+        3,
+        7,
+        11
+      ],
+      "EXECUTOR_TERMINATION_REASON_TERMINAL_CUSTOM_HOOK": [
+        "toStopHooks",
+        null,
+        4,
+        4,
+        3,
+        7,
+        11
+      ],
+      "EXECUTOR_TERMINATION_REASON_INJECTED_RESPONSE": [
+        "toStopHooks",
+        null,
+        4,
+        4,
+        3,
+        7,
+        11
+      ],
+      "EXECUTOR_TERMINATION_REASON_MAX_TOKEN_BUDGET_EXCEEDED": [
+        "toStopHooks",
+        null,
+        4,
+        4,
+        3,
+        7,
+        11
+      ],
+      "EXECUTOR_TERMINATION_REASON_CHAINED": [
+        "pause",
+        null,
+        4,
+        4,
+        3,
+        7,
+        11
+      ]
+    },
+    "post_invocation": {
+      "EXECUTOR_TERMINATION_REASON_UNSPECIFIED": [
+        "phase",
+        "PRE_INVOCATION",
+        5,
+        5,
+        3,
+        7,
+        11
+      ],
+      "EXECUTOR_TERMINATION_REASON_ERROR": [
+        "toStopHooks",
+        null,
+        4,
+        5,
+        3,
+        7,
+        11
+      ],
+      "EXECUTOR_TERMINATION_REASON_USER_CANCELED": [
+        "toStopHooks",
+        null,
+        4,
+        5,
+        3,
+        7,
+        11
+      ],
+      "EXECUTOR_TERMINATION_REASON_MAX_INVOCATIONS": [
+        "toStopHooks",
+        null,
+        4,
+        5,
+        3,
+        7,
+        11
+      ],
+      "EXECUTOR_TERMINATION_REASON_NO_TOOL_CALL": [
+        "toStopHooks",
+        null,
+        4,
+        5,
+        3,
+        7,
+        11
+      ],
+      "EXECUTOR_TERMINATION_REASON_MAX_FORCED_INVOCATIONS": [
+        "toStopHooks",
+        null,
+        4,
+        5,
+        3,
+        7,
+        11
+      ],
+      "EXECUTOR_TERMINATION_REASON_EARLY_CONTINUE": [
+        "phase",
+        "PRE_INVOCATION",
+        5,
+        5,
+        3,
+        7,
+        11
+      ],
+      "EXECUTOR_TERMINATION_REASON_TERMINAL_STEP_TYPE": [
+        "toStopHooks",
+        null,
+        4,
+        5,
+        3,
+        7,
+        11
+      ],
+      "EXECUTOR_TERMINATION_REASON_TERMINAL_CUSTOM_HOOK": [
+        "toStopHooks",
+        null,
+        4,
+        5,
+        3,
+        7,
+        11
+      ],
+      "EXECUTOR_TERMINATION_REASON_INJECTED_RESPONSE": [
+        "toStopHooks",
+        null,
+        4,
+        5,
+        3,
+        7,
+        11
+      ],
+      "EXECUTOR_TERMINATION_REASON_MAX_TOKEN_BUDGET_EXCEEDED": [
+        "toStopHooks",
+        null,
+        4,
+        5,
+        3,
+        7,
+        11
+      ],
+      "EXECUTOR_TERMINATION_REASON_CHAINED": [
+        "pause",
+        "PRE_INVOCATION",
+        5,
+        5,
+        3,
+        7,
+        11
+      ]
+    }
+  },
+  "hook_decisions": {
+    "invocation": {
+      "absent": [
+        "next",
+        1
+      ],
+      "first": [
+        "next",
+        1
+      ],
+      "last": [
+        "finish-normal",
+        2
+      ],
+      "error": [
+        "failure",
+        0
+      ],
+      "terminal": [
+        "finish-with-reason",
+        0
+      ],
+      "continue": [
+        "finish-with-reason",
+        0
+      ]
+    },
+    "stop": {
+      "error_1_block_1": "report-failure",
+      "error_0_block_None": "next",
+      "error_0_block_0": "next",
+      "error_0_block_1": "blocked",
+      "blocked_cancel_0": "notify",
+      "blocked_cancel_1": "cancel",
+      "after_first_of_1": "DONE",
+      "after_first_of_2": "unchanged",
+      "after_notification": {
+        "phase": "PRE_INVOCATION",
+        "InvocationNum": 5,
+        "ExecutionInitialNumSteps": 12,
+        "TerminationReason": 0
+      }
+    }
+  },
+  "gemini_to_proto_and_core": {
+    "": [
+      0,
+      0
+    ],
+    "FINISH_REASON_UNSPECIFIED": [
+      0,
+      0
+    ],
+    "STOP": [
+      2,
+      1
+    ],
+    "MISSING_THOUGHT_SIGNATURE": [
+      2,
+      1
+    ],
+    "MAX_TOKENS": [
+      3,
+      3
+    ],
+    "CONTINUATION": [
+      3,
+      3
+    ],
+    "SAFETY": [
+      11,
+      4
+    ],
+    "RECITATION": [
+      11,
+      4
+    ],
+    "BLOCKLIST": [
+      11,
+      4
+    ],
+    "PROHIBITED_CONTENT": [
+      11,
+      4
+    ],
+    "SPII": [
+      11,
+      4
+    ],
+    "IMAGE_SAFETY": [
+      11,
+      4
+    ],
+    "IMAGE_OTHER": [
+      11,
+      4
+    ],
+    "IMAGE_RECITATION": [
+      11,
+      4
+    ],
+    "IMAGE_PROHIBITED_CONTENT": [
+      11,
+      4
+    ],
+    "ESCALATION": [
+      11,
+      4
+    ],
+    "MODEL_ARMOR": [
+      11,
+      4
+    ],
+    "PUP_LIMITED_DISABLED": [
+      11,
+      4
+    ],
+    "MALFORMED_FUNCTION_CALL": [
+      14,
+      5
+    ],
+    "UNEXPECTED_TOOL_CALL": [
+      14,
+      5
+    ],
+    "LANGUAGE": [
+      13,
+      6
+    ],
+    "MALFORMED_RESPONSE": [
+      13,
+      6
+    ],
+    "TOO_MANY_TOOL_CALLS": [
+      13,
+      6
+    ],
+    "OTHER": [
+      15,
+      8
+    ],
+    "NOPE": [
+      15,
+      8
+    ],
+    "XXXXXXXXXXXXXXXXXXXXXXXXXX": [
+      15,
+      8
+    ]
+  },
+  "output": {
+    "used_0_through_5": {
+      "0": [
+        "accept",
+        "accept",
+        "accept",
+        "accept",
+        "accept",
+        "accept"
+      ],
+      "1": [
+        "accept",
+        "accept",
+        "accept",
+        "accept",
+        "accept",
+        "accept"
+      ],
+      "2": [
+        "cancel",
+        "cancel",
+        "cancel",
+        "cancel",
+        "cancel",
+        "cancel"
+      ],
+      "3": [
+        "retry-feedback-3",
+        "retry-feedback-2",
+        "retry-feedback-1",
+        "retry-feedback-0",
+        "exhausted",
+        "exhausted"
+      ],
+      "4": [
+        "retry-feedback-3",
+        "retry-feedback-2",
+        "retry-feedback-1",
+        "retry-feedback-0",
+        "exhausted",
+        "exhausted"
+      ],
+      "5": [
+        "retry-feedback-3",
+        "retry-feedback-2",
+        "retry-feedback-1",
+        "retry-feedback-0",
+        "exhausted",
+        "exhausted"
+      ],
+      "6": [
+        "retry-silent",
+        "retry-silent",
+        "retry-silent",
+        "retry-silent",
+        "exhausted",
+        "exhausted"
+      ],
+      "7": [
+        "stream-error",
+        "stream-error",
+        "stream-error",
+        "stream-error",
+        "stream-error",
+        "stream-error"
+      ],
+      "8": [
+        "retry-silent",
+        "retry-silent",
+        "retry-silent",
+        "retry-silent",
+        "exhausted",
+        "exhausted"
+      ],
+      "9": [
+        "unknown-enum",
+        "unknown-enum",
+        "unknown-enum",
+        "unknown-enum",
+        "unknown-enum",
+        "unknown-enum"
+      ]
+    },
+    "parse_error_fail_off_on": {
+      "0": [
+        "accept",
+        "parse-failure"
+      ],
+      "1": [
+        "accept",
+        "parse-failure"
+      ]
+    },
+    "planner_errors": {
+      "3": "response exceeded the output token limit",
+      "4": "response was blocked by content safety filters",
+      "5": "response contained an improperly formatted function call",
+      "6": "response encountered a generation error",
+      "7": "stream error",
+      "8": "response stopped due to an unspecified provider reason"
+    },
+    "before_side_effects": {
+      "normal": [
+        "post",
+        "POST_INVOCATION",
+        2
+      ],
+      "quiet": [
+        "retry",
+        "GENERATE",
+        3
+      ],
+      "nudge": [
+        "appendErrorStep",
+        null,
+        2
+      ],
+      "error": [
+        "wrapGenerateAndExecuteError",
+        null,
+        2
+      ]
+    }
+  },
+  "tool_loop": {
+    "resolve_next_generic": {
+      "CORTEX_STEP_STATUS_UNSPECIFIED": "status-error",
+      "CORTEX_STEP_STATUS_GENERATING": "status-error",
+      "CORTEX_STEP_STATUS_QUEUED": "status-error",
+      "CORTEX_STEP_STATUS_PENDING": "dispatch",
+      "CORTEX_STEP_STATUS_RUNNING": "status-error",
+      "CORTEX_STEP_STATUS_WAITING": "status-error",
+      "CORTEX_STEP_STATUS_DONE": "status-error",
+      "CORTEX_STEP_STATUS_INVALID": "skip",
+      "CORTEX_STEP_STATUS_CLEARED": "status-error",
+      "CORTEX_STEP_STATUS_CANCELED": "status-error",
+      "CORTEX_STEP_STATUS_ERROR": "status-error",
+      "CORTEX_STEP_STATUS_INTERRUPTED": "status-error"
+    },
+    "terminal_finish": {
+      "CORTEX_STEP_STATUS_UNSPECIFIED": "terminal",
+      "CORTEX_STEP_STATUS_GENERATING": "terminal",
+      "CORTEX_STEP_STATUS_QUEUED": "terminal",
+      "CORTEX_STEP_STATUS_PENDING": "terminal",
+      "CORTEX_STEP_STATUS_RUNNING": "terminal",
+      "CORTEX_STEP_STATUS_WAITING": "terminal",
+      "CORTEX_STEP_STATUS_DONE": "terminal",
+      "CORTEX_STEP_STATUS_INVALID": "continue",
+      "CORTEX_STEP_STATUS_CLEARED": "continue",
+      "CORTEX_STEP_STATUS_CANCELED": "continue",
+      "CORTEX_STEP_STATUS_ERROR": "continue",
+      "CORTEX_STEP_STATUS_INTERRUPTED": "continue"
+    },
+    "batches": {
+      "done_then_invalid": "terminal",
+      "invalid_then_done": "terminal",
+      "invalid_then_other": "continue",
+      "other_then_done_then_other": "terminal"
+    },
+    "index_after_model_and_tool": {
+      "-1": [
+        "resolve",
+        "resolve"
+      ],
+      "0": [
+        "dispatch",
+        "dispatch"
+      ],
+      "2": [
+        "dispatch",
+        "dispatch"
+      ]
+    }
+  },
+  "dispatch": {
+    "lookup_false_true": [
+      "unknown",
+      "validate"
+    ],
+    "schema_error_false_true": [
+      "return-tool",
+      "reject"
+    ],
+    "status": {
+      "CORTEX_STEP_STATUS_UNSPECIFIED": [
+        false,
+        "skip-tools",
+        "stop"
+      ],
+      "CORTEX_STEP_STATUS_GENERATING": [
+        false,
+        "skip-tools",
+        "stop"
+      ],
+      "CORTEX_STEP_STATUS_QUEUED": [
+        false,
+        "skip-tools",
+        "stop"
+      ],
+      "CORTEX_STEP_STATUS_PENDING": [
+        false,
+        "skip-tools",
+        "lookup"
+      ],
+      "CORTEX_STEP_STATUS_RUNNING": [
+        false,
+        "skip-tools",
+        "stop"
+      ],
+      "CORTEX_STEP_STATUS_WAITING": [
+        false,
+        "skip-tools",
+        "stop"
+      ],
+      "CORTEX_STEP_STATUS_DONE": [
+        true,
+        "build-tools",
+        "stop"
+      ],
+      "CORTEX_STEP_STATUS_INVALID": [
+        false,
+        "skip-tools",
+        "stop"
+      ],
+      "CORTEX_STEP_STATUS_CLEARED": [
+        false,
+        "skip-tools",
+        "stop"
+      ],
+      "CORTEX_STEP_STATUS_CANCELED": [
+        false,
+        "skip-tools",
+        "stop"
+      ],
+      "CORTEX_STEP_STATUS_ERROR": [
+        false,
+        "skip-tools",
+        "stop"
+      ],
+      "CORTEX_STEP_STATUS_INTERRUPTED": [
+        false,
+        "skip-tools",
+        "stop"
+      ]
+    },
+    "parallel_caps": {
+      "0": "single",
+      "1": "single",
+      "2": "check-tool",
+      "10": "check-tool"
+    },
+    "can_run_concurrently_false_true": [
+      "single",
+      "siblings"
+    ],
+    "validation_error_false_true": [
+      "pending",
+      "invalid"
+    ],
+    "violation_limit": {
+      "1": "join",
+      "9": "join",
+      "10": "join",
+      "11": "truncate",
+      "15": "truncate"
+    }
+  },
+  "continuation": {
+    "model_tool": "skip",
+    "model_suggestions": "scan",
+    "model_text": "scan",
+    "external_call": "scan",
+    "forced_0_limit_3": "remind",
+    "forced_1_limit_3": "remind",
+    "forced_2_limit_3": "remind",
+    "forced_3_limit_3": "limit",
+    "forced_4_limit_3": "limit",
+    "empty_957_limit_0": [
+      "retry",
+      958
+    ],
+    "empty_0_limit_1": [
+      "limit",
+      1
+    ],
+    "empty_1_limit_3": [
+      "retry",
+      2
+    ],
+    "empty_2_limit_3": [
+      "limit",
+      3
+    ],
+    "empty_3_limit_3": [
+      "limit",
+      4
+    ],
+    "result_132_3_finish": "decode",
+    "result_132_4_finish": "older",
+    "result_132_7_finish": "older",
+    "result_132_3_FINISH": "older",
+    "result_132_3_other": "older",
+    "result_2_3_finish": "older"
+  },
+  "history": {
+    "prefix_text": "Continue",
+    "first_message": {
+      "empty": "keep",
+      "text": "keep",
+      "tool_calls": "prefix",
+      "function_step": "prefix",
+      "other_step": "keep"
+    },
+    "source_and_call_count": {
+      "1_0": "check-step",
+      "6_0": "check-step",
+      "1_1": "separate",
+      "2_0": "separate",
+      "4_0": "separate"
+    },
+    "merge": {
+      "adjacent": "merge",
+      "option": "separate",
+      "user_input": "separate",
+      "first": "separate",
+      "after_model": "separate",
+      "structured_prompt": "separate"
+    }
+  },
+  "pairing": {
+    "role": {
+      "1": "flush",
+      "2": "open",
+      "4": "look-up-result",
+      "6": "flush"
+    },
+    "after_pruning": {
+      "never_tool": "keep",
+      "unpaired_calls": "drop",
+      "unpaired_steps": "drop",
+      "calls": "keep",
+      "steps": "keep",
+      "prompt": "keep",
+      "thinking": "keep"
+    },
+    "function_step_match_and_left": {
+      "none": [
+        false,
+        0
+      ],
+      "first": [
+        true,
+        1
+      ],
+      "later": [
+        false,
+        2
+      ],
+      "prefix": [
+        false,
+        1
+      ]
+    }
+  },
+  "terminal_without_error_with_error_cancelled": {
+    "0": [
+      "done",
+      "error",
+      "cancelled"
+    ],
+    "1": [
+      "done",
+      "error",
+      "cancelled"
+    ],
+    "2": [
+      "cancelled",
+      "cancelled",
+      "cancelled"
+    ],
+    "3": [
+      "reason-error",
+      "error",
+      "cancelled"
+    ],
+    "4": [
+      "reason-error",
+      "error",
+      "cancelled"
+    ],
+    "5": [
+      "reason-error",
+      "error",
+      "cancelled"
+    ],
+    "6": [
+      "reason-error",
+      "error",
+      "cancelled"
+    ],
+    "7": [
+      "reason-error",
+      "error",
+      "cancelled"
+    ],
+    "8": [
+      "reason-error",
+      "error",
+      "cancelled"
+    ],
+    "9": [
+      "unknown",
+      "error",
+      "cancelled"
+    ]
+  },
+  "jsonschema": {
+    "declarations": {
+      "94318": [
+        "kind.(*OneOf).LocalizedString",
+        "kind.go:99",
+        "0xac09800"
+      ],
+      "94324": [
+        "kind.(*Type).LocalizedString",
+        "kind.go:145",
+        "0xac09b80"
+      ],
+      "94326": [
+        "kind.(*Enum).LocalizedString",
+        "kind.go:162",
+        "0xac09d00"
+      ],
+      "94344": [
+        "kind.(*Required).LocalizedString",
+        "kind.go:316",
+        "0xac0ab80"
+      ],
+      "94348": [
+        "kind.(*DependentRequired).LocalizedString",
+        "kind.go:349",
+        "0xac0af40"
+      ],
+      "94350": [
+        "kind.(*AdditionalProperties).LocalizedString",
+        "kind.go:363",
+        "0xac0b0e0"
+      ],
+      "94354": [
+        "kind.(*UniqueItems).LocalizedString",
+        "kind.go:391",
+        "0xac0b340"
+      ],
+      "94366": [
+        "kind.(*Pattern).LocalizedString",
+        "kind.go:482",
+        "0xac0bd20"
+      ],
+      "94509": [
+        "jsonschema.Types.ToStrings",
+        "schema.go:239",
+        "0xac211c0"
+      ],
+      "94530": [
+        "jsonschema.duplicates",
+        "util.go:334",
+        "0xac23760"
+      ],
+      "94540": [
+        "jsonschema.(*validator).validate",
+        "validator.go:70",
+        "0xac24be0"
+      ],
+      "94541": [
+        "jsonschema.(*validator).objValidate",
+        "validator.go:198",
+        "0xac26c00"
+      ],
+      "94542": [
+        "jsonschema.(*validator).arrValidate",
+        "validator.go:325",
+        "0xac29100"
+      ],
+      "94543": [
+        "jsonschema.(*validator).strValidate",
+        "validator.go:433",
+        "0xac2b240"
+      ],
+      "94544": [
+        "jsonschema.(*validator).numValidate",
+        "validator.go:515",
+        "0xac2c4c0"
+      ],
+      "94545": [
+        "jsonschema.(*validator).condValidate",
+        "validator.go:554",
+        "0xac2d900"
+      ],
+      "94546": [
+        "jsonschema.(*validator).unevalValidate",
+        "validator.go:635",
+        "0xac2eec0"
+      ]
+    },
+    "decimal_calls": [
+      [
+        "0xac2d540",
+        "validator.go:521",
+        "math/big.(*Rat).SetString"
+      ],
+      [
+        "0xac2d56d",
+        "validator.go:548",
+        "math/big.(*Rat).Quo"
+      ],
+      [
+        "0xac2d5a2",
+        "rat.go:404",
+        "math/big.nat.cmp"
+      ]
+    ]
+  },
+  "workflow": {
+    "step_fields": {
+      "user": "user",
+      "planner": "planner",
+      "rejected": "planner",
+      "diagnostic": "no-arguments",
+      "system": "system",
+      "cleared": "no-text",
+      "generic": "read-call",
+      "no_metadata": "no-arguments"
+    },
+    "encoded_bytes": {
+      "16777213+2+0": [
+        16777215,
+        "append"
+      ],
+      "16777214+2+0": [
+        16777216,
+        "append"
+      ],
+      "16777215+2+0": [
+        16777217,
+        "stop"
+      ],
+      "10+16777206+1": [
+        16777217,
+        "stop"
+      ],
+      "9+16777206+1": [
+        16777216,
+        "append"
+      ]
+    },
+    "output_code_points": {
+      "199999": "keep",
+      "200000": "keep",
+      "200001": "truncate"
+    },
+    "start_for_length_before_max": {
+      "10/7/5": 5,
+      "10/7/8": 6,
+      "10/7/None": 6,
+      "2/7/10": 1
+    }
+  },
+  "commands": {
+    "linux_signals": {
+      "1": [
+        3,
+        "cancel",
+        null
+      ],
+      "2": [
+        3,
+        "cancel",
+        null
+      ],
+      "3": [
+        2,
+        "exit",
+        131
+      ],
+      "4": [
+        2,
+        "exit",
+        132
+      ],
+      "5": [
+        2,
+        "exit",
+        133
+      ],
+      "6": [
+        2,
+        "exit",
+        134
+      ],
+      "7": [
+        2,
+        "exit",
+        135
+      ],
+      "8": [
+        2,
+        "exit",
+        136
+      ],
+      "9": [
+        2,
+        "exit",
+        137
+      ],
+      "10": [
+        2,
+        "exit",
+        138
+      ],
+      "11": [
+        2,
+        "exit",
+        139
+      ],
+      "12": [
+        2,
+        "exit",
+        140
+      ],
+      "13": [
+        2,
+        "exit",
+        141
+      ],
+      "14": [
+        2,
+        "exit",
+        142
+      ],
+      "15": [
+        3,
+        "cancel",
+        null
+      ],
+      "16": [
+        2,
+        "exit",
+        144
+      ],
+      "17": [
+        2,
+        "exit",
+        145
+      ],
+      "18": [
+        2,
+        "exit",
+        146
+      ],
+      "19": [
+        2,
+        "exit",
+        147
+      ],
+      "20": [
+        2,
+        "exit",
+        148
+      ],
+      "21": [
+        2,
+        "exit",
+        149
+      ],
+      "22": [
+        2,
+        "exit",
+        150
+      ],
+      "23": [
+        2,
+        "exit",
+        151
+      ],
+      "24": [
+        2,
+        "exit",
+        152
+      ],
+      "25": [
+        2,
+        "exit",
+        153
+      ],
+      "26": [
+        2,
+        "exit",
+        154
+      ],
+      "27": [
+        2,
+        "exit",
+        155
+      ],
+      "28": [
+        2,
+        "exit",
+        156
+      ],
+      "29": [
+        2,
+        "exit",
+        157
+      ],
+      "30": [
+        2,
+        "exit",
+        158
+      ],
+      "31": [
+        2,
+        "exit",
+        159
+      ]
+    },
+    "complete_by_state": {
+      "2": "return-result",
+      "3": "cancel"
+    }
+  },
+  "background": {
+    "termination": {
+      "3": [
+        "finished",
+        "output",
+        false
+      ],
+      "4": [
+        "finished",
+        "validation",
+        false
+      ],
+      "6": [
+        "was canceled",
+        "cancel",
+        true
+      ],
+      "7": [
+        "failed",
+        "execution",
+        false
+      ]
+    },
+    "extra_option": "cortex/messages/messages.WithHideFromUser.func1",
+    "suppress_false_true": [
+      "check-recipient",
+      "skip"
+    ],
+    "cancelled_false_true": [
+      "skip",
+      "drain"
+    ],
+    "drained_false_true": [
+      "retain",
+      "remove"
+    ]
+  },
+  "truncation": {
+    "over_limit": {
+      "10239": "retain",
+      "10240": "retain",
+      "10241": "truncate",
+      "10242": "truncate"
+    },
+    "max_header_marker_budget_head_tail": [
+      [
+        10240,
+        294,
+        62,
+        9882,
+        4941,
+        4941
+      ],
+      [
+        10240,
+        295,
+        62,
+        9881,
+        4940,
+        4940
+      ],
+      [
+        320,
+        295,
+        62,
+        0,
+        0,
+        0
+      ]
+    ],
+    "stat_error_false_true": [
+      "reuse",
+      "create"
+    ]
+  },
+  "byom_columns": [
+    "ModelName",
+    "BaseUrl",
+    "ApiProvider"
+  ],
+  "same_byom": {
+    "same": [
+      [
+        "a",
+        "b",
+        1
+      ],
+      [
+        "a",
+        "b",
+        1
+      ],
+      true
+    ],
+    "first": [
+      [
+        "a",
+        "b",
+        1
+      ],
+      [
+        "x",
+        "b",
+        1
+      ],
+      false
+    ],
+    "second": [
+      [
+        "a",
+        "b",
+        1
+      ],
+      [
+        "a",
+        "x",
+        1
+      ],
+      false
+    ],
+    "both_empty": [
+      [
+        "",
+        "",
+        0
+      ],
+      [
+        "",
+        "",
+        0
+      ],
+      true
+    ],
+    "left_empty": [
+      [
+        "",
+        "",
+        0
+      ],
+      [
+        "a",
+        "b",
+        1
+      ],
+      true
+    ],
+    "right_empty": [
+      [
+        "a",
+        "b",
+        1
+      ],
+      [
+        "",
+        "",
+        0
+      ],
+      false
+    ],
+    "enum": [
+      [
+        "a",
+        "b",
+        1
+      ],
+      [
+        "a",
+        "b",
+        2
+      ],
+      false
+    ],
+    "enum_missing_left": [
+      [
+        "a",
+        "b",
+        0
+      ],
+      [
+        "a",
+        "b",
+        2
+      ],
+      true
+    ],
+    "enum_missing_right": [
+      [
+        "a",
+        "b",
+        1
+      ],
+      [
+        "a",
+        "b",
+        0
+      ],
+      true
+    ],
+    "enum_only": [
+      [
+        "",
+        "",
+        1
+      ],
+      [
+        "",
+        "",
+        0
+      ],
+      false
+    ]
+  },
+  "functions": {
+    "43186": {
+      "name": "go_utils/go_utils.CutOffEnd",
+      "source": "strings.go:29",
+      "entry": "0x9e830a0",
+      "blocks": 12,
+      "outgoing_edges": 16,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "43187": {
+      "name": "go_utils/go_utils.CutOffStart",
+      "source": "strings.go:55",
+      "entry": "0x9e83140",
+      "blocks": 18,
+      "outgoing_edges": 25,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "43191": {
+      "name": "go_utils/go_utils.Truncate",
+      "source": "truncation.go:68",
+      "entry": "0x9e836a0",
+      "blocks": 6,
+      "outgoing_edges": 7,
+      "unresolved_jumps": [],
+      "indirect_calls": 1,
+      "experiments": 0
+    },
+    "43192": {
+      "name": "go_utils/go_utils.truncate",
+      "source": "truncation.go:107",
+      "entry": "0x9e837a0",
+      "blocks": 50,
+      "outgoing_edges": 71,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 6,
+      "entry_exit_counts": [
+        [
+          "0x9e83895",
+          "0x9e838ae",
+          3
+        ],
+        [
+          "0x9e838bd",
+          "0x9e838d5",
+          3
+        ]
+      ]
+    },
+    "43193": {
+      "name": "go_utils/go_utils.truncateFromEnd",
+      "source": "truncation.go:164",
+      "entry": "0x9e83b20",
+      "blocks": 22,
+      "outgoing_edges": 31,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "43194": {
+      "name": "go_utils/go_utils.truncateFromStart",
+      "source": "truncation.go:188",
+      "entry": "0x9e83c40",
+      "blocks": 11,
+      "outgoing_edges": 14,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "99822": {
+      "name": "cortex/command/command.(*goCommand).State",
+      "source": "go_command.go:101",
+      "entry": "0xae38700",
+      "blocks": 6,
+      "outgoing_edges": 6,
+      "unresolved_jumps": [],
+      "indirect_calls": 1,
+      "experiments": 0
+    },
+    "99848": {
+      "name": "cortex/command/command.(*goRunner).Run",
+      "source": "go_command.go:745",
+      "entry": "0xae3bae0",
+      "blocks": 709,
+      "outgoing_edges": 988,
+      "unresolved_jumps": [],
+      "indirect_calls": 9,
+      "experiments": 59,
+      "taken_by_experiments": [
+        [
+          "0xae40639",
+          "0xae4063b"
+        ],
+        [
+          "0xae40644",
+          "0xae40650"
+        ],
+        [
+          "0xae40644",
+          "0xae40646"
+        ],
+        [
+          "0xae4064a",
+          "0xae40751"
+        ],
+        [
+          "0xae4064a",
+          "0xae40650"
+        ],
+        [
+          "0xae40652",
+          "0xae40751"
+        ],
+        [
+          "0xae40769",
+          "0xae40775"
+        ],
+        [
+          "0xae40779",
+          "0xae40788"
+        ],
+        [
+          "0xae4078b",
+          "0xae4079a"
+        ],
+        [
+          "0xae4078b",
+          "0xae4078d"
+        ],
+        [
+          "0xae40795",
+          "0xae4099c"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xae40637",
+          "0xae407b1",
+          28
+        ],
+        [
+          "0xae40637",
+          "0xae4099c",
+          3
+        ],
+        [
+          "0xae407be",
+          "0xae407c2",
+          28
+        ]
+      ]
+    },
+    "99849": {
+      "name": "cortex/command/command.signalOf",
+      "source": "go_command.go:1476",
+      "entry": "0xae415e0",
+      "blocks": 20,
+      "outgoing_edges": 27,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "100870": {
+      "name": "core/core.NewLoopState",
+      "source": "loop_state.go:87",
+      "entry": "0xaeee400",
+      "blocks": 6,
+      "outgoing_edges": 7,
+      "unresolved_jumps": [],
+      "indirect_calls": 1,
+      "experiments": 0
+    },
+    "100875": {
+      "name": "core/core.(*Machine).Advance",
+      "source": "machine.go:148",
+      "entry": "0xaeeee40",
+      "blocks": 48,
+      "outgoing_edges": 69,
+      "unresolved_jumps": [],
+      "indirect_calls": 1,
+      "experiments": 8,
+      "taken_by_experiments": [
+        [
+          "0xaeeeea5",
+          "0xaeef150"
+        ],
+        [
+          "0xaeeeea5",
+          "0xaeeeeab"
+        ],
+        [
+          "0xaeeeec4",
+          "0xaeeeff9"
+        ],
+        [
+          "0xaeeeec4",
+          "0xaeeeeca"
+        ],
+        [
+          "0xaeeeece",
+          "0xaeeef90"
+        ],
+        [
+          "0xaeeeece",
+          "0xaeeeed4"
+        ],
+        [
+          "0xaeeeee0",
+          "0xaeeeee6"
+        ],
+        [
+          "0xaeeef94",
+          "0xaeeefc0"
+        ],
+        [
+          "0xaeeef94",
+          "0xaeeef96"
+        ],
+        [
+          "0xaeeefa3",
+          "0xaeeefa9"
+        ],
+        [
+          "0xaeeefc4",
+          "0xaeef0c8"
+        ],
+        [
+          "0xaeeefc4",
+          "0xaeeefca"
+        ],
+        [
+          "0xaeeefd7",
+          "0xaeeefdd"
+        ],
+        [
+          "0xaeeefe3",
+          "0xaeeefe9"
+        ],
+        [
+          "0xaeeeffd",
+          "0xaeef039"
+        ],
+        [
+          "0xaeeeffd",
+          "0xaeeefff"
+        ],
+        [
+          "0xaeef00c",
+          "0xaeef012"
+        ],
+        [
+          "0xaeef019",
+          "0xaeef01f"
+        ],
+        [
+          "0xaeef023",
+          "0xaeef029"
+        ],
+        [
+          "0xaeef03d",
+          "0xaeef080"
+        ],
+        [
+          "0xaeef03d",
+          "0xaeef03f"
+        ],
+        [
+          "0xaeef04c",
+          "0xaeef04e"
+        ],
+        [
+          "0xaeef055",
+          "0xaeef057"
+        ],
+        [
+          "0xaeef05d",
+          "0xaeef05f"
+        ],
+        [
+          "0xaeef084",
+          "0xaeef086"
+        ],
+        [
+          "0xaeef093",
+          "0xaeef095"
+        ],
+        [
+          "0xaeef09c",
+          "0xaeef09e"
+        ],
+        [
+          "0xaeef0a4",
+          "0xaeef0a6"
+        ],
+        [
+          "0xaeef0aa",
+          "0xaeef0ac"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xaeeee9e",
+          "0xaeeeee6",
+          1
+        ],
+        [
+          "0xaeeee9e",
+          "0xaeeefb2",
+          1
+        ],
+        [
+          "0xaeeee9e",
+          "0xaeeeff2",
+          1
+        ],
+        [
+          "0xaeeee9e",
+          "0xaeef032",
+          1
+        ],
+        [
+          "0xaeeee9e",
+          "0xaeef074",
+          1
+        ],
+        [
+          "0xaeeee9e",
+          "0xaeef0c1",
+          1
+        ],
+        [
+          "0xaeeee9e",
+          "0xaeef0c8",
+          1
+        ],
+        [
+          "0xaeeee9e",
+          "0xaeef150",
+          1
+        ]
+      ]
+    },
+    "100876": {
+      "name": "core/core.(*Machine).finishModelOutput",
+      "source": "machine.go:171",
+      "entry": "0xaeef200",
+      "blocks": 17,
+      "outgoing_edges": 21,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 4,
+      "taken_by_experiments": [
+        [
+          "0xaeef2e3",
+          "0xaeef3b5"
+        ],
+        [
+          "0xaeef2e3",
+          "0xaeef2e9"
+        ],
+        [
+          "0xaeef2eb",
+          "0xaeef381"
+        ],
+        [
+          "0xaeef2eb",
+          "0xaeef2f1"
+        ],
+        [
+          "0xaeef2f4",
+          "0xaeef348"
+        ],
+        [
+          "0xaeef2f4",
+          "0xaeef2f6"
+        ],
+        [
+          "0xaeef367",
+          "0xaeef374"
+        ],
+        [
+          "0xaeef39c",
+          "0xaeef3a9"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xaeef2e0",
+          "0xaeef343",
+          1
+        ],
+        [
+          "0xaeef2e0",
+          "0xaeef37e",
+          1
+        ],
+        [
+          "0xaeef2e0",
+          "0xaeef3b3",
+          1
+        ],
+        [
+          "0xaeef2e0",
+          "0xaeef3d2",
+          1
+        ]
+      ]
+    },
+    "100877": {
+      "name": "core/core.(*Machine).toStopHooks",
+      "source": "machine.go:208",
+      "entry": "0xaeef440",
+      "blocks": 14,
+      "outgoing_edges": 19,
+      "unresolved_jumps": [],
+      "indirect_calls": 1,
+      "experiments": 0
+    },
+    "100883": {
+      "name": "core/core.(*Machine).advanceGenerate",
+      "source": "machine_generate.go:333",
+      "entry": "0xaef0760",
+      "blocks": 61,
+      "outgoing_edges": 82,
+      "unresolved_jumps": [],
+      "indirect_calls": 5,
+      "experiments": 0
+    },
+    "100884": {
+      "name": "core/core.(*Machine).startModelStream",
+      "source": "machine_generate.go:400",
+      "entry": "0xaef0e60",
+      "blocks": 28,
+      "outgoing_edges": 37,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "100886": {
+      "name": "core/core.(*Machine).completeModelAttempt",
+      "source": "machine_generate.go:457",
+      "entry": "0xaef1380",
+      "blocks": 60,
+      "outgoing_edges": 83,
+      "unresolved_jumps": [],
+      "indirect_calls": 2,
+      "experiments": 0
+    },
+    "100887": {
+      "name": "core/core.(*Machine).completeModelSuccess",
+      "source": "machine_generate.go:523",
+      "entry": "0xaef1900",
+      "blocks": 47,
+      "outgoing_edges": 66,
+      "unresolved_jumps": [],
+      "indirect_calls": 1,
+      "experiments": 3,
+      "taken_by_experiments": [
+        [
+          "0xaef1d1d",
+          "0xaef1d47"
+        ],
+        [
+          "0xaef1d1d",
+          "0xaef1d1f"
+        ],
+        [
+          "0xaef1d2e",
+          "0xaef1d3b"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xaef1d0c",
+          "0xaef1d45",
+          2
+        ],
+        [
+          "0xaef1d0c",
+          "0xaef1d57",
+          1
+        ]
+      ]
+    },
+    "100888": {
+      "name": "core/core.(*Machine).completeModelError",
+      "source": "machine_generate.go:545",
+      "entry": "0xaef1dc0",
+      "blocks": 79,
+      "outgoing_edges": 112,
+      "unresolved_jumps": [],
+      "indirect_calls": 5,
+      "experiments": 0
+    },
+    "100895": {
+      "name": "core/core.(*Machine).CompleteHook",
+      "source": "machine_hooks.go:81",
+      "entry": "0xaef3320",
+      "blocks": 47,
+      "outgoing_edges": 65,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "100896": {
+      "name": "core/core.(*Machine).completeInvocationHook",
+      "source": "machine_hooks.go:112",
+      "entry": "0xaef3820",
+      "blocks": 61,
+      "outgoing_edges": 90,
+      "unresolved_jumps": [],
+      "indirect_calls": 1,
+      "experiments": 6,
+      "taken_by_experiments": [
+        [
+          "0xaef3b83",
+          "0xaef3d37"
+        ],
+        [
+          "0xaef3b83",
+          "0xaef3b89"
+        ],
+        [
+          "0xaef3b90",
+          "0xaef3d00"
+        ],
+        [
+          "0xaef3b90",
+          "0xaef3b96"
+        ],
+        [
+          "0xaef3d02",
+          "0xaef3d37"
+        ],
+        [
+          "0xaef3d02",
+          "0xaef3d04"
+        ],
+        [
+          "0xaef3d11",
+          "0xaef3d1f"
+        ],
+        [
+          "0xaef3d45",
+          "0xaef3d76"
+        ],
+        [
+          "0xaef3d45",
+          "0xaef3d47"
+        ],
+        [
+          "0xaef3d54",
+          "0xaef3d62"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xaef3b80",
+          "0xaef3b96",
+          1
+        ],
+        [
+          "0xaef3b80",
+          "0xaef3d30",
+          2
+        ],
+        [
+          "0xaef3b80",
+          "0xaef3d71",
+          1
+        ],
+        [
+          "0xaef3b80",
+          "0xaef3d76",
+          2
+        ]
+      ]
+    },
+    "100897": {
+      "name": "core/core.(*Machine).completeStopHook",
+      "source": "machine_hooks.go:157",
+      "entry": "0xaef3dc0",
+      "blocks": 31,
+      "outgoing_edges": 43,
+      "unresolved_jumps": [],
+      "indirect_calls": 2,
+      "experiments": 9,
+      "taken_by_experiments": [
+        [
+          "0xaef3e07",
+          "0xaef3eb7"
+        ],
+        [
+          "0xaef3e07",
+          "0xaef3e0d"
+        ],
+        [
+          "0xaef3ec3",
+          "0xaef40a1"
+        ],
+        [
+          "0xaef3ec3",
+          "0xaef3ec9"
+        ],
+        [
+          "0xaef3ecc",
+          "0xaef40a1"
+        ],
+        [
+          "0xaef3ecc",
+          "0xaef3ed2"
+        ],
+        [
+          "0xaef3f05",
+          "0xaef3f81"
+        ],
+        [
+          "0xaef3f05",
+          "0xaef3f07"
+        ],
+        [
+          "0xaef4047",
+          "0xaef4063"
+        ],
+        [
+          "0xaef4087",
+          "0xaef4094"
+        ],
+        [
+          "0xaef40b3",
+          "0xaef4100"
+        ],
+        [
+          "0xaef40b3",
+          "0xaef40b5"
+        ],
+        [
+          "0xaef40c2",
+          "0xaef40d0"
+        ],
+        [
+          "0xaef40e9",
+          "0xaef40f6"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xaef3e02",
+          "0xaef3e0d",
+          1
+        ],
+        [
+          "0xaef3e02",
+          "0xaef3ed2",
+          1
+        ],
+        [
+          "0xaef3e02",
+          "0xaef40a1",
+          2
+        ],
+        [
+          "0xaef3f02",
+          "0xaef3f07",
+          1
+        ],
+        [
+          "0xaef3f02",
+          "0xaef3f81",
+          1
+        ],
+        [
+          "0xaef4020",
+          "0xaef409e",
+          1
+        ],
+        [
+          "0xaef40a1",
+          "0xaef4100",
+          2
+        ]
+      ]
+    },
+    "100898": {
+      "name": "core/core.(*Machine).advanceInvocationHooks",
+      "source": "machine_hooks.go:198",
+      "entry": "0xaef4160",
+      "blocks": 56,
+      "outgoing_edges": 81,
+      "unresolved_jumps": [],
+      "indirect_calls": 2,
+      "experiments": 0
+    },
+    "100899": {
+      "name": "core/core.(*Machine).advanceStopHooks",
+      "source": "machine_hooks.go:277",
+      "entry": "0xaef4700",
+      "blocks": 38,
+      "outgoing_edges": 51,
+      "unresolved_jumps": [],
+      "indirect_calls": 1,
+      "experiments": 0
+    },
+    "100900": {
+      "name": "core/core.(*Machine).finishInvocationHooks",
+      "source": "machine_hooks.go:340",
+      "entry": "0xaef4ba0",
+      "blocks": 65,
+      "outgoing_edges": 92,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 24,
+      "taken_by_experiments": [
+        [
+          "0xaef4bc4",
+          "0xaef4ec1"
+        ],
+        [
+          "0xaef4bc4",
+          "0xaef4bca"
+        ],
+        [
+          "0xaef4bd7",
+          "0xaef4bdd"
+        ],
+        [
+          "0xaef4be4",
+          "0xaef4bea"
+        ],
+        [
+          "0xaef4bf0",
+          "0xaef4bf6"
+        ],
+        [
+          "0xaef4c00",
+          "0xaef4c06"
+        ],
+        [
+          "0xaef4c17",
+          "0xaef4c1e"
+        ],
+        [
+          "0xaef4c17",
+          "0xaef4c19"
+        ],
+        [
+          "0xaef4c1c",
+          "0xaef4c51"
+        ],
+        [
+          "0xaef4c1c",
+          "0xaef4c1e"
+        ],
+        [
+          "0xaef4c35",
+          "0xaef4c42"
+        ],
+        [
+          "0xaef4c4c",
+          "0xaef4ebf"
+        ],
+        [
+          "0xaef4c54",
+          "0xaef4eb4"
+        ],
+        [
+          "0xaef4c54",
+          "0xaef4c5a"
+        ],
+        [
+          "0xaef4c71",
+          "0xaef4c7e"
+        ],
+        [
+          "0xaef4ec3",
+          "0xaef4f37"
+        ],
+        [
+          "0xaef4ec3",
+          "0xaef4ec5"
+        ],
+        [
+          "0xaef4ee2",
+          "0xaef4ef8"
+        ],
+        [
+          "0xaef4f16",
+          "0xaef4f28"
+        ],
+        [
+          "0xaef4f32",
+          "0xaef51e5"
+        ],
+        [
+          "0xaef4f3a",
+          "0xaef4f80"
+        ],
+        [
+          "0xaef4f3a",
+          "0xaef4f3c"
+        ],
+        [
+          "0xaef4f60",
+          "0xaef4f6d"
+        ],
+        [
+          "0xaef4f77",
+          "0xaef51e5"
+        ],
+        [
+          "0xaef4f83",
+          "0xaef51cc"
+        ],
+        [
+          "0xaef4f83",
+          "0xaef4f89"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xaef4bc0",
+          "0xaef4c89",
+          1
+        ],
+        [
+          "0xaef4bc0",
+          "0xaef4eba",
+          9
+        ],
+        [
+          "0xaef4bc0",
+          "0xaef4ebf",
+          2
+        ],
+        [
+          "0xaef4bc0",
+          "0xaef4f96",
+          1
+        ],
+        [
+          "0xaef4bc0",
+          "0xaef51e0",
+          9
+        ],
+        [
+          "0xaef4bc0",
+          "0xaef51e5",
+          2
+        ]
+      ]
+    },
+    "100906": {
+      "name": "core/core.(*Machine).Step",
+      "source": "machine_step.go:30",
+      "entry": "0xaef5b80",
+      "blocks": 63,
+      "outgoing_edges": 87,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 11,
+      "switch": [
+        "0xeeeffa0",
+        [
+          "0xaef5c28",
+          "0xaef5e6a",
+          "0xaef5e6a",
+          "0xaef5d90",
+          "0xaef5e6a",
+          "0xaef5e6a",
+          "0xaef5c99",
+          "0xaef5e6a",
+          "0xaef5dc5",
+          "0xaef5de5",
+          "0xaef5e2c",
+          "0xaef5ce5",
+          "0xaef5e6a",
+          "0xaef5e6a",
+          "0xaef5e6a",
+          "0xaef5e6a"
+        ]
+      ],
+      "taken_by_experiments": [
+        [
+          "0xaef5c0c",
+          "0xaef5c12"
+        ],
+        [
+          "0xaef5c25",
+          "0xaef5c28"
+        ],
+        [
+          "0xaef5c25",
+          "0xaef5c99"
+        ],
+        [
+          "0xaef5c25",
+          "0xaef5ce5"
+        ],
+        [
+          "0xaef5c25",
+          "0xaef5d90"
+        ],
+        [
+          "0xaef5c25",
+          "0xaef5dc5"
+        ],
+        [
+          "0xaef5c25",
+          "0xaef5de5"
+        ],
+        [
+          "0xaef5c25",
+          "0xaef5e2c"
+        ],
+        [
+          "0xaef5c32",
+          "0xaef5c38"
+        ],
+        [
+          "0xaef5c66",
+          "0xaef5d6e"
+        ],
+        [
+          "0xaef5c66",
+          "0xaef5c6c"
+        ],
+        [
+          "0xaef5c83",
+          "0xaef5c89"
+        ],
+        [
+          "0xaef5c8e",
+          "0xaef5be6"
+        ],
+        [
+          "0xaef5c8e",
+          "0xaef5c94"
+        ],
+        [
+          "0xaef5c94",
+          "0xaef5d6e"
+        ],
+        [
+          "0xaef5ca3",
+          "0xaef5ca9"
+        ],
+        [
+          "0xaef5cef",
+          "0xaef5cf5"
+        ],
+        [
+          "0xaef5d9a",
+          "0xaef5d9c"
+        ],
+        [
+          "0xaef5dcf",
+          "0xaef5dd1"
+        ],
+        [
+          "0xaef5def",
+          "0xaef5df1"
+        ],
+        [
+          "0xaef5e36",
+          "0xaef5e38"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xaef5c09",
+          "0xaef5c38",
+          1
+        ],
+        [
+          "0xaef5c09",
+          "0xaef5ca9",
+          1
+        ],
+        [
+          "0xaef5c09",
+          "0xaef5cf5",
+          1
+        ],
+        [
+          "0xaef5c09",
+          "0xaef5d9c",
+          1
+        ],
+        [
+          "0xaef5c09",
+          "0xaef5dd1",
+          1
+        ],
+        [
+          "0xaef5c09",
+          "0xaef5df1",
+          1
+        ],
+        [
+          "0xaef5c09",
+          "0xaef5e38",
+          1
+        ],
+        [
+          "0xaef5c5d",
+          "0xaef5be6",
+          1
+        ],
+        [
+          "0xaef5c5d",
+          "0xaef5d6e",
+          3
+        ]
+      ]
+    },
+    "100907": {
+      "name": "core/core.(*Machine).executeToolDispatchEffect",
+      "source": "machine_step.go:91",
+      "entry": "0xaef6060",
+      "blocks": 32,
+      "outgoing_edges": 40,
+      "unresolved_jumps": [],
+      "indirect_calls": 6,
+      "experiments": 0
+    },
+    "100913": {
+      "name": "core/core.(*Machine).CompleteTool",
+      "source": "machine_tool.go:268",
+      "entry": "0xaef7cc0",
+      "blocks": 50,
+      "outgoing_edges": 67,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "100915": {
+      "name": "core/core.(*Machine).advanceToolDispatch",
+      "source": "machine_tool.go:329",
+      "entry": "0xaef8400",
+      "blocks": 87,
+      "outgoing_edges": 118,
+      "unresolved_jumps": [],
+      "indirect_calls": 3,
+      "experiments": 6,
+      "taken_by_experiments": [
+        [
+          "0xaef86a4",
+          "0xaef86e5"
+        ],
+        [
+          "0xaef86a4",
+          "0xaef86a6"
+        ],
+        [
+          "0xaef88a4",
+          "0xaef88b5"
+        ],
+        [
+          "0xaef88a4",
+          "0xaef88a6"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xaef8693",
+          "0xaef86a6",
+          2
+        ],
+        [
+          "0xaef8693",
+          "0xaef86e5",
+          2
+        ],
+        [
+          "0xaef88a2",
+          "0xaef88a6",
+          1
+        ],
+        [
+          "0xaef88a2",
+          "0xaef88b5",
+          1
+        ]
+      ]
+    },
+    "100917": {
+      "name": "core/core.(*Machine).startConcurrentSiblings",
+      "source": "machine_tool.go:392",
+      "entry": "0xaef9040",
+      "blocks": 49,
+      "outgoing_edges": 70,
+      "unresolved_jumps": [],
+      "indirect_calls": 4,
+      "experiments": 12,
+      "taken_by_experiments": [
+        [
+          "0xaef914d",
+          "0xaef9153"
+        ],
+        [
+          "0xaef9157",
+          "0xaef931c"
+        ],
+        [
+          "0xaef9157",
+          "0xaef915d"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xaef9147",
+          "0xaef915d",
+          1
+        ],
+        [
+          "0xaef9147",
+          "0xaef931c",
+          11
+        ]
+      ]
+    },
+    "100918": {
+      "name": "core/core.(*Machine).advanceAfterToolStep",
+      "source": "machine_tool.go:412",
+      "entry": "0xaef9440",
+      "blocks": 17,
+      "outgoing_edges": 21,
+      "unresolved_jumps": [],
+      "indirect_calls": 1,
+      "experiments": 3,
+      "taken_by_experiments": [
+        [
+          "0xaef94ed",
+          "0xaef951d"
+        ],
+        [
+          "0xaef94ed",
+          "0xaef94ef"
+        ],
+        [
+          "0xaef9500",
+          "0xaef950d"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xaef94e2",
+          "0xaef9517",
+          2
+        ],
+        [
+          "0xaef94e2",
+          "0xaef952a",
+          1
+        ]
+      ]
+    },
+    "100952": {
+      "name": "core/core.resolveModelOutput",
+      "source": "run.go:260",
+      "entry": "0xaefd980",
+      "blocks": 33,
+      "outgoing_edges": 44,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 64,
+      "switch": [
+        "0xee75c80",
+        [
+          "0xaefd9b4",
+          "0xaefd9b4",
+          "0xaefda5b",
+          "0xaefda67",
+          "0xaefda85",
+          "0xaefdaa5",
+          "0xaefdac5",
+          "0xaefdad8",
+          "0xaefdb35"
+        ]
+      ],
+      "taken_by_experiments": [
+        [
+          "0xaefd9a4",
+          "0xaefdd8f"
+        ],
+        [
+          "0xaefd9a4",
+          "0xaefd9aa"
+        ],
+        [
+          "0xaefd9b1",
+          "0xaefd9b4"
+        ],
+        [
+          "0xaefd9b1",
+          "0xaefda5b"
+        ],
+        [
+          "0xaefd9b1",
+          "0xaefda67"
+        ],
+        [
+          "0xaefd9b1",
+          "0xaefda85"
+        ],
+        [
+          "0xaefd9b1",
+          "0xaefdaa5"
+        ],
+        [
+          "0xaefd9b1",
+          "0xaefdac5"
+        ],
+        [
+          "0xaefd9b1",
+          "0xaefdad8"
+        ],
+        [
+          "0xaefd9b1",
+          "0xaefdb35"
+        ],
+        [
+          "0xaefd9b7",
+          "0xaefda4f"
+        ],
+        [
+          "0xaefd9b7",
+          "0xaefd9bd"
+        ],
+        [
+          "0xaefd9c8",
+          "0xaefd9ce"
+        ],
+        [
+          "0xaefda80",
+          "0xaefdb46"
+        ],
+        [
+          "0xaefdaa0",
+          "0xaefdb46"
+        ],
+        [
+          "0xaefdac0",
+          "0xaefdb46"
+        ],
+        [
+          "0xaefdad6",
+          "0xaefdb46"
+        ],
+        [
+          "0xaefdb60",
+          "0xaefdc0c"
+        ],
+        [
+          "0xaefdc0f",
+          "0xaefdce4"
+        ],
+        [
+          "0xaefdc0f",
+          "0xaefdc15"
+        ],
+        [
+          "0xaefdc18",
+          "0xaefdc29"
+        ],
+        [
+          "0xaefdc18",
+          "0xaefdc1a"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xaefd99a",
+          "0xaefd9ce",
+          2
+        ],
+        [
+          "0xaefd99a",
+          "0xaefda4f",
+          14
+        ],
+        [
+          "0xaefd99a",
+          "0xaefda5b",
+          6
+        ],
+        [
+          "0xaefd99a",
+          "0xaefdad8",
+          6
+        ],
+        [
+          "0xaefd99a",
+          "0xaefdc1a",
+          8
+        ],
+        [
+          "0xaefd99a",
+          "0xaefdc2f",
+          12
+        ],
+        [
+          "0xaefd99a",
+          "0xaefdce4",
+          10
+        ],
+        [
+          "0xaefd99a",
+          "0xaefdd8f",
+          6
+        ]
+      ]
+    },
+    "100974": {
+      "name": "core/core.newModelStreamConsumer",
+      "source": "run_stream.go:103",
+      "entry": "0xaf037e0",
+      "blocks": 20,
+      "outgoing_edges": 26,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "100975": {
+      "name": "core/core.(*modelStreamConsumer).applyChunk",
+      "source": "run_stream.go:143",
+      "entry": "0xaf03ac0",
+      "blocks": 196,
+      "outgoing_edges": 283,
+      "unresolved_jumps": [],
+      "indirect_calls": 1,
+      "experiments": 0
+    },
+    "100976": {
+      "name": "core/core.(*modelStreamConsumer).flushToolCall",
+      "source": "run_stream.go:274",
+      "entry": "0xaf048e0",
+      "blocks": 32,
+      "outgoing_edges": 45,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "100977": {
+      "name": "core/core.(*modelStreamConsumer).finish",
+      "source": "run_stream.go:297",
+      "entry": "0xaf04b20",
+      "blocks": 161,
+      "outgoing_edges": 230,
+      "unresolved_jumps": [],
+      "indirect_calls": 1,
+      "experiments": 26,
+      "taken_by_experiments": [
+        [
+          "0xaf05115",
+          "0xaf0512f"
+        ],
+        [
+          "0xaf05115",
+          "0xaf05117"
+        ],
+        [
+          "0xaf05211",
+          "0xaf05262"
+        ],
+        [
+          "0xaf05211",
+          "0xaf05213"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xaf04c91",
+          "0xaf04c97",
+          12
+        ],
+        [
+          "0xaf05111",
+          "0xaf05117",
+          1
+        ],
+        [
+          "0xaf05111",
+          "0xaf0512f",
+          11
+        ],
+        [
+          "0xaf0520e",
+          "0xaf05213",
+          1
+        ],
+        [
+          "0xaf0520e",
+          "0xaf05262",
+          1
+        ]
+      ]
+    },
+    "100978": {
+      "name": "core/core.plannerTerminalState",
+      "source": "run_stream.go:364",
+      "entry": "0xaf05b00",
+      "blocks": 21,
+      "outgoing_edges": 26,
+      "unresolved_jumps": [],
+      "indirect_calls": 1,
+      "experiments": 30,
+      "taken_by_experiments": [
+        [
+          "0xaf05b58",
+          "0xaf05b68"
+        ],
+        [
+          "0xaf05b58",
+          "0xaf05b5a"
+        ],
+        [
+          "0xaf05b66",
+          "0xaf05b71"
+        ],
+        [
+          "0xaf05b66",
+          "0xaf05b68"
+        ],
+        [
+          "0xaf05b83",
+          "0xaf05cb8"
+        ],
+        [
+          "0xaf05b83",
+          "0xaf05b89"
+        ],
+        [
+          "0xaf05b91",
+          "0xaf05ba9"
+        ],
+        [
+          "0xaf05b91",
+          "0xaf05b93"
+        ],
+        [
+          "0xaf05bad",
+          "0xaf05caf"
+        ],
+        [
+          "0xaf05bad",
+          "0xaf05bb3"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xaf05b56",
+          "0xaf05b68",
+          12
+        ],
+        [
+          "0xaf05b56",
+          "0xaf05b93",
+          6
+        ],
+        [
+          "0xaf05b56",
+          "0xaf05bb3",
+          1
+        ],
+        [
+          "0xaf05b56",
+          "0xaf05caf",
+          2
+        ],
+        [
+          "0xaf05b56",
+          "0xaf05cb8",
+          9
+        ]
+      ]
+    },
+    "100979": {
+      "name": "core/core.createPlannerResponseStep",
+      "source": "run_stream.go:400",
+      "entry": "0xaf05d60",
+      "blocks": 32,
+      "outgoing_edges": 43,
+      "unresolved_jumps": [],
+      "indirect_calls": 2,
+      "experiments": 0
+    },
+    "100981": {
+      "name": "core/core.finalizeThinking",
+      "source": "run_stream.go:466",
+      "entry": "0xaf06360",
+      "blocks": 20,
+      "outgoing_edges": 28,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "100982": {
+      "name": "core/core.stopReasonToProto",
+      "source": "run_stream.go:476",
+      "entry": "0xaf064e0",
+      "blocks": 7,
+      "outgoing_edges": 8,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "100984": {
+      "name": "core/core.(*Machine).cancelToolDispatch",
+      "source": "run_tool.go:32",
+      "entry": "0xaf06880",
+      "blocks": 17,
+      "outgoing_edges": 23,
+      "unresolved_jumps": [],
+      "indirect_calls": 2,
+      "experiments": 0
+    },
+    "100987": {
+      "name": "core/core.finalizeInvalidToolStep",
+      "source": "run_tool.go:148",
+      "entry": "0xaf072c0",
+      "blocks": 11,
+      "outgoing_edges": 14,
+      "unresolved_jumps": [],
+      "indirect_calls": 2,
+      "experiments": 0
+    },
+    "100988": {
+      "name": "core/core.finalizeToolStep",
+      "source": "run_tool.go:159",
+      "entry": "0xaf074c0",
+      "blocks": 3,
+      "outgoing_edges": 3,
+      "unresolved_jumps": [],
+      "indirect_calls": 1,
+      "experiments": 0
+    },
+    "100990": {
+      "name": "core/core.resolveNextToolStepIdx",
+      "source": "run_tool.go:186",
+      "entry": "0xaf078a0",
+      "blocks": 32,
+      "outgoing_edges": 41,
+      "unresolved_jumps": [],
+      "indirect_calls": 2,
+      "experiments": 12,
+      "taken_by_experiments": [
+        [
+          "0xaf079ea",
+          "0xaf079ec"
+        ],
+        [
+          "0xaf079ef",
+          "0xaf079f3"
+        ],
+        [
+          "0xaf079f9",
+          "0xaf079ff"
+        ],
+        [
+          "0xaf07a03",
+          "0xaf07a05"
+        ],
+        [
+          "0xaf07a08",
+          "0xaf07a0c"
+        ],
+        [
+          "0xaf07a0f",
+          "0xaf07ad4"
+        ],
+        [
+          "0xaf07a0f",
+          "0xaf07a15"
+        ],
+        [
+          "0xaf07a18",
+          "0xaf079b1"
+        ],
+        [
+          "0xaf07a18",
+          "0xaf07a1a"
+        ],
+        [
+          "0xaf07a1d",
+          "0xaf07a1f"
+        ],
+        [
+          "0xaf07a22",
+          "0xaf07a26"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xaf079e7",
+          "0xaf079b1",
+          1
+        ],
+        [
+          "0xaf079e7",
+          "0xaf07a26",
+          10
+        ],
+        [
+          "0xaf079e7",
+          "0xaf07ad4",
+          1
+        ]
+      ]
+    },
+    "100994": {
+      "name": "core/core.(*Scheduler).CancelAll",
+      "source": "scheduler.go:69",
+      "entry": "0xaf07d20",
+      "blocks": 6,
+      "outgoing_edges": 7,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "100995": {
+      "name": "core/core.(*Scheduler).Advance",
+      "source": "scheduler.go:86",
+      "entry": "0xaf07d80",
+      "blocks": 43,
+      "outgoing_edges": 57,
+      "unresolved_jumps": [],
+      "indirect_calls": 4,
+      "experiments": 0
+    },
+    "100996": {
+      "name": "core/core.(*Scheduler).AdvanceCanceled",
+      "source": "scheduler.go:158",
+      "entry": "0xaf08260",
+      "blocks": 15,
+      "outgoing_edges": 19,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 4,
+      "taken_by_experiments": [
+        [
+          "0xaf08316",
+          "0xaf0831f"
+        ],
+        [
+          "0xaf08316",
+          "0xaf08318"
+        ],
+        [
+          "0xaf08347",
+          "0xaf08361"
+        ],
+        [
+          "0xaf08347",
+          "0xaf08349"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xaf08314",
+          "0xaf08318",
+          1
+        ],
+        [
+          "0xaf08314",
+          "0xaf0831f",
+          1
+        ],
+        [
+          "0xaf08345",
+          "0xaf08349",
+          1
+        ],
+        [
+          "0xaf08345",
+          "0xaf08361",
+          1
+        ]
+      ]
+    },
+    "100997": {
+      "name": "core/core.(*Scheduler).ExecuteBlocking",
+      "source": "scheduler.go:183",
+      "entry": "0xaf083c0",
+      "blocks": 27,
+      "outgoing_edges": 33,
+      "unresolved_jumps": [],
+      "indirect_calls": 9,
+      "experiments": 0
+    },
+    "101003": {
+      "name": "core/core.(*parkedStep).cancel",
+      "source": "scheduler_step.go:113",
+      "entry": "0xaf098c0",
+      "blocks": 24,
+      "outgoing_edges": 34,
+      "unresolved_jumps": [],
+      "indirect_calls": 2,
+      "experiments": 0
+    },
+    "101008": {
+      "name": "core/core.(*parkedStep).peekReady",
+      "source": "scheduler_step.go:164",
+      "entry": "0xaf09e40",
+      "blocks": 13,
+      "outgoing_edges": 14,
+      "unresolved_jumps": [],
+      "indirect_calls": 4,
+      "experiments": 0
+    },
+    "101009": {
+      "name": "core/core.(*parkedStep).advance",
+      "source": "scheduler_step.go:187",
+      "entry": "0xaf0a1e0",
+      "blocks": 38,
+      "outgoing_edges": 50,
+      "unresolved_jumps": [],
+      "indirect_calls": 3,
+      "experiments": 0
+    },
+    "101010": {
+      "name": "core/core.(*parkedStep).drainCanceled",
+      "source": "scheduler_step.go:232",
+      "entry": "0xaf0a880",
+      "blocks": 23,
+      "outgoing_edges": 29,
+      "unresolved_jumps": [],
+      "indirect_calls": 3,
+      "experiments": 0
+    },
+    "101034": {
+      "name": "core/core.(*Toolbox).ValidateToolCall",
+      "source": "toolbox.go:96",
+      "entry": "0xaf0f160",
+      "blocks": 15,
+      "outgoing_edges": 18,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 4,
+      "taken_by_experiments": [
+        [
+          "0xaf0f1b4",
+          "0xaf0f241"
+        ],
+        [
+          "0xaf0f1b4",
+          "0xaf0f1ba"
+        ],
+        [
+          "0xaf0f223",
+          "0xaf0f231"
+        ],
+        [
+          "0xaf0f223",
+          "0xaf0f225"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xaf0f1b2",
+          "0xaf0f1ba",
+          1
+        ],
+        [
+          "0xaf0f1b2",
+          "0xaf0f241",
+          1
+        ],
+        [
+          "0xaf0f220",
+          "0xaf0f225",
+          1
+        ],
+        [
+          "0xaf0f220",
+          "0xaf0f231",
+          1
+        ]
+      ]
+    },
+    "101040": {
+      "name": "core/core.validateAgainstSchema",
+      "source": "toolbox.go:139",
+      "entry": "0xaf0f460",
+      "blocks": 28,
+      "outgoing_edges": 35,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "101041": {
+      "name": "core/core.violationMessage",
+      "source": "toolbox.go:167",
+      "entry": "0xaf0f7a0",
+      "blocks": 7,
+      "outgoing_edges": 9,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 5,
+      "taken_by_experiments": [
+        [
+          "0xaf0f7c9",
+          "0xaf0f852"
+        ],
+        [
+          "0xaf0f7c9",
+          "0xaf0f7cf"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xaf0f7c5",
+          "0xaf0f7cf",
+          2
+        ],
+        [
+          "0xaf0f7c5",
+          "0xaf0f852",
+          3
+        ]
+      ]
+    },
+    "101042": {
+      "name": "core/core.appendViolations",
+      "source": "toolbox.go:178",
+      "entry": "0xaf0f8a0",
+      "blocks": 15,
+      "outgoing_edges": 19,
+      "unresolved_jumps": [],
+      "indirect_calls": 1,
+      "experiments": 0
+    },
+    "107264": {
+      "name": "core/serializers/serializers.DefaultSerializer.Serialize",
+      "source": "default.go:262",
+      "entry": "0xb0db600",
+      "blocks": 46,
+      "outgoing_edges": 63,
+      "unresolved_jumps": [],
+      "indirect_calls": 1,
+      "experiments": 0
+    },
+    "107265": {
+      "name": "core/serializers/serializers.DefaultSerializer.serialize",
+      "source": "default.go:331",
+      "entry": "0xb0dc0e0",
+      "blocks": 169,
+      "outgoing_edges": 233,
+      "unresolved_jumps": [],
+      "indirect_calls": 5,
+      "experiments": 0
+    },
+    "107276": {
+      "name": "core/serializers/serializers.removeUnpairedToolCallsAndResults",
+      "source": "message_builder.go:214",
+      "entry": "0xb0df4a0",
+      "blocks": 163,
+      "outgoing_edges": 226,
+      "unresolved_jumps": [],
+      "indirect_calls": 3,
+      "experiments": 4,
+      "taken_by_experiments": [
+        [
+          "0xb0df604",
+          "0xb0df6eb"
+        ],
+        [
+          "0xb0df604",
+          "0xb0df60a"
+        ],
+        [
+          "0xb0df60e",
+          "0xb0df65a"
+        ],
+        [
+          "0xb0df60e",
+          "0xb0df610"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xb0df600",
+          "0xb0df610",
+          1
+        ],
+        [
+          "0xb0df600",
+          "0xb0df65a",
+          2
+        ],
+        [
+          "0xb0df600",
+          "0xb0df6eb",
+          1
+        ]
+      ]
+    },
+    "107277": {
+      "name": "core/serializers/serializers.DefaultSerializer.mergeSystemMessagesIntoPrecedingToolResult",
+      "source": "message_builder.go:306",
+      "entry": "0xb0e01a0",
+      "blocks": 101,
+      "outgoing_edges": 141,
+      "unresolved_jumps": [],
+      "indirect_calls": 1,
+      "experiments": 11,
+      "taken_by_experiments": [
+        [
+          "0xb0e0203",
+          "0xb0e0205"
+        ],
+        [
+          "0xb0e0209",
+          "0xb0e020e"
+        ],
+        [
+          "0xb0e022a",
+          "0xb0e024b"
+        ],
+        [
+          "0xb0e022a",
+          "0xb0e022c"
+        ],
+        [
+          "0xb0e022f",
+          "0xb0e0231"
+        ],
+        [
+          "0xb0e0235",
+          "0xb0e0240"
+        ],
+        [
+          "0xb0e0244",
+          "0xb0e0269"
+        ],
+        [
+          "0xb0e0244",
+          "0xb0e0246"
+        ],
+        [
+          "0xb0e0249",
+          "0xb0e024e"
+        ],
+        [
+          "0xb0e024e",
+          "0xb0e0250"
+        ],
+        [
+          "0xb0e0254",
+          "0xb0e0260"
+        ],
+        [
+          "0xb0e0263",
+          "0xb0e0331"
+        ],
+        [
+          "0xb0e0263",
+          "0xb0e0269"
+        ],
+        [
+          "0xb0e0373",
+          "0xb0e038a"
+        ],
+        [
+          "0xb0e0373",
+          "0xb0e0375"
+        ],
+        [
+          "0xb0e0385",
+          "0xb0e0797"
+        ],
+        [
+          "0xb0e038d",
+          "0xb0e0787"
+        ],
+        [
+          "0xb0e038d",
+          "0xb0e0393"
+        ],
+        [
+          "0xb0e03a3",
+          "0xb0e077d"
+        ],
+        [
+          "0xb0e03a3",
+          "0xb0e03a9"
+        ],
+        [
+          "0xb0e03b9",
+          "0xb0e03bb"
+        ],
+        [
+          "0xb0e03c0",
+          "0xb0e03c5"
+        ],
+        [
+          "0xb0e03c9",
+          "0xb0e0797"
+        ],
+        [
+          "0xb0e03c9",
+          "0xb0e03cf"
+        ],
+        [
+          "0xb0e03d2",
+          "0xb0e03d4"
+        ],
+        [
+          "0xb0e03d8",
+          "0xb0e03e0"
+        ],
+        [
+          "0xb0e03e3",
+          "0xb0e0797"
+        ],
+        [
+          "0xb0e03e3",
+          "0xb0e03e9"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xb0e0200",
+          "0xb0e0269",
+          3
+        ],
+        [
+          "0xb0e0200",
+          "0xb0e0331",
+          2
+        ],
+        [
+          "0xb0e036b",
+          "0xb0e03e9",
+          1
+        ],
+        [
+          "0xb0e036b",
+          "0xb0e077d",
+          1
+        ],
+        [
+          "0xb0e036b",
+          "0xb0e0787",
+          1
+        ],
+        [
+          "0xb0e036b",
+          "0xb0e0797",
+          3
+        ]
+      ]
+    },
+    "107278": {
+      "name": "core/serializers/serializers.ensureNotStartingWithToolCall",
+      "source": "message_builder.go:342",
+      "entry": "0xb0e08c0",
+      "blocks": 33,
+      "outgoing_edges": 43,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 5,
+      "taken_by_experiments": [
+        [
+          "0xb0e08da",
+          "0xb0e091b"
+        ],
+        [
+          "0xb0e08da",
+          "0xb0e08dc"
+        ],
+        [
+          "0xb0e08e3",
+          "0xb0e08e5"
+        ],
+        [
+          "0xb0e08e9",
+          "0xb0e08ed"
+        ],
+        [
+          "0xb0e08fa",
+          "0xb0e091d"
+        ],
+        [
+          "0xb0e08fa",
+          "0xb0e08fc"
+        ],
+        [
+          "0xb0e0903",
+          "0xb0e0905"
+        ],
+        [
+          "0xb0e090d",
+          "0xb0e0913"
+        ],
+        [
+          "0xb0e0916",
+          "0xb0e09f1"
+        ],
+        [
+          "0xb0e09f4",
+          "0xb0e0a46"
+        ],
+        [
+          "0xb0e09f4",
+          "0xb0e09f6"
+        ],
+        [
+          "0xb0e09fd",
+          "0xb0e09ff"
+        ],
+        [
+          "0xb0e0a0a",
+          "0xb0e0a0c"
+        ],
+        [
+          "0xb0e0a10",
+          "0xb0e0a18"
+        ],
+        [
+          "0xb0e0a18",
+          "0xb0e0a1a"
+        ],
+        [
+          "0xb0e0a1d",
+          "0xb0e0a29"
+        ],
+        [
+          "0xb0e0a2c",
+          "0xb0e0a2e"
+        ],
+        [
+          "0xb0e0a39",
+          "0xb0e0a4d"
+        ],
+        [
+          "0xb0e0a39",
+          "0xb0e0a3b"
+        ],
+        [
+          "0xb0e0a3b",
+          "0xb0e09ee"
+        ],
+        [
+          "0xb0e0a50",
+          "0xb0e091d"
+        ],
+        [
+          "0xb0e0a50",
+          "0xb0e0a56"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xb0e08d7",
+          "0xb0e091b",
+          1
+        ],
+        [
+          "0xb0e08d7",
+          "0xb0e091d",
+          2
+        ],
+        [
+          "0xb0e08d7",
+          "0xb0e0a56",
+          2
+        ]
+      ]
+    },
+    "107282": {
+      "name": "core/serializers/serializers.DefaultSerializer.plannerResponseToMessage",
+      "source": "step_formatters.go:24",
+      "entry": "0xb0e1720",
+      "blocks": 140,
+      "outgoing_edges": 191,
+      "unresolved_jumps": [],
+      "indirect_calls": 5,
+      "experiments": 0
+    },
+    "107329": {
+      "name": "core/serializers/serializers.removeUnpairedToolCallsAndResults.func1",
+      "source": "message_builder.go:223",
+      "entry": "0xb0ede40",
+      "blocks": 33,
+      "outgoing_edges": 49,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 7,
+      "taken_by_experiments": [
+        [
+          "0xb0edf44",
+          "0xb0edf4c"
+        ],
+        [
+          "0xb0edf44",
+          "0xb0edf46"
+        ],
+        [
+          "0xb0edf4a",
+          "0xb0edfb2"
+        ],
+        [
+          "0xb0edf4a",
+          "0xb0edf4c"
+        ],
+        [
+          "0xb0edf52",
+          "0xb0edf54"
+        ],
+        [
+          "0xb0edf58",
+          "0xb0edf60"
+        ],
+        [
+          "0xb0edf63",
+          "0xb0edfb2"
+        ],
+        [
+          "0xb0edf63",
+          "0xb0edf65"
+        ],
+        [
+          "0xb0edf68",
+          "0xb0edf6a"
+        ],
+        [
+          "0xb0edf6e",
+          "0xb0edf72"
+        ],
+        [
+          "0xb0edf75",
+          "0xb0edfb2"
+        ],
+        [
+          "0xb0edf75",
+          "0xb0edf77"
+        ],
+        [
+          "0xb0edf7a",
+          "0xb0edf7c"
+        ],
+        [
+          "0xb0edf80",
+          "0xb0edf84"
+        ],
+        [
+          "0xb0edf87",
+          "0xb0edfb2"
+        ],
+        [
+          "0xb0edf87",
+          "0xb0edf89"
+        ],
+        [
+          "0xb0edf8c",
+          "0xb0edf8e"
+        ],
+        [
+          "0xb0edf95",
+          "0xb0edf99"
+        ],
+        [
+          "0xb0edf9c",
+          "0xb0edfb2"
+        ],
+        [
+          "0xb0edf9c",
+          "0xb0edf9e"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xb0edf41",
+          "0xb0edf9e",
+          2
+        ],
+        [
+          "0xb0edf41",
+          "0xb0edfb2",
+          5
+        ]
+      ]
+    },
+    "107330": {
+      "name": "core/serializers/serializers.removeUnpairedToolCallsAndResults.func1.1",
+      "source": "message_builder.go:227",
+      "entry": "0xb0ee040",
+      "blocks": 13,
+      "outgoing_edges": 17,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 4,
+      "taken_by_experiments": [
+        [
+          "0xb0ee060",
+          "0xb0ee0dd"
+        ],
+        [
+          "0xb0ee060",
+          "0xb0ee062"
+        ],
+        [
+          "0xb0ee06c",
+          "0xb0ee072"
+        ],
+        [
+          "0xb0ee06c",
+          "0xb0ee06e"
+        ],
+        [
+          "0xb0ee070",
+          "0xb0ee08a"
+        ],
+        [
+          "0xb0ee08c",
+          "0xb0ee0dd"
+        ],
+        [
+          "0xb0ee08c",
+          "0xb0ee08e"
+        ],
+        [
+          "0xb0ee096",
+          "0xb0ee098"
+        ],
+        [
+          "0xb0ee0c2",
+          "0xb0ee0d3"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xb0ee05b",
+          "0xb0ee0db",
+          1
+        ],
+        [
+          "0xb0ee05b",
+          "0xb0ee0df",
+          3
+        ]
+      ]
+    },
+    "107343": {
+      "name": "core/integration/integration.(*CortexBackgrounder).MoveToBackground",
+      "source": "cortex_backgrounder.go:55",
+      "entry": "0xb0ef960",
+      "blocks": 49,
+      "outgoing_edges": 68,
+      "unresolved_jumps": [],
+      "indirect_calls": 3,
+      "experiments": 0
+    },
+    "107344": {
+      "name": "core/integration/integration.(*CortexBackgrounder).resolveBackgroundOpts",
+      "source": "cortex_backgrounder.go:120",
+      "entry": "0xb0f01c0",
+      "blocks": 56,
+      "outgoing_edges": 75,
+      "unresolved_jumps": [],
+      "indirect_calls": 3,
+      "experiments": 0
+    },
+    "107346": {
+      "name": "core/integration/integration.(*CortexBackgrounder).OnTaskCompleted",
+      "source": "cortex_backgrounder.go:165",
+      "entry": "0xb0f0880",
+      "blocks": 64,
+      "outgoing_edges": 81,
+      "unresolved_jumps": [],
+      "indirect_calls": 7,
+      "experiments": 10,
+      "taken_by_experiments": [
+        [
+          "0xb0f0a80",
+          "0xb0f11ea"
+        ],
+        [
+          "0xb0f0a80",
+          "0xb0f0a86"
+        ],
+        [
+          "0xb0f0ba3",
+          "0xb0f0bb3"
+        ],
+        [
+          "0xb0f0ba3",
+          "0xb0f0ba5"
+        ],
+        [
+          "0xb0f0bb1",
+          "0xb0f0bd2"
+        ],
+        [
+          "0xb0f0bb6",
+          "0xb0f0bc6"
+        ],
+        [
+          "0xb0f0bb6",
+          "0xb0f0bb8"
+        ],
+        [
+          "0xb0f0bc4",
+          "0xb0f0bd2"
+        ],
+        [
+          "0xb0f1004",
+          "0xb0f101f"
+        ],
+        [
+          "0xb0f1004",
+          "0xb0f1006"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xb0f0a79",
+          "0xb0f0a86",
+          1
+        ],
+        [
+          "0xb0f0a79",
+          "0xb0f11ea",
+          1
+        ],
+        [
+          "0xb0f0ba0",
+          "0xb0f0bd2",
+          4
+        ],
+        [
+          "0xb0f1001",
+          "0xb0f1006",
+          3
+        ],
+        [
+          "0xb0f1001",
+          "0xb0f101f",
+          1
+        ]
+      ]
+    },
+    "107348": {
+      "name": "core/integration/integration.stepResultToString",
+      "source": "cortex_backgrounder.go:270",
+      "entry": "0xb0f1400",
+      "blocks": 37,
+      "outgoing_edges": 47,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 4,
+      "taken_by_experiments": [
+        [
+          "0xb0f1423",
+          "0xb0f1481"
+        ],
+        [
+          "0xb0f1423",
+          "0xb0f1425"
+        ],
+        [
+          "0xb0f1484",
+          "0xb0f153c"
+        ],
+        [
+          "0xb0f1484",
+          "0xb0f148a"
+        ],
+        [
+          "0xb0f148d",
+          "0xb0f14ee"
+        ],
+        [
+          "0xb0f148d",
+          "0xb0f148f"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xb0f1420",
+          "0xb0f1425",
+          1
+        ],
+        [
+          "0xb0f1420",
+          "0xb0f148f",
+          1
+        ],
+        [
+          "0xb0f1420",
+          "0xb0f14ee",
+          1
+        ],
+        [
+          "0xb0f1420",
+          "0xb0f153c",
+          1
+        ]
+      ]
+    },
+    "107359": {
+      "name": "core/integration/integration.(*streamAdapter).Receive",
+      "source": "cortex_model.go:94",
+      "entry": "0xb0f2300",
+      "blocks": 66,
+      "outgoing_edges": 97,
+      "unresolved_jumps": [],
+      "indirect_calls": 2,
+      "experiments": 26,
+      "switch": [
+        "0xeef2620",
+        [
+          "0xb0f23d7",
+          "0xb0f23de",
+          "0xb0f23ec",
+          "0xb0f23e5",
+          "0xb0f2413",
+          "0xb0f2413",
+          "0xb0f2413",
+          "0xb0f2413",
+          "0xb0f2413",
+          "0xb0f2413",
+          "0xb0f23ec",
+          "0xb0f23f3",
+          "0xb0f2413",
+          "0xb0f23fa",
+          "0xb0f2402",
+          "0xb0f2409"
+        ]
+      ],
+      "taken_by_experiments": [
+        [
+          "0xb0f23c7",
+          "0xb0f23c9"
+        ],
+        [
+          "0xb0f23d3",
+          "0xb0f23d7"
+        ],
+        [
+          "0xb0f23d3",
+          "0xb0f23e5"
+        ],
+        [
+          "0xb0f23d3",
+          "0xb0f23ec"
+        ],
+        [
+          "0xb0f23d3",
+          "0xb0f23f3"
+        ],
+        [
+          "0xb0f23d3",
+          "0xb0f23fa"
+        ],
+        [
+          "0xb0f23d3",
+          "0xb0f2402"
+        ],
+        [
+          "0xb0f23d3",
+          "0xb0f2409"
+        ],
+        [
+          "0xb0f23dc",
+          "0xb0f2418"
+        ],
+        [
+          "0xb0f23ea",
+          "0xb0f2418"
+        ],
+        [
+          "0xb0f23f1",
+          "0xb0f2418"
+        ],
+        [
+          "0xb0f23f8",
+          "0xb0f2418"
+        ],
+        [
+          "0xb0f2400",
+          "0xb0f2418"
+        ],
+        [
+          "0xb0f2407",
+          "0xb0f2418"
+        ],
+        [
+          "0xb0f240e",
+          "0xb0f2418"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xb0f23bc",
+          "0xb0f2418",
+          26
+        ]
+      ]
+    },
+    "107379": {
+      "name": "core/integration/integration.makeThinkingStripper",
+      "source": "serializer.go:133",
+      "entry": "0xb0f4c20",
+      "blocks": 15,
+      "outgoing_edges": 19,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "107380": {
+      "name": "core/integration/integration.sameBYOMModel",
+      "source": "serializer.go:182",
+      "entry": "0xb0f4da0",
+      "blocks": 43,
+      "outgoing_edges": 58,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 10,
+      "taken_by_experiments": [
+        [
+          "0xb0f4db5",
+          "0xb0f4db7"
+        ],
+        [
+          "0xb0f4dc0",
+          "0xb0f4dcc"
+        ],
+        [
+          "0xb0f4dcc",
+          "0xb0f4dce"
+        ],
+        [
+          "0xb0f4dd6",
+          "0xb0f4de2"
+        ],
+        [
+          "0xb0f4de2",
+          "0xb0f4de4"
+        ],
+        [
+          "0xb0f4de8",
+          "0xb0f4ded"
+        ],
+        [
+          "0xb0f4df0",
+          "0xb0f4e03"
+        ],
+        [
+          "0xb0f4df0",
+          "0xb0f4df2"
+        ],
+        [
+          "0xb0f4df5",
+          "0xb0f4df7"
+        ],
+        [
+          "0xb0f4dfa",
+          "0xb0f4e03"
+        ],
+        [
+          "0xb0f4dfa",
+          "0xb0f4dfc"
+        ],
+        [
+          "0xb0f4e06",
+          "0xb0f4e08"
+        ],
+        [
+          "0xb0f4e10",
+          "0xb0f4e1e"
+        ],
+        [
+          "0xb0f4e20",
+          "0xb0f4e22"
+        ],
+        [
+          "0xb0f4e2a",
+          "0xb0f4e38"
+        ],
+        [
+          "0xb0f4e38",
+          "0xb0f4e3a"
+        ],
+        [
+          "0xb0f4e40",
+          "0xb0f4e45"
+        ],
+        [
+          "0xb0f4e5c",
+          "0xb0f4e65"
+        ],
+        [
+          "0xb0f4e5c",
+          "0xb0f4e5e"
+        ],
+        [
+          "0xb0f4e63",
+          "0xb0f4ea5"
+        ],
+        [
+          "0xb0f4ea7",
+          "0xb0f4ee4"
+        ],
+        [
+          "0xb0f4ea7",
+          "0xb0f4ea9"
+        ],
+        [
+          "0xb0f4eac",
+          "0xb0f4eb5"
+        ],
+        [
+          "0xb0f4ee2",
+          "0xb0f4ee8"
+        ],
+        [
+          "0xb0f4ee2",
+          "0xb0f4ee4"
+        ],
+        [
+          "0xb0f4eeb",
+          "0xb0f4ef4"
+        ],
+        [
+          "0xb0f4eeb",
+          "0xb0f4eed"
+        ],
+        [
+          "0xb0f4ef2",
+          "0xb0f4f16"
+        ],
+        [
+          "0xb0f4ef7",
+          "0xb0f4f00"
+        ],
+        [
+          "0xb0f4ef7",
+          "0xb0f4ef9"
+        ],
+        [
+          "0xb0f4efc",
+          "0xb0f4f14"
+        ],
+        [
+          "0xb0f4f03",
+          "0xb0f4f0c"
+        ],
+        [
+          "0xb0f4f03",
+          "0xb0f4f05"
+        ],
+        [
+          "0xb0f4f0a",
+          "0xb0f4f16"
+        ],
+        [
+          "0xb0f4f12",
+          "0xb0f4f16"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xb0f4db2",
+          "0xb0f4e01",
+          2
+        ],
+        [
+          "0xb0f4db2",
+          "0xb0f4ee6",
+          3
+        ],
+        [
+          "0xb0f4db2",
+          "0xb0f4f16",
+          5
+        ]
+      ]
+    },
+    "107400": {
+      "name": "core/integration/integration.makeThinkingStripper.func2",
+      "source": "serializer.go:153",
+      "entry": "0xb0f5820",
+      "blocks": 83,
+      "outgoing_edges": 113,
+      "unresolved_jumps": [],
+      "indirect_calls": 1,
+      "experiments": 0
+    },
+    "107401": {
+      "name": "core/integration/integration.makeThinkingStripper.func1",
+      "source": "serializer.go:148",
+      "entry": "0xb0f5b60",
+      "blocks": 21,
+      "outgoing_edges": 28,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "151402": {
+      "name": "cortex/core/posthooks/posthooks.hasVisiblePlannerOutput",
+      "source": "content_filter_check.go:63",
+      "entry": "0xbec6a20",
+      "blocks": 187,
+      "outgoing_edges": 264,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "151412": {
+      "name": "cortex/core/posthooks/posthooks.scanCurrentTurn",
+      "source": "force_invocation.go:84",
+      "entry": "0xbec8280",
+      "blocks": 35,
+      "outgoing_edges": 46,
+      "unresolved_jumps": [],
+      "indirect_calls": 3,
+      "experiments": 0
+    },
+    "151413": {
+      "name": "cortex/core/posthooks/posthooks.forceContinueStep",
+      "source": "force_invocation.go:106",
+      "entry": "0xbec8420",
+      "blocks": 28,
+      "outgoing_edges": 39,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "151426": {
+      "name": "cortex/core/posthooks/posthooks.newEmptyOutputContinuationCheckHook.func1",
+      "source": "empty_output_continuation_check.go:43",
+      "entry": "0xbec9480",
+      "blocks": 52,
+      "outgoing_edges": 64,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 5,
+      "taken_by_experiments": [
+        [
+          "0xbec9533",
+          "0xbec9565"
+        ],
+        [
+          "0xbec9533",
+          "0xbec9535"
+        ],
+        [
+          "0xbec9538",
+          "0xbec9543"
+        ],
+        [
+          "0xbec9538",
+          "0xbec953a"
+        ],
+        [
+          "0xbec9541",
+          "0xbec956c"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xbec951a",
+          "0xbec9543",
+          3
+        ],
+        [
+          "0xbec951a",
+          "0xbec956c",
+          2
+        ]
+      ]
+    },
+    "151427": {
+      "name": "cortex/core/posthooks/posthooks.NewForceInvocationHook.func1",
+      "source": "force_invocation.go:33",
+      "entry": "0xbec9a20",
+      "blocks": 57,
+      "outgoing_edges": 78,
+      "unresolved_jumps": [],
+      "indirect_calls": 5,
+      "experiments": 9,
+      "taken_by_experiments": [
+        [
+          "0xbec9b18",
+          "0xbec9b20"
+        ],
+        [
+          "0xbec9b23",
+          "0xbec9b82"
+        ],
+        [
+          "0xbec9b23",
+          "0xbec9b25"
+        ],
+        [
+          "0xbec9b2c",
+          "0xbec9b2e"
+        ],
+        [
+          "0xbec9b32",
+          "0xbec9b36"
+        ],
+        [
+          "0xbec9b39",
+          "0xbec9b3b"
+        ],
+        [
+          "0xbec9b40",
+          "0xbec9b44"
+        ],
+        [
+          "0xbec9b47",
+          "0xbec9b1a"
+        ],
+        [
+          "0xbec9b47",
+          "0xbec9b49"
+        ],
+        [
+          "0xbec9b4c",
+          "0xbec9b4e"
+        ],
+        [
+          "0xbec9b52",
+          "0xbec9b56"
+        ],
+        [
+          "0xbec9b59",
+          "0xbec9b5b"
+        ],
+        [
+          "0xbec9b60",
+          "0xbec9b64"
+        ],
+        [
+          "0xbec9b67",
+          "0xbec9b1a"
+        ],
+        [
+          "0xbec9b67",
+          "0xbec9b69"
+        ],
+        [
+          "0xbec9b6c",
+          "0xbec9b6e"
+        ],
+        [
+          "0xbec9b71",
+          "0xbec9b75"
+        ],
+        [
+          "0xbec9b78",
+          "0xbec9b1a"
+        ],
+        [
+          "0xbec9b78",
+          "0xbec9b7a"
+        ],
+        [
+          "0xbec9ea9",
+          "0xbec9f5d"
+        ],
+        [
+          "0xbec9ea9",
+          "0xbec9eaf"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xbec9b16",
+          "0xbec9b7a",
+          1
+        ],
+        [
+          "0xbec9b16",
+          "0xbec9b82",
+          3
+        ],
+        [
+          "0xbec9e9e",
+          "0xbec9eb7",
+          3
+        ],
+        [
+          "0xbec9e9e",
+          "0xbec9f5d",
+          2
+        ]
+      ]
+    },
+    "151430": {
+      "name": "cortex/core/posthooks/posthooks.NewTerminalStepCheckHook.func1",
+      "source": "terminal_step_check.go:35",
+      "entry": "0xbeca3a0",
+      "blocks": 33,
+      "outgoing_edges": 45,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 16,
+      "taken_by_experiments": [
+        [
+          "0xbeca467",
+          "0xbeca46c"
+        ],
+        [
+          "0xbeca46f",
+          "0xbeca4cc"
+        ],
+        [
+          "0xbeca46f",
+          "0xbeca471"
+        ],
+        [
+          "0xbeca478",
+          "0xbeca47a"
+        ],
+        [
+          "0xbeca47d",
+          "0xbeca481"
+        ],
+        [
+          "0xbeca48a",
+          "0xbeca469"
+        ],
+        [
+          "0xbeca48a",
+          "0xbeca48c"
+        ],
+        [
+          "0xbeca48f",
+          "0xbeca469"
+        ],
+        [
+          "0xbeca48f",
+          "0xbeca491"
+        ],
+        [
+          "0xbeca494",
+          "0xbeca496"
+        ],
+        [
+          "0xbeca499",
+          "0xbeca49d"
+        ],
+        [
+          "0xbeca4a9",
+          "0xbeca4ae"
+        ],
+        [
+          "0xbeca4b1",
+          "0xbeca4be"
+        ],
+        [
+          "0xbeca4b1",
+          "0xbeca4b3"
+        ],
+        [
+          "0xbeca4ba",
+          "0xbeca4ab"
+        ],
+        [
+          "0xbeca4ba",
+          "0xbeca4bc"
+        ],
+        [
+          "0xbeca4bc",
+          "0xbeca4c5"
+        ],
+        [
+          "0xbeca4c8",
+          "0xbeca469"
+        ],
+        [
+          "0xbeca4c8",
+          "0xbeca4ca"
+        ],
+        [
+          "0xbeca4ca",
+          "0xbeca4d4"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xbeca465",
+          "0xbeca4cc",
+          6
+        ],
+        [
+          "0xbeca465",
+          "0xbeca4d4",
+          10
+        ]
+      ]
+    },
+    "151431": {
+      "name": "cortex/core/posthooks/posthooks.NewNoToolCallCheckHook.func1",
+      "source": "no_tool_call.go:13",
+      "entry": "0xbeca580",
+      "blocks": 17,
+      "outgoing_edges": 22,
+      "unresolved_jumps": [],
+      "indirect_calls": 2,
+      "experiments": 0
+    },
+    "151457": {
+      "name": "cortex/core/tooldecorators/tooldecorators.(*outputTruncationTool).Execute",
+      "source": "output_truncation.go:84",
+      "entry": "0xbeccfc0",
+      "blocks": 9,
+      "outgoing_edges": 11,
+      "unresolved_jumps": [],
+      "indirect_calls": 1,
+      "experiments": 0
+    },
+    "151458": {
+      "name": "cortex/core/tooldecorators/tooldecorators.(*outputTruncationTool).Continue",
+      "source": "output_truncation.go:96",
+      "entry": "0xbecd1e0",
+      "blocks": 19,
+      "outgoing_edges": 25,
+      "unresolved_jumps": [],
+      "indirect_calls": 2,
+      "experiments": 0
+    },
+    "151459": {
+      "name": "cortex/core/tooldecorators/tooldecorators.(*outputTruncationTool).boundedFinalResult",
+      "source": "output_truncation.go:110",
+      "entry": "0xbecd5a0",
+      "blocks": 21,
+      "outgoing_edges": 26,
+      "unresolved_jumps": [],
+      "indirect_calls": 2,
+      "experiments": 0
+    },
+    "151464": {
+      "name": "cortex/core/tooldecorators/tooldecorators.(*outputTruncationTool).boundedResult",
+      "source": "output_truncation.go:169",
+      "entry": "0xbecdd00",
+      "blocks": 64,
+      "outgoing_edges": 89,
+      "unresolved_jumps": [],
+      "indirect_calls": 3,
+      "experiments": 0
+    },
+    "151465": {
+      "name": "cortex/core/tooldecorators/tooldecorators.(*outputTruncationTool).writeFullOutput",
+      "source": "output_truncation.go:200",
+      "entry": "0xbece400",
+      "blocks": 30,
+      "outgoing_edges": 36,
+      "unresolved_jumps": [],
+      "indirect_calls": 3,
+      "experiments": 2,
+      "taken_by_experiments": [
+        [
+          "0xbece608",
+          "0xbece817"
+        ],
+        [
+          "0xbece608",
+          "0xbece60e"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xbece605",
+          "0xbece60e",
+          1
+        ],
+        [
+          "0xbece605",
+          "0xbece817",
+          1
+        ]
+      ]
+    },
+    "151468": {
+      "name": "cortex/core/tooldecorators/tooldecorators.truncatedCopy",
+      "source": "output_truncation.go:260",
+      "entry": "0xbeceb20",
+      "blocks": 15,
+      "outgoing_edges": 20,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "151469": {
+      "name": "cortex/core/tooldecorators/tooldecorators.truncateOutput",
+      "source": "output_truncation.go:275",
+      "entry": "0xbecece0",
+      "blocks": 12,
+      "outgoing_edges": 15,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 7,
+      "taken_by_experiments": [
+        [
+          "0xbeced0d",
+          "0xbecef8f"
+        ],
+        [
+          "0xbeced0d",
+          "0xbeced13"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xbeced0a",
+          "0xbeced13",
+          2
+        ],
+        [
+          "0xbeced0a",
+          "0xbecef8f",
+          2
+        ],
+        [
+          "0xbecee1c",
+          "0xbecee8b",
+          3
+        ]
+      ]
+    },
+    "151470": {
+      "name": "cortex/core/tooldecorators/tooldecorators.truncateOutputLinePreview",
+      "source": "output_truncation.go:315",
+      "entry": "0xbecefe0",
+      "blocks": 23,
+      "outgoing_edges": 33,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "151694": {
+      "name": "tools/tools.(*FinishTool).Execute",
+      "source": "finish.go:60",
+      "entry": "0xbef26e0",
+      "blocks": 53,
+      "outgoing_edges": 71,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "151835": {
+      "name": "tools/tools.(*runningCommand).waitInBackground",
+      "source": "run_command.go:554",
+      "entry": "0xbf15900",
+      "blocks": 57,
+      "outgoing_edges": 79,
+      "unresolved_jumps": [],
+      "indirect_calls": 14,
+      "experiments": 0
+    },
+    "151838": {
+      "name": "tools/tools.(*runningCommand).complete",
+      "source": "run_command.go:661",
+      "entry": "0xbf164c0",
+      "blocks": 17,
+      "outgoing_edges": 22,
+      "unresolved_jumps": [],
+      "indirect_calls": 1,
+      "experiments": 2,
+      "taken_by_experiments": [
+        [
+          "0xbf16664",
+          "0xbf166f3"
+        ],
+        [
+          "0xbf16664",
+          "0xbf1666a"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xbf16660",
+          "0xbf1666a",
+          1
+        ],
+        [
+          "0xbf16660",
+          "0xbf166f3",
+          1
+        ]
+      ]
+    },
+    "151850": {
+      "name": "tools/tools.(*RunCommandTool).buildResult",
+      "source": "run_command.go:967",
+      "entry": "0xbf18780",
+      "blocks": 154,
+      "outgoing_edges": 216,
+      "unresolved_jumps": [],
+      "indirect_calls": 7,
+      "experiments": 0
+    },
+    "156463": {
+      "name": "cortex/core/tools/runworkflow/runworkflow.(*RunWorkflowTool).agentFinishResult",
+      "source": "run_workflow_agents.go:390",
+      "entry": "0xc16e6c0",
+      "blocks": 12,
+      "outgoing_edges": 16,
+      "unresolved_jumps": [],
+      "indirect_calls": 3,
+      "experiments": 0
+    },
+    "156465": {
+      "name": "cortex/core/tools/runworkflow/runworkflow.finishResult",
+      "source": "run_workflow_agents.go:414",
+      "entry": "0xc16e9c0",
+      "blocks": 29,
+      "outgoing_edges": 40,
+      "unresolved_jumps": [],
+      "indirect_calls": 2,
+      "experiments": 6,
+      "taken_by_experiments": [
+        [
+          "0xc16ea40",
+          "0xc16ea02"
+        ],
+        [
+          "0xc16ea40",
+          "0xc16ea42"
+        ],
+        [
+          "0xc16ea46",
+          "0xc16ea02"
+        ],
+        [
+          "0xc16ea46",
+          "0xc16ea48"
+        ],
+        [
+          "0xc16ea4f",
+          "0xc16ea51"
+        ],
+        [
+          "0xc16ea55",
+          "0xc16ea59"
+        ],
+        [
+          "0xc16ea5c",
+          "0xc16ea5e"
+        ],
+        [
+          "0xc16ea66",
+          "0xc16ea6d"
+        ],
+        [
+          "0xc16ea71",
+          "0xc16ea02"
+        ],
+        [
+          "0xc16ea71",
+          "0xc16ea73"
+        ],
+        [
+          "0xc16ea7a",
+          "0xc16ea02"
+        ],
+        [
+          "0xc16ea7a",
+          "0xc16ea7c"
+        ],
+        [
+          "0xc16ea83",
+          "0xc16ea89"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xc16ea39",
+          "0xc16ea02",
+          5
+        ],
+        [
+          "0xc16ea39",
+          "0xc16ea89",
+          1
+        ]
+      ]
+    },
+    "156539": {
+      "name": "cortex/core/tools/runworkflow/runworkflow.parseWorkflowTrajectoryFilter",
+      "source": "run_workflow_trajectory.go:44",
+      "entry": "0xc1826e0",
+      "blocks": 32,
+      "outgoing_edges": 42,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "156540": {
+      "name": "cortex/core/tools/runworkflow/runworkflow.workflowTrajectory",
+      "source": "run_workflow_trajectory.go:68",
+      "entry": "0xc182de0",
+      "blocks": 73,
+      "outgoing_edges": 101,
+      "unresolved_jumps": [],
+      "indirect_calls": 2,
+      "experiments": 9,
+      "taken_by_experiments": [
+        [
+          "0xc182e7a",
+          "0xc182e86"
+        ],
+        [
+          "0xc182e7a",
+          "0xc182e7c"
+        ],
+        [
+          "0xc183256",
+          "0xc18331a"
+        ],
+        [
+          "0xc183256",
+          "0xc18325c"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xc182e6c",
+          "0xc182e86",
+          4
+        ],
+        [
+          "0xc183236",
+          "0xc18325c",
+          3
+        ],
+        [
+          "0xc183236",
+          "0xc18331a",
+          2
+        ]
+      ]
+    },
+    "156541": {
+      "name": "cortex/core/tools/runworkflow/runworkflow.workflowStepType",
+      "source": "run_workflow_trajectory.go:114",
+      "entry": "0xc183820",
+      "blocks": 7,
+      "outgoing_edges": 9,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 0
+    },
+    "156542": {
+      "name": "cortex/core/tools/runworkflow/runworkflow.workflowStepAt",
+      "source": "run_workflow_trajectory.go:119",
+      "entry": "0xc1838a0",
+      "blocks": 72,
+      "outgoing_edges": 98,
+      "unresolved_jumps": [],
+      "indirect_calls": 5,
+      "experiments": 11,
+      "taken_by_experiments": [
+        [
+          "0xc1839c9",
+          "0xc183d2b"
+        ],
+        [
+          "0xc1839c9",
+          "0xc1839cf"
+        ],
+        [
+          "0xc1839d2",
+          "0xc183cc8"
+        ],
+        [
+          "0xc1839d2",
+          "0xc1839d8"
+        ],
+        [
+          "0xc1839e3",
+          "0xc183a87"
+        ],
+        [
+          "0xc1839e3",
+          "0xc1839e9"
+        ],
+        [
+          "0xc1839f3",
+          "0xc1839fb"
+        ],
+        [
+          "0xc1839f3",
+          "0xc1839f5"
+        ],
+        [
+          "0xc183a8e",
+          "0xc183a96"
+        ],
+        [
+          "0xc183a8e",
+          "0xc183a90"
+        ],
+        [
+          "0xc183a94",
+          "0xc183aa0"
+        ],
+        [
+          "0xc183aa3",
+          "0xc183cac"
+        ],
+        [
+          "0xc183aa3",
+          "0xc183aa9"
+        ],
+        [
+          "0xc183c14",
+          "0xc183c28"
+        ],
+        [
+          "0xc183c14",
+          "0xc183c16"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xc1839c6",
+          "0xc1839f5",
+          1
+        ],
+        [
+          "0xc1839c6",
+          "0xc1839fb",
+          1
+        ],
+        [
+          "0xc1839c6",
+          "0xc183aa9",
+          1
+        ],
+        [
+          "0xc1839c6",
+          "0xc183cac",
+          2
+        ],
+        [
+          "0xc1839c6",
+          "0xc183cc8",
+          2
+        ],
+        [
+          "0xc1839c6",
+          "0xc183d2b",
+          1
+        ],
+        [
+          "0xc183c0d",
+          "0xc183c16",
+          2
+        ],
+        [
+          "0xc183c0d",
+          "0xc183c28",
+          1
+        ]
+      ]
+    },
+    "157818": {
+      "name": "agentexecutor/agentexecutor.(*AgentExecutor).Close",
+      "source": "agentexecutor.go:788",
+      "entry": "0xc290ee0",
+      "blocks": 25,
+      "outgoing_edges": 35,
+      "unresolved_jumps": [],
+      "indirect_calls": 5,
+      "experiments": 0
+    },
+    "217342": {
+      "name": "model_api/codecs/genaisdk/genaisdk.buildGenerateContentRequest",
+      "source": "request.go:375",
+      "entry": "0xd586e40",
+      "blocks": 421,
+      "outgoing_edges": 588,
+      "unresolved_jumps": [],
+      "indirect_calls": 2,
+      "experiments": 0
+    },
+    "217345": {
+      "name": "model_api/codecs/genaisdk/genaisdk.convertGeminiResponseToModelResponseChunk",
+      "source": "response.go:18",
+      "entry": "0xd589ba0",
+      "blocks": 190,
+      "outgoing_edges": 297,
+      "unresolved_jumps": [],
+      "indirect_calls": 0,
+      "experiments": 26,
+      "switch": [
+        "0xef225a0",
+        [
+          "0xd58a3e5",
+          "0xd58a4cf",
+          "0xd58a4cf",
+          "0xd58a4cf",
+          "0xd589d2c",
+          "0xd58a4cf",
+          "0xd589d4d",
+          "0xd58a4cf",
+          "0xd589d6d",
+          "0xd589d8f",
+          "0xd589dba",
+          "0xd589e1c",
+          "0xd589e77",
+          "0xd58a4cf",
+          "0xd58a4cf",
+          "0xd58a4cf",
+          "0xd589edd",
+          "0xd58a4cf",
+          "0xd589f1e",
+          "0xd58a045",
+          "0xd58a11a",
+          "0xd58a4cf",
+          "0xd58a4cf",
+          "0xd58a1e9",
+          "0xd58a2b7",
+          "0xd58a385"
+        ]
+      ],
+      "taken_by_experiments": [
+        [
+          "0xd589d0f",
+          "0xd58a4cf"
+        ],
+        [
+          "0xd589d0f",
+          "0xd589d15"
+        ],
+        [
+          "0xd589d28",
+          "0xd589d2c"
+        ],
+        [
+          "0xd589d28",
+          "0xd589d4d"
+        ],
+        [
+          "0xd589d28",
+          "0xd589d6d"
+        ],
+        [
+          "0xd589d28",
+          "0xd589d8f"
+        ],
+        [
+          "0xd589d28",
+          "0xd589dba"
+        ],
+        [
+          "0xd589d28",
+          "0xd589e1c"
+        ],
+        [
+          "0xd589d28",
+          "0xd589e77"
+        ],
+        [
+          "0xd589d28",
+          "0xd589edd"
+        ],
+        [
+          "0xd589d28",
+          "0xd589f1e"
+        ],
+        [
+          "0xd589d28",
+          "0xd58a045"
+        ],
+        [
+          "0xd589d28",
+          "0xd58a11a"
+        ],
+        [
+          "0xd589d28",
+          "0xd58a1e9"
+        ],
+        [
+          "0xd589d28",
+          "0xd58a2b7"
+        ],
+        [
+          "0xd589d28",
+          "0xd58a385"
+        ],
+        [
+          "0xd589d28",
+          "0xd58a3e5"
+        ],
+        [
+          "0xd589d28",
+          "0xd58a4cf"
+        ],
+        [
+          "0xd589d34",
+          "0xd58a317"
+        ],
+        [
+          "0xd589d34",
+          "0xd589d3a"
+        ],
+        [
+          "0xd589d42",
+          "0xd58a46c"
+        ],
+        [
+          "0xd589d42",
+          "0xd589d48"
+        ],
+        [
+          "0xd589d48",
+          "0xd58a4cf"
+        ],
+        [
+          "0xd589d55",
+          "0xd589d5b"
+        ],
+        [
+          "0xd589d62",
+          "0xd58a317"
+        ],
+        [
+          "0xd589d84",
+          "0xd58a0af"
+        ],
+        [
+          "0xd589da4",
+          "0xd589daa"
+        ],
+        [
+          "0xd589daf",
+          "0xd58a317"
+        ],
+        [
+          "0xd589dc8",
+          "0xd589dd7"
+        ],
+        [
+          "0xd589dc8",
+          "0xd589dca"
+        ],
+        [
+          "0xd589dd1",
+          "0xd58a317"
+        ],
+        [
+          "0xd589de5",
+          "0xd589df4"
+        ],
+        [
+          "0xd589de5",
+          "0xd589de7"
+        ],
+        [
+          "0xd589dee",
+          "0xd589ea5"
+        ],
+        [
+          "0xd589e04",
+          "0xd589e0a"
+        ],
+        [
+          "0xd589e11",
+          "0xd58a317"
+        ],
+        [
+          "0xd589e2a",
+          "0xd589e46"
+        ],
+        [
+          "0xd589e2a",
+          "0xd589e2c"
+        ],
+        [
+          "0xd589e33",
+          "0xd589e35"
+        ],
+        [
+          "0xd589e40",
+          "0xd58a317"
+        ],
+        [
+          "0xd589e54",
+          "0xd589e5a"
+        ],
+        [
+          "0xd589e61",
+          "0xd589e67"
+        ],
+        [
+          "0xd589e6c",
+          "0xd58a317"
+        ],
+        [
+          "0xd589e85",
+          "0xd589eaf"
+        ],
+        [
+          "0xd589e85",
+          "0xd589e87"
+        ],
+        [
+          "0xd589e8f",
+          "0xd589e91"
+        ],
+        [
+          "0xd589eaa",
+          "0xd58a4e8"
+        ],
+        [
+          "0xd589ec4",
+          "0xd589eca"
+        ],
+        [
+          "0xd589ed2",
+          "0xd58a317"
+        ],
+        [
+          "0xd589eeb",
+          "0xd589eed"
+        ],
+        [
+          "0xd589f04",
+          "0xd58a317"
+        ],
+        [
+          "0xd589f34",
+          "0xd589f8d"
+        ],
+        [
+          "0xd589f34",
+          "0xd589f36"
+        ],
+        [
+          "0xd589f88",
+          "0xd58a0af"
+        ],
+        [
+          "0xd589fa8",
+          "0xd589faa"
+        ],
+        [
+          "0xd589ff2",
+          "0xd58a317"
+        ],
+        [
+          "0xd58a05b",
+          "0xd58a05d"
+        ],
+        [
+          "0xd58a0c8",
+          "0xd58a4e8"
+        ],
+        [
+          "0xd58a130",
+          "0xd58a17f"
+        ],
+        [
+          "0xd58a130",
+          "0xd58a132"
+        ],
+        [
+          "0xd58a17a",
+          "0xd58a317"
+        ],
+        [
+          "0xd58a19a",
+          "0xd58a204"
+        ],
+        [
+          "0xd58a202",
+          "0xd58a204"
+        ],
+        [
+          "0xd58a265",
+          "0xd58a4e8"
+        ],
+        [
+          "0xd58a2cd",
+          "0xd58a2cf"
+        ],
+        [
+          "0xd58a330",
+          "0xd58a4e8"
+        ],
+        [
+          "0xd58a39b",
+          "0xd58a405"
+        ],
+        [
+          "0xd58a39b",
+          "0xd58a39d"
+        ],
+        [
+          "0xd58a400",
+          "0xd58a4e8"
+        ],
+        [
+          "0xd58a422",
+          "0xd58a424"
+        ],
+        [
+          "0xd58a485",
+          "0xd58a4e8"
+        ]
+      ],
+      "entry_exit_counts": [
+        [
+          "0xd589d07",
+          "0xd58a4e8",
+          26
+        ]
+      ]
+    }
+  }
+}

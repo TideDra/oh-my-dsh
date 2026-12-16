@@ -12,6 +12,8 @@ Keeps `@local/dsh-codex-mode` as a clean 1:1 OpenAI Codex CLI replica while brid
   - Appends DSH schedule usage guidance into `codex`'s `complete: true` system prompt assembly.
   - Leaves `standard`, `agy`, and other presets untouched.
 
+A manual preset change or an Auto model change in a blank session releases the outgoing Schedule mount before the incoming plugin registers its tools. Update both Compat plugins when using both modes. Each can still run independently.
+
 ## Installation
 
 ```bash

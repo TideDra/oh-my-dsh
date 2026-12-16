@@ -1,3 +1,5 @@
+import { streamCheckpoint } from './wire-bridge.js'
+import { checkpointArtifacts } from './artifacts.js'
 import { importDshPackage, overrideMethod } from './dsh-deps.js'
 import {
   AGY_COMPACTION_ON_DEMAND_SUFFIX,
@@ -20,13 +22,18 @@ const NATIVE_SUMMARY_LIMITS = new Map([
 
 export function resolveCompactOverride(input, capacity) {
   if (!Number.isSafeInteger(capacity) || capacity <= 0) return null
-  const match = /^([0-9]+(?:\.[0-9]+)?)\s*([KM%]?)$/i.exec(String(input ?? '').trim())
-  if (!match) return null
-  const unit = match[2].toUpperCase()
-  const value = Number(match[1])
-  const tokens = Math.floor(unit === '%' ? capacity * value / 100 :
-    value * (unit === 'K' ? 1000 : unit === 'M' ? 1000000 : 1))
-  return tokens > 0 && tokens <= capacity ? tokens : null
+  // cli/store/context_window.go:43-138 uses integer tokens or a
+  // decimal rational with a K/M/% suffix. Floor only after scaling.
+  const match = /^(\d+)(?:\.(\d+))?([KM%]?)$/i.exec(String(input ?? '').trim())
+  if (!match || (!match[3] && match[2])) return null
+  const [, whole, fraction = '', suffix] = match
+  const unit = suffix.toUpperCase()
+  const scale = unit === '%' ? BigInt(capacity) : unit === 'K' ? 1000n : unit === 'M' ? 1000000n : 1n
+  const denominator = (10n ** BigInt(fraction.length)) * (unit === '%' ? 100n : 1n)
+  const numerator = BigInt(whole + fraction)
+  if (unit === '%' && numerator > denominator) return null
+  const tokens = numerator * scale / denominator
+  return tokens > 0n && tokens <= capacity ? Number(tokens) : null
 }
 
 // Keep DSH's meter, output headroom, balanced ranges and overflow recovery.
@@ -116,7 +123,6 @@ export async function installAgyCompactionHook(ctx) {
 
       // Reuse the same model, reasoning effort, system prefix and tools as
       // the native checkpointer. DSH consumes the summary as text only.
-      const assembler = new BlockAssembler()
       const messages = [
         ...input.messages,
         ...(isManualCompact ? [{
@@ -143,36 +149,40 @@ export async function installAgyCompactionHook(ctx) {
         ...(signal === undefined ? {} : { signal }),
       }
 
-      for await (const chunk of llmSvc.stream(options)) {
-        assembler.push(chunk)
-      }
-      const finish = assembler.finish
-      if (finish.kind === 'error' || finish.kind === 'aborted') {
-        throw new LlmError(finish.failure.message, finish.failure.code, finish.failure)
-      }
-      const rawOutput = assembler.blocks()
-      if (contentHasImage(rawOutput)) {
-        throw new LlmError('compaction summary cannot contain image output', 'UNSUPPORTED_CONTENT')
-      }
-      const combined = rawOutput
-        .filter((b) => b.type === 'text')
-        .map((b) => b.text)
-        .join('\n')
-        .trim()
-      if (combined.length === 0) {
-        if (finish.kind === 'max-tokens') {
-          const err = new Error('summarization truncated at the token cap (incomplete checkpoint)')
-          err.code = 'MAX_TOKENS'
-          throw err
+      // context_summary.go:556-592 validates a *complete* generation.
+      // Retry only a tool-bearing or blank summary, without replaying
+      // its calls or repeatedly accumulating the feedback suffix.
+      let assembler, rawOutput, summaryXml
+      for (let attempt = 0; attempt < 5; attempt++) {
+        signal?.throwIfAborted()
+        assembler = new BlockAssembler()
+        const prompt = attempt
+          ? summarizerPrompt + '\n\nCompaction failed. Please return a text response for the context summary with 0 tool calls.'
+          : summarizerPrompt
+        const request = attempt ? {
+          ...options,
+          messages: [...messages.slice(0, -1), deepFreeze({ role: 'user', content: [{ type: 'text', text: prompt }] })],
+        } : options
+        await streamCheckpoint(llmSvc, request, assembler)
+        const finish = assembler.finish
+        if (finish.kind === 'aborted' || (finish.kind === 'error' && finish.failure.code !== 'EMPTY_RESPONSE')) {
+          throw new LlmError(finish.failure.message, finish.failure.code, finish.failure)
         }
-        throw new Error('summarization produced no text summary content')
+        rawOutput = assembler.blocks()
+        if (contentHasImage(rawOutput)) {
+          throw new LlmError('compaction summary cannot contain image output', 'UNSUPPORTED_CONTENT')
+        }
+        summaryXml = rawOutput.filter(b => b.type === 'text').map(b => b.text).join('')
+        const hasCalls = rawOutput.some(b => b.type === 'tool-call')
+        if (summaryXml.trim() && !hasCalls) break
+        if (attempt === 4) {
+          // DSH commits a destructive replacement. Keep the prior context
+          // if all generations were invalid instead of committing a blank.
+          const error = new Error(hasCalls ? 'summarization returned tool calls' : 'summarization produced no text summary content')
+          if (finish.kind === 'max-tokens') error.code = 'MAX_TOKENS'
+          throw error
+        }
       }
-      // Matches `agy 1.5.9` Checkpointer (`Checkpoint summary hit the max output token limit of %d; keeping truncated summary (%d bytes)`):
-      // when `finish.kind === 'max-tokens'` has already produced non-empty summary text, retain it!
-
-      // Extract `<summary>...</summary>` block if surrounded by commentary
-      const summaryMatch = combined.match(/<summary>[\s\S]*?<\/summary>/)
-      const summaryXml = summaryMatch ? summaryMatch[0] : `<summary>\n${combined}\n</summary>`
       const generatedAtIso = formatAgyTimestamp()
 
       // Stage 2: Reconstruct `<CONTEXT_SUMMARY>` with recent `# User Requests` + `# Previous Session Summary` + `# Conversation Logs`
@@ -180,6 +190,9 @@ export async function installAgyCompactionHook(ctx) {
         generatedAtIso,
         recentUserRequests: isManualCompact ? [...state.recentUserRequests, '/compact'] : state.recentUserRequests,
         summaryXml,
+        artifacts: await checkpointArtifacts(state.artifactDir, signal),
+        tasks: [...state.tasks.values()],
+        subagents: [...state.directSubagents.values()],
       })
 
       return {

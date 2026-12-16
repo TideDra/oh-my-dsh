@@ -102,11 +102,11 @@ test('2. DSH Schedule tools & guidance compatibility in isolated Web profile wit
       '    providers:',
       '      codex-local-proxy:',
       '        api: openai-completions',
-      '        baseUrl: http://127.0.0.1:9/v1',
+      '        baseURL: http://127.0.0.1:9/v1',
       '        apiKey: sk-1234',
       '        models:',
-      '          - id: gpt-6-luna',
-      '            name: GPT-6 Luna',
+      '          - id: gpt-6.1-sol',
+      '            name: GPT-6.1 Sol',
       '            contextWindow: 1000000',
       '            maxTokens: 65536',
       '            input: [text, image]',
@@ -138,26 +138,20 @@ test('2. DSH Schedule tools & guidance compatibility in isolated Web profile wit
     const agentPresets = ctx.get('agentPresets')
     const signal = new AbortController().signal
 
-    // A) Root codex session in CodeModeOnly (gpt-6-luna)
+    // A) Root codex session in CodeModeOnly (gpt-6.1-sol)
     const codexCodeModeHandle = await ctx.agents.create({
       sessionId: SessionId('session-11111111-1111-4111-8111-111111111111'),
       meta: { cwd: CODEX_MODE_DIR, agentPreset: 'codex' },
-      agentOptions: { provider: 'codex-local-proxy', model: 'gpt-6-luna' },
+      agentOptions: { provider: 'codex-local-proxy', model: 'gpt-6.1-sol' },
       setup: async (agentCtx) => {
         await agentPresets.mount(agentCtx, 'codex')
       },
     })
     try {
-      const codeModeSet = await ctx.tools.resolve({
-        agent: codexCodeModeHandle.agent,
-        modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6-luna' },
-        signal,
-      })
       const codeModeAssembly = await ctx.systemPrompt.assemble({
         scope: codexCodeModeHandle.agent,
         agent: codexCodeModeHandle.agent,
-        modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6-luna' },
-        toolSet: codeModeSet,
+        modelSelection: { provider: 'codex-local-proxy', model: 'gpt-6.1-sol' },
         signal,
       })
       const names = codeModeAssembly.tools.map((t) => t.name)
@@ -171,7 +165,6 @@ test('2. DSH Schedule tools & guidance compatibility in isolated Web profile wit
         codeModeAssembly.sections[0].text.includes("Only create or modify scheduled tasks at the user's explicit request"),
         'DSH tool:schedule guidance must be forwarded in CodeModeOnly',
       )
-      codeModeSet.dispose()
     } finally {
       await codexCodeModeHandle.dispose()
     }
@@ -186,16 +179,10 @@ test('2. DSH Schedule tools & guidance compatibility in isolated Web profile wit
       },
     })
     try {
-      const directSet = await ctx.tools.resolve({
-        agent: codexDirectHandle.agent,
-        modelSelection: { provider: 'codex-local-proxy', model: 'gemini-4-hydrogen' },
-        signal,
-      })
       const directAssembly = await ctx.systemPrompt.assemble({
         scope: codexDirectHandle.agent,
         agent: codexDirectHandle.agent,
         modelSelection: { provider: 'codex-local-proxy', model: 'gemini-4-hydrogen' },
-        toolSet: directSet,
         signal,
       })
       const names = directAssembly.tools.map((t) => t.name)
@@ -209,7 +196,6 @@ test('2. DSH Schedule tools & guidance compatibility in isolated Web profile wit
         directAssembly.sections[0].text.includes("Only create or modify scheduled tasks at the user's explicit request"),
         'DSH tool:schedule guidance must be forwarded in Direct mode',
       )
-      directSet.dispose()
     } finally {
       await codexDirectHandle.dispose()
     }
@@ -229,16 +215,10 @@ test('2. DSH Schedule tools & guidance compatibility in isolated Web profile wit
       },
     })
     try {
-      const subSet = await ctx.tools.resolve({
-        agent: codexSubHandle.agent,
-        modelSelection: { provider: 'codex-local-proxy', model: 'gemini-4-hydrogen' },
-        signal,
-      })
       const subAssembly = await ctx.systemPrompt.assemble({
         scope: codexSubHandle.agent,
         agent: codexSubHandle.agent,
         modelSelection: { provider: "codex-local-proxy", model: "gemini-4-hydrogen" },
-        toolSet: subSet,
         signal,
       })
       const subNames = subAssembly.tools.map((t) => t.name)
@@ -246,7 +226,6 @@ test('2. DSH Schedule tools & guidance compatibility in isolated Web profile wit
       assert.equal(subNames.includes('schedule_list'), false, 'Subagent must not receive schedule_list')
       assert.equal(subNames.includes('schedule_view'), false, 'Subagent must not receive schedule_view')
       assert.equal(subNames.includes('schedule_edit'), false, 'Subagent must not receive schedule_edit')
-      subSet.dispose()
     } finally {
       await codexSubHandle.dispose()
     }
@@ -261,21 +240,14 @@ test('2. DSH Schedule tools & guidance compatibility in isolated Web profile wit
       },
     })
     try {
-      const stdSet = await ctx.tools.resolve({
-        agent: stdHandle.agent,
-        modelSelection: { provider: 'codex-local-proxy', model: 'gemini-4-hydrogen' },
-        signal,
-      })
       const stdAssembly = await ctx.systemPrompt.assemble({
         scope: stdHandle.agent,
         agent: stdHandle.agent,
         modelSelection: { provider: 'codex-local-proxy', model: 'gemini-4-hydrogen' },
-        toolSet: stdSet,
         signal,
       })
       const stdPrompt = stdAssembly.sections.map((s) => s.text).join('\n')
       assert.equal(stdPrompt.includes('You are Codex'), false)
-      stdSet.dispose()
     } finally {
       await stdHandle.dispose()
     }

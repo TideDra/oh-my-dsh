@@ -54,6 +54,34 @@ export function isRegisteredAgySession(idOrSessionId) {
   return getAgySessionByConversationId(idOrSessionId) !== undefined
 }
 
+// Some providers commit output cut off at the token cap as an ordinary
+// assistant message with a typed finish chunk. DSH retains it for the UI.
+// Index just its stable ID, both on the live stream and on cold resume.
+export function indexAgyTruncatedReply(ids, data) {
+  const id = data.message?.id
+  if (!id || !Array.isArray(data.stream)) return false
+  const finish = data.stream.findLast(r => r.type === 'chunk' && r.chunk?.type === 'finish')
+  if (finish?.chunk.reason?.kind !== 'max-tokens') return false
+  ids.add(id)
+  return true
+}
+
+// Tool call IDs can repeat across batches. Key exceptional replay cases by
+// the durable DSH message ID and reconstruct them from the same events on
+// resume. Never infer success, denial or dispatch failure from user text.
+export function indexAgyToolResult(index, { message, meta, error }) {
+  if (!message?.id) return
+  if (message.isError) {
+    if (error?.code === 'UNKNOWN_TOOL') index.set(message.id, 'unknown')
+    return
+  }
+  const kind = meta?.agyFinish
+  if (kind === 'object' || kind === 'wrapped') {
+    index.set(message.id, 'finish')
+    return kind
+  }
+}
+
 /**
  * Create or return the immutable-prefix Antigravity session record for `agent`.
  */
@@ -154,10 +182,14 @@ export function ensureAgySessionState(ctx, agent, pluginConfig = {}, overrideSpe
 
   // Restore human prompts and model labels from committed DSH events.
   // Queued messages remain owned by the DSH inbox.
+  const toolReplay = new Map()
+  const truncatedReplies = new Set()
   const recentUserRequests = []
   let lastModelLabel = null
   if (!overrideSpec && typeof agent.session?.snapshotEvents === 'function') {
     for (const event of agent.session.snapshotEvents()) {
+      if (event.type === 'tool/result') indexAgyToolResult(toolReplay, event.data)
+      if (event.type === 'assistant/message') indexAgyTruncatedReply(truncatedReplies, event.data)
       if (event.type === 'user/message' && event.data.source?.kind === 'user') {
         const part = event.data.content?.find?.(b => b.type === 'text')
         if (!part) continue
@@ -173,6 +205,8 @@ export function ensureAgySessionState(ctx, agent, pluginConfig = {}, overrideSpe
   }
 
   const state = {
+    // A preset id is shared by all retained DSH revisions. The mount context is unique.
+    owner: ctx,
     agent,
     agentId: agentKey,
     conversationId,
@@ -188,6 +222,8 @@ export function ensureAgySessionState(ctx, agent, pluginConfig = {}, overrideSpe
     callerId,
     allowedToolsSet: overrideSpec?.allowedTools ? new Set(overrideSpec.allowedTools) : null,
     finishToolSpec: overrideSpec?.finishToolSpec ?? null,
+    toolReplay,
+    truncatedReplies,
     finishResult: undefined,
     finishCalled: false,
     staticSystemInstruction,
@@ -241,7 +277,7 @@ export function notifySessionWakeup(state) {
 
 /**
  * Enqueue a `<SYSTEM_MESSAGE>` into `targetState`, cancelling any matching `TimerCondition`
- * one-shot timers (`"any"` or matching `sender`), logging to `transcript.jsonl`, and
+ * one-shot timers (`"any"` or matching `sender`), and
  * waking the target agent if it is parked in `turn-stopping` or `idle`.
  */
 export function deliverAgySystemMessage(
@@ -274,14 +310,8 @@ export function deliverAgySystemMessage(
     content,
   })
 
-  targetState.transcript.appendStep({
-    source: 'SYSTEM',
-    type: 'SYSTEM_MESSAGE',
-    status: 'DONE',
-    createdAt: timestampIso,
-    content: envelopeText,
-  })
-
+  // DSH may still be generating a response or executing siblings.
+  // Log this message once the owning loop actually admits it.
   targetState.pendingSystemMessages.push({
     sender,
     priority,
@@ -338,7 +368,7 @@ export function hasPendingHighPrioritySystemMessage(state) {
 export function hasPendingNonDaemonWork(state) {
   if (!state || state.disposed) return false
   for (const task of state.tasks.values()) {
-    if (task.status === 'RUNNING' && !task.isDaemon) {
+    if ((task.status === 'RUNNING' || task.closing) && !task.isDaemon) {
       return true
     }
   }
@@ -359,6 +389,7 @@ export async function cleanupAgySessionState(state, { killNonDaemonTasks = true 
   state.disposed = true
 
   for (const task of state.tasks.values()) {
+    if (task.closing) await task.closing
     if (task.status !== 'RUNNING') continue
     if (task.isDaemon) {
       // CRITICAL: Detach & preserve `IsDaemon: true` processes across session/CLI exit!
@@ -389,6 +420,6 @@ export async function cleanupAgySessionState(state, { killNonDaemonTasks = true 
   if (SESSION_BY_CONV_ID.get(state.conversationId) === state) SESSION_BY_CONV_ID.delete(state.conversationId)
 }
 
-export function listAllActiveAgySessions() {
-  return [...SESSION_BY_AGENT_ID.values()]
+export function listAllActiveAgySessions(owner) {
+  return [...SESSION_BY_AGENT_ID.values()].filter(state => !owner || state.owner === owner)
 }

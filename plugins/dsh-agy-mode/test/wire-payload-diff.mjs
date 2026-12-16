@@ -324,6 +324,7 @@ if (!AGY_BIN) {
   mkdirSync(dshAppData, { recursive: true })
 
   // Configure official `agy 1.5.30` `settings.json` + builtin skills identical to first-run install
+  writeFileSync(join(agyAppData, 'last_check.timestamp'), '')
   writeFileSync(
     join(agyAppData, 'settings.json'),
     JSON.stringify(
@@ -829,6 +830,7 @@ console.log('=== [2/4] Historical MITM Corpus Parity (`run_command`, 10,240B Tru
     mkdirSync(agyMtWs, { recursive: true })
     mkdirSync(agyMtAppData, { recursive: true })
     mkdirSync(dshMtWs, { recursive: true })
+    writeFileSync(join(agyMtAppData, 'last_check.timestamp'), '')
     writeFileSync(
       join(agyMtAppData, 'settings.json'),
       JSON.stringify({ modelProvider: 'gemini', allowNonWorkspaceAccess: true, agentMode: 'auto' }),
@@ -962,6 +964,7 @@ console.log('=== [2/4] Historical MITM Corpus Parity (`run_command`, 10,240B Tru
     mkdirSync(agyEmpWs, { recursive: true })
     mkdirSync(agyEmpAppData, { recursive: true })
     mkdirSync(dshEmpWs, { recursive: true })
+    writeFileSync(join(agyEmpAppData, 'last_check.timestamp'), '')
     writeFileSync(
       join(agyEmpAppData, 'settings.json'),
       JSON.stringify({ modelProvider: 'gemini', allowNonWorkspaceAccess: true, agentMode: 'auto' }),

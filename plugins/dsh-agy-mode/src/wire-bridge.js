@@ -1,9 +1,11 @@
+import { AsyncLocalStorage } from 'node:async_hooks'
+import { AGY_FINISH_FEEDBACK } from './finish.js'
 import { overrideMethod } from './dsh-deps.js'
 import childWire from './agy-child.json' with { type: 'json' }
 import { formatUserRequestEnvelope } from './prompts.js'
-import { classifyAgyProviderFinish } from './envelopes.js'
+import { AGY_EMPTY_MODEL_OUTPUT_ERROR_TEXT, classifyAgyProviderFinish } from './envelopes.js'
 import { AGY_MAIN_15_TOOL_NAMES, AGY_RESEARCH_6_TOOL_NAMES } from './schemas.js'
-import { getAgySessionByConversationId, isRegisteredAgySession } from './session-state.js'
+import { getAgySessionByConversationId } from './session-state.js'
 
 const MAIN_ORDER_INDEX = new Map(
   [...AGY_MAIN_15_TOOL_NAMES.slice(0, -1), 'post_message', 'read_board', 'swarm_wait', 'ask_question', 'finish'].map((name, idx) => [name, idx]),
@@ -94,14 +96,38 @@ function isMidTaskSystemOrToolContinuation(msg) {
 const OPAQUE_PREFIX = 'agy-reasoning-opaque:'
 const signatureFields = { toolCall: 'thoughtSignature', text: 'textSignature', thinking: 'thinkingSignature' }
 
-async function* captureReplay(source, readOpaque, state) {
+// pi-ai's streamSimple receives a session ID but drops the DSH purpose.
+// Bind only this async summary stream, including concurrent sessions,
+// without guessing from the model, token cap, or user-supplied text.
+const summarySession = new AsyncLocalStorage()
+export function streamCheckpoint(llm, request, assembler) {
+  return summarySession.run(String(request.sessionId), async () => {
+    for await (const chunk of llm.stream(request)) assembler.push(chunk)
+  })
+}
+
+// pi-ai keeps the final fragment of reasoning_opaque on a thinking block.
+// Only the Gemini relay here supplies a fragmented signature, and no
+// text/call block exists on a thinking-only STOP. Preserve all other
+// adapter fields (including redactions and non-opaque signatures).
+function geminiThoughtSignature(block) {
+  if (block.type !== 'thinking' || block.redacted || !block.thinking ||
+      typeof block.thinkingSignature !== 'string' || !block.thinkingSignature.startsWith('{')) return
+  try {
+    const value = JSON.parse(block.thinkingSignature)
+    if (value?.field === 'reasoning_text' && typeof value.reasoning_opaque === 'string' &&
+        value.reasoning_opaque) return value
+  } catch { /* another provider's replay format */ }
+}
+
+async function* captureReplay(source, readOpaque, state, checkpoint, gemini) {
   for await (const event of source) {
     if (event.type === 'done') {
       const rejected = classifyAgyProviderFinish({
         finishReason: state.lastProviderFinishReason,
         blockReason: state.lastProviderBlockReason,
       })
-      if (rejected) {
+      if (rejected && !(checkpoint && rejected.kind === 'max_tokens')) {
         // Commit an attempt, not a successful assistant message. Otherwise
         // partial content and even incomplete calls reappear in history.
         yield { type: 'error', reason: 'error', error: {
@@ -119,7 +145,11 @@ async function* captureReplay(source, readOpaque, state) {
     const index = content.findIndex(b => (b.type === 'toolCall' || (b.type === 'text' && b.text?.trim())) &&
       !b[signatureFields[b.type]])
     if (index < 0) {
-      yield event
+      const signature = gemini && content.length === 1 && geminiThoughtSignature(content[0])
+      if (signature && signature.reasoning_opaque !== opaque && opaque.endsWith(signature.reasoning_opaque)) {
+        content[0] = { ...content[0], thinkingSignature: JSON.stringify({ ...signature, reasoning_opaque: opaque }) }
+        yield { ...event, message: { ...event.message, content } }
+      } else yield event
       continue
     }
     const block = content[index]
@@ -133,6 +163,7 @@ async function* captureReplay(source, readOpaque, state) {
 // model switch, even if the new model is another Gemini variant.
 export function prepareAgyReplay(context, model) {
   const plans = []
+  const recoveries = []
   const original = context?.messages ?? []
   let lastHuman = -1
   for (let i = original.length - 1; i >= 0; i--) {
@@ -142,6 +173,19 @@ export function prepareAgyReplay(context, model) {
     }
   }
   const messages = original.map((message, index) => {
+    // pi-ai omits assistant messages without visible text/calls. Bind a
+    // genuine signed thought to the immediately following empty-STOP
+    // diagnostic. Never shift the cursor used by subsequent tool calls.
+    if (isEmptyFeedback(message)) {
+      const prev = original[index - 1]
+      const block = prev?.role === 'assistant' && prev.provider === model.provider &&
+        prev.model === model.id && prev.api === model.api && prev.content?.length === 1 && prev.content[0]
+      const signature = block && geminiThoughtSignature(block)
+      recoveries.push(signature ? {
+        role: 'assistant', content: null, reasoning_text: block.thinking,
+        reasoning_opaque: signature.reasoning_opaque,
+      } : null)
+    }
     if (message?.role !== 'assistant' || !Array.isArray(message.content)) return message
     const sameModel = message.provider === model.provider && message.model === model.id &&
       message.api === model.api
@@ -175,17 +219,66 @@ export function prepareAgyReplay(context, model) {
     if (!plan.hasCalls && plan.index < lastHuman) lastHistoricalBoundary = plan.index
   }
   for (const plan of plans) plan.isHistorical = plan.index <= lastHistoricalBoundary
-  return { context: { ...context, messages }, plans }
+  return { context: { ...context, messages }, plans, recoveries }
+}
+
+function isEmptyFeedback(message) {
+  if (message?.role !== 'user') return false
+  const content = message.content
+  return typeof content === 'string' ? content === AGY_EMPTY_MODEL_OUTPUT_ERROR_TEXT :
+    content?.length === 1 && content[0].type === 'text' && content[0].text === AGY_EMPTY_MODEL_OUTPUT_ERROR_TEXT
+}
+
+function restoreGeminiThoughts(messages, recoveries) {
+  if (!recoveries.some(Boolean) || messages.filter(isEmptyFeedback).length !== recoveries.length) return messages
+  let index = 0
+  return messages.flatMap((message, i) => {
+    if (!isEmptyFeedback(message)) return [message]
+    const thought = recoveries[index++]
+    return thought && messages[i - 1]?.role !== 'assistant' ? [thought, message] : [message]
+  })
 }
 
 // DSH titles, search, copy and forks consume the original user event. Only
 // the provider sees the envelope. Store the exact timestamp/mode decision
 // alongside the raw message so later replay never consults the current mode.
-function shapeRequest(options) {
-  if (!options?.sessionId || !isRegisteredAgySession(options.sessionId) ||
-      (options.purpose && options.purpose !== 'compaction')) return options
-  let changed = false
-  const messages = options.messages.map(message => {
+function shapeRequest(options, owner) {
+  if (!options?.sessionId || (options.purpose && options.purpose !== 'compaction')) return options
+  const state = getAgySessionByConversationId(options.sessionId)
+  if (!state || state.disposed || state.owner !== owner) return options
+  const admitted = state.truncatedReplies.size
+    ? options.messages.filter(m => m.role !== 'assistant' || !state.truncatedReplies.has(m.id))
+    : options.messages
+  let changed = admitted.length !== options.messages.length
+  // A call ID can recur across responses. Bind each result to its own
+  // assistant batch, keeping the persisted DSH event and NDJSON intact.
+  const calls = new Map()
+  const messages = admitted.map(message => {
+    if (message.role === 'assistant') {
+      calls.clear()
+      for (const block of message.content) {
+        if (block.type === 'tool-call') calls.set(block.id, block.name)
+      }
+    }
+    if (message.role === 'tool' && calls.has(message.toolCallId)) {
+      const name = calls.get(message.toolCallId)
+      calls.delete(message.toolCallId)
+      const kind = state.toolReplay.get(message.id)
+      const single = message.content.length === 1 && message.content[0].type === 'text'
+      const text = single && message.content[0].text
+      let replacement
+      if (kind === 'unknown' && message.isError && text === `Error: unknown tool "${name}"`) {
+        replacement = JSON.stringify({
+          error: `Encountered error in tool validation: unknown tool: ${JSON.stringify(name)} — check spelling`,
+        })
+      } else if (kind === 'finish' && name === 'finish' && single && !message.isError) {
+        replacement = AGY_FINISH_FEEDBACK
+      }
+      if (replacement) {
+        changed = true
+        return { ...message, content: [{ ...message.content[0], text: replacement }] }
+      }
+    }
     if (message.source?.kind === 'compact-checkpoint' && Array.isArray(message.content)) {
       const summary = message.content.find(part => part.type === 'text' &&
         part.text.startsWith('<CONTEXT_SUMMARY>') && part.text.endsWith('</CONTEXT_SUMMARY>'))
@@ -208,7 +301,18 @@ function shapeRequest(options) {
   // response when no intervening assistant output separates them. Keep
   // media carriers and DSH's own injected context in their original order.
   const projected = []
-  for (const message of messages) {
+  for (let i = 0; i < messages.length; i++) {
+    const message = messages[i]
+    const priorSource = messages[i-1]?.source
+    const modelTag = priorSource?.agyEnvelope
+    // DSH keeps its model change on disk. When the immediately preceding
+    // AGY message already explains the switch, project that notice once.
+    if (message.source?.kind === 'model-selection' && message.source?.form === 'notice' &&
+        (priorSource?.agyModelSwitch || (modelTag?.currentModelLabel &&
+          modelTag.previousModelLabel !== modelTag.currentModelLabel))) {
+      changed = true
+      continue
+    }
     const prior = projected.at(-1)
     const part = message.content?.[0]
     if (prior?.role === 'tool' && prior.content.length === 1 &&
@@ -216,9 +320,16 @@ function shapeRequest(options) {
         message.source?.kind === 'agy-system-message' &&
         message.content.length === 1 && part.type === 'text') {
       const current = prior.content[0]
-      projected[projected.length - 1] = { ...prior, content: [{
-        ...current, text: current.text + '\n\n' + part.text,
-      }] }
+      let text = current.text + '\n\n' + part.text
+      // The model receives an error string within the structured error
+      // object. Appending XML after the JSON would break the wire contract.
+      if (current.text.startsWith('{"error":"Encountered error in tool ')) {
+        try {
+          const error = JSON.parse(current.text)
+          text = JSON.stringify({ ...error, error: error.error + '\n\n' + part.text })
+        } catch { /* ordinary text */ }
+      }
+      projected[projected.length - 1] = { ...prior, content: [{ ...current, text }] }
       changed = true
     } else projected.push(message)
   }
@@ -232,7 +343,7 @@ export function installEnvelopeProjection(ctx) {
   if (typeof llm?.forAdapter !== 'function') return false
   const original = llm.forAdapter
   const project = function (options, adapter) {
-    return shapeRequest(original.call(this, options, adapter))
+    return shapeRequest(original.call(this, options, adapter), ctx)
   }
   ctx.effect(() => overrideMethod(llm, 'forAdapter', project), 'agy-mode.envelopeProjection()')
   return true
@@ -250,12 +361,11 @@ export function installEnvelopeProjection(ctx) {
  */
 export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToolsForAgent = null) {
   // 1. Scoped native tool declaration order + zero host `working-directory:current` leakage (`FG-06`)
-  if (ctx.systemPrompt && typeof ctx.systemPrompt.assemble === 'function') {
-    const origAssemble = ctx.systemPrompt.assemble
-    const origRefreshContext =
-      typeof ctx.systemPrompt.refreshContext === 'function'
-        ? ctx.systemPrompt.refreshContext
-        : null
+  const service = ctx.systemPrompt
+  if (typeof service?.assemble === 'function') {
+    const origAssemble = service.assemble
+    const origRefreshContext = service.refreshContext
+    let active = true
 
     const wrappedAssemble = async function agyScopedSystemPromptAssemble(assembleCtx = {}) {
       const agent = assembleCtx?.agent ?? assembleCtx?.scope
@@ -264,8 +374,8 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
           syncToolsForAgent(agent)
         } catch {}
       }
-      const res = await origAssemble.call(ctx.systemPrompt, assembleCtx)
-      if (!agent || !isOwnedAgyAgent(agent)) {
+      const res = await origAssemble.call(this, assembleCtx)
+      if (!active || !agent || !isOwnedAgyAgent(agent)) {
         return res
       }
       const state = getAgySessionByConversationId(agent.id)
@@ -278,9 +388,9 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
       }
     }
 
-    const wrappedRefreshContext = origRefreshContext
+    const wrappedRefreshContext = typeof origRefreshContext === 'function'
       ? function agyScopedRefreshContext(assembly, refreshCtx = {}) {
-          const res = origRefreshContext.call(ctx.systemPrompt, assembly, refreshCtx)
+          const res = origRefreshContext.call(this, assembly, refreshCtx)
           const agent = refreshCtx?.agent ?? refreshCtx?.scope
           if (!agent || !isOwnedAgyAgent(agent)) {
             return res
@@ -292,9 +402,15 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
         }
       : null
 
-    ctx.effect(() => overrideMethod(ctx.systemPrompt, 'assemble', wrappedAssemble), 'agy-mode.toolOrder()')
+    ctx.effect(() => {
+      const restore = overrideMethod(service, 'assemble', wrappedAssemble)
+      return () => {
+        active = false
+        restore()
+      }
+    }, 'agy-mode.toolOrder()')
     if (wrappedRefreshContext) {
-      ctx.effect(() => overrideMethod(ctx.systemPrompt, 'refreshContext', wrappedRefreshContext), 'agy-mode.context()')
+      ctx.effect(() => overrideMethod(service, 'refreshContext', wrappedRefreshContext), 'agy-mode.context()')
     }
   }
 
@@ -318,22 +434,24 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
           !bridgeActive ||
           model?.api !== 'openai-completions' ||
           !streamOptions?.sessionId ||
-          !isRegisteredAgySession(streamOptions.sessionId) ||
           typeof streamOptions.onPayload === 'function' ||
           typeof streamOptions.onProviderStreamEvent === 'function'
         ) {
           return origStreamSimple(model, context, streamOptions)
         }
 
-        const state = getAgySessionByConversationId(streamOptions.sessionId)
-        if (!state) {
+        const session = getAgySessionByConversationId(streamOptions.sessionId)
+        if (!session || session.disposed || session.owner !== ctx) {
           return origStreamSimple(model, context, streamOptions)
         }
 
+        const checkpoint = summarySession.getStore() === String(streamOptions.sessionId)
+        const state = checkpoint ? { subagentRoleKind: session.subagentRoleKind } : session
         state.lastProviderFinishReason = null
         state.lastProviderBlockReason = null
         state.lastProviderBlockReasonMessage = ''
         let incomingOpaque = ''
+        const gemini = /(?:^|\/)gemini-/i.test(String(model?.id ?? ''))
         const replay = prepareAgyReplay(context, model)
 
         // Strip DSH `llm-pi-ai` `requestImageHandleText` (`Image "..." (sha256:...)`) boilerplate
@@ -369,7 +487,7 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
             }
 
             if (Array.isArray(payload.messages)) {
-              const keepHistoricalThinking = /(?:^|\/)gemini-/i.test(String(model?.id ?? ''))
+              const keepHistoricalThinking = gemini
               const replayPlans = replay.plans
               let assistantCursor = 0
               payload.messages = payload.messages.map((msg, idx) => {
@@ -426,6 +544,7 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
                 }
                 return mutated ? next : msg
               })
+              if (gemini) payload.messages = restoreGeminiThoughts(payload.messages, replay.recoveries)
             }
 
             return payload
@@ -456,6 +575,11 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
               }
               if (choice?.finish_reason) {
                 state.lastProviderFinishReason = String(choice.finish_reason)
+                // response.go:112-115. Pi expects the OpenAI spelling of
+                // a normal stop, even if a Gemini relay sends the raw enum.
+                if (/^(?:STOP|FINISH_REASON_UNSPECIFIED|MISSING_THOUGHT_SIGNATURE)$/.test(choice.finish_reason)) {
+                  choice.finish_reason = 'stop'
+                }
                 if (
                   typeof choice?.finish_reason_message === 'string' &&
                   choice.finish_reason_message.length > 0
@@ -466,7 +590,7 @@ export function installAgyWireBridge(ctx, isOwnedAgyAgent = () => false, syncToo
             }
           },
         })
-        return captureReplay(source, () => incomingOpaque, state)
+        return captureReplay(source, () => incomingOpaque, state, checkpoint, gemini)
       }
 
       cleanups.push(overrideMethod(models, 'streamSimple', wrappedStreamSimple))

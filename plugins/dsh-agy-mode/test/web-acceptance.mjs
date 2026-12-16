@@ -237,6 +237,8 @@ try {
   await page.getByText('Standard preset check', { exact: false }).first().click()
   await toggle.waitFor({ state: 'detached' })
   assert.doesNotMatch(JSON.stringify(requests.at(-1)), /<USER_REQUEST>|You are Antigravity/)
+  const { verifyCopilotRecovery } = await import('./copilot-recovery.mjs')
+  await verifyCopilotRecovery({ ctx, home, cwd, root, packages })
   if (process.env.AGY_LIVE_WEB === '1') {
     const { verifyLiveCopilot } = await import('./copilot-web.mjs')
     await verifyLiveCopilot({ ctx, home, cwd, root, packages, page, send, shot })
