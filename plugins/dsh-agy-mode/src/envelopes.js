@@ -504,6 +504,31 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
     })
   }
 
+  // Scoped `/grill-me [task]` slash command: queues an ordinary user turn whose
+  // wire projection expands Antigravity's native `<GRILL_ME>` interview instructions.
+  ctx.inject(['commands'], (cmdCtx) => {
+    cmdCtx.commands.register({
+      definitionId: brandString('@local/dsh-agy-mode:grill-me'),
+      name: 'grill-me',
+      description: 'Interview you one question at a time to clarify requirements before starting work',
+      input: {
+        hint: '[task]',
+        attachments: true,
+      },
+      handler: ({ agent, rawInput, attachments }) => {
+        const task = String(rawInput ?? '').trim()
+        const text = task ? `/grill-me ${task}` : '/grill-me'
+        agent.followup(
+          createUserMessage({
+            content: [...(attachments ?? []), { type: 'text', text }],
+            source: { kind: 'user' },
+          }),
+        )
+        return { kind: 'success' }
+      },
+    })
+  })
+
   // Suppress DSH's V1 `"Background subagent <uuid> finished..."` inbox notices for Agy sessions
   // (Agy subagents communicate strictly via `<SYSTEM_MESSAGE>` `send_message`!)
   ctx.on('agent/inbox/inserted', ({ agent, message }) => {
@@ -1023,12 +1048,14 @@ export async function registerAgyEnvelopesAndLifecycle(ctx, pluginConfig = {}, s
 
       const nowIso = formatAgyTimestamp()
       const hasSlashPlan = /(?:^|\s)\/plan(?:\s|$)/.test(rawText)
+      const hasSlashGrillMe = /(?:^|\s)\/grill-me(?:\s|$)/.test(rawText)
       const expandPlanMode = hasSlashPlan || state.agentMode === 'plan'
 
       const envelope = {
         version: 1,
         timestampIso: nowIso,
         expandPlanMode,
+        ...(hasSlashGrillMe ? { expandGrillMe: true } : {}),
         previousModelLabel: state.lastModelLabel,
         currentModelLabel: state.subagentRoleKind === 'main' ? currentModelLabel : null,
       }

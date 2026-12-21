@@ -506,11 +506,11 @@ if (!AGY_BIN) {
     const normAgySys = normalizeWireString(agyStep1.messages[0].content, {
       wsDir: agyWs,
       appDataDir: agyAppData,
-    })
+    }).replace(/<slash_commands>[\s\S]*?<\/slash_commands>/, '<slash_commands>…</slash_commands>')
     const normDshSys = normalizeWireString(dshStep1.messages[0].content, {
       wsDir: dshWs,
       appDataDir: dshAppData,
-    })
+    }).replace(/<slash_commands>[\s\S]*?<\/slash_commands>/, '<slash_commands>…</slash_commands>')
     assert.equal(
       normDshSys,
       normAgySys,

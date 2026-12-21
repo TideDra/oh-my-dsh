@@ -122,6 +122,8 @@ export async function pair(options) {
 // The model-facing text and declaration order are significant. Map dynamic
 // identities consistently across steps. Do not collapse arbitrary UUID text.
 const timestamp = /(The current local time is: |timestamp=|This summary was generated at )(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d))/g
+// DSH intentionally advertises only implemented slash commands in <slash_commands>.
+const slashCommandsSection = /<slash_commands>[\s\S]*?<\/slash_commands>/
 export function normalized(trace) {
   const ids = new Map()
   for (const request of trace.bodies) {
@@ -139,6 +141,9 @@ export function normalized(trace) {
     })
     for (const [id, placeholder] of ids) body = body.replaceAll(id, placeholder)
     const parsed = JSON.parse(body)
+    if (parsed.messages?.[0]?.role === 'system' && typeof parsed.messages[0].content === 'string') {
+      parsed.messages[0].content = parsed.messages[0].content.replace(slashCommandsSection, '<slash_commands>…</slash_commands>')
+    }
     if (Object.hasOwn(parsed, 'max_completion_tokens')) {
       assert.ok(!Object.hasOwn(parsed, 'max_tokens'))
       parsed.max_tokens = parsed.max_completion_tokens

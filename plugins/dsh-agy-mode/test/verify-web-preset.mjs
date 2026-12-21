@@ -284,8 +284,8 @@ try {
     try {
       const otherCmds = commandsSvc.list(otherHandle.agent).map((c) => c.name)
       assert.ok(
-        !otherCmds.includes('agy-mode'),
-        `Preset "${otherPresetId}" MUST NOT see /agy-mode command, got: ${otherCmds}`,
+        !otherCmds.includes('agy-mode') && !otherCmds.includes('grill-me'),
+        `Preset "${otherPresetId}" MUST NOT see /agy-mode or /grill-me command, got: ${otherCmds}`,
       )
       const otherAssembly = await ctx.systemPrompt.assemble({
         scope: otherHandle.agent,
@@ -378,10 +378,15 @@ try {
     assert.ok(agyAssembly.sections[0].text.includes('<cli_overrides>'))
     assert.ok(agyAssembly.sections[0].text.includes('Conversation ID: 11111111-2222-4333-8444-555555555555'))
     assert.ok(!agyAssembly.sections[0].text.includes('DeepSeek Harness'))
+    const agySlashBlock = agyAssembly.sections[0].text.match(/<slash_commands>[\s\S]*?<\/slash_commands>/)?.[0] ?? ''
+    assert.ok(agySlashBlock.includes('- /compact:') && agySlashBlock.includes('- /plan:') && agySlashBlock.includes('- /grill-me:'))
+    for (const omitted of ['/goal', '/schedule', '/browser', '/learn']) {
+      assert.ok(!agySlashBlock.includes(omitted), `Unimplemented ${omitted} must not be advertised in preset-agy system prompt`)
+    }
 
     // Check `/agy-mode` projection default (`auto`) and toggle to `plan`
     const agyCmds = commandsSvc.list(agyHandle.agent).map((c) => c.name)
-    assert.ok(agyCmds.includes('agy-mode') && agyCmds.includes('compact'))
+    assert.ok(agyCmds.includes('agy-mode') && agyCmds.includes('compact') && agyCmds.includes('grill-me'))
 
     const snapAuto = ctx.sessionProjections.snapshot(agyHandle.agent.session)
     assert.deepEqual(snapAuto.values.agyAgentMode, { mode: 'auto', pending: false })
@@ -677,6 +682,22 @@ try {
       const final = capturedWireBodies.findLast(b => b.tools?.length)
       assert.match(final.messages.at(-1).content, /<USER_REQUEST>\n\/plan Cold restore probe/)
       assert.doesNotMatch(final.messages.at(-1).content, /<USER_SETTINGS_CHANGE>/)
+
+      // Verify `/grill-me` command execution in preset-agy (combined with active Plan mode -> both expansions in order)
+      const grillExec = await commandsSvc.execute(cold.agent, '/grill-me Clarify rate limiting design', [], signal)
+      assert.equal(grillExec?.result?.kind, 'success', JSON.stringify(grillExec))
+      await cold.agent.whenIdle()
+      const grillWire = capturedWireBodies.findLast(b => b.tools?.length)
+      const grillUserContent = grillWire.messages.at(-1).content
+      assert.match(grillUserContent, /<USER_REQUEST>\n\/plan \/grill-me Clarify rate limiting design\n<\/USER_REQUEST>/)
+      assert.ok(grillUserContent.includes('<PLAN>') && grillUserContent.includes('<GRILL_ME>'))
+      assert.ok(grillUserContent.indexOf('<PLAN>') < grillUserContent.indexOf('<GRILL_ME>'))
+      assert.equal(
+        cold.agent.session.snapshotEvents().some(ev =>
+          ev.type === 'user/message' && ev.data.source.kind === 'user' && ev.data.content[0]?.text === '/grill-me Clarify rate limiting design'),
+        true,
+        'Session history must store raw /grill-me text without wire wrapper',
+      )
       assert.equal(final.messages.filter(m => String(m.content).includes('<CONTEXT_SUMMARY>')).length, 1)
       assert.doesNotMatch(JSON.stringify(final.messages), /Second long sample|CAPI_OPAQUE|<compacted-summary>/)
       assert.equal(cold.agent.session.snapshotEvents().filter(ev => ev.type === 'compaction/summary').length, 2)

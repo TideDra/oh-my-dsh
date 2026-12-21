@@ -15,8 +15,11 @@ import {
   AGY_COMPACTION_ON_DEMAND_SUFFIX,
   AGY_COMPACTION_SUMMARIZER_PROMPT_BASE,
   AGY_CONVERSATION_TRANSCRIPT_SECTION,
+  AGY_GRILL_ME_EXPANSION,
   AGY_MAIN_15_TOOL_NAMES,
+  AGY_PLAN_MODE_EXPANSION,
   AGY_RESEARCH_6_TOOL_NAMES,
+  AGY_SLASH_COMMANDS_SECTION,
   AGY_STEPS_RECORD_TYPE,
   AGY_TOOL_OUTPUT_MAX_BYTES,
   AGY_WORK_EFFICIENTLY_SECTION,
@@ -149,8 +152,61 @@ console.log('=== [1/8] Byte-Exact Prompt, Envelope & 1.5.16 Section/Skill Discov
       guidelinesIdx !== -1 && workEffIdx === -1 && commIdx > guidelinesIdx,
       'agy 1.5.26 removes <work_efficiently> from the assembled prompt',
     )
+    const slashBlock = sysMain.match(/<slash_commands>[\s\S]*?<\/slash_commands>/)?.[0] ?? ''
+    assert.equal(slashBlock, AGY_SLASH_COMMANDS_SECTION)
+    for (const kept of ['/compact', '/plan', '/grill-me']) {
+      assert.ok(slashBlock.includes(`- ${kept}:`), `Expected implemented ${kept} in <slash_commands>`)
+    }
+    for (const removed of ['/goal', '/schedule', '/browser', '/learn']) {
+      assert.ok(!slashBlock.includes(removed), `Unimplemented ${removed} must not appear in <slash_commands>`)
+    }
   } finally {
     rmSync(tempSkillRoot, { recursive: true, force: true })
+  }
+
+  // 1b-2. `/grill-me` solo, bare, and stacked with `/plan` (both orders + plan mode switch)
+  {
+    const solo = formatUserRequestEnvelope({
+      rawPrompt: '/grill-me Add rate limiting',
+      timestampIso: '2026-12-21T07:55:14Z',
+      expandGrillMe: true,
+    })
+    assert.ok(solo.includes('<USER_REQUEST>\n/grill-me Add rate limiting\n</USER_REQUEST>'))
+    assert.ok(solo.includes(AGY_GRILL_ME_EXPANSION))
+    assert.ok(!solo.includes('<PLAN>'))
+
+    const bare = formatUserRequestEnvelope({
+      rawPrompt: '/grill-me',
+      timestampIso: '2026-12-21T07:55:14Z',
+      expandGrillMe: true,
+    })
+    assert.ok(bare.includes('<USER_REQUEST>\n/grill-me\n</USER_REQUEST>'))
+    assert.ok(bare.includes(AGY_GRILL_ME_EXPANSION))
+
+    const planThenGrill = formatUserRequestEnvelope({
+      rawPrompt: '/plan /grill-me Add rate limiting',
+      timestampIso: '2026-12-21T07:55:14Z',
+      expandPlanMode: true,
+      expandGrillMe: true,
+    })
+    assert.ok(planThenGrill.includes(`${AGY_PLAN_MODE_EXPANSION}\n${AGY_GRILL_ME_EXPANSION}`))
+
+    const grillThenPlan = formatUserRequestEnvelope({
+      rawPrompt: '/grill-me /plan Add rate limiting',
+      timestampIso: '2026-12-21T07:55:14Z',
+      expandPlanMode: true,
+      expandGrillMe: true,
+    })
+    assert.ok(grillThenPlan.includes(`${AGY_GRILL_ME_EXPANSION}\n${AGY_PLAN_MODE_EXPANSION}`))
+
+    const modePlanAndGrill = formatUserRequestEnvelope({
+      rawPrompt: '/grill-me Add rate limiting',
+      timestampIso: '2026-12-21T07:55:14Z',
+      expandPlanMode: true,
+      expandGrillMe: true,
+    })
+    assert.ok(modePlanAndGrill.includes('<USER_REQUEST>\n/plan /grill-me Add rate limiting\n</USER_REQUEST>'))
+    assert.ok(modePlanAndGrill.includes(`${AGY_PLAN_MODE_EXPANSION}\n${AGY_GRILL_ME_EXPANSION}`))
   }
 
   const extractedDir = join(WORKSPACE_ROOT, '.re-artifacts', 'extracted', 'prompts')

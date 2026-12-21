@@ -109,17 +109,13 @@ export const AGY_COMMUNICATION_STYLE_SECTION = `<communication_style>
 </communication_style>`
 
 export const AGY_SLASH_COMMANDS_SECTION = `<slash_commands>
-Slash commands are user-only chat shortcuts: you cannot run them yourself. When one fits the task, recommend it by name (e.g., "You can use \`/goal\` to...").
+Slash commands are user-only chat shortcuts: you cannot run them yourself. When one fits the task, recommend it by name (e.g., "You can use \`/plan\` to...").
 
 
 Available slash commands you can recommend to the user:
-- /goal: Recommend this when the user wants to run a long-running task (e.g., overnight) and wants the agent to be extra thorough and not stop until the goal is fully achieved.
 - /compact: Recommend this when the conversation is getting long and the user wants to compact or summarize the context to free up the context window.
-- /schedule: Recommend this when the user wants to run an instruction on a recurring schedule or set a one-time timer.
-- /browser: Recommend this when the user's task involves web browsing, searching the web, or interacting with web applications.
 - /plan: Recommend this when the task is complex and requires careful step-by-step planning before execution.
 - /grill-me: Recommend this when the user wants to align on a plan through an interactive interview to resolve design decisions.
-- /learn: Recommend this when the user has corrected the agent or solved a complex setup and wants the agent to persist this behavior for future tasks.
 
 
 </slash_commands>`
@@ -219,6 +215,16 @@ Path: <Artifact Directory>/walkthrough.md
 - Validation results
 
 Embed screenshots and recordings to visually demonstrate UI changes and user flows.</PLAN>`
+
+export const AGY_GRILL_ME_EXPANSION = `/grill-me is a [Slash Command]:
+<GRILL_ME>
+The user has requested that you interview them about every aspect of their task until you've reach a shared understanding. Walk down each branch of the design tree, resolving dependencies between decisions one-by-one. For each question, provide your recommended answer.
+
+Guidelines:
+- Ask the questions one at a time.
+- If a question can be answered by exploring the codebase, explore the codebase instead.
+- Use the ask_question tool for asking questions to the user.
+</GRILL_ME>`
 
 export const AGY_COMPACTION_SUMMARIZER_PROMPT_BASE = `You have been working on the task described above but have not yet completed
 it. Write a continuation summary that will allow you (or another instance of
@@ -420,7 +426,7 @@ export function buildAgyMainSystemInstruction({
     AGY_CONVERSATION_TRANSCRIPT_SECTION,
     AGY_GUIDELINES_SECTION,
     AGY_COMMUNICATION_STYLE_SECTION,
-    swarmName ? AGY_SLASH_COMMANDS_SECTION.replace(/^- \/browser: .*\n/m, '') : AGY_SLASH_COMMANDS_SECTION,
+    AGY_SLASH_COMMANDS_SECTION,
     AGY_MESSAGING_SECTION,
   ]
   if (!swarmName) sections.push(renderSubagentsSection(subagents))
@@ -539,6 +545,15 @@ export function formatHumanModelSelectionLabel(modelId, reasoningEffort) {
   return effLabel ? `${titleWords} (${effLabel})` : titleWords
 }
 
+const SLASH_PLAN_RE = /(?:^|\s)\/plan(?:\s|$)/
+const SLASH_GRILL_ME_RE = /(?:^|\s)\/grill-me(?:\s|$)/
+
+function firstSlashCommandIndex(text, re) {
+  const match = re.exec(text)
+  if (!match) return -1
+  return match[0].startsWith('/') ? match.index : match.index + 1
+}
+
 /**
  * Wrap a raw user request in `<USER_REQUEST>` + `<ADDITIONAL_METADATA>` + optional `<USER_SETTINGS_CHANGE>`.
  */
@@ -546,15 +561,25 @@ export function formatUserRequestEnvelope({
   rawPrompt,
   timestampIso,
   expandPlanMode = false,
+  expandGrillMe = false,
   previousModelLabel = null,
   currentModelLabel = null,
 }) {
   // --mode plan sends the slash command on the model wire as well as
   // its expansion. Keep the user's raw wording in the DSH session.
-  if (expandPlanMode && !/(?:^|\s)\/plan(?:\s|$)/.test(rawPrompt)) rawPrompt = '/plan ' + rawPrompt
+  if (expandPlanMode && !SLASH_PLAN_RE.test(rawPrompt)) rawPrompt = '/plan ' + rawPrompt
+  if (expandGrillMe && !SLASH_GRILL_ME_RE.test(rawPrompt)) rawPrompt = '/grill-me ' + rawPrompt
   let metadataBody = `The current local time is: ${timestampIso}.`
+  const expansions = []
   if (expandPlanMode) {
-    metadataBody += `\n\nThe user has mentioned some items in the form @[ITEM]. Here is extra information about the items that were mentioned by the user, in the order that they appear:\n\n${AGY_PLAN_MODE_EXPANSION}`
+    expansions.push({ idx: firstSlashCommandIndex(rawPrompt, SLASH_PLAN_RE), text: AGY_PLAN_MODE_EXPANSION })
+  }
+  if (expandGrillMe) {
+    expansions.push({ idx: firstSlashCommandIndex(rawPrompt, SLASH_GRILL_ME_RE), text: AGY_GRILL_ME_EXPANSION })
+  }
+  if (expansions.length > 0) {
+    expansions.sort((a, b) => a.idx - b.idx)
+    metadataBody += `\n\nThe user has mentioned some items in the form @[ITEM]. Here is extra information about the items that were mentioned by the user, in the order that they appear:\n\n${expansions.map((e) => e.text).join('\n')}`
   }
   let out = `<USER_REQUEST>\n${rawPrompt}\n</USER_REQUEST>\n<ADDITIONAL_METADATA>\n${metadataBody}\n</ADDITIONAL_METADATA>`
   if (currentModelLabel && currentModelLabel !== previousModelLabel) {

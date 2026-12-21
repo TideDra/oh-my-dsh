@@ -13,13 +13,15 @@ const check = (native, candidate) => {
 
 for (const [model, effort, prompt] of [
   ['gemini-4-hydrogen', 'xhigh', '/plan Design the demo'],
+  ['gemini-4-hydrogen', 'xhigh', '/grill-me Clarify the demo'],
+  ['gemini-4-hydrogen', 'xhigh', '/plan /grill-me Design and clarify'],
   ['gemini-4-hydrogen', 'high', 'Design with the switch'],
   ['gemini-4-neon', 'xhigh', 'Inspect the example'],
   ['gemini-4-argon', 'medium', 'Summarize the sample'],
   ['gemini-4-carbon', 'low', 'Read the question'],
   ['gemini-3.8-flash', 'high', 'Use a short answer'],
 ]) {
-  test(model + ' / ' + effort, async () => {
+  test(model + ' / ' + effort + ' / ' + prompt, async () => {
     const mode = prompt.endsWith('switch') ? 'plan' : 'auto'
     const { native, candidate } = await pair({ model, effort, prompt, mode, respond: () => ({ content: 'OK' }) })
     assert.equal(candidate.bodies.length, 1)
@@ -27,7 +29,8 @@ for (const [model, effort, prompt] of [
     assert.deepEqual(first.tools.map(t => t.function.name), AGY_MAIN_15_TOOL_NAMES)
     assert.equal(first.model, model)
     assert.equal(first.reasoning_effort, effort)
-    assert.equal(first.messages[1].content.includes('<PLAN>'), mode === 'plan' || prompt.startsWith('/plan'))
+    assert.equal(first.messages[1].content.includes('<PLAN>'), mode === 'plan' || prompt.includes('/plan'))
+    assert.equal(first.messages[1].content.includes('<GRILL_ME>'), prompt.includes('/grill-me'))
     check(native, candidate)
   })
 }
