@@ -19,7 +19,7 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "client.js", "auth.js", "catalog.js", "pricing.js", "controller.js", "adapter.js", "gemini-signatures.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "README.md", "LICENSE"],
+  "files": ["index.js", "client.js", "auth.js", "catalog.js", "pricing.js", "controller.js", "adapter.js", "gemini-signatures.js", "search-tool.js", "search-native.js", "search-fallback.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "README.md", "LICENSE"],
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },
     "client": {

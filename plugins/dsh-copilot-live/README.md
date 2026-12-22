@@ -32,6 +32,14 @@ dsh plugin --profile web add /path/to/dsh-copilot-live -w
 
 原有 `github-copilot`、默认模型、其他提供商与现有会话配置均不修改。
 
+## 联网搜索
+
+启用实时提供商后，插件会向 DSH 注册 `web_search`。在对话里直接要求「联网查找 GitHub Changelog 的最新公告并附原文链接」即可。DSH 按当前预设和会话权限决定是否公开工具。若同一作用域已有同名搜索工具，插件会保留它。预设中更近的同名定义仍由该预设处理。原有 Exa MCP 保持独立。
+
+- **原生路径**。如果目录明确支持网页搜索，或目录未声明该能力且使用 GPT 的 Responses 接口，插件把自己的工具声明转换成请求顶层的 `{"type":"web_search"}`。上游可执行 `search`、`open_page`、`find_in_page`。这些动作与回答共用一次推理请求，按整个工具控制可见性，不触发 DSH 逐次执行审批。组织策略或上游模型仍可能拒绝搜索，插件不会自动重放失败的推理请求。
+- **普通工具路径**。其他模型调用 `web_search({"query":"..."})` 时，DSH 走本地工具执行流程。插件另外请求一次可用的 Copilot 搜索模型，只发送查询和搜索指令，不转发原会话历史、附件或其他工具。结果包含摘要和去重后的来源。未成功完成搜索或缺少可用来源会报错。这次独立推理可能额外消耗 Copilot 额度，不计入主模型的 token 统计。
+- **范围和隐私**。不要将敏感信息写入查询。通过 `tools.restrict` 禁用工具或设置 `webSearch: false` 可关闭本插件的搜索。原生模式保留模型回答中的链接。服务端事件 `copilot-live/web-search` 提供会话、模型、动作和状态，省略关键词和网页内容。没有单独的搜索进度面板。
+
 ## 实现
 
 - 通过当前账号原生 Copilot 认证解析真实 API 域名，并调用 `GET /models`，不使用本地目录决定成员资格。
@@ -69,6 +77,9 @@ dsh plugin --profile web add /path/to/dsh-copilot-live -w
 | `requestTimeoutMs` | 20000 | 目录请求超时 |
 | `streamIdleTimeoutMs` | 300000 | 推理流空闲超时 |
 | `apiVersion` | `2026-06-01` | Copilot API 版本 |
+| `webSearch` | true | 仅在已添加实时提供商的情况下注册 Copilot 网页搜索 |
+| `webSearchFallbackModel` | 空字符串 | 用于普通工具调用的模型 ID。留空时按目录默认档输入单价、输出单价和 ID 排序，忽略未确认策略的模型。指定 ID 不可用时直接报错 |
+| `webSearchFallbackMaxCalls` | 3 | 每次普通工具搜索的上游动作上限，允许初查、补查和打开来源 |
 | `includeHiddenModels` | false | 包含 API 标为选择器隐藏的聊天模型；仍过滤明确禁用/不兼容模型 |
 | `fallbackContextWindow` | 128000 | 未提供容量且无精确本地元数据时的保守回退 |
 | `fallbackMaxTokens` | 8192 | 未提供输出上限且无精确本地元数据时的保守回退 |
@@ -84,6 +95,12 @@ dsh plugin --profile web add /path/to/dsh-copilot-live -w
 ```sh
 DSH_RUNTIME_ROOT=/absolute/path/to/dsh-install npm test
 DSH_RUNTIME_ROOT=/absolute/path/to/dsh-install npm run probe
+# 在隔离端口验证未登录、访客和所有者权限，读取实时目录
+DSH_RUNTIME_ROOT=/absolute/path/to/dsh-install node --import ./scripts/runtime-loader.mjs --test scripts/search-host.mjs
+# 需要已登录的账号。实际执行原生搜索和普通工具搜索，会使用 Copilot 额度
+DSH_RUNTIME_ROOT=/absolute/path/to/dsh-install node --import ./scripts/runtime-loader.mjs scripts/search-live.mjs
+# 使用指定的普通工具模型跑完整的两轮对话，另会调用一次备用搜索模型
+COPILOT_CLIENT_MODEL=mai-code-2-flash DSH_RUNTIME_ROOT=/absolute/path/to/dsh-install node --import ./scripts/runtime-loader.mjs scripts/search-client.mjs
 ```
 
 `probe` 只保存官方模型元数据到开发产物目录，凭据不会进入产物。测试/探测脚本不包含在发行包内。

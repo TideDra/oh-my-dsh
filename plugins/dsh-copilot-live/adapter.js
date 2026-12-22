@@ -3,6 +3,7 @@ import { PiAiAdapter } from '@deepseek-ai/dsh-llm-pi-ai';
 import { githubCopilotProvider } from '@earendil-works/pi-ai/providers/github-copilot';
 import { LIVE_PROVIDER, LIVE_NAME, advertisedInfo } from './catalog.js';
 import { NATIVE_PROVIDER } from './auth.js';
+import { nativeSearchRequest } from './search-native.js';
 import { geminiSignatureOptions, wrapGeminiStream } from './gemini-signatures.js';
 
 /** Route rebasing is request-local. Durable content and the opaque replay blocks
@@ -54,9 +55,10 @@ export async function* externalChunks(chunks) {
 }
 
 export class CopilotLiveAdapter extends LlmAdapter {
-  constructor({ controller, auth, config, prepareHeaders, resolveAttachments, onReplayDegrade }) {
+  constructor({ controller, auth, config, prepareHeaders, resolveAttachments, onReplayDegrade, onWebSearch }) {
     super(); this.controller = controller; this.auth = auth; this.config = config;
     this.prepareHeaders = prepareHeaders; this.resolveAttachments = resolveAttachments;
+    this.onWebSearch = onWebSearch;
     this.onReplayDegrade = onReplayDegrade;
     const baseRetryPolicy = resolveRetryPolicy(undefined, 'copilot-live');
     this.retryPolicy = resolveRetryPolicy({
@@ -96,6 +98,10 @@ export class CopilotLiveAdapter extends LlmAdapter {
     if (cache.has(detail.id)) return cache.get(detail.id);
     const base = githubCopilotProvider();
     const stream = (method, model, context, options) => {
+      if (this.config.webSearch && detail.nativeWebSearch && model.api === 'openai-responses') {
+        const request = nativeSearchRequest(context, options, this.onWebSearch);
+        return base[method](model, request.context, request.options);
+      }
       if (model.api !== 'openai-completions') return base[method](model, context, options);
       const signature = geminiSignatureOptions(context, options, model);
       return wrapGeminiStream(base[method](model, context, signature.options), signature.incoming, model);

@@ -3,6 +3,8 @@ import { githubCopilotProvider } from '@earendil-works/pi-ai/providers/github-co
 import { createCopilotAuth, COPILOT_RECORD } from './auth.js';
 import { LIVE_PROVIDER, LIVE_NAME } from './catalog.js';
 import { CatalogController, CatalogError } from './controller.js';
+import { registerWebSearch } from './search-tool.js';
+import { searchWithCopilot } from './search-fallback.js';
 import { CopilotLiveAdapter } from './adapter.js';
 import { PRICING_DOCUMENTATION, CREDIT_DOCUMENTATION, priceView } from './pricing.js';
 
@@ -17,6 +19,10 @@ export const Config = z.object({
   requestTimeoutMs: z.number().min(1000).max(120000).default(20000),
   streamIdleTimeoutMs: z.number().min(1000).max(1800000).default(300000),
   apiVersion: z.string().default('2026-06-01'),
+  webSearch: z.boolean().default(true),
+  // Budget for an initial lookup, one refinement and opening the source.
+  webSearchFallbackMaxCalls: z.number().min(1).step(1).default(3),
+  webSearchFallbackModel: z.string().default(''),
   includeHiddenModels: z.boolean().default(false),
   fallbackContextWindow: z.number().min(1024).max(2000000).default(128000),
   fallbackMaxTokens: z.number().min(1).max(1000000).default(8192),
@@ -31,6 +37,29 @@ export function apply(ctx, config) {
   const settingsNs = ctx.fiber.entry?.options.id ?? SETTINGS_NS;
   const knownModels = new Map(githubCopilotProvider().getModels().map(model => [model.id, model]));
   let active;
+  let toolContext;
+  let unregister;
+  const reconcileSearch = () => {
+    if (!active || !toolContext) {
+      unregister?.();
+      unregister = undefined;
+      return;
+    }
+    if (unregister) return;
+    const { controller } = active;
+    try {
+      unregister = registerWebSearch(toolContext, (query, signal) => searchWithCopilot(controller, query, signal));
+    } catch (error) {
+      // The CLI can already have dsh-tool-web in the same scope.
+      if (!toolContext.tools.get('web_search')) throw error;
+      ctx.logger.info('Copilot live: preserving the existing web_search registration.');
+    }
+  };
+  if (config.webSearch) ctx.inject(['tools'], tools => {
+    toolContext = tools;
+    reconcileSearch();
+    return () => { toolContext = undefined; reconcileSearch(); };
+  });
   let pricePreview;
   const retiring = new Set();
   const createController = () => {
@@ -44,6 +73,7 @@ export function apply(ctx, config) {
     const { auth, controller } = createController();
     const adapter = new CopilotLiveAdapter({ controller, auth, config,
       prepareHeaders: (request, headers) => ctx.waterfall('llm-pi-ai/request-headers', request, headers, () => headers),
+      onWebSearch: event => ctx.emit('copilot-live/web-search', event),
       resolveAttachments: () => ctx.get('attachments'),
       onReplayDegrade: () => ctx.logger.warn('Copilot live: incompatible historical replay safely degraded.'),
     });
@@ -63,6 +93,7 @@ export function apply(ctx, config) {
   const stop = () => {
     const previous = active;
     active = undefined;
+    reconcileSearch();
     if (!previous) return;
     const settled = Promise.resolve(previous.stop());
     retiring.add(settled);
@@ -72,6 +103,7 @@ export function apply(ctx, config) {
     const configured = Object.hasOwn(config.providers.get(), LIVE_PROVIDER);
     if (configured && !active) active = start();
     if (!configured && active) stop();
+    reconcileSearch();
   };
 
   ctx.inject(['settings'], settingsCtx => {

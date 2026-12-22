@@ -45,6 +45,30 @@ console.log('2. Testing isResponsesEndpointUrl (Responses vs non-Responses fallb
   assert.equal(isResponsesEndpointUrl('https://generativelanguage.googleapis.com/v1beta/models/gemini:streamGenerateContent'), false)
 }
 
+// Responses hosted search must not be exposed as a client-dispatched function.
+{
+  const search = { type: 'web_search', search_context_size: 'low' }
+  const local = { type: 'function', name: 'web_search', parameters: { type: 'object' } }
+  const input = [{ role: 'user', content: 'find the source' }]
+  const options = { sessionKey: 'search' }
+  const run = (tools, extra = {}) =>
+    transformResponsesRequestBody({ input, tools, ...extra }, options)
+  const plain = run([local])
+  const mixed = run([local, search])
+  assert.deepEqual(mixed.tools, [search])
+  assert.deepEqual(mixed.input, plain.input)
+  assert.deepEqual(run([search]).input, run([]).input)
+  assert.deepEqual(run([search]).tools, [search])
+  const next = transformResponsesRequestBody({
+    previous_response_id: 'resp_test', input, tools: [local, search],
+  }, { ...options, previousToolsId: plain.input[0].id })
+  assert.deepEqual(next.tools, [search])
+  assert.ok(!next.input.some(item => item.type === 'additional_tools'))
+  const existing = run([search], { input: plain.input })
+  assert.deepEqual(existing.tools, [search])
+  assert.deepEqual(existing.input, plain.input)
+}
+
 console.log('3. Testing P0 additional_tools namespaces, custom exec, & Turn-2 replay...')
 {
   const sampleTools = [

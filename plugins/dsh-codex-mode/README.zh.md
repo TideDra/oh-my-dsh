@@ -10,6 +10,8 @@
 
 [1.1.1 协议对照结果与复跑方法](docs/wire-recheck-1.1.1.md)
 
+Responses 适配器在首轮和续请求中均保留顶层 `tools` 中的原生 `web_search`。本地函数按原有逻辑编入 `additional_tools` 命名空间。是否启用联网搜索由提供商控制。
+
 ---
 
 ## 核心特性

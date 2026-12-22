@@ -10,6 +10,9 @@
     "requestTimeoutMs": "Catalog request timeout (milliseconds)",
     "streamIdleTimeoutMs": "Stream idle timeout (milliseconds)",
     "apiVersion": "Copilot catalog API version",
+    "webSearch": "Enable Copilot web search",
+    "webSearchFallbackMaxCalls": "Maximum hosted actions per fallback search",
+    "webSearchFallbackModel": "Fallback search model ID (blank selects by catalog price)",
     "includeHiddenModels": "Include chat models hidden from the model picker",
     "fallbackContextWindow": "Conservative fallback context capacity",
     "fallbackMaxTokens": "Conservative fallback output capacity"

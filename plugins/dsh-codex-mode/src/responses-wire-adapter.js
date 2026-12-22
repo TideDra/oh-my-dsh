@@ -750,12 +750,19 @@ export function transformResponsesRequestBody(body, options = {}) {
   const hasTools = Array.isArray(next.tools) && next.tools.length > 0
   if (hasTools) {
     if (useAdditionalTools && !hasAdditionalTools) {
-      const additionalToolsItem = buildCodexAdditionalToolsItem(next.tools, { sessionKey })
-      if (!next.previous_response_id || options.previousToolsId !== additionalToolsItem.id) {
-        transformedInput.unshift(additionalToolsItem)
+      // Hosted search stays at the request root, including continuation turns.
+      // Only local declarations participate in the namespace cache key.
+      const hosted = next.tools.filter(tool => tool?.type === 'web_search')
+      const local = next.tools.filter(tool => tool?.type !== 'web_search')
+      if (local.length) {
+        const additionalToolsItem = buildCodexAdditionalToolsItem(local, { sessionKey })
+        if (!next.previous_response_id || options.previousToolsId !== additionalToolsItem.id) {
+          transformedInput.unshift(additionalToolsItem)
+        }
+        hasAdditionalTools = true
       }
-      delete next.tools
-      hasAdditionalTools = true
+      if (hosted.length) next.tools = hosted
+      else delete next.tools
     } else {
       next.tools = next.tools.map(convertCodexResponsesTool)
     }

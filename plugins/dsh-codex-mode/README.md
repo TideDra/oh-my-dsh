@@ -10,6 +10,8 @@ Maintained models: `gpt-6.1-sol`, `gpt-6.1-terra` and `gpt-6.3-astra`. Earlier b
 
 [Wire comparison and replay instructions](docs/wire-recheck-1.1.1.md)
 
+The Responses adapter keeps hosted `web_search` in the top-level `tools` array, including on continuation requests. Local functions still use the existing `additional_tools` namespaces. The model provider controls whether search is offered.
+
 ---
 
 ## Key Features

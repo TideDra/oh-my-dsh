@@ -168,6 +168,10 @@ export function parseCatalog(raw, options = {}) {
       id, name: model.name, api, contextWindow, maxTokens,
       maxPromptTokens: positive(limits.max_prompt_tokens) ?? null,
       inputModalities: input, toolCalls: supports.tool_calls !== false,
+      // The directory does not consistently advertise hosted tools. Prefer
+      // an explicit capability over the OpenAI Responses family default.
+      nativeWebSearch: api === 'openai-responses' && (supports.web_search === true ||
+        (supports.web_search === undefined && /^gpt-/i.test(id))),
       parallelToolCalls: supports.parallel_tool_calls === true,
       vision: input.includes('image') ? {
         maxPromptImages: positive(record(limits.vision).max_prompt_images) ?? null,

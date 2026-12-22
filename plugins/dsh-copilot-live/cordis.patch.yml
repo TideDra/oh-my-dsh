@@ -8,6 +8,9 @@
         requestTimeoutMs: 20000
         streamIdleTimeoutMs: 300000
         apiVersion: '2026-06-01'
+        webSearch: true
+        webSearchFallbackMaxCalls: 3
+        webSearchFallbackModel: ''
         includeHiddenModels: false
         fallbackContextWindow: 128000
         fallbackMaxTokens: 8192
