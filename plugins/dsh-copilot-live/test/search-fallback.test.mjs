@@ -4,7 +4,7 @@ import { formatSearchResponse, searchWithCopilot, selectSearchModel } from '../s
 import { parseCatalog } from '../catalog.js';
 
 test('fallback picks a visible eligible model using current input and output rates, honoring an explicit ID', () => {
-  const info = (id, input, output) => ({ id, nativeWebSearch: true, pricing: { tiers: [
+  const info = (id, input, output) => ({ id, nativeWebSearch: true, webSearchResults: true, pricing: { tiers: [
     { id: 'default', creditsPerMillion: { input, output } },
   ] } });
   const models = [info('unknown-price', null, null), info('high-output', 1, 8), info('budget', 1, 3),
@@ -12,6 +12,20 @@ test('fallback picks a visible eligible model using current input and output rat
   assert.equal(selectSearchModel(models, '').id, 'budget');
   assert.equal(selectSearchModel(models, ' high-output ').id, 'high-output');
   for (const invalid of ['absent', 'unconfigured', 'chat']) assert.throws(() => selectSearchModel(models, invalid));
+});
+
+test('hosted search alone does not qualify a fallback for raw web_search_call.results', () => {
+  const { details } = parseCatalog({ data: [
+    { id: 'grok-4.7', capabilities: { supports: { web_search: true } } },
+    { id: 'mai-code-2-flash' },
+    { id: 'gpt-disabled', capabilities: { supports: { web_search: false } } },
+    { id: 'gpt-fixture' },
+  ].map(model => ({ ...model, supported_endpoints: ['/responses'] })) });
+  assert.equal(selectSearchModel(details, '').id, 'gpt-fixture');
+  for (const id of ['grok-4.7', 'mai-code-2-flash', 'gpt-disabled']) {
+    assert.throws(() => selectSearchModel(details, id), /No eligible/);
+  }
+  assert.throws(() => selectSearchModel(details.slice(0, 2), ''), /No eligible/);
 });
 
 const completed = { status: 'completed', output: [

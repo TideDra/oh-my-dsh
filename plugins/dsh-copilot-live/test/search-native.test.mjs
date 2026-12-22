@@ -15,9 +15,9 @@ const external = { ...search, description: 'A different web provider' };
 const user = { role: 'user', content: [{ type: 'text', text: 'lookup' }] };
 const update = type => ({ role: 'developer', content: [{ type, toolName: search.name }] });
 
-function setup(t, { webSearch = true, compat = {}, supports = {}, id = 'gpt-fixture' } = {}) {
+function setup(t, { webSearch = true, compat, supports = {}, id = 'gpt-fixture' } = {}) {
   const snapshot = parseCatalog({ data: [{ id, supported_endpoints: ['/responses'],
-    capabilities: { supports } }] }, { knownModels: new Map([[id, { api: 'openai-responses', compat }]]) });
+    capabilities: { supports } }] }, { knownModels: compat && new Map([[id, { api: 'openai-responses', compat }]]) });
   snapshot.baseURL = snapshot.models[0].baseUrl;
   const observed = [];
   const adapter = new CopilotLiveAdapter({
@@ -46,7 +46,9 @@ function setup(t, { webSearch = true, compat = {}, supports = {}, id = 'gpt-fixt
     assert.equal(chunks.at(-1).reason.kind, 'stop');
     assert.ok(!chunks.some(c => c.type === 'block-end' && c.block.type === 'tool-call'));
     assert.equal(requests.length, 1);
-    return requests.pop();
+    const request = requests.pop();
+    assert.ok(!request.include?.includes('web_search_call.results'));
+    return request;
   } };
 }
 
@@ -76,11 +78,35 @@ for (const compat of [{ supportsAdditionalTools: true }, { supportsToolSearch: t
   });
 }
 
-for (const opts of [{ webSearch: false }, { supports: { web_search: false } }, { id: 'other-responses' }]) {
+for (const opts of [
+  { id: 'grok-4.7' }, { id: 'mai-code-2' }, { id: 'other-responses' },
+  { id: 'other-responses', supports: { web_search: true } },
+]) {
+  test('serialize one hosted search tool for Responses with ' + JSON.stringify(opts), async t => {
+    const { send } = setup(t, opts);
+    const request = await send([search]);
+    assert.deepEqual(request.tools, [{ type: 'web_search' }]);
+  });
+}
+
+test('non-Responses protocols never enable native search, even with explicit support', () => {
+  for (const endpoint of ['/chat/completions', '/messages']) {
+    for (const supports of [{}, { web_search: true }]) {
+      const { details } = parseCatalog({ data: [{ id: 'gpt-fixture', supported_endpoints: [endpoint],
+        capabilities: { supports } }] });
+      assert.equal(details[0].nativeWebSearch, false, endpoint);
+    }
+  }
+});
+
+for (const opts of [
+  { webSearch: false }, { supports: { web_search: false } },
+  { id: 'grok-4.7', supports: { web_search: false } },
+]) {
   test('preserve function tool with ' + JSON.stringify(opts), async t => {
     const { send, observed } = setup(t, opts);
     const result = await send([search]);
-    assert.equal(result.tools[0].type, 'function');
+    assert.deepEqual(result.tools.map(tool => [tool.type, tool.name]), [['function', search.name]]);
     assert.deepEqual(observed, []);
   });
 }

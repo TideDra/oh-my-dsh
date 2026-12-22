@@ -164,14 +164,16 @@ export function parseCatalog(raw, options = {}) {
       cost: known?.cost ?? { ...ZERO_COST },
       reasoning, thinkingLevelMap, compat,
     };
+    // Copilot omits web_search even for working Grok and MAI Responses routes.
+    const nativeWebSearch = api === 'openai-responses' && supports.web_search !== false;
     const detail = {
       id, name: model.name, api, contextWindow, maxTokens,
       maxPromptTokens: positive(limits.max_prompt_tokens) ?? null,
       inputModalities: input, toolCalls: supports.tool_calls !== false,
-      // The directory does not consistently advertise hosted tools. Prefer
-      // an explicit capability over the OpenAI Responses family default.
-      nativeWebSearch: api === 'openai-responses' && (supports.web_search === true ||
-        (supports.web_search === undefined && /^gpt-/i.test(id))),
+      nativeWebSearch,
+      // Only the standalone fallback requests web_search_call.results. Keep
+      // it on GPT until other routes support that include (Grok returns 400).
+      webSearchResults: nativeWebSearch && /^gpt-/i.test(id),
       parallelToolCalls: supports.parallel_tool_calls === true,
       vision: input.includes('image') ? {
         maxPromptImages: positive(record(limits.vision).max_prompt_images) ?? null,

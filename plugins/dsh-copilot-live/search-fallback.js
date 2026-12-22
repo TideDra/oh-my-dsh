@@ -6,7 +6,7 @@ function rates(detail) {
 }
 
 export function selectSearchModel(details, configured) {
-  const eligible = details.filter(d => d.nativeWebSearch && d.policy !== 'unconfigured');
+  const eligible = details.filter(d => d.nativeWebSearch && d.webSearchResults && d.policy !== 'unconfigured');
   const named = configured?.trim();
   const price = (d, field) => rates(d)?.[field] ?? Infinity;
   const selected = named ? eligible.find(d => d.id === named)
