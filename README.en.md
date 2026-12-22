@@ -6,52 +6,11 @@
 
 **A collection of plugins for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)**
 
-[简体中文](README.md) · **English**　／　[Quick start](#quick-start) · [Plugin directory](#plugin-directory) · [Verification](#verification)
+[简体中文](README.md) · **English**
 
 </div>
 
-## One conversation, two implementations
-
-Suppose your agent proposes two ways to fix a slow page. You want to compare both without explaining the bug twice.
-
-1. **Pick a model.** Select [Auto](plugins/dsh-auto-mode) in a new session. It picks a preset from the ones you installed. Switch models before the first message to see the match change.
-2. **Explore a detail.** Highlight a claim in the proposal and ask in [Side Chat](plugins/dsh-sidechat) how to measure it. Bring just the test criteria back to the main conversation.
-3. **Try both approaches.** Create a second [Git worktree](plugins/dsh-git-worktrees). At the end of the reply that settled the criteria, use [Archive Manager](plugins/dsh-archive-manager) to fork into that workspace. Each session can now implement a different fix against the same criteria.
-
-The fork copies conversation history through the selected turn. Git determines which files are in the target worktree. Uncommitted edits stay in the original directory.
-
-## Quick start
-
-With Git, the DSH CLI and a working model in your `web` profile, try Side Chat first. Run these commands in Bash or Zsh.
-
-```bash
-git clone https://github.com/TideDra/oh-my-dsh.git
-cd oh-my-dsh
-dsh plugin --profile web add "$PWD/plugins/dsh-sidechat"
-```
-
-Open DSH Web and select a sentence in an assistant reply. Ask a question in the sidebar, then send a useful answer back to the main composer. You can review it before sending.
-
-<details>
-<summary><strong>Set up automatic preset selection for GPT and Gemini</strong></summary>
-
-From the repository root, install the presets and Auto in the same profile.
-
-```bash
-dsh plugin --profile web add "$PWD/plugins/dsh-codex-mode"
-dsh plugin --profile web add "$PWD/plugins/dsh-agy-mode"
-dsh plugin --profile web add "$PWD/plugins/dsh-auto-mode"
-```
-
-Select **Auto** in a new session. Missing presets fall back to Standard by default. Model access comes from your provider. See the [Codex model list](plugins/dsh-codex-mode/README.md) for the maintained GPT variants.
-
-</details>
-
-## Plugin directory
-
-Install individual plugins from `plugins/`. Package names use `@local/<directory>` except for `dsh-openviking-enhance`. Check each package for its own compatibility, build steps and license.
-
-### Presets and tools
+## Presets and tools
 
 | Plugin | What it does |
 | --- | --- |
@@ -63,7 +22,7 @@ Install individual plugins from `plugins/`. Package names use `@local/<directory
 | [dsh-agy-progress](plugins/dsh-agy-progress) | Prompt Antigravity to share progress during long tasks. |
 | [dsh-creator-command](plugins/dsh-creator-command) | Load Creator skills and tools on demand with `/creator`. |
 
-### Sessions and workspaces
+## Sessions and workspaces
 
 | Plugin | What it does |
 | --- | --- |
@@ -74,7 +33,7 @@ Install individual plugins from `plugins/`. Package names use `@local/<directory
 | [session-title-all-prompts-config](plugins/session-title-all-prompts-config) | Generate titles from multiple prompts and unpin forked session titles. |
 | [fork-to-workspace](plugins/fork-to-workspace) | Legacy standalone fork action. Choose Archive Manager for new installs. |
 
-### Collaboration and integrations
+## Collaboration and integrations
 
 | Plugin | What it does |
 | --- | --- |
@@ -84,15 +43,10 @@ Install individual plugins from `plugins/`. Package names use `@local/<directory
 | [dsh-openviking-enhance](plugins/dsh-openviking-enhance) | Inspect memory recall, diffs and diagnostics in OpenViking Studio. |
 | [dsh-port-forward](plugins/dsh-port-forward) | Open a local service link to authorize HTTP and WebSocket forwarding and preview the page in the sidebar. |
 
-### Performance and networking
+## Performance and networking
 
 | Plugin | What it does |
 | --- | --- |
 | [dsh-session-history-cache](plugins/dsh-session-history-cache) | Cache recent sessions on the client to retain scroll position and loaded history. |
 | [dsh-session-wire-slim](plugins/dsh-session-wire-slim) | Trim replay data and stream chunks sent to the browser while preserving logs on disk. |
 | [dsh-http1-pool](plugins/dsh-http1-pool) | Route outbound Node.js fetch requests through isolated HTTP/1.1 keep-alive pools. |
-
-## Verification
-
-- [Codex request comparisons](plugins/dsh-codex-mode/docs/wire-recheck-1.1.1.md) cover tool declarations, replay and steps to reproduce the checks.
-- [Antigravity behavior comparisons](plugins/dsh-agy-mode/docs/agy-1.5.30-logic.md) document workflow decisions and differences from the reference CLI.
