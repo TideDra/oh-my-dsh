@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Session history cache">
-  <rect width="64" height="64" rx="16" fill="#162838"/>
-  <rect x="18" y="24" width="32" height="24" rx="6" fill="#23415c" stroke="#5aa9ff" stroke-width="2.5"/>
-  <rect x="14" y="16" width="32" height="24" rx="6" fill="#1b354d" stroke="#55ddbd" stroke-width="2.5"/>
-  <path d="M22 24h16M22 31h10" stroke="#edf9ff" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M43 32l-4 7h5l-2 7 7-8h-5z" fill="#ffcf5c"/>
-</svg>

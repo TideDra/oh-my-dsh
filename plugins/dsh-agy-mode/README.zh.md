@@ -29,7 +29,7 @@ dsh --profile headless --patch ./headless.patch.yml "检查当前工作区的改
 默认主会话按原生顺序声明 15 个工具，含 `update_steps`。结构化输出额外声明 `finish`。Research 使用 6 个原生工具，Swarm worker 单独使用协作指令与共享看板工具。测试核对系统提示、工具定义、模型签名、调用 ID、用户信封、压缩和工具输出。归一化范围和已知差异见[验收说明](docs/agy-1.5.30.md)。
 
 - 认证、模型路由、权限、会话持久化及 Web 问答界面沿用 DSH。预设不安装全局 fetch 拦截器，已有的提供商流式处理仍由提供商负责。
-- [兼容插件](../dsh-agy-compat)负责与 Exa、AgentTeams、DSH Skills、Schedule 的集成。[进展提醒](../dsh-agy-progress)独立提供。原生协议对照使用未加扩展的预设。
+- [兼容插件](../dsh-agy-compat)负责与宿主搜索、AgentTeams、DSH Skills、Schedule 的集成。原生协议对照使用未加扩展的预设。
 - 命令与 Python 工作流沿用宿主执行策略。显式守护进程可在 CLI 结束后继续运行。普通任务和临时工作区由所属会话或工作流负责清理。
 - 新 Web 及 Desktop 会话默认使用 Profile 下的 `agy/` 目录，兼容原有会话路径及 `AGY_APP_DATA_DIR` 配置。Headless 默认使用 `~/.gemini/antigravity-cli`。测试使用独立临时目录。
 - `AGY_CLI_AUTO_COMPACT_OVERRIDE` 支持整数、`800K`、`0.5M` 和 `80%` 等写法。五款已验证 Gemini 的大窗口默认阈值为 512,000 tokens，实际阈值受模型窗口及 DSH 预留空间限制。压缩保持工具调用和结果配对。可通过 `AGY_JSON_SCHEMA` 传入包含本地引用的对象 Schema。搭配 DSH 的 `--json` 使用，从 `finish` 对应的 `tool_result.result` 读取结果。只有工具调用时，普通文本输出可能为空。

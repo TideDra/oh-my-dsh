@@ -85,7 +85,7 @@ try {
   })
   const { ctx } = host
   const svc = ctx.get('pluginManager')
-  for (const bundle of [process.env.AGY_BUNDLE_DIR || root, resolve(root, '../dsh-agy-compat'), resolve(root, '../dsh-agy-progress')]) {
+  for (const bundle of [process.env.AGY_BUNDLE_DIR || root, resolve(root, '../dsh-agy-compat')]) {
     assert.equal((await svc.installBundle(bundle)).application, 'applied')
   }
   const { sessionId } = await ctx.sessionController.create({ cwd, agentPreset: 'agy' })

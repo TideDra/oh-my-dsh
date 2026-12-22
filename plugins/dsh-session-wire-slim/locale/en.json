@@ -1,6 +1,0 @@
-{
-  "meta": {
-    "title": "Session wire slimming",
-    "description": "Strips unrendered encrypted replay payloads and compacts settled stream chunks on Web session history endpoints for instant loading."
-  }
-}

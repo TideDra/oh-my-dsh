@@ -1,7 +1,0 @@
-- insert:
-    - id: local-session-history-cache
-      name: '@local/dsh-session-history-cache'
-      config:
-        enabled: true
-        maxCachedSessions: 10
-        cacheSubagents: true
