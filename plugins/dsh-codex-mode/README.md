@@ -12,6 +12,8 @@ Maintained models: `gpt-6.1-sol`, `gpt-6.1-terra` and `gpt-6.3-astra`. Earlier b
 
 The Responses adapter keeps hosted `web_search` in the top-level `tools` array, including on continuation requests. Local functions still use the existing `additional_tools` namespaces. The model provider controls whether search is offered.
 
+The Host compatibility entry also upgrades the shared transport retained by existing Codex sessions after hot reload. Hosted search remains at the request root while local tools keep their namespaces and existing cancellation and history handling.
+
 ---
 
 ## Key Features

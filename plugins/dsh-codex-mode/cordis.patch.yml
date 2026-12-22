@@ -1,5 +1,5 @@
 # Web / Desktop bundle patch for @local/dsh-codex-mode:
-# 1. `codex-mode-ui` (`@local/dsh-codex-mode`): no-op Host entry that registers `./client.js`
+# 1. `codex-mode-ui` (`@local/dsh-codex-mode`): Host entry that upgrades retained Codex transports and registers `./client.js`
 #    into the Web client bundle graph (rendering the Composer `Ultra` switch ONLY when `agentPreset === "codex"`).
 # 2. `preset-codex` (`@deepseek-ai/dsh-agent-preset`): strictly isolated Codex agent preset alongside
 #    `standard` / `cordis` — ZERO changes to global model selectors or other presets!
