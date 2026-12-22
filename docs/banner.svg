@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title">
+  <title id="title">oh-my-dsh · Plugin collection for DeepSeek Harness</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".3">
+      <stop stop-color="#091323"/><stop offset="1" stop-color="#17254a"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="1" y2="1">
+      <stop stop-color="#17465b"/><stop offset="1" stop-color="#163253"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.2" fill="#94b8ff" opacity=".22"/>
+    </pattern>
+    <path id="tile" d="M-127 -6 L-11 -63 Q0 -68 11 -63 L127 -6 Q139 0 127 6 L11 63 Q0 68 -11 63 L-127 6 Q-139 0 -127 -6Z"/>
+  </defs>
+  <rect width="1200" height="320" rx="22" fill="url(#bg)"/>
+  <rect x="595" width="598" height="320" rx="22" fill="url(#grid)"/>
+  <g font-family="DejaVu Sans Mono,monospace">
+    <text x="72" y="78" font-size="17" letter-spacing="3" fill="#75f6d5">DEEPSEEK HARNESS</text>
+    <text x="65" y="186" font-size="97" font-weight="bold" letter-spacing="-5" fill="#f4f8ff">oh-my-dsh<tspan fill="#75f6d5">_</tspan></text>
+    <text x="73" y="255" font-size="21" fill="#b7c9ee">Presets  /  Workspaces  /  Tools</text>
+  </g>
+  <g stroke-width="3" fill="none" stroke-linecap="round">
+    <path stroke="#74fbd5" d="M685 60h55l100 50m154-6 89-44h44"/>
+    <path stroke="#74b8ff" d="M653 160h465"/>
+    <path stroke="#bc9aff" d="M685 260h55l100-50m154 6 89 44h44"/>
+    <g fill="#74fbd5"><circle cx="685" cy="60" r="6"/><circle cx="1127" cy="60" r="6"/></g>
+    <g fill="#74b8ff"><circle cx="653" cy="160" r="6"/><circle cx="1118" cy="160" r="6"/></g>
+    <g fill="#bc9aff"><circle cx="685" cy="260" r="6"/><circle cx="1127" cy="260" r="6"/></g>
+    <use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#tile" x="910" y="212" fill="#382e63" stroke="#bc9aff"/>
+    <use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#tile" x="910" y="160" fill="#1a3b70" stroke="#74b8ff"/>
+    <use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#tile" x="910" y="108" fill="url(#glass)" stroke="#74fbd5"/>
+    <path d="M867 102l35 1 1 17m16-7 31-15" stroke="#8fffe2" stroke-width="9" stroke-linejoin="round"/>
+  </g>
+</svg>
