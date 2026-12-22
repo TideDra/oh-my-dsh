@@ -18,6 +18,7 @@ Host 兼容入口会在热加载后升级已有 Codex 会话仍持有的共享�
 
 ## 核心特性
 
+- 在 `workspace-write` 模式下，`.git` 继承工作区权限。实际沙箱权限由 DSH 执行。
 - **按模型自动路由双工具形态（`CodeModeOnly` & `Direct`）**：
   - **GPT-6.1 / GPT-6.3 系列（`CodeModeOnly`）**：复刻原版 `exec` 异步 JS 编排沙箱 + `wait` + `sleep` + `request_user_input*`，内部挂载 `tools.exec_command`、`tools.write_stdin`、`tools.apply_patch`、`tools.view_image`、`tools.clock__curr_time`，支持单步内 `Promise.all` 并发读写与批量验证。
   - **其他通用模型（`Direct` 模式）**：针对 DeepSeek、Claude、Gemini 等模型自动路由至正交精简的直接工具集（`exec_command`、`write_stdin`、`apply_patch`、`view_image`）与原版 `prompt.md`。

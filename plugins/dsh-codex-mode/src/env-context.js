@@ -16,8 +16,8 @@ import {
 
 const WORLD_STATE_SOURCE_KIND = 'codex-world-state'
 
+// DSH compatibility: .git inherits the workspace policy for normal Git operations.
 export const PROTECTED_METADATA_PATH_NAMES = Object.freeze([
-  '.git',
   '.agents',
   '.codex',
   '.aws',

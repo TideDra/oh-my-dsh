@@ -46,6 +46,7 @@ import {
   buildEnvironmentInfoPayload,
   isProactiveMultiAgentActive,
   renderFilesystemCompact,
+  renderFilesystemXml,
   resolvePersistentTurnBudgetTransition,
 } from '../src/env-context.js'
 import {
@@ -364,7 +365,13 @@ console.log('7. Testing Codex CLI rust-v0.177.4 regressions (GPT-6.1/6.3, CodeMo
   assert.equal(merged.length, 3)
 
   // 7.7 FileSystemFormat::Compact & environment_info payload
-  const compactFs = renderFilesystemCompact({ mode: 'workspace-write', workspaceRoot: '/tmp/ws' }, '/tmp/ws')
+  const policy = { mode: 'workspace-write', workspaceRoot: '/tmp/ws' }
+  const compactFs = renderFilesystemCompact(policy, '/tmp/ws')
+  const xml = renderFilesystemXml(policy, '/tmp/ws', { filesystemFormat: 'xml' })
+  for (const profile of [compactFs, xml]) {
+    assert.ok(!profile.includes('.git'))
+    for (const name of ['.agents', '.codex', '.aws']) assert.ok(profile.includes(name))
+  }
   assert.ok(compactFs.includes('Managed, restricted. Read access to :root.'))
   assert.ok(compactFs.includes('Writable workspace roots: ["/tmp/ws"]'))
   const envInfo = buildEnvironmentInfoPayload({
@@ -376,6 +383,10 @@ console.log('7. Testing Codex CLI rust-v0.177.4 regressions (GPT-6.1/6.3, CodeMo
   assert.equal(envInfo.id, 'local')
   assert.equal(envInfo.status, 'ready')
   assert.equal(envInfo.filesystem.access, 'restricted')
+  assert.deepEqual(
+    envInfo.filesystem.entries.filter(entry => entry.path && entry.access === 'read').map(entry => entry.path),
+    ['/tmp/ws/.agents', '/tmp/ws/.codex', '/tmp/ws/.aws'],
+  )
 
   // 7.8 CapturedStream & Hunk::paths()
   const capText = 'H'.repeat(200) + '\n... 12345 bytes omitted ...\n' + 'T'.repeat(200)

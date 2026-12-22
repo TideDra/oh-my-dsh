@@ -18,6 +18,7 @@ The Host compatibility entry also upgrades the shared transport retained by exis
 
 ## Key Features
 
+- In `workspace-write` mode, `.git` inherits workspace permissions. DSH enforces the effective sandbox policy.
 - **Model-Aware Dual Tool Modes (`CodeModeOnly` & `Direct`)**:
   - **GPT-6.1 / GPT-6.3 (`CodeModeOnly`)**: Exposes Codex's async JavaScript orchestration cell (`exec`, `wait`, `sleep`, `request_user_input`, `request_user_input_async`) with nested `tools.exec_command`, `tools.write_stdin`, `tools.apply_patch`, `tools.view_image`, and `tools.clock__curr_time` — enabling single-step `Promise.all` parallel reads and edits.
   - **General Models (`Direct` Mode)**: Automatically routes non-CodeMode models (DeepSeek, Claude, Gemini, etc.) to Codex's clean orthogonal direct toolset (`exec_command`, `write_stdin`, `apply_patch`, `view_image`) + verbatim `prompt.md`.
