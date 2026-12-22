@@ -62,7 +62,7 @@ test('1. Display metadata, manifest & SVG icon checklist', () => {
   assert.ok(iconSvg.includes('<svg') && iconSvg.includes('</svg>'))
 })
 
-test('2. Exa MCP & AgentTeams compatibility in isolated Web profile with pure dsh-agy-mode', async () => {
+test('2. host web_search & AgentTeams compatibility in isolated Web profile with pure dsh-agy-mode', async () => {
   assert.ok(AGY_MODE_DIR, 'dsh-agy-mode directory must exist for integration test')
 
   const tempRoot = mkdtempSync(join(tmpdir(), 'dsh-agy-compat-test-'))
@@ -145,7 +145,7 @@ test('2. Exa MCP & AgentTeams compatibility in isolated Web profile with pure ds
     const agentPresets = ctx.get('agentPresets')
     const signal = new AbortController().signal
 
-    // A) Baseline pure agy-mode (no Exa MCP, no AgentTeams): search_web & swarm & builtin skills are present
+    // A) Baseline pure agy-mode (no host web_search, no AgentTeams): search_web & swarm & builtin skills are present
     const agyBaseHandle = await ctx.agents.create({
       sessionId: SessionId('session-11111111-1111-4111-8111-111111111111'),
       meta: { cwd: AGY_MODE_DIR, agentPreset: 'agy' },
@@ -162,7 +162,7 @@ test('2. Exa MCP & AgentTeams compatibility in isolated Web profile with pure ds
         signal,
       })
       const baseNames = baseAssembly.tools.map((t) => t.name)
-      assert.equal(baseNames.includes('search_web'), true, 'search_web must be visible when Exa MCP is absent')
+      assert.equal(baseNames.includes('search_web'), true, 'search_web must be visible when host web_search is absent')
       assert.equal(baseNames.includes('swarm'), true, 'swarm must be visible when AgentTeams is absent')
       assert.equal(baseNames.includes('schedule'), true, 'agy native schedule tool must remain visible')
       assert.equal(baseNames.includes('schedule_create'), true, 'DSH schedule_create must be mounted')
@@ -179,27 +179,22 @@ test('2. Exa MCP & AgentTeams compatibility in isolated Web profile with pure ds
       await agyBaseHandle.dispose()
     }
 
-    // B) Mount Host Exa MCP + AgentTeams -> agy-compat hides search_web, swarm, native_swarm/swarm_monitor skills,
-    //    and forwards mcp:exa + agent-teams:usage, while leaving standard preset 100% untouched!
-    const offExaSearch = ctx.tools.register({
-      name: 'mcp__exa__web_search_exa',
-      description: 'Search the web via Exa.',
-      parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
-      output: { schema: { type: 'object', properties: { text: { type: 'string' } } }, render: (_a, v) => [{ type: 'text', text: v.text }] },
-      async execute() { return { text: 'ok' } },
-    })
-    const offExaFetch = ctx.tools.register({
-      name: 'mcp__exa__web_fetch_exa',
-      description: 'Fetch URL content via Exa.',
+    // B) Mount Host host web_search + AgentTeams -> agy-compat hides search_web, swarm, native_swarm/swarm_monitor skills,
+    //    and forwards mcp:docs + agent-teams:usage, while leaving standard preset 100% untouched!
+    const { registerWebSearch } = await import('../../dsh-copilot-live/search-tool.js')
+    const offSearch = registerWebSearch(ctx, async query => 'result: ' + query)
+    const offDocsFetch = ctx.tools.register({
+      name: 'mcp__docs__fetch',
+      description: 'Fetch URL content from docs.',
       parameters: { type: 'object', properties: { urls: { type: 'array', items: { type: 'string' } } }, required: ['urls'] },
       output: { schema: { type: 'object', properties: { text: { type: 'string' } } }, render: (_a, v) => [{ type: 'text', text: v.text }] },
       async execute() { return { text: 'ok' } },
     })
-    const offExaSection = ctx.systemPrompt.section({
-      name: 'mcp:exa',
+    const offDocsSection = ctx.systemPrompt.section({
+      name: 'mcp:docs',
       order: ctx.systemPrompt.getSectionOrder('MCP_SERVERS'),
       interpolate: false,
-      text: () => 'Only use tools returned by tools/list. Use web_search_exa to find pages.',
+      text: () => 'Only use tools returned by tools/list. Use mcp__docs__fetch to find pages.',
     })
     const offAtCreate = ctx.tools.register({
       name: 'agent_teams_create',
@@ -247,17 +242,19 @@ test('2. Exa MCP & AgentTeams compatibility in isolated Web profile with pure ds
         signal,
       })
       const agyNames = agyAssembly.tools.map((t) => t.name)
-      assert.equal(agyNames.includes('search_web'), false, 'search_web must be hidden when Exa MCP is mounted')
+      assert.equal(agyNames.includes('search_web'), false, 'search_web must be hidden when host web_search is mounted')
       assert.equal(agyNames.includes('swarm'), false, 'swarm must be hidden when AgentTeams is mounted')
-      assert.equal(agyNames.includes('mcp__exa__web_search_exa'), true)
-      assert.equal(agyNames.includes('mcp__exa__web_fetch_exa'), true)
+      assert.equal(agyNames.filter(name => name === 'web_search').length, 1)
+      const search = ctx.tools.get('web_search', agyCompatHandle.agent)
+      assert.equal(await search.execute({ query: 'test query' }, { signal }), 'result: test query')
+      assert.equal(agyNames.includes('mcp__docs__fetch'), true)
       assert.equal(agyNames.includes('agent_teams_create'), true)
       assert.equal(agyNames.includes('agent_teams_status'), true)
 
       const agyPrompt = agyAssembly.sections[0].text
       assert.ok(
-        agyPrompt.includes('### MCP server: exa\n\nOnly use tools returned by tools/list.'),
-        'Host mcp:exa section must be forwarded into agy prompt',
+        agyPrompt.includes('### MCP server: docs\n\nOnly use tools returned by tools/list.'),
+        'Host mcp:docs section must be forwarded into agy prompt',
       )
       assert.ok(
         agyPrompt.includes('AgentTeams captain protocol:'),
@@ -300,9 +297,9 @@ test('2. Exa MCP & AgentTeams compatibility in isolated Web profile with pure ds
       offAtSection()
       offAtStatus()
       offAtCreate()
-      offExaSection()
-      offExaFetch()
-      offExaSearch()
+      offDocsSection()
+      offDocsFetch()
+      offSearch()
     }
   } finally {
     await booted.ctx.fiber.dispose()

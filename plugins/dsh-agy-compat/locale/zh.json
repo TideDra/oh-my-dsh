@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Antigravity 宿主插件兼容桥接",
-    "description": "在不修改 dsh-agy-mode 的前提下，将宿主挂载的 Exa MCP、AgentTeams 与 DSH 自带定时任务工具（schedule_create/list/view/edit）兼容接入 Antigravity (agy) 预设。"
+    "description": "在不修改 dsh-agy-mode 的前提下，将宿主挂载的 MCP、AgentTeams 与 DSH 自带定时任务工具（schedule_create/list/view/edit）兼容接入 Antigravity (agy) 预设。"
   }
 }

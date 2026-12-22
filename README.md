@@ -22,7 +22,7 @@ oh-my-dsh/
 | Directory | Package | Description |
 | --- | --- | --- |
 | [`plugins/dsh-agy-mode`](plugins/dsh-agy-mode) | `@local/dsh-agy-mode` | Google Antigravity CLI agent preset for DSH |
-| [`plugins/dsh-agy-compat`](plugins/dsh-agy-compat) | `@local/dsh-agy-compat` | Compatibility bridge mounting Host Exa MCP and AgentTeams into Antigravity mode |
+| [`plugins/dsh-agy-compat`](plugins/dsh-agy-compat) | `@local/dsh-agy-compat` | Compatibility bridge mounting host search, MCP prompts and AgentTeams into Antigravity mode |
 | [`plugins/dsh-agy-progress`](plugins/dsh-agy-progress) | `@local/dsh-agy-progress` | Proactive mid-task progress commentary nudger for Antigravity mode |
 | [`plugins/dsh-codex-mode`](plugins/dsh-codex-mode) | `@local/dsh-codex-mode` | OpenAI Codex CLI agent preset for DSH with CodeMode, Direct tools, and Ultra toggle |
 | [`plugins/dsh-codex-compat`](plugins/dsh-codex-compat) | `@local/dsh-codex-compat` | Compatibility bridge mounting DSH built-in Schedule tools into Codex mode |
@@ -44,7 +44,6 @@ oh-my-dsh/
 | Directory | Package | Description |
 | --- | --- | --- |
 | [`plugins/dsh-copilot-live`](plugins/dsh-copilot-live) | `@local/dsh-copilot-live` | Synchronize account-scoped GitHub Copilot models, capabilities, and prices from live API |
-| [`plugins/dsh-exa-mcp`](plugins/dsh-exa-mcp) | `@local/exa-mcp` | Exa MCP server integration bundle |
 | [`plugins/dsh-openviking-enhance`](plugins/dsh-openviking-enhance) | `dsh-openviking-enhance` | OpenViking Web GUI enhancements (Studio panel, recall tab, diff browser, Memory Doctor) |
 | [`plugins/dsh-port-forward`](plugins/dsh-port-forward) | `@local/dsh-port-forward` | Auth-gated on-demand HTTP/WebSocket port forwarding and right-sidebar preview |
 | [`plugins/session-title-all-prompts-config`](plugins/session-title-all-prompts-config) | `@local/session-title-all-prompts-config` | Configure all-prompts session title generation (4096-token budget) and unpin fork titles |

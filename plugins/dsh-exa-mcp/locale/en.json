@@ -1,6 +1,0 @@
-{
-  "meta": {
-    "title": "Exa web search MCP",
-    "description": "Connects the local Exa MCP server to provide web search and page fetching tools."
-  }
-}

@@ -106,20 +106,20 @@ test('dsh-agy-compat 0.2.3-alpha.4: getAll tool detection, PromptLayer array unw
     assert.equal(ctx.tools.schemas, undefined, '0.2.3-alpha.4 ToolsService must not have schemas()')
     assert.equal(typeof ctx.tools.getAll, 'function', '0.2.3-alpha.4 ToolsService must have getAll()')
 
-    // Register global tools: search_web, swarm, schedule_create, Exa MCP, AgentTeams
+    // Register global tools: search_web, swarm, schedule_create, host web_search, AgentTeams
     ctx.tools.register(makeTool('search_web'))
     ctx.tools.register(makeTool('swarm'))
     ctx.tools.register(makeTool('schedule_create'))
-    ctx.tools.register(makeTool('mcp__exa__web_search_exa'))
+    ctx.tools.register(makeTool('web_search'))
     ctx.tools.register(makeTool('agent_teams_create'))
 
     // Register global host prompt sections (stored as SectionRegistration[] in 0.2.3-alpha.4)
     ctx.systemPrompt.section({
-      name: 'mcp:exa',
+      name: 'mcp:docs',
       order: ctx.systemPrompt.getSectionOrder('MCP_SERVERS'),
       interpolate: false,
       text: () =>
-        'Only use Exa tools from tools/list. Placeholder check: {{ov_privacy:alice:viking://~/privacy/credential/exa#/values/key}}',
+        'Only use docs tools from tools/list. Placeholder check: {{ov_privacy:alice:viking://~/privacy/credential/docs#/values/key}}',
     })
     ctx.systemPrompt.section({
       name: 'agent-teams:usage',
@@ -129,13 +129,12 @@ test('dsh-agy-compat 0.2.3-alpha.4: getAll tool detection, PromptLayer array unw
     })
 
     // Confirm PromptLayer.sections stores arrays in 0.2.3-alpha.4
-    const rawExaReg = ctx.systemPrompt.layers.global.sections.get('mcp:exa')
-    assert.ok(Array.isArray(rawExaReg), '0.2.3-alpha.4 PromptLayer.sections value must be an Array')
+    const rawMcpReg = ctx.systemPrompt.layers.global.sections.get('mcp:docs')
+    assert.ok(Array.isArray(rawMcpReg), '0.2.3-alpha.4 PromptLayer.sections value must be an Array')
 
     // Apply dsh-agy-compat
     await apply(ctx, {
       targetPreset: 'agy',
-      preferExaMcp: true,
       preferAgentTeams: true,
       enableDshSchedule: true,
       enableDshSkills: false,
@@ -173,9 +172,9 @@ test('dsh-agy-compat 0.2.3-alpha.4: getAll tool detection, PromptLayer array unw
 
     // 1. Tool deduplication via getAll(): search_web & swarm must be hidden for agy agent
     const visibleToolNames = ctx.tools.getAll(agent).map((t) => t.name)
-    assert.equal(visibleToolNames.includes('search_web'), false, 'search_web must be denied when Exa MCP is mounted')
+    assert.equal(visibleToolNames.includes('search_web'), false, 'search_web must be denied when host web_search is mounted')
     assert.equal(visibleToolNames.includes('swarm'), false, 'swarm must be denied when AgentTeams is mounted')
-    assert.equal(visibleToolNames.includes('mcp__exa__web_search_exa'), true)
+    assert.equal(visibleToolNames.includes('web_search'), true)
     assert.equal(visibleToolNames.includes('agent_teams_create'), true)
 
     // 2. Assemble and verify REAL systemUpdates() output (not just res.sections)
@@ -190,11 +189,11 @@ test('dsh-agy-compat 0.2.3-alpha.4: getAll tool detection, PromptLayer array unw
     const emittedText = updates1[0].message.content.map((c) => c.text).join('\n')
 
     assert.ok(
-      emittedText.includes('### MCP server: exa\n\nOnly use Exa tools from tools/list.'),
-      'Real systemUpdates() message must contain forwarded mcp:exa section',
+      emittedText.includes('### MCP server: docs\n\nOnly use docs tools from tools/list.'),
+      'Real systemUpdates() message must contain forwarded mcp:docs section',
     )
     assert.ok(
-      emittedText.includes('{{ov_privacy:alice:viking://~/privacy/credential/exa#/values/key}}'),
+      emittedText.includes('{{ov_privacy:alice:viking://~/privacy/credential/docs#/values/key}}'),
       'Literal {{...}} in forwarded MCP section must survive without interpolation error',
     )
     assert.ok(
@@ -254,7 +253,7 @@ test('dsh-agy-compat 0.2.3-alpha.4: hot-install syncs pre-existing agents when A
 
     ctx.tools.register(makeTool('search_web'))
     ctx.tools.register(makeTool('swarm'))
-    ctx.tools.register(makeTool('mcp__exa__web_search_exa'))
+    const removeSearch = ctx.tools.register(makeTool('web_search'))
     ctx.tools.register(makeTool('agent_teams_create'))
 
     // Create AGY agent BEFORE applying dsh-agy-compat (hot-install scenario, no agent/created event)
@@ -269,7 +268,6 @@ test('dsh-agy-compat 0.2.3-alpha.4: hot-install syncs pre-existing agents when A
 
     await apply(ctx, {
       targetPreset: 'agy',
-      preferExaMcp: true,
       preferAgentTeams: true,
       enableDshSchedule: false,
       enableDshSkills: false,
@@ -278,8 +276,29 @@ test('dsh-agy-compat 0.2.3-alpha.4: hot-install syncs pre-existing agents when A
     const visibleToolNames = ctx.tools.getAll(agent).map((t) => t.name)
     assert.equal(visibleToolNames.includes('search_web'), false, 'Pre-existing AGY agent must have search_web denied on hot-install')
     assert.equal(visibleToolNames.includes('swarm'), false, 'Pre-existing AGY agent must have swarm denied on hot-install')
-    assert.equal(visibleToolNames.includes('mcp__exa__web_search_exa'), true)
+    assert.equal(visibleToolNames.includes('web_search'), true)
     assert.equal(visibleToolNames.includes('agent_teams_create'), true)
+
+    const child = {
+      id: 'agy-search-child',
+      session: createFakeSession(projections, { agentPreset: 'agy', origin: 'subagent', delegationDepth: 1 }),
+    }
+    child.ctx = createScope(scopedBaseCtx, child).ctx
+    const hideHostSearch = child.ctx.tools.restrict({ deny: ['web_search'] })
+    ctx.emit('agent/created', { agent: child })
+    assert.equal(ctx.tools.get('web_search', child), undefined)
+    assert.equal(ctx.tools.get('search_web', agent), undefined)
+    assert.ok(ctx.tools.get('search_web', child), 'keep AGY search in a restricted scope')
+    hideHostSearch()
+    assert.ok(ctx.tools.get('web_search', child))
+    assert.equal(ctx.tools.get('search_web', child), undefined)
+    removeSearch()
+    assert.equal(ctx.tools.get('web_search', agent), undefined)
+    assert.ok(ctx.tools.get('search_web', agent), 'restore AGY search when host search unloads')
+    assert.equal(ctx.tools.get('swarm', agent), undefined)
+    ctx.tools.register(makeTool('web_search'))
+    assert.equal(ctx.tools.get('search_web', agent), undefined)
+    assert.ok(ctx.tools.get('web_search', agent))
   } finally {
     await ctx.fiber.dispose()
   }

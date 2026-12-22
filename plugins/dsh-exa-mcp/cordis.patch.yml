@@ -1,8 +1,0 @@
-- insert:
-    - id: exa-mcp
-      name: '@deepseek-ai/dsh-mcp-client'
-      config:
-        serverName: exa
-        transport: streamable-http
-        url: http://127.0.0.1:1083/mcp
-        failOnStartupError: true

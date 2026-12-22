@@ -1,5 +1,5 @@
 # Bundle patch for @local/dsh-agy-compat:
-# Bridges Host-mounted Exa MCP, AgentTeams, DSH's built-in Schedule tools, and DSH's
+# Bridges Host-mounted MCP, AgentTeams, DSH's built-in Schedule tools, and DSH's
 # `ctx.skills` / `dsh-skill-filesystem` discovery into the isolated `agy` preset without
 # modifying @local/dsh-agy-mode's 1:1 Antigravity fidelity.
 - insert:
@@ -7,7 +7,6 @@
       name: '@local/dsh-agy-compat'
       config:
         targetPreset: 'agy'
-        preferExaMcp: true
         preferAgentTeams: true
         enableDshSchedule: true
         enableDshSkills: true

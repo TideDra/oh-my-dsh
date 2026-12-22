@@ -41,7 +41,6 @@ export const inject = ['agents', 'tools', 'systemPrompt']
 
 export const Config = z.object({
   targetPreset: z.string().default('agy'),
-  preferExaMcp: z.boolean().default(true),
   preferAgentTeams: z.boolean().default(true),
   enableDshSchedule: z.boolean().default(true),
   enableDshSkills: z.boolean().default(true),
@@ -98,12 +97,8 @@ function listMountedToolNames(ctx, scope) {
   return []
 }
 
-function hasMountedExaMcpTools(ctx, scope) {
-  return listMountedToolNames(ctx, scope).some((name) => name.startsWith('mcp__exa__'))
-}
-
-function hasMountedAgentTeamsTools(ctx, scope) {
-  return listMountedToolNames(ctx, scope).some((name) => name.startsWith('agent_teams_'))
+function hasAgentTeamsTools(names) {
+  return names.some((name) => name.startsWith('agent_teams_'))
 }
 
 function safeRealpath(filePath) {
@@ -351,7 +346,7 @@ function readForwardedHostSections(ctx, promptCtx, config, currentText) {
         }
         continue
       }
-      if (String(key).startsWith('mcp:') && !(key === 'mcp:exa' && !config.preferExaMcp)) {
+      if (String(key).startsWith('mcp:')) {
         const serverName = String(key).slice(4)
         const raw = typeof section.text === 'function' ? section.text(promptCtx ?? {}) : section.text
         const trimmed = String(raw ?? '').trim()
@@ -375,7 +370,6 @@ export async function apply(ctx, rawConfig = {}) {
       typeof rawConfig.targetPreset === 'string' && rawConfig.targetPreset
         ? rawConfig.targetPreset
         : 'agy',
-    preferExaMcp: rawConfig.preferExaMcp !== false,
     preferAgentTeams: rawConfig.preferAgentTeams !== false,
     enableDshSchedule: rawConfig.enableDshSchedule !== false,
     enableDshSkills: rawConfig.enableDshSkills !== false,
@@ -393,8 +387,10 @@ export async function apply(ctx, rawConfig = {}) {
 
   const computeDesiredDenyList = (agent) => {
     const deny = []
-    if (config.preferExaMcp && hasMountedExaMcpTools(ctx, agent)) deny.push('search_web')
-    if (config.preferAgentTeams && hasMountedAgentTeamsTools(ctx, agent)) deny.push('swarm')
+    // DSH 0.2.3 scopes tool visibility per agent. Restricted agents may only have AGY search.
+    const names = listMountedToolNames(ctx, agent)
+    if (names.includes('web_search')) deny.push('search_web')
+    if (config.preferAgentTeams && hasAgentTeamsTools(names)) deny.push('swarm')
     return deny
   }
 
@@ -472,6 +468,9 @@ export async function apply(ctx, rawConfig = {}) {
     const denyKey = deny.join(',')
     const existing = trackedAgents.get(id)
     if (existing && existing.denyKey === denyKey) return
+    // DSH 0.2.3 emits tools/change synchronously on restriction disposal and registration.
+    // Skip this agent during both notifications so it cannot install the same rule twice.
+    trackedAgents.delete(id)
     if (existing?.dispose) {
       try { existing.dispose() } catch {}
     }
@@ -554,7 +553,7 @@ export async function apply(ctx, rawConfig = {}) {
       const first = res.sections[0]
       const baseText = interpolateSectionText(first, res.variables ?? {})
       let nextText = baseText
-      const agentTeamsActive = config.preferAgentTeams && hasMountedAgentTeamsTools(ctx, agent)
+      const agentTeamsActive = config.preferAgentTeams && hasAgentTeamsTools(listMountedToolNames(ctx, agent))
 
       if (agentTeamsActive) {
         nextText = stripBuiltinSwarmSkills(nextText)

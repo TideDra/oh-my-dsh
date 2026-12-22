@@ -3,7 +3,7 @@
   "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "Compatibility bridge for Antigravity (agy) preset in DSH Web/Desktop: integrates Host Exa MCP and AgentTeams without modifying dsh-agy-mode.",
+  "description": "Compatibility bridge for Antigravity (agy) preset in DSH Web/Desktop: integrates Host MCP and AgentTeams without modifying dsh-agy-mode.",
   "license": "MIT",
   "author": "TideDra",
   "keywords": [
@@ -12,7 +12,6 @@
     "dsh-plugin",
     "antigravity",
     "agy",
-    "exa-mcp",
     "agent-teams"
   ],
   "engines": {
