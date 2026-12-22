@@ -1,0 +1,6091 @@
+{
+ "source_sha256": {
+  "src/code-mode.js": "ec3c8a2b093ceade3ea087c6d51fe08057e8c76a66d13806a712d6b458fb8913",
+  "src/collab-tools.js": "85c935db33336678e1b1077198ef85ec7ee4ee17f239fa4430ab639656734507",
+  "src/compaction-hook.js": "fce3f15651ddbb4e9f4f1abe3a64892ce2ec41419db87b9247c039ed7b31764b",
+  "src/dsh-deps.js": "defb4aae62d2d16468d6e2278c9067feaf6ea6e363ab6df5fea6ecf1216f0c0c",
+  "src/env-context.js": "ae241b7f0c614b0d222351a02f014bb61ee92b58b2ae93524fadb52beaaa7fe0",
+  "src/index.js": "598ebc6ed930e4aff6348f02abde2d4f1643137523fe13b6fde1136f3769e134",
+  "src/patch-tool.js": "099ff3c71ca3b3b1fab839577634856d7445f51dbb99506e7079a7b1f93eb075",
+  "src/plan-tool.js": "7f8573bf621b03d38f679a54914dc889c47a4f46f6909e4336b23e7309c3262e",
+  "src/prompts.js": "301c660ec4917b31dd907c4028f8598ed5078bda015a2fb6056815e62595f4e6",
+  "src/responses-wire-adapter.js": "f0c6900f4bac37206c88fe54b5db00f34bdcc84432f1f01c2e7e94faa889bcfd",
+  "src/truncation.js": "3e4cfdcb11431ccca5b25ace2b98273d9ec1a2805aeb3c7884a67c6d1b9f19b7",
+  "src/ui-entry.js": "c518ce33ddb61c1ecc806e0dbfcdf7c222178c6502fe627152f7d1be2e7a8dfd",
+  "src/ultra-control.js": "977b5d4b0816eaf252fd1e62aae0510dc3d86ccdea051aec185aff9d0e71b5e1",
+  "src/unified-exec.js": "e4988e81cc7cf703c51c911f1abb74659bea4fa245dfe017a5b521d288226fec",
+  "src/view-image.js": "1726a0d36ffb3a3f833ccf23d37ae6fae41c5ed5486c366d6ba9ea075885fe07"
+ },
+ "pairs": {
+  "gpt-5.5-single": {
+   "base": "different",
+   "equal_tools": [
+    "view_image"
+   ],
+   "different_fields": {
+    "exec_command": [
+     "parameters"
+    ],
+    "write_stdin": [
+     "parameters"
+    ],
+    "apply_patch": [
+     "description",
+     "format",
+     "parameters",
+     "strict",
+     "type"
+    ]
+   },
+   "native": {
+    "requests": 1,
+    "tool_names": [
+     "exec_command",
+     "write_stdin",
+     "apply_patch",
+     "view_image",
+     "list_agent_models",
+     "tool_search"
+    ],
+    "base_sha256": "804aa6a08813023776647c3247bdee485fb8c95e834443252dfbd9943dd4b1b7",
+    "input": [
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice",
+     "tools"
+    ],
+    "reasoning": {
+     "effort": "high"
+    },
+    "parallel_tool_calls": true
+   },
+   "dsh": {
+    "requests": 1,
+    "tool_names": [
+     "apply_patch",
+     "exec_command",
+     "request_user_input",
+     "view_image",
+     "write_stdin",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "3d7984a1671ad1c65f6bd7732f03b69eb96b616cd7fa7390eb5e5ca04d06cf49",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   }
+  },
+  "gpt-5.6-luna-single": {
+   "base": "trim",
+   "equal_tools": [
+    "wait"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ]
+   },
+   "native": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait"
+    ],
+    "base_sha256": "a91357a1cd2727a0be06d461248d6e3a7274746e38108f548a3adf2cc2430415",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   },
+   "dsh": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "0972574f9d43b6c30321624b9ba5eec3a47db32251b7ba6d94807bf5295170e3",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   }
+  },
+  "gpt-5.6-sol-single": {
+   "base": "trim",
+   "equal_tools": [
+    "wait",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "list_agent_models",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "a91357a1cd2727a0be06d461248d6e3a7274746e38108f548a3adf2cc2430415",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   },
+   "dsh": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "0972574f9d43b6c30321624b9ba5eec3a47db32251b7ba6d94807bf5295170e3",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   }
+  },
+  "gpt-5.6-terra-single": {
+   "base": "trim",
+   "equal_tools": [
+    "wait",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "list_agent_models",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "a91357a1cd2727a0be06d461248d6e3a7274746e38108f548a3adf2cc2430415",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   },
+   "dsh": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "0972574f9d43b6c30321624b9ba5eec3a47db32251b7ba6d94807bf5295170e3",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   }
+  },
+  "gpt-6-astra-single": {
+   "base": "trim",
+   "equal_tools": [
+    "wait",
+    "request_user_input_async",
+    "sleep",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   },
+   "dsh": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "90d6721b2848a8462e1ca2bb5aac10fad29ab7707a669d982b504e98a332e9b1",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   }
+  },
+  "gpt-6-luna-single": {
+   "base": "trim",
+   "equal_tools": [
+    "wait",
+    "request_user_input_async",
+    "sleep",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "e52174f354e3970ad8de5935fff8d04ddf2890a35659283d163befb56490198c",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   },
+   "dsh": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "4a9dd6b80dd8acba9d82183141c9c1b0f7ac273558de414c6e2734e7b9fc2b29",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   }
+  },
+  "gpt-6-sol-single": {
+   "base": "trim",
+   "equal_tools": [
+    "wait",
+    "request_user_input_async",
+    "sleep",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "a8567d97e0fb03f19942650430e0905fd2e092f102e8d98c03fc1b89995619c2",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   },
+   "dsh": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "8fa2135c6f2f3369f6f8e507c63371b097503bd6d02c248d45cb87b0c5185ca9",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   }
+  },
+  "gpt-6.1-sol-single": {
+   "base": "trim",
+   "equal_tools": [
+    "wait",
+    "request_user_input_async",
+    "sleep",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "d12e6dbdfd4a4ddb26a1f6048b69a32b8b32f74e4add9791d1dff7f4cac0b032",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   },
+   "dsh": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "3c43dfaabb60f17def6b94fb672f4600b08b4f35ca4e27912595947329fe9da2",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   }
+  },
+  "gpt-6.1-terra-single": {
+   "base": "trim",
+   "equal_tools": [
+    "wait",
+    "request_user_input_async",
+    "sleep",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "4ddce5803b638f01342f657002289d1307634c677df840eeefdd4bc5b451276d",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   },
+   "dsh": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "90d6721b2848a8462e1ca2bb5aac10fad29ab7707a669d982b504e98a332e9b1",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   }
+  },
+  "gpt-6.2-astra-single": {
+   "base": "trim",
+   "equal_tools": [
+    "wait",
+    "request_user_input_async",
+    "send_message_to_user_async",
+    "list_agent_models",
+    "sleep",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "aa47d2dee261594c4944241b646088730d74d87afa4da8d2da0554540a5e7623",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   },
+   "dsh": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6c8bdad0f92784f908323ae3bcf7cb12c2fcd15fd7fbb36bc67d608da826165e",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   }
+  },
+  "gpt-6.2-sol-single": {
+   "base": "trim",
+   "equal_tools": [
+    "wait",
+    "request_user_input_async",
+    "send_message_to_user_async",
+    "list_agent_models",
+    "sleep",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "aa47d2dee261594c4944241b646088730d74d87afa4da8d2da0554540a5e7623",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   },
+   "dsh": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6c8bdad0f92784f908323ae3bcf7cb12c2fcd15fd7fbb36bc67d608da826165e",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   }
+  },
+  "gpt-6.3-astra-clock": {
+   "base": "exact",
+   "equal_tools": [
+    "wait",
+    "request_user_input_async",
+    "send_message_to_user_async",
+    "list_agent_models",
+    "sleep",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(await tools.clock__curr_time({}))"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a273c2-8372-7032-86d2-30b125ac37ce",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "{\"current_time\":\"2026-12-14 08:54:17 UTC\"}"
+       }
+      ]
+     }
+    ]
+   },
+   "dsh": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "input": "text(await tools.clock__curr_time({}))"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n{\"current_time\":\"2026-12-14 08:54:17 UTC\"}\n"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "gpt-6.3-astra-error": {
+   "base": "exact",
+   "equal_tools": [
+    "wait",
+    "request_user_input_async",
+    "send_message_to_user_async",
+    "list_agent_models",
+    "sleep",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "throw new Error(\"sample\")"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a273c2-12c7-7cf3-9b3c-d89f713968a4",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script failed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "Script error:\nError: sample\n    at exec_main.mjs:1:7"
+       }
+      ]
+     }
+    ]
+   },
+   "dsh": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "input": "throw new Error(\"sample\")"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script failed\nWall time 0.0 seconds\nOutput:\n\nScript error:\nError: sample"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "gpt-6.3-astra-exec": {
+   "base": "exact",
+   "equal_tools": [
+    "wait",
+    "request_user_input_async",
+    "send_message_to_user_async",
+    "list_agent_models",
+    "sleep",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(42)"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a273c0-ec13-7f03-b1f9-587ac4a53b75",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "42"
+       }
+      ]
+     }
+    ]
+   },
+   "dsh": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "input": "text(42)"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n42\n"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "gpt-6.3-astra-image": {
+   "base": "exact",
+   "equal_tools": [
+    "wait",
+    "request_user_input_async",
+    "send_message_to_user_async",
+    "list_agent_models",
+    "sleep",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "image((await tools.view_image({path:\"dot.png\"})).image_url)"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a273c2-8364-7b72-ad27-5144d84fae1f",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_image",
+        "image_url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+       }
+      ]
+     }
+    ]
+   },
+   "dsh": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "input": "image((await tools.view_image({path:\"dot.png\"})).image_url)"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:"
+       },
+       {
+        "type": "input_image",
+        "image_url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "gpt-6.3-astra-list": {
+   "base": "exact",
+   "equal_tools": [
+    "wait",
+    "request_user_input_async",
+    "send_message_to_user_async",
+    "list_agent_models",
+    "sleep",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(ALL_TOOLS.map(t=>t.name))"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a273c2-83b6-7123-a395-bc351dfb72a2",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "[\"apply_patch\",\"clock__curr_time\",\"exec_command\",\"list_mcp_resource_templates\",\"list_mcp_resources\",\"message_user__request_user_input\",\"read_mcp_resource\",\"view_image\",\"write_stdin\"]"
+       }
+      ]
+     }
+    ]
+   },
+   "dsh": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "input": "text(ALL_TOOLS.map(t=>t.name))"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n[\"apply_patch\",\"exec_command\",\"view_image\",\"write_stdin\",\"clock__curr_time\"]\n"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "gpt-6.3-astra-module": {
+   "base": "exact",
+   "equal_tools": [
+    "wait",
+    "request_user_input_async",
+    "send_message_to_user_async",
+    "list_agent_models",
+    "sleep",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "export const answer = 42; text(answer)"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a273c2-12da-7791-837f-8ea1b968ba95",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "42"
+       }
+      ]
+     }
+    ]
+   },
+   "dsh": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "input": "export const answer = 42; text(answer)"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script failed\nWall time 0.0 seconds\nOutput:\n\nScript error:\nSyntaxError: Unexpected token 'export'"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "gpt-6.3-astra-nested": {
+   "base": "exact",
+   "equal_tools": [
+    "wait",
+    "request_user_input_async",
+    "send_message_to_user_async",
+    "list_agent_models",
+    "sleep",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(await tools.exec_command({cmd:\"echo ok\"}))"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a273c2-12ea-78e1-8d3c-f0562579fb7f",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "{\"chunk_id\":\"82eac3\",\"wall_time_seconds\":0.000006602,\"exit_code\":0,\"original_token_count\":1,\"output\":\"ok\\n\"}"
+       }
+      ]
+     }
+    ]
+   },
+   "dsh": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "input": "text(await tools.exec_command({cmd:\"echo ok\"}))"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n{\"chunk_id\":\"dca598\",\"wall_time_seconds\":0.002513922999999977,\"exit_code\":0,\"original_token_count\":1,\"output\":\"ok\\n\"}\n"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "gpt-6.3-astra-patch": {
+   "base": "exact",
+   "equal_tools": [
+    "wait",
+    "request_user_input_async",
+    "send_message_to_user_async",
+    "list_agent_models",
+    "sleep",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(await tools.apply_patch(\"*** Begin Patch\\n*** Add File: probe.txt\\n+ok\\n*** End Patch\"))"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a273c2-8325-71f0-8397-a2dd4f277845",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "{}"
+       }
+      ]
+     }
+    ]
+   },
+   "dsh": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "input": "text(await tools.apply_patch(\"*** Begin Patch\\n*** Add File: probe.txt\\n+ok\\n*** End Patch\"))"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\nSuccess. Updated the following files:\nA /tmp/dsh-wire-audit-work-0hvHQe/probe.txt\n"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "gpt-6.3-astra-persistent": {
+   "base": "exact",
+   "equal_tools": [
+    "wait",
+    "request_user_input_async",
+    "send_message_to_user_async",
+    "list_agent_models",
+    "sleep",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<persistent_mode",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<developer_instructions"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<current_time_reminder"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "disabled",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   },
+   "dsh": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   }
+  },
+  "gpt-6.3-astra-phase": {
+   "base": "exact",
+   "equal_tools": [
+    "wait",
+    "request_user_input_async",
+    "send_message_to_user_async",
+    "list_agent_models",
+    "sleep",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "message",
+      "status": "completed",
+      "id": "msg_test",
+      "role": "assistant",
+      "content": [
+       {
+        "type": "output_text",
+        "text": "Working.",
+        "annotations": []
+       }
+      ],
+      "phase": "commentary"
+     },
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(42)"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a273c3-4e6e-7bf0-9d0d-923fc2e64da1",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "42"
+       }
+      ]
+     }
+    ]
+   },
+   "dsh": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "message",
+      "role": "assistant",
+      "content": [
+       {
+        "type": "output_text",
+        "text": "Working.",
+        "annotations": []
+       }
+      ],
+      "status": "completed",
+      "id": "msg_test",
+      "phase": "commentary"
+     },
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "input": "text(42)"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n42\n"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "gpt-6.3-astra-reason": {
+   "base": "exact",
+   "equal_tools": [
+    "wait",
+    "request_user_input_async",
+    "send_message_to_user_async",
+    "list_agent_models",
+    "sleep",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "reasoning",
+      "id": "rs_test",
+      "summary": [],
+      "content": null,
+      "encrypted_content": "synthetic_reasoning"
+     },
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(42)"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a273c3-4e74-7162-8d89-c721ef549cf5",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "42"
+       }
+      ]
+     }
+    ]
+   },
+   "dsh": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "reasoning",
+      "id": "rs_test",
+      "summary": [],
+      "encrypted_content": "synthetic_reasoning"
+     },
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "input": "text(42)"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n42\n"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "gpt-6.3-astra-settle": {
+   "base": "exact",
+   "equal_tools": [
+    "wait",
+    "request_user_input_async",
+    "send_message_to_user_async",
+    "list_agent_models",
+    "sleep",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(typeof as_settled)"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a273c2-838c-7d30-8754-2f3bd8c649e0",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "function"
+       }
+      ]
+     }
+    ]
+   },
+   "dsh": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "input": "text(typeof as_settled)"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\nfunction\n"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "gpt-6.3-astra-tools": {
+   "base": "exact",
+   "equal_tools": [
+    "wait",
+    "request_user_input_async",
+    "send_message_to_user_async",
+    "list_agent_models",
+    "sleep",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "function_call",
+      "status": "completed",
+      "id": "fc_mock_1_0",
+      "name": "list_agent_models",
+      "arguments": "{}",
+      "call_id": "call_mock_1_0"
+     },
+     {
+      "type": "function_call_output",
+      "id": "fco_01a273c0-55bd-7872-9a23-47a8643a40a0",
+      "call_id": "call_mock_1_0",
+      "output": "Available model overrides (optional; inherited parent model is preferred):\n- `gpt-6.3-astra`: Our most capable and intuitive model. Reasoning efforts: low (default), medium, high, xhigh, max, ultra, persistent.\n- `gpt-6.2-sol`: Fast, go-to model for coding and everyday work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6.2-astra`: Previous generation model for complex coding and professional work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6.1-terra`: Efficient model that excels at visual understanding and computer use. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6.1-sol`: Previous generation model for coding and everyday work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6-astra`: Previous generation model for complex coding and professional work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6-sol`: Legacy model for coding and everyday work. Reasoning efforts: low, medium (default), high, xhigh, max, ultra.\n- `gpt-6-luna`: Fast and affordable model for easier tasks. Reasoning efforts: low, medium (default), high, xhigh, max.\n- `gpt-5.6-sol`: Legacy model for coding and everyday work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-5.6-terra`: Legacy balanced model for agentic coding. Reasoning efforts: low, medium (default), high, xhigh, max, ultra.\n- `gpt-5.6-luna`: Legacy fast model for simpler tasks. Reasoning efforts: low, medium (default), high, xhigh, max.\n- `gpt-5.5`: Legacy coding model. Reasoning efforts: low, medium (default), high, xhigh."
+     }
+    ],
+    "header_names": [
+     "x-codex-exclude-stream-fields",
+     "x-codex-exclude",
+     "x-codex-beta-features",
+     "x-codex-window-id",
+     "x-codex-turn-metadata",
+     "x-openai-internal-codex-responses-lite",
+     "x-client-request-id",
+     "session-id",
+     "thread-id",
+     "accept",
+     "content-type",
+     "authorization",
+     "originator",
+     "user-agent",
+     "accept-encoding",
+     "host",
+     "content-length"
+    ]
+   },
+   "dsh": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "function_call",
+      "id": "fc_mock_1_0",
+      "call_id": "call_mock_1_0",
+      "name": "list_agent_models",
+      "status": "completed",
+      "arguments": "{}"
+     },
+     {
+      "type": "function_call_output",
+      "call_id": "call_mock_1_0",
+      "output": "Available model overrides (optional; inherited parent model is preferred):\n- `gpt-6.3-astra`: Our most capable and intuitive model. Reasoning efforts: low (default), medium, high, xhigh, max, ultra, persistent.\n- `gpt-6.2-sol`: Fast, go-to model for coding and everyday work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6.2-astra`: Previous generation model for complex coding and professional work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6.1-terra`: Efficient model that excels at visual understanding and computer use. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6.1-sol`: Previous generation model for coding and everyday work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6-astra`: Previous generation model for complex coding and professional work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra.\n- `gpt-6-sol`: Legacy model for coding and everyday work. Reasoning efforts: low, medium (default), high, xhigh, max, ultra.\n- `gpt-6-luna`: Fast and affordable model for easier tasks. Reasoning efforts: low, medium (default), high, xhigh, max."
+     }
+    ],
+    "header_names": [
+     "host",
+     "connection",
+     "accept",
+     "x-stainless-retry-count",
+     "x-stainless-lang",
+     "x-stainless-package-version",
+     "x-stainless-os",
+     "x-stainless-arch",
+     "x-stainless-runtime",
+     "x-stainless-runtime-version",
+     "authorization",
+     "session-id",
+     "x-client-request-id",
+     "user-agent",
+     "content-type",
+     "accept-language",
+     "sec-fetch-mode",
+     "accept-encoding",
+     "content-length"
+    ]
+   }
+  },
+  "gpt-6.3-astra-trunc": {
+   "base": "exact",
+   "equal_tools": [
+    "wait",
+    "request_user_input_async",
+    "send_message_to_user_async",
+    "list_agent_models",
+    "sleep",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "custom_tool_call",
+      "id": "ctc_123",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "namespace": "functions",
+      "input": "text(await tools.exec_command({cmd:\"seq 1 60\",max_output_tokens:12}))"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_01a273c2-8397-7b40-ae2e-0cd5155651a1",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+       },
+       {
+        "type": "input_text",
+        "text": "{\"chunk_id\":\"60e3d6\",\"wall_time_seconds\":0.000006672,\"exit_code\":0,\"original_token_count\":43,\"output\":\"Warning: truncated output (original token count: 43)\\nTotal output lines: 60\\n\\n1\\n2\\n3\\n4\\n5\\n6\\n7\\n8\\n9\\n10\\n11\\n…31 tokens truncated…53\\n54\\n55\\n56\\n57\\n58\\n59\\n60\\n\"}"
+       }
+      ]
+     }
+    ]
+   },
+   "dsh": {
+    "requests": 2,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false,
+    "replay": [
+     {
+      "type": "custom_tool_call",
+      "status": "completed",
+      "call_id": "call_mock_1_0",
+      "name": "exec",
+      "input": "text(await tools.exec_command({cmd:\"seq 1 60\",max_output_tokens:12}))"
+     },
+     {
+      "type": "custom_tool_call_output",
+      "id": "ctco_d7f9adb0-bcd3-5f12-560e-18f316bb658e",
+      "call_id": "call_mock_1_0",
+      "output": [
+       {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n{\"chunk_id\":\"34bee5\",\"wall_time_seconds\":0.004287926999999854,\"exit_code\":0,\"original_token_count\":43,\"output\":\"Warning: truncated output (original token count: 43)\\nTotal output lines: 61\\n\\n1\\n2\\n3\\n4\\n5\\n6\\n7\\n8\\n9\\n10\\n11\\n…31 tokens truncated…53\\n54\\n55\\n56\\n57\\n58\\n59\\n60\\n\"}\n"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "gpt-6.3-astra-ultra": {
+   "base": "exact",
+   "equal_tools": [
+    "wait",
+    "request_user_input_async",
+    "send_message_to_user_async",
+    "list_agent_models",
+    "sleep",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "xhigh",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   },
+   "dsh": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   }
+  },
+  "gpt-6.3-astra-workspace": {
+   "base": "exact",
+   "equal_tools": [
+    "wait",
+    "request_user_input_async",
+    "send_message_to_user_async",
+    "list_agent_models",
+    "sleep",
+    "interrupt_agent",
+    "list_agents",
+    "wait_agent"
+   ],
+   "different_fields": {
+    "exec": [
+     "description"
+    ],
+    "followup_task": [
+     "parameters"
+    ],
+    "send_message": [
+     "parameters"
+    ],
+    "spawn_agent": [
+     "parameters"
+    ]
+   },
+   "native": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<skills_instructions",
+       "<permissions instructions",
+       "<tools"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "client_metadata",
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   },
+   "dsh": {
+    "requests": 1,
+    "tool_names": [
+     "exec",
+     "wait",
+     "request_user_input_async",
+     "send_message_to_user_async",
+     "list_agent_models",
+     "sleep",
+     "followup_task",
+     "interrupt_agent",
+     "list_agents",
+     "send_message",
+     "spawn_agent",
+     "wait_agent"
+    ],
+    "base_sha256": "6e6fec53f844610a8e2283eb363f6796ac96ae04a6ac9cdbaab04edc1b968655",
+    "input": [
+     [
+      "additional_tools",
+      "developer",
+      []
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "text"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<permissions instructions"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<collaboration_mode"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_role"
+      ]
+     ],
+     [
+      "message",
+      "developer",
+      [
+       "<multi_agent_mode"
+      ]
+     ],
+     [
+      "message",
+      "user",
+      [
+       "<environment_context"
+      ]
+     ],
+     [
+      null,
+      "user",
+      [
+       "text"
+      ]
+     ]
+    ],
+    "top_level": [
+     "include",
+     "input",
+     "model",
+     "parallel_tool_calls",
+     "prompt_cache_key",
+     "reasoning",
+     "store",
+     "stream",
+     "text",
+     "tool_choice"
+    ],
+    "reasoning": {
+     "effort": "high",
+     "context": "all_turns"
+    },
+    "parallel_tool_calls": false
+   }
+  }
+ }
+}
