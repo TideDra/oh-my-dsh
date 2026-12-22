@@ -1,0 +1,1732 @@
+// Modified by oh-my-dsh for the local Archive Manager fork.
+// dsh-archive-manager client bundle self-tests (node:test).
+//
+// 使用当前 DSH 的 client-store 实例化已归档会话管理客户端 bundle。其余 static module table
+// (react, cordis, ui-slots,
+// ui-primitives, ...) resolved from the dsh flat module fallback through the
+// test 目录的 `node_modules` junction。覆盖客户端自身的派生
+// functions and store through its `__test` export.
+import { test } from "node:test";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createElement } from "react";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import semver from "semver";
+
+const FALLBACK = fileURLToPath(new URL("../node_modules", import.meta.url));
+
+// --- real static module table (mirror of dsh-client-web getStaticModules) ---
+import { createRequire } from "node:module";
+const requireFallback = createRequire(import.meta.url);
+const statics = {};
+for (const spec of [
+	"react",
+	"react/jsx-runtime",
+	"react-dom",
+	"react-dom/client",
+	"@deepseek-ai/cordis",
+	"@deepseek-ai/dsh-client-ui-slots"
+]) {
+	statics[spec] = await import(pathToFileURL(requireFallback.resolve(spec)).href);
+}
+const { loadClientStore } = await import("./helpers/client-store.mjs");
+const { exports: { defineStore } } = await loadClientStore();
+// The primitives package imports CSS through its bundler pipeline, which
+// 纯 Node ESM 无法加载；客户端仅在组件
+// bodies, so a no-op facade suffices for materialization + derivation tests.
+statics["@deepseek-ai/dsh-client-ui-primitives"] = new Proxy({}, {
+	get: (target, prop) => {
+		if (typeof prop === "string") target[prop] = () => null;
+		return target[prop];
+	}
+});
+
+// --- browser environment stubs for bundle materialization ---
+globalThis.window = globalThis;
+globalThis.addEventListener = () => {};
+globalThis.removeEventListener = () => {};
+globalThis.dispatchEvent = () => true;
+const styleStub = { dataset: {}, style: {}, setAttribute() {}, appendChild() {}, set textContent(v) {} };
+const headStub = { append() {}, appendChild() {}, removeChild() {}, insertBefore() {}, contains: () => false, querySelector: () => null, querySelectorAll: () => [] };
+globalThis.document = {
+	head: headStub,
+	body: headStub,
+	querySelector: (selector) => selector === "head" || selector === "body" ? headStub : null,
+	querySelectorAll: () => [],
+	getElementById: () => null,
+	createElement: () => styleStub
+};
+globalThis.getComputedStyle = () => ({ getPropertyValue: () => "" });
+globalThis.MutationObserver = class { observe() {} disconnect() {} takeRecords() { return []; } };
+
+// --- minimal client module system ---
+const factories = new Map();
+window.__ModuleLoader__ = { load: (handoff) => { factories.set(handoff.id, handoff.factory); } };
+
+async function loadBundle(absolutePath) {
+	await import(pathToFileURL(absolutePath).href);
+}
+
+function materialize(id, options = {}) {
+	const staticModules = options.staticModules ?? statics;
+	const requests = options.requests;
+	const factory = factories.get(id);
+	if (factory === void 0) throw new Error(`no factory registered for ${id}`);
+	const module = { exports: {} };
+	const require = (spec) => {
+		requests?.push(spec);
+		if (Object.hasOwn(staticModules, spec)) return staticModules[spec];
+		const stripped = spec.endsWith("/client") ? spec.slice(0, -7) : spec;
+		if (stripped !== id && factories.has(stripped)) return materialize(stripped, options);
+		throw new Error(`smoke require miss: ${spec}`);
+	};
+	// The factory owns its own `module`/`exports` closure; its return value is
+	// the authoritative exports object (mirrors the real loader).
+	return factory(require, module, module.exports) ?? module.exports;
+}
+
+const CLIENT_BUNDLE = fileURLToPath(new URL("../lib/client.js", import.meta.url));
+const PACKAGE_MANIFEST = JSON.parse(await readFile(fileURLToPath(new URL("../package.json", import.meta.url)), "utf8"));
+
+await loadBundle(CLIENT_BUNDLE);
+const alphaRequests = [];
+const bundle = materialize("@local/dsh-archive-manager", {
+	requests: alphaRequests,
+	staticModules: {
+		...statics,
+		"@deepseek-ai/dsh-client-store": { defineStore }
+	}
+});
+
+const t = bundle.__test;
+
+test("分叉失败向列表提示回调报告错误，成功时不提示", async () => {
+  const messages = [];
+  const translate = (key, values) => `${key}: ${values?.detail ?? ""}`;
+  await t.forkWithFeedback("session-a", async () => { throw new Error("分叉失败"); }, message => messages.push(message), translate);
+  assert.equal(messages.length, 1);
+  assert.match(messages[0], /分叉失败/);
+  await t.forkWithFeedback("session-a", async () => {}, message => messages.push(message), translate);
+  assert.equal(messages.length, 1);
+});
+
+test("完整客户端 8 门内置语言词条和占位符严格一致", () => {
+  const langs = [t.zh, t.en, t.ja, t.es, t.fr, t.de, t.ru, t.pt];
+  const zhKeys = Object.keys(t.zh).sort();
+  for (const dict of langs) {
+    assert.ok(dict, "词典必须存在");
+    assert.deepEqual(Object.keys(dict).sort(), zhKeys);
+    for (const key of zhKeys) {
+      assert.ok(typeof dict[key] === "string" && dict[key].length > 0, `空值检查: ${key}`);
+      assert.deepEqual((t.zh[key].match(/\{\w+\}/g) ?? []).sort(), (dict[key].match(/\{\w+\}/g) ?? []).sort(), key);
+    }
+  }
+});
+
+test("客户端 apply 启动时向 ctx.locale.register 完整注册全部 8 门内置语言", async () => {
+  let registeredNamespace = null;
+  let registeredDicts = null;
+  const mockContext = {
+    locale: {
+      register: (ns, dicts) => {
+        registeredNamespace = ns;
+        registeredDicts = dicts;
+      },
+      bind: () => (k) => k
+    },
+    workspaces: { list: { getSnapshot: () => ({ items: [], archivedSessionIds: [] }) } },
+    sessions: { list: { getSnapshot: () => ({ byId: {} }) } },
+    slots: { inject: () => () => {}, register: () => () => {}, entries: () => [] },
+    effect: (fn) => fn(),
+    get: () => undefined,
+    on: () => () => {}
+  };
+  await bundle.apply(mockContext);
+  assert.equal(registeredNamespace, "archive-manager-workspace");
+  assert.ok(registeredDicts);
+  assert.deepEqual(Object.keys(registeredDicts).sort(), ["de", "en", "es", "fr", "ja", "pt", "ru", "zh"]);
+  for (const lang of ["zh", "en", "ja", "es", "fr", "de", "ru", "pt"]) {
+    assert.equal(typeof registeredDicts[lang], "object", `${lang} 字典必须已注册`);
+  }
+});
+
+function summary(id, extra = {}) {
+	return { id, displayTitle: `Title-${id}`, origin: "root", blank: false, running: false, updatedAt: 1, ...extra };
+}
+
+const list = {
+	current: void 0,
+	ids: ["s1", "s2", "s3"],
+	byId: { s1: summary("s1"), s2: summary("s2"), s3: summary("s3") }
+};
+const workspaces = [
+	{ workspaceId: "w1", path: "D:\\proj-a", title: "proj-a", createdAt: "2026-01-01T00:00:00.000Z", sessionIds: ["s1", "s2"] },
+	{ workspaceId: "w2", path: "D:\\proj-b", title: "proj-b", createdAt: "2026-01-01T00:00:00.000Z", sessionIds: ["s3"] }
+];
+const noPendingInteractions = new Map();
+
+test("bundle materializes with apply/inject and the __test surface", () => {
+	assert.equal(typeof bundle.apply, "function");
+	assert.deepEqual(bundle.inject, ["slots", "sessions", "workspaces", "locale", "remote", "typert"]);
+	assert.equal(typeof t.displayTitle, "function");
+	assert.equal(typeof t.isUnknownSessionError, "function");
+	assert.equal(typeof t.isWorkspaceTaskCandidate, "function");
+	assert.equal(typeof t.isWorkspaceDeleteMenuItem, "function");
+	assert.equal(typeof t.workspaceMenuTriggerFrom, "function");
+	assert.equal(typeof t.applySettingsNavIcon, "function");
+	assert.equal(typeof t.restoreSettingsNavIcon, "function");
+});
+
+test("设置页批量恢复串行调用官方 unarchiveSession", async () => {
+	const archived = ["s1", "s2", "s3"];
+	const calls = [];
+	const workspaces = {
+		list: { getSnapshot: () => ({ archivedSessionIds: [...archived] }) },
+		async unarchiveSession(id) {
+			calls.push(id);
+			const i = archived.indexOf(id);
+			if (i !== -1) archived.splice(i, 1);
+		}
+	};
+	const result = await t.unarchiveSessionsViaOfficial(workspaces, ["s1", "s1", "s3"], async () => {});
+	assert.deepEqual(calls, ["s1", "s3"]);
+	assert.deepEqual(result.unarchivedSessionIds, ["s1", "s3"]);
+	assert.deepEqual(result.archivedSessionIds, ["s2"]);
+});
+
+test("restore requires the official unarchiveSession", async () => {
+	const official = [];
+	const unarchive = t.createUnarchiveSession({
+		async unarchiveSession(id) {
+			official.push(id);
+		}
+	});
+	await unarchive("s1");
+	assert.deepEqual(official, ["s1"]);
+	await assert.rejects(() => t.createUnarchiveSession({})("s1"), /host unarchiveSession is unavailable/);
+});
+
+test("设置页与侧栏批量归档串行调用官方 archiveSession", async () => {
+	const archived = [];
+	const calls = [];
+	const workspaces = {
+		list: { getSnapshot: () => ({ archivedSessionIds: [...archived] }) },
+		async archiveSession(id) {
+			calls.push(id);
+			if (!archived.includes(id)) archived.push(id);
+		}
+	};
+	const result = await t.archiveSessionsViaOfficial(workspaces, ["s1", "s1", "s2"], async () => {});
+	assert.deepEqual(calls, ["s1", "s2"]);
+	assert.deepEqual(result.archivedSessionIdsAdded, ["s1", "s2"]);
+	assert.deepEqual(result.archivedSessionIds, ["s1", "s2"]);
+});
+
+test("批量归档记下单条失败并继续后续", async () => {
+	const archived = [];
+	const calls = [];
+	const workspaces = {
+		list: { getSnapshot: () => ({ archivedSessionIds: [...archived] }) },
+		async archiveSession(id) {
+			calls.push(id);
+			if (id === "s2") throw new Error("host rejected s2");
+			if (!archived.includes(id)) archived.push(id);
+		}
+	};
+	const result = await t.archiveSessionsViaOfficial(workspaces, ["s1", "s2", "s3"], async () => {});
+	assert.deepEqual(calls, ["s1", "s2", "s3"]);
+	assert.deepEqual(archived, ["s1", "s3"]);
+	assert.deepEqual(result.archivedSessionIdsAdded, ["s1", "s3"]);
+	assert.deepEqual(result.failures, [{ sessionId: "s2", message: "host rejected s2" }]);
+});
+
+test("运行中的会话记入失败并保留会话 ID，不中断后续", async () => {
+	const archived = [];
+	const workspaces = {
+		list: { getSnapshot: () => ({ archivedSessionIds: [...archived] }) },
+		async archiveSession(id) {
+			if (id === "s9") {
+				const error = new Error("active");
+				error.name = "WorkspaceActiveSessionError";
+				error.activity = [{ kind: "turn" }];
+				throw error;
+			}
+			archived.push(id);
+		}
+	};
+	const result = await t.archiveSessionsViaOfficial(workspaces, ["s9", "s1"]);
+	assert.deepEqual(result.failures, [{ sessionId: "s9", message: "active" }]);
+	assert.deepEqual(result.archivedSessionIdsAdded, ["s1"]);
+});
+
+test("active archive refusals expose their activity kinds", () => {
+	assert.deepEqual(t.activeSessionRefusal({ name: "WorkspaceActiveSessionError", sessionId: "s2", activity: [{ kind: "turn" }] }), { sessionId: "s2", kinds: ["turn"] });
+	assert.deepEqual(t.activeArchiveFromMessage("s2", "cannot archive session 's2': the session is active (turn, job)"), { sessionId: "s2", kinds: ["turn", "job"] });
+	assert.deepEqual(t.activeSessionActivity({ name: "WorkspaceActiveSessionError", activity: [{ kind: "turn" }, { kind: "job" }] }), ["turn", "job"]);
+	assert.deepEqual(t.activeSessionActivity({
+		name: "WorkspaceArchiveError",
+		rpcError: { code: "workspace/session-active", details: { activity: [{ kind: "subagent" }] } },
+	}), ["subagent"]);
+	assert.equal(t.activeSessionActivity(new Error("archive failed")), undefined);
+});
+
+test("工作区归档与官方侧栏一致：保留 IM 与定时任务，排除子代理、旁路、空白和已归档会话", () => {
+	const archived = new Set(["archived-1"]);
+	const sessionMap = {
+		"normal-1": { origin: "chat", blank: false },
+		"blank-1": { origin: "chat", blank: true },
+		"subagent-1": { origin: "subagent", blank: false },
+		"side-1": { origin: "side", blank: false },
+		"im-origin-1": { origin: "im", blank: false },
+		"im:weixin_123": { origin: "chat", blank: false },
+		"dsh-automation-session-456": { origin: "chat", blank: false }
+	};
+	assert.equal(t.isWorkspaceTaskCandidate("normal-1", sessionMap, archived), true);
+	assert.equal(t.isWorkspaceTaskCandidate("blank-1", sessionMap, archived), false);
+	assert.equal(t.isWorkspaceTaskCandidate("archived-1", sessionMap, archived), false);
+	assert.equal(t.isWorkspaceTaskCandidate("subagent-1", sessionMap, archived), false);
+	assert.equal(t.isWorkspaceTaskCandidate("side-1", sessionMap, archived), false, "旁路（side）会话不是主侧栏行");
+	assert.equal(t.isWorkspaceTaskCandidate("im-origin-1", sessionMap, archived), true, "IM 会话不再排除");
+	assert.equal(t.isWorkspaceTaskCandidate("im:weixin_123", sessionMap, archived), true, "IM 渠道会话不再排除");
+	assert.equal(t.isWorkspaceTaskCandidate("dsh-automation-session-456", sessionMap, archived), true, "定时任务不再排除");
+	assert.equal(t.isWorkspaceTaskCandidate("missing-1", sessionMap, archived), false, "侧栏未渲染的会话不属于所见范围");
+});
+
+test("删除工作区菜单项优先按文案识别，文案变化时用 danger 类兜底", () => {
+	const item = (textContent, className = "") => ({ textContent, className });
+	assert.equal(t.isWorkspaceDeleteMenuItem(item("删除工作区")), true);
+	assert.equal(t.isWorkspaceDeleteMenuItem(item("Delete workspace")), true);
+	assert.equal(t.isWorkspaceDeleteMenuItem(item("DELETE WORKSPACE")), true);
+	assert.equal(t.isWorkspaceDeleteMenuItem(item("Удалить рабочее пространство")), true);
+	assert.equal(t.isWorkspaceDeleteMenuItem(item("重命名", "Menu_item__a1")), false);
+	assert.equal(t.isWorkspaceDeleteMenuItem(item("Rename", "Menu_item__a1"), false), false);
+	assert.equal(t.isWorkspaceDeleteMenuItem(item("Delete", "Menu_danger__a1")), true, "未知语言可由 danger 类兜底");
+	assert.equal(t.isWorkspaceDeleteMenuItem(item("Delete", "Menu_danger__a1"), false), false, "禁用兜底时不得误判");
+	assert.equal(t.isWorkspaceDeleteMenuItem(item("Delete", "Menu_dangerous__a1")), false, "类名包含 danger 子串不得误判");
+});
+
+test("工作区菜单上下文只认工作区行，会话行输入会清空", () => {
+	const row = (key, title) => ({
+		getAttribute: (name) => name === "data-row-key" ? key : null,
+		querySelector: (selector) => selector.includes("title") ? { textContent: title } : null,
+	});
+	const targetIn = (element) => ({ closest: (selector) => selector === "[data-row-key]" ? element : null });
+	assert.deepEqual(t.workspaceMenuTriggerFrom(targetIn(row("workspace:w1", " proj-a "))), { workspaceId: "w1", title: "proj-a" });
+	assert.deepEqual(t.workspaceMenuTriggerFrom(targetIn({ getAttribute: () => "workspace:w2", querySelector: () => null })), { workspaceId: "w2", title: "w2" });
+	assert.equal(t.workspaceMenuTriggerFrom(targetIn(row("session:s1", "chat"))), null, "会话行不得复用上一个工作区");
+	assert.equal(t.workspaceMenuTriggerFrom(targetIn(row("overflow:w1", "more"))), null);
+	assert.equal(t.workspaceMenuTriggerFrom(targetIn(row("workspace:", "empty"))), null);
+	assert.equal(t.workspaceMenuTriggerFrom({ closest: () => null }), null, "菜单与空白区域必须清空上下文");
+	assert.equal(t.workspaceMenuTriggerFrom(null), null);
+});
+
+test("设置导航图标使用独立 mask 注入，不改写宿主 svg", async () => {
+	const source = await readFile(fileURLToPath(new URL("../src/client.ts", import.meta.url)), "utf8");
+	const built = await readFile(CLIENT_BUNDLE, "utf8");
+	for (const text of [source, built]) {
+		assert.match(text, /data-dsham-nav-icon/, "必须带独立标记属性");
+		assert.match(text, /::before/, "必须使用 ::before 伪元素渲染图标");
+		assert.match(text, />\s*svg\s*\{[^}]*display:\s*none/, "必须隐藏宿主 svg");
+	}
+	assert.match(source, /width:calc\(\(100% - 4px\)\/2\)!important/, "分段指示器必须与 2px 内边距对齐");
+
+	const svg = { tagName: "svg" };
+	const button = {
+		textContent: "归档会话",
+		attributes: new Map(),
+		children: [svg],
+		getAttribute(name) { return this.attributes.get(name) ?? null; },
+		hasAttribute(name) { return this.attributes.has(name); },
+		setAttribute(name, value) { this.attributes.set(name, String(value)); },
+		removeAttribute(name) { this.attributes.delete(name); },
+		querySelector(selector) {
+			if (selector === ":scope > svg") return svg;
+			if (selector === "svg") return svg;
+			return null;
+		},
+	};
+	assert.equal(t.applySettingsNavIcon(button, "归档会话"), true);
+	assert.equal(button.getAttribute("data-dsham-nav-icon"), "");
+	assert.equal(button.children.length, 1, "禁止向 button 插入任何真实 DOM 节点");
+	assert.equal(button.children[0], svg, "宿主 svg 结构保持原样");
+	assert.equal(t.applySettingsNavIcon(button, "归档会话"), false, "重复同步必须幂等");
+	assert.equal(t.applySettingsNavIcon(button, "其他入口"), true, "切换非本插件入口时应清除标记");
+	assert.equal(button.hasAttribute("data-dsham-nav-icon"), false);
+	assert.equal(t.applySettingsNavIcon(button, "其他入口"), false, "已无标记时不重复处理");
+	t.applySettingsNavIcon(button, "归档会话");
+	assert.equal(button.hasAttribute("data-dsham-nav-icon"), true);
+	assert.equal(t.restoreSettingsNavIcon(button), true);
+	assert.equal(button.getAttribute("data-dsham-nav-icon"), null);
+});
+
+test("设置导航图标样式在安装时全局注入，卸载时清理", () => {
+	const previous = {
+		getElementById: document.getElementById,
+		createElement: document.createElement,
+		head: document.head,
+		observer: globalThis.MutationObserver,
+		raf: globalThis.requestAnimationFrame,
+	};
+	const style = { id: "", textContent: "", removed: false, remove() { this.removed = true; } };
+	let appended = false;
+	document.getElementById = () => null;
+	document.createElement = (tag) => (tag === "style" ? style : { id: "" });
+	document.head = { append(node) { assert.equal(node, style); appended = true; } };
+	globalThis.MutationObserver = class {
+		constructor(callback) { this.callback = callback; }
+		observe() {}
+		disconnect() { this.disconnected = true; }
+	};
+	globalThis.requestAnimationFrame = (fn) => { fn(); return 1; };
+	let disposer;
+	try {
+		t.installSettingsNavIcon({
+			effect: (run) => { disposer = run(); },
+			locale: { bind: () => () => "归档会话" },
+		});
+		assert.equal(appended, true, "样式必须在插件安装时就注入，而不是等归档页渲染");
+		assert.equal(style.id, "dsham-nav-icon-style");
+		assert.match(style.textContent, /data-dsham-nav-icon/);
+		assert.match(style.textContent, /::before/);
+		assert.match(style.textContent, />\s*svg\s*\{[^}]*display:\s*none/);
+		disposer();
+		assert.equal(style.removed, true, "卸载时必须移除注入样式");
+	} finally {
+		document.getElementById = previous.getElementById;
+		document.createElement = previous.createElement;
+		document.head = previous.head;
+		if (previous.observer === undefined) delete globalThis.MutationObserver;
+		else globalThis.MutationObserver = previous.observer;
+		if (previous.raf === undefined) delete globalThis.requestAnimationFrame;
+		else globalThis.requestAnimationFrame = previous.raf;
+	}
+});
+
+test("DOM 监听只处理触及目标选择器的变更批次", () => {
+	const menu = {};
+	const element = ({ matches = () => false, descendant = () => null, ancestor = () => null }) => ({
+		nodeType: 1,
+		matches,
+		querySelector: descendant,
+		closest: ancestor,
+	});
+	assert.equal(t.mutationTouches([{ type: "childList", addedNodes: [element({ matches: () => true })] }], '[role="menu"]'), true);
+	assert.equal(t.mutationTouches([{ type: "childList", addedNodes: [element({ descendant: () => ({}) })] }], '[role="menu"]'), true);
+	assert.equal(t.mutationTouches([{ type: "childList", addedNodes: [element({ ancestor: () => menu })] }], '[role="menu"]'), true);
+	assert.equal(t.mutationTouches([{ type: "childList", addedNodes: [element({})] }], '[role="menu"]'), false, "无关节点不应触发扫描");
+	assert.equal(t.mutationTouches([{ type: "childList", addedNodes: [{ nodeType: 3 }] }], '[role="menu"]'), false, "文本节点无需扫描");
+	assert.equal(t.mutationTouches([{ type: "characterData", target: { parentElement: { closest: () => menu } } }], '[role="menu"]'), true);
+	assert.equal(t.mutationTouches([{ type: "characterData", target: { parentElement: { closest: () => null } } }], '[role="menu"]'), false);
+	assert.equal(t.mutationTouches([{ type: "characterData", target: { parentElement: null } }], '[role="menu"]'), false);
+});
+
+test("legacy forked row stylesheet is completely removed from source and build", async () => {
+	const source = await readFile(fileURLToPath(new URL("../src/client.ts", import.meta.url)), "utf8");
+	const built = await readFile(CLIENT_BUNDLE, "utf8");
+	for (const text of [source, built]) {
+		assert.equal(text.includes("YDXeBa_"), false);
+		assert.equal(text.includes(".dshamRow_projectRow"), false);
+		assert.equal(source.includes("ctx.sessions.open("), false);
+	}
+	const injected = [];
+	const previous = document.createElement;
+	const previousQuery = document.querySelector;
+	const previousAppend = document.head.appendChild;
+	document.querySelector = () => null;
+	document.createElement = (name) => {
+		const tag = { dataset: {}, textContent: "" };
+		return name === "style" ? tag : previous(name);
+	};
+	document.head.appendChild = (tag) => { injected.push(tag.dataset.pluginCss); };
+	try {
+		materialize("@local/dsh-archive-manager", { staticModules: { ...statics, "@deepseek-ai/dsh-client-store": { defineStore } } });
+	} finally {
+		document.createElement = previous;
+		document.querySelector = previousQuery;
+		document.head.appendChild = previousAppend;
+	}
+	assert.equal(injected.includes("@local/dsh-archive-manager/Rows.module.css"), false);
+	assert.equal(injected.includes("@local/dsh-archive-manager/WorkspaceBrowser.module.css"), false);
+	assert.equal(injected.includes("@local/dsh-archive-manager/WorkspacePicker.module.css"), false);
+});
+
+test("bundle does not require obsolete client-store or client-runtime", () => {
+	assert.equal(alphaRequests.includes("@deepseek-ai/dsh-client-store"), false);
+	assert.equal(alphaRequests.includes("@deepseek-ai/dsh-client-runtime/client"), false);
+});
+
+test("manifest keeps one DSH peer range; obsolete client-store and client-runtime removed", () => {
+	assert.equal(PACKAGE_MANIFEST.engines?.node, "^22.19.0 || >=24.0.0");
+	assert.equal(PACKAGE_MANIFEST.engines?.dsh, ">=0.2.2-rc.1 <0.3.0-0");
+	assert.equal(PACKAGE_MANIFEST.packageManager, "pnpm@11.22.0");
+	const dshPeerRanges = Object.entries(PACKAGE_MANIFEST.peerDependencies ?? {})
+		.filter(([name]) => name.startsWith("@deepseek-ai/dsh-"))
+		.map(([, range]) => range);
+	const dshDevelopmentVersions = Object.entries(PACKAGE_MANIFEST.devDependencies ?? {})
+		.filter(([name]) => name.startsWith("@deepseek-ai/dsh-"))
+		.map(([, version]) => version);
+	assert.ok(dshPeerRanges.length > 0);
+	assert.equal(new Set(dshPeerRanges).size, 1);
+	assert.equal(dshPeerRanges[0], ">=0.2.2-rc.1 <0.3.0-0");
+	for (const version of ["0.2.2-rc.1", "0.2.2-rc.2", "0.2.2-rc.3", "0.2.2-rc.4", "0.2.2-rc.5", "0.2.3-alpha.1", "0.2.3-alpha.2", "0.2.3-alpha.3", "0.2.3-alpha.4", "0.2.9"]) {
+		assert.ok(semver.satisfies(version, dshPeerRanges[0], { includePrerelease: true }), `peer 范围必须接纳 0.2.2 代际版本 ${version}`);
+	}
+	for (const version of ["0.1.0-rc.8", "0.1.1-rc.2", "0.1.2-rc.1", "0.1.5-rc.1", "0.1.5-rc.2", "0.1.5-rc.3", "0.1.6-alpha.1", "0.1.6-alpha.2", "0.1.7-alpha.1", "0.1.7-rc.1", "0.1.7-rc.2", "0.2.0-rc.1", "0.2.0-rc.2", "0.2.1-rc.1", "0.2.1-rc.5", "0.2.0-alpha.1", "0.3.0-alpha.1", "0.3.0-rc.1", "0.3.0", "1.0.0"]) {
+		assert.equal(semver.satisfies(version, dshPeerRanges[0], { includePrerelease: true }), false, `不接纳超出 0.2 代际版本 ${version}`);
+	}
+	assert.ok(dshDevelopmentVersions.length > 0);
+	assert.deepEqual([...new Set(dshDevelopmentVersions)], ["0.2.3-alpha.4"]);
+	assert.equal(PACKAGE_MANIFEST.peerDependencies?.["@deepseek-ai/dsh-client-store"], undefined);
+	assert.equal(PACKAGE_MANIFEST.peerDependenciesMeta?.["@deepseek-ai/dsh-client-store"], undefined);
+	assert.equal(PACKAGE_MANIFEST.peerDependenciesMeta?.["@deepseek-ai/dsh-client-runtime"], undefined);
+	assert.equal(PACKAGE_MANIFEST.peerDependencies?.["@deepseek-ai/dsh-client-runtime"], undefined);
+	assert.equal(PACKAGE_MANIFEST.dsh.client.inject.includes("@deepseek-ai/dsh-client-runtime"), false);
+});
+
+test("bindObservable preserves receiver-sensitive alpha store methods", () => {
+	const source = {
+		value: 42,
+		getSnapshot() {
+			return this.value;
+		},
+		subscribe(listener) {
+			assert.equal(this, source);
+			listener(this.value);
+			return () => {};
+		}
+	};
+	const bound = t.bindObservable(source);
+	assert.equal(bound.getSnapshot(), 42);
+	let observed;
+	bound.subscribe((value) => { observed = value; });
+	assert.equal(observed, 42);
+});
+
+test("归档导航绑定走 effect，即使上下文带 inject 也不调用它", async () => {
+	let injected = 0;
+	const effects = [];
+	const ctx = {
+		get: () => undefined,
+		sessions: {},
+		workspaces: {},
+		slots: { inject: () => () => {}, register: () => () => {} },
+		effect(_fn, label) { effects.push(label); return () => {}; },
+		inject() { injected += 1; return () => {}; },
+	};
+	const dispose = await bundle.apply(ctx);
+	assert.equal(injected, 0);
+	assert.ok(effects.includes("archive-manager: explicit archived navigation"));
+	await dispose();
+});
+
+test("侧栏不再替换官方列表，打开和分叉交给宿主导航", async () => {
+	const registrations = new Map();
+	const ctx = {
+		get: () => undefined,
+		sessions: { open() {}, fork: async () => "fork" },
+		workspaces: {},
+		slots: {
+			inject: (_name, callback) => callback(),
+			register: (options) => registrations.set(options.name, options)
+		},
+		effect() {}
+	};
+	const dispose = await bundle.apply(ctx);
+	assert.equal(registrations.has("sidebar.workspaces"), false);
+	await dispose();
+});
+
+test("Typert remotes 同时带 create 和 schema", () => {
+	for (const descriptor of t.ARCHIVE_MANAGER_REMOTE.descriptors) {
+		assert.equal(typeof descriptor.result.create, "function");
+		assert.equal(descriptor.result.create(), descriptor.result.schema);
+		for (const parameter of descriptor.parameters) {
+			assert.equal(typeof parameter.codec.create, "function");
+			assert.equal(parameter.codec.create(), parameter.codec.schema);
+		}
+	}
+});
+
+test("displayTitle: SessionSummary 使用 displayTitle，包括未命名会话", () => {
+	assert.equal(t.displayTitle(summary("s1"), (key) => key), "Title-s1");
+	assert.equal(t.displayTitle(summary("s2", { displayTitle: "" }), (key) => key), "");
+	assert.equal(t.displayTitle({ id: "s3", blank: false }, (key) => key), "");
+});
+
+test("isUnknownSessionError recognizes the stable delete token", () => {
+	assert.equal(t.isUnknownSessionError(new Error("UNKNOWN_SESSION:session-1")), true);
+	assert.equal(t.isUnknownSessionError(new Error("cannot archive session 'x': live sessions and session persistence hold no such session")), true);
+	assert.equal(t.isUnknownSessionError(new Error("transcript directory remains")), false);
+});
+
+test("deriveArchivedGroups: 按工作区分组，重名工作区使用不同 key，未归入者进未分组", () => {
+	const byId = {
+		s1: summary("s1"),
+		s2: summary("s2"),
+		s3: summary("s3"),
+		sub: summary("sub", { origin: "subagent", parentId: "s1" }),
+		side: summary("side", { origin: "side", parentId: "s1" })
+	};
+	// 两个工作区同名 proj-a：title 相同但 workspaceId 不同。
+	const items = [
+		{ workspaceId: "w1", title: "proj-a", sessionIds: ["s1"] },
+		{ workspaceId: "w2", title: "proj-a", sessionIds: ["s2"] }
+	];
+	const groups = t.deriveArchivedGroups(byId, items, ["s1", "s2", "s3", "sub", "side"], "未分组");
+	assert.deepEqual(groups.map((g) => g.key), ["w1", "w2", "__ungrouped__"]);
+	assert.deepEqual(groups.map((g) => g.title), ["proj-a", "proj-a", "未分组"]);
+	assert.deepEqual(groups[0].sessions.map((s) => s.id), ["s1"]);
+	assert.deepEqual(groups[2].sessions.map((s) => s.id), ["s3"], "subagent 与 side 不进设置页列表");
+	const keys = new Set(groups.map((g) => g.key));
+	assert.equal(keys.size, groups.length, "分组 key 不得重复");
+});
+
+test("deriveArchivedGroups: 无归档会话的工作区不产出空分组", () => {
+	const items = [
+		{ workspaceId: "w1", title: "proj-a", sessionIds: ["s1"] },
+		{ workspaceId: "w2", title: "proj-b", sessionIds: [] }
+	];
+	const groups = t.deriveArchivedGroups({ s1: summary("s1") }, items, ["s1"], "未分组");
+	assert.deepEqual(groups.map((g) => g.key), ["w1"]);
+});
+
+test("deriveArchivedGroups: 过滤已归档的 blank 空白会话（含已设置 title 的后台会话）", () => {
+	const byId = {
+		s1: summary("s1"),
+		"w1-blank": summary("w1-blank", { blank: true, title: "Mnemon · Idle review" }),
+		"w2-blank": summary("w2-blank", { blank: true, title: "" }),
+		"mnemon-ungrouped": summary("mnemon-ungrouped", { blank: true, title: "Mnemon · Idle review" }),
+		s3: summary("s3")
+	};
+	const items = [
+		{ workspaceId: "w1", title: "proj-a", sessionIds: ["s1", "w1-blank"] },
+		{ workspaceId: "w2", title: "proj-b", sessionIds: ["w2-blank"] }
+	];
+	const onlyBlankUngrouped = t.deriveArchivedGroups(byId, items, ["s1", "w1-blank", "w2-blank", "mnemon-ungrouped"], "未分组");
+	assert.deepEqual(onlyBlankUngrouped.map((g) => g.key), ["w1"], "仅含 blank 会话的工作区与未分组不得产出空分组");
+	assert.deepEqual(onlyBlankUngrouped[0].sessions.map((s) => s.id), ["s1"]);
+
+	const withRealUngrouped = t.deriveArchivedGroups(byId, items, ["s1", "w1-blank", "mnemon-ungrouped", "s3"], "未分组");
+	assert.deepEqual(withRealUngrouped.map((g) => g.key), ["w1", "__ungrouped__"]);
+	assert.deepEqual(withRealUngrouped[1].sessions.map((s) => s.id), ["s3"], "未分组仅保留真实非空会话");
+});
+
+test("sortArchivedGroups: 按更新、创建或字母顺序排列项目与组内会话且不改写输入", () => {
+	const groups = [
+		{ key: "w1", title: "zeta", sessions: [summary("a", { displayTitle: "Alpha", updatedAt: 10 }), summary("b", { displayTitle: "Beta", updatedAt: 30 })] },
+		{ key: "w2", title: "alpha", sessions: [summary("c", { displayTitle: "Charlie", updatedAt: 20 })] }
+	];
+	const createdAtById = { a: 40, b: 10, c: 50 };
+	const translate = (key) => key;
+
+	const updated = t.sortArchivedGroups(groups, "updated", createdAtById, translate);
+	assert.deepEqual(updated.map((group) => group.key), ["w1", "w2"]);
+	assert.deepEqual(updated[0].sessions.map((session) => session.id), ["b", "a"]);
+
+	const created = t.sortArchivedGroups(groups, "created", createdAtById, translate);
+	assert.deepEqual(created.map((group) => group.key), ["w2", "w1"]);
+	assert.deepEqual(created[1].sessions.map((session) => session.id), ["a", "b"]);
+
+	const alphabetical = t.sortArchivedGroups(groups, "alphabetical", createdAtById, translate);
+	assert.deepEqual(alphabetical.map((group) => group.key), ["w2", "w1"]);
+	assert.deepEqual(alphabetical[1].sessions.map((session) => session.id), ["a", "b"]);
+	assert.deepEqual(groups[0].sessions.map((session) => session.id), ["a", "b"], "原分组顺序保持不变");
+});
+
+test("sortArchivedGroups: 按最近归档顺序（archivedSessionIds 倒序）排列项目与组内会话", () => {
+	const groups = [
+		{ key: "w1", title: "zeta", sessions: [summary("a", { displayTitle: "Alpha", updatedAt: 100 }), summary("b", { displayTitle: "Beta", updatedAt: 10 })] },
+		{ key: "w2", title: "alpha", sessions: [summary("c", { displayTitle: "Charlie", updatedAt: 50 })] }
+	];
+	// 归档顺序是 a 先归档，c 接着归档，b 最后归档（最新归档）
+	const archivedOrder = ["a", "c", "b"];
+	const translate = (key) => key;
+
+	const sorted = t.sortArchivedGroups(groups, "archived", {}, translate, archivedOrder);
+	// b 是最新归档（索引最大），包含 b 的 w1 排在最前；组内 b 排在 a 前面
+	assert.deepEqual(sorted.map((group) => group.key), ["w1", "w2"]);
+	assert.deepEqual(sorted[0].sessions.map((session) => session.id), ["b", "a"]);
+	assert.deepEqual(sorted[1].sessions.map((session) => session.id), ["c"]);
+});
+
+test("deriveArchivedBatchIds: 按完整归档集合派生全部、项目和未分组批次", () => {
+	const items = [
+		{ workspaceId: "w1", title: "proj-a", sessionIds: ["s1", "s-missing"] },
+		{ workspaceId: "w2", title: "proj-b", sessionIds: ["s2"] }
+	];
+	const archived = ["s1", "s-missing", "s2", "s3", "s1", ""];
+	assert.deepEqual(t.deriveArchivedBatchIds(archived, items, { scope: "all" }), ["s1", "s-missing", "s2", "s3", ""], "客户端计数与宿主权威归档集合保持一致");
+	assert.deepEqual(t.deriveArchivedBatchIds(archived, items, { scope: "workspace", workspaceId: "w1" }), ["s1", "s-missing"], "摘要未加载的项目会话仍计入批次");
+	assert.deepEqual(t.deriveArchivedBatchIds(archived, items, { scope: "ungrouped" }), ["s3", ""], "异常空 ID 也由宿主批量清理路径处理");
+	assert.deepEqual(t.deriveArchivedBatchIds(archived, items, { scope: "sessions", sessionIds: ["s3", "s1", "s1", "missing"] }), ["s1", "s3"], "显式多选仍按权威归档顺序派生");
+});
+
+test("deriveArchivedBatchIds: 传入会话摘要表时排除已知 blank 与隐藏来源会话并保留未加载 ID", () => {
+	const items = [
+		{ workspaceId: "w1", title: "proj-a", sessionIds: ["s1", "s-blank", "s-missing"] }
+	];
+	const archived = ["s1", "s-blank", "s-missing", "m-blank", "s-sub", "s-side", "s3", ""];
+	const byId = {
+		s1: summary("s1"),
+		"s-blank": summary("s-blank", { blank: true, title: "Mnemon · Idle review" }),
+		"m-blank": summary("m-blank", { blank: true, title: "Mnemon · Idle review" }),
+		"s-sub": summary("s-sub", { origin: "subagent", parentId: "s1" }),
+		"s-side": summary("s-side", { origin: "side", parentId: "s1" }),
+		s3: summary("s3")
+	};
+	assert.deepEqual(t.deriveArchivedBatchIds(archived, items, { scope: "all" }, byId), ["s1", "s-missing", "s3", ""]);
+	assert.deepEqual(t.deriveArchivedBatchIds(archived, items, { scope: "workspace", workspaceId: "w1" }, byId), ["s1", "s-missing"]);
+	assert.deepEqual(t.deriveArchivedBatchIds(archived, items, { scope: "ungrouped" }, byId), ["s3", ""]);
+});
+
+test("archived selection helpers preserve cross-filter choices and prune stale sessions", () => {
+	const groups = [
+		{ sessions: [{ id: "s1" }, { id: "s2" }] },
+		{ sessions: [{ id: "s2" }, { id: "s3" }] }
+	];
+	assert.deepEqual(t.archivedSessionIdsInGroups(groups), ["s1", "s2", "s3"]);
+	assert.deepEqual(t.toggleArchivedSelection(["s1"], ["s2", "s3"], true), ["s1", "s2", "s3"]);
+	assert.deepEqual(t.toggleArchivedSelection(["s1", "s2", "s3"], ["s2"], false), ["s1", "s3"]);
+	assert.deepEqual(t.pruneArchivedSelection(["s3", "s1", "stale", "s1"], ["s1", "s2", "s3"]), ["s3", "s1"]);
+});
+
+test("archivedDeleteFeedback: skipped 会话不会计入删除成功数", () => {
+	const translate = (key, params) => ({ key, params });
+	const skippedOnly = t.archivedDeleteFeedback({
+		deletedSessionIds: [],
+		skippedSessionIds: ["stale"],
+		failures: []
+	}, translate);
+	assert.deepEqual(skippedOnly, {
+		kind: "notice",
+		message: { key: "archives.deleteSkipped", params: { n: 1 } }
+	});
+	const mixed = t.archivedDeleteFeedback({
+		deletedSessionIds: ["deleted"],
+		skippedSessionIds: ["stale"],
+		failures: [{ sessionId: "failed", message: "boom" }]
+	}, translate);
+	assert.deepEqual(mixed, {
+		kind: "error",
+		message: {
+			key: "archives.deletePartial",
+			params: { deleted: 1, skipped: 1, failed: 1, detail: "boom" }
+		}
+	});
+});
+
+function selectionToolbarProps(overrides = {}) {
+	return { selectedCount: 5, hiddenCount: 3, allVisibleSelected: false, selectedVisibleCount: 2, visibleCount: 3, busy: false,
+		t: (key, params = {}) => Object.entries(params).reduce((text, [name, value]) => text.replaceAll("{" + name + "}", String(value)), t.zh[key]),
+		onToggle() {}, onClear() {}, onRestore() {}, onDelete() {}, ...overrides };
+}
+
+function toolbarElements(element) {
+	if (!element || typeof element !== "object") return [];
+	return [element, ...[element.props?.children].flat().flatMap(toolbarElements)];
+}
+
+test("选择栏仅在有选择时显示操作，跨筛选范围始终完整提示", () => {
+	const empty = renderToStaticMarkup(t.ArchiveSelectionToolbar(selectionToolbarProps({ selectedCount: 0, hiddenCount: 0, selectedVisibleCount: 0 })));
+	assert.match(empty, /全选当前筛选结果/);
+	assert.doesNotMatch(empty, /<button|也将参与操作/);
+	const selected = renderToStaticMarkup(t.ArchiveSelectionToolbar(selectionToolbarProps()));
+	assert.match(selected, /已选 5 条/);
+	assert.match(selected, /含当前未显示的 3 条，也将参与操作/);
+	assert.doesNotMatch(selected, /恢复所选<|删除所选</);
+	const visibleOnly = renderToStaticMarkup(t.ArchiveSelectionToolbar(selectionToolbarProps({ hiddenCount: 0 })));
+	assert.doesNotMatch(visibleOnly, /也将参与操作/);
+});
+
+test("选择栏保留全选语义和操作回调，忙碌时禁用所有操作", () => {
+	const calls = [];
+	const props = selectionToolbarProps({ onToggle: value => calls.push(value), onClear: () => calls.push("clear"), onRestore: () => calls.push("restore"), onDelete: () => calls.push("delete") });
+	const elements = toolbarElements(t.ArchiveSelectionToolbar(props));
+	const checkbox = elements.find(el => typeof el.type === "function");
+	assert.equal(checkbox.props.label, "全选当前筛选结果");
+	assert.equal(checkbox.props.indeterminate, true);
+	checkbox.props.onChange({ target: { checked: true } });
+	for (const button of elements.filter(el => typeof el.props?.onClick === "function")) button.props.onClick();
+	assert.deepEqual(calls, [true, "clear", "restore", "delete"]);
+	const busy = toolbarElements(t.ArchiveSelectionToolbar({ ...props, busy: true }));
+	assert.ok(busy.filter(el => el.type === "button" || typeof el.type === "function").every(el => el.props.disabled));
+});
+
+test("未归档列表排除已归档、子代理、旁路和空白占位，保留跨项目与未分组会话", () => {
+	const byId = Object.fromEntries([
+		summary("a"), summary("b"), summary("loose"), summary("old"), summary("child", {origin:"subagent"}), summary("side-conv", {origin:"side"}), summary("blank", {blank:true})
+	].map(item => [item.id, item]));
+	assert.deepEqual(t.unarchivedSessionIds(byId, ["old"]), ["a", "b", "loose"]);
+});
+
+test("DSH 0.2.2-rc.1 上下文菜单体系：会话菜单插槽就绪判定与工作区原生注册", async () => {
+	const sessionMenuSlot = "sidebar.workspaces.session.menu.item";
+	const injectedSlots = [];
+	const registeredSlots = [];
+	const registeredMenus = [];
+
+	const fakeContext = {
+		workspaces: {
+			list: {
+				getSnapshot: () => ({
+					items: [
+						{ workspaceId: "w1", path: "/test/w1", sessionIds: ["s1", "s2"] }
+					],
+					archivedSessionIds: []
+				}),
+				archiveSession: async () => {},
+				unarchiveSession: async () => {}
+			}
+		},
+		sessions: {
+			list: {
+				getSnapshot: () => ({
+					byId: {
+						s1: { id: "s1", title: "Task 1" },
+						s2: { id: "s2", title: "Task 2" }
+					}
+				})
+			}
+		},
+		locale: {
+			register: () => () => {},
+			bind: () => (key) => key
+		},
+		slots: {
+			inject: (target, effect) => {
+				injectedSlots.push(target);
+				effect?.();
+				return () => {};
+			},
+			register: (spec, comp) => {
+				registeredSlots.push(spec);
+				return () => {};
+			},
+			entries: (name) => {
+				if (name === "contextMenu.content") {
+					return [{ children: { [sessionMenuSlot]: { kind: "list" } } }];
+				}
+				if (name === "sidebar.workspaces") {
+					return [{ children: {} }]; // 0.2.2-rc.1 中 sidebar.workspaces 不含该 slot
+				}
+				return [];
+			}
+		},
+		effect: (fn) => fn(),
+		get: (name) => {
+			if (name === "contextMenus") {
+				return {
+					register: (definition) => {
+						registeredMenus.push(definition);
+						return () => {};
+					}
+				};
+			}
+			return undefined;
+		}
+	};
+
+	await bundle.apply(fakeContext);
+
+	// 1. 验证会话菜单与弹窗在 0.2.2-rc.1 contextMenu 架构下正常 inject 并 register
+	assert.ok(injectedSlots.includes(sessionMenuSlot), "0.2.2-rc.1 下会话菜单插槽必须被成功 inject");
+	assert.ok(registeredSlots.some(s => s.name === sessionMenuSlot && s.id === "archive-manager.delete-session"), "删除会话项必须注册");
+	assert.ok(registeredSlots.some(s => s.name === sessionMenuSlot && s.id === "archive-manager.favorite"), "收藏会话项必须注册");
+	assert.ok(registeredSlots.some(s => s.name === sessionMenuSlot && s.id === "archive-manager.move-session"), "移动工作区项必须注册");
+	assert.ok(registeredSlots.some(s => s.name === "shell.overlay" && s.id === "archive-manager.archive-workspace"), "归档工作区弹窗必须注册");
+
+	// 2. 验证原生上下文菜单被注册（工作区与会话）
+	const wsContribution = registeredMenus.find(m => m.id === "archive-manager.workspace-actions");
+	assert.ok(wsContribution, "工作区原生菜单项必须注册到 contextMenus");
+	assert.equal(wsContribution.target, "workspace");
+	assert.equal(wsContribution.order, 250);
+
+	const favContribution = registeredMenus.find(m => m.id === "archive-manager.session-favorite");
+	assert.ok(favContribution, "会话收藏项必须原生注册到 contextMenus");
+	assert.equal(favContribution.target, "session");
+	assert.equal(favContribution.order, 1);
+
+	const delContribution = registeredMenus.find(m => m.id === "archive-manager.session-delete");
+	assert.ok(delContribution, "会话删除项必须原生注册到 contextMenus");
+	assert.equal(delContribution.target, "session");
+	assert.equal(delContribution.order, 9999);
+
+	// 3. 验证 resolve 解析候选与菜单项
+	const menuEntries = wsContribution.resolve({ workspaceId: "w1", path: "/test/w1", displayTitle: "Test WS" });
+	assert.equal(menuEntries.length, 3);
+	assert.equal(menuEntries[0].id, "copy-workspace-path");
+	assert.equal(menuEntries[1].id, "open-in-explorer");
+	assert.equal(menuEntries[2].id, "archive-workspace");
+	assert.equal(menuEntries[2].disabled, false);
+	assert.deepEqual(menuEntries[2].icon, { key: "archive-manager.workspace-archive" });
+});
+
+test("DSH 0.2.2-rc.1 上下文菜单：宿主仅声明原生 contextMenus 与未嵌套插槽时的就绪判定", async () => {
+	const sessionMenuSlot = "sidebar.workspaces.session.menu.item";
+	const registeredSlots = [];
+	const injectedSlots = [];
+	const fakeContext = {
+		workspaces: {
+			list: { getSnapshot: () => ({ items: [], archivedSessionIds: [] }) },
+		},
+		sessions: {
+			list: { getSnapshot: () => ({ byId: {} }) },
+		},
+		locale: {
+			register: () => {},
+			bind: () => (key) => key,
+		},
+		slots: {
+			inject: (target, effect) => {
+				injectedSlots.push(target);
+				effect?.();
+				return () => {};
+			},
+			register: (spec) => {
+				registeredSlots.push(spec);
+				return () => {};
+			},
+			entries: (name) => {
+				// 模拟新版宿主：不声明旧版 children[sessionMenuSlot]
+				if (name === "contextMenu.content") {
+					return [{ children: {} }]; // length > 0 但不含 children[sessionMenuSlot]
+				}
+				return [];
+			}
+		},
+		effect: (fn) => fn(),
+		get: (name) => (name === "contextMenus" ? { register: () => () => {} } : undefined),
+	};
+
+	await bundle.apply(fakeContext);
+
+	assert.ok(injectedSlots.includes(sessionMenuSlot), "基于 contextMenus 与 contextMenu.content 判定就绪");
+});
+
+test("DSH 0.2.2-rc.1 上下文菜单：content 插槽存在但为空时不得放行会话菜单", async () => {
+	const sessionMenuSlot = "sidebar.workspaces.session.menu.item";
+	const registeredSlots = [];
+	const injectedSlots = [];
+	const fakeContext = {
+		workspaces: {
+			list: { getSnapshot: () => ({ items: [], archivedSessionIds: [] }) },
+		},
+		sessions: {
+			list: { getSnapshot: () => ({ byId: {} }) },
+		},
+		locale: {
+			register: () => {},
+			bind: () => (key) => key,
+		},
+		slots: {
+			inject: (target, effect) => {
+				injectedSlots.push(target);
+				effect?.();
+				return () => {};
+			},
+			register: (spec) => {
+				registeredSlots.push(spec);
+				return () => {};
+			},
+			// 无界面宿主：contextMenus 服务在，但宿主没有挂载 contextMenu.content
+			entries: () => [],
+		},
+		effect: (fn) => fn(),
+		get: (name) => (name === "contextMenus" ? { register: () => () => {} } : undefined),
+	};
+
+	await bundle.apply(fakeContext);
+
+	assert.ok(!injectedSlots.includes(sessionMenuSlot), "contextMenu.content 为空时不得注入会话菜单插槽");
+	assert.ok(
+		!registeredSlots.some((spec) => spec.name === sessionMenuSlot),
+		"插槽未就绪时不得注册任何会话菜单项"
+	);
+});
+
+test("原生上下文菜单判定：服务缺失 / register 非函数 / get 抛错都必须降级为旧宿主路径", () => {
+	const check = t.hasNativeContextMenuService;
+	assert.equal(typeof check, "function", "判定函数必须暴露到 __test 供自测");
+	assert.equal(check(() => ({ register: () => () => {} })), true, "提供了可用的 register 才算原生可用");
+	assert.equal(check(() => ({ register: "not-a-function" })), false, "register 非函数不得当成原生可用");
+	assert.equal(check(() => ({})), false);
+	assert.equal(check(() => undefined), false);
+	assert.equal(check(() => null), false);
+	assert.equal(
+		check(() => {
+			throw new Error("cannot get property \"contextMenus\" without inject");
+		}),
+		false,
+		"服务未 provide 导致 get 抛错时必须按没有原生菜单处理"
+	);
+});
+
+test("双模会话菜单组件行为级测试：原生环境渲染 null，旧宿主环境渲染菜单项", async () => {
+	const sessionMenuSlot = "sidebar.workspaces.session.menu.item";
+	let deleteComp = null;
+	let favoriteComp = null;
+	let moveComp = null;
+	let hasNative = true;
+
+	const fakeContext = {
+		workspaces: {
+			list: {
+				getSnapshot: () => ({
+					items: [],
+					archivedSessionIds: []
+				})
+			}
+		},
+		sessions: { list: { getSnapshot: () => ({ byId: {} }) } },
+		locale: { register: () => {}, bind: () => (k) => k },
+		slots: {
+			inject: (_, eff) => { eff?.(); return () => {}; },
+			register: (spec, comp) => {
+				if (spec.name === sessionMenuSlot && spec.id === "archive-manager.delete-session") deleteComp = comp;
+				if (spec.name === sessionMenuSlot && spec.id === "archive-manager.favorite") favoriteComp = comp;
+				if (spec.name === sessionMenuSlot && spec.id === "archive-manager.move-session") moveComp = comp;
+				return () => {};
+			},
+			entries: () => [{ children: { [sessionMenuSlot]: {} } }]
+		},
+		effect: (fn) => fn(),
+		get: (name) => (hasNative && name === "contextMenus" ? { register: () => () => {} } : undefined),
+	};
+
+	await bundle.apply(fakeContext);
+
+	assert.ok(deleteComp, "DeleteSessionMenuItem 必须被传入 register");
+	assert.ok(favoriteComp, "FavoriteMenuItem 必须被传入 register");
+	assert.ok(moveComp, "MoveSessionMenuItem 必须被传入 register");
+
+	// 1. 原生环境生效时，两个 slot 组件都必须返回 null（只漏一处就会出现同一操作两条菜单）
+	hasNative = true;
+	const favoriteRowStub = {
+		subscribe: () => () => {},
+		getSnapshot: () => ({ ready: true, ids: new Set(), pending: new Set() }),
+		toggle: async () => {},
+	};
+	const nativeResults = [
+		["DeleteSessionMenuItem", deleteComp({ sessionId: "s1", displayTitle: "S1", useMenuOpenState: () => [false, () => {}], t: (k) => k })],
+		["FavoriteMenuItem", favoriteComp({ sessionId: "s1", favoriteRow: favoriteRowStub, useMenuOpenState: () => [false, () => {}], t: (k) => k })],
+	];
+	for (const [name, result] of nativeResults) assert.equal(result, null, `原生环境 ${name} 必须返回 null 避免双菜单`);
+
+	// 移动会话在原生菜单里没有对等项，两种模式下都必须由 slot 渲染（宿主原语存在时）。
+	// 该组件带 hooks，必须交给 renderer，不能像无 hooks 的行组件那样直接调用。
+	const moveMarkup = renderToStaticMarkup(createElement(moveComp, {
+		sessionId: "s1",
+		displayTitle: "S1",
+		useMenuOpenState: () => [false, () => {}],
+		t: (k) => k
+	}));
+	assert.match(moveMarkup, /dsham_moveSessionWrap/, "移动会话入口必须由 slot 渲染，否则原生宿主上会缺失该操作");
+
+	// 2. 旧宿主环境（无原生 contextMenus）时，slot 组件返回实际菜单项 JSX（非 null）
+	hasNative = false;
+	const delResLegacy = deleteComp({ sessionId: "s1", displayTitle: "S1", useMenuOpenState: () => [false, () => {}], t: (k) => k });
+	assert.notEqual(delResLegacy, null, "旧宿主环境 DeleteSessionMenuItem 必须返回菜单元素");
+	assert.equal(typeof delResLegacy, "object");
+});
+
+test("双模防御：原生注册未挂载时，即使宿主存在 contextMenus，slot 组件也坚决兜底不返回 null", async () => {
+	const sessionMenuSlot = "sidebar.workspaces.session.menu.item";
+	let deleteComp = null;
+	let favoriteComp = null;
+	let hasNative = false;
+
+	const fakeContext = {
+		workspaces: {
+			list: {
+				getSnapshot: () => ({
+					items: [],
+					archivedSessionIds: []
+				})
+			}
+		},
+		sessions: { list: { getSnapshot: () => ({ byId: {} }) } },
+		locale: { register: () => {}, bind: () => (k) => k },
+		slots: {
+			inject: (_, eff) => { eff?.(); return () => {}; },
+			register: (spec, comp) => {
+				if (spec.name === sessionMenuSlot && spec.id === "archive-manager.delete-session") deleteComp = comp;
+				if (spec.name === sessionMenuSlot && spec.id === "archive-manager.favorite") favoriteComp = comp;
+				return () => {};
+			},
+			entries: () => [{ children: { [sessionMenuSlot]: {} } }]
+		},
+		effect: (fn) => fn(),
+		get: (name) => (hasNative && name === "contextMenus" ? { register: () => () => {} } : undefined),
+	};
+
+	await bundle.apply(fakeContext);
+
+	assert.ok(deleteComp, "DeleteSessionMenuItem 必须被注册");
+
+	// 运行时宿主延迟出现了 contextMenus 服务，但原生注册并未挂载
+	hasNative = true;
+	const delRes = deleteComp({ sessionId: "s1", displayTitle: "S1", useMenuOpenState: () => [false, () => {}], t: (k) => k });
+	assert.notEqual(delRes, null, "原生注册未就绪时，slot 组件必须兜底渲染删除项，不得返回 null 导致两头落空");
+});
+
+test("原生会话菜单注册契约守护：删除会话与归档会话合并同栏，绝不能带有 separatorBefore", async () => {
+	const capturedDefinitions = [];
+	const fakeContext = {
+		workspaces: { list: { getSnapshot: () => ({ items: [], archivedSessionIds: [] }) } },
+		sessions: { list: { getSnapshot: () => ({ byId: {} }) } },
+		locale: { register: () => {}, bind: () => (k) => k },
+		slots: {
+			inject: (_, eff) => { eff?.(); return () => {}; },
+			register: () => () => {},
+			entries: () => []
+		},
+		effect: (fn) => fn(),
+		get: (name) => (name === "contextMenus" ? {
+			register: (def) => {
+				capturedDefinitions.push(def);
+				return () => {};
+			}
+		} : undefined),
+	};
+
+	await bundle.apply(fakeContext);
+
+	const deleteDef = capturedDefinitions.find((d) => d.id === "archive-manager.session-delete");
+	assert.ok(deleteDef, "原生删除会话必须注册");
+	assert.equal(deleteDef.target, "session");
+	const items = deleteDef.resolve({ sessionId: "test-s1", displayTitle: "Test Session" });
+	assert.equal(items.length, 1);
+	const item = items[0];
+	assert.equal(item.id, "delete-session");
+	assert.equal(item.danger, true);
+	assert.equal(item.afterContent, true);
+	assert.equal(item.separatorBefore, undefined, "删除会话与归档会话必须处于同一操作栏内，绝不能带有 separatorBefore");
+});
+
+test("HMR/Provider重载防御：contextMenus 服务实例发生替换时自动清理旧注册并挂载新实例", async () => {
+	let unregCallCount = 0;
+	let newRegisterCount = 0;
+
+	const serviceA = {
+		register: () => () => { unregCallCount += 1; }
+	};
+	const serviceB = {
+		register: () => {
+			newRegisterCount += 1;
+			return () => {};
+		}
+	};
+
+	let currentService = serviceA;
+	let slotChangedCallback = null;
+
+	const fakeContext = {
+		workspaces: { list: { getSnapshot: () => ({ items: [], archivedSessionIds: [] }) } },
+		sessions: { list: { getSnapshot: () => ({ byId: {} }) } },
+		locale: { register: () => {}, bind: () => (k) => k },
+		slots: {
+			inject: (_, eff) => { eff?.(); return () => {}; },
+			register: () => () => {},
+			entries: () => []
+		},
+		effect: (fn) => fn(),
+		get: (name) => (name === "contextMenus" ? currentService : undefined),
+		on: (event, cb) => {
+			if (event === "slots/changed") slotChangedCallback = cb;
+			return () => {};
+		}
+	};
+
+	await bundle.apply(fakeContext);
+	assert.equal(newRegisterCount, 0); // 首轮挂载走的是 serviceA
+
+	// 模拟宿主 HMR 或热替换 provider：服务对象变为 serviceB，并触发 slots/changed 事件
+	currentService = serviceB;
+	slotChangedCallback?.("contextMenu");
+
+	assert.ok(unregCallCount > 0, "旧服务的注册必须被成功注销");
+	assert.ok(newRegisterCount > 0, "新服务上必须成功重新挂载原生菜单项");
+});
+
+test("deleteSession 与 deleteArchivedSessions 在宿主删除返回后立即完成，不等待全库列表刷新且后台透传刷新失败", async () => {
+	let sectionInject;
+	let releaseRefresh;
+	let refreshCalls = 0;
+	let refreshMode = "resolve";
+	const fakeRegistry = {
+		deleteSession: async (sessionId) => ({ ok: true, value: { deleted: true, sessionId } }),
+		deleteArchivedSessions: async (target) => ({
+			ok: true,
+			value: {
+				requestedSessionIds: target.scope === "sessions" ? target.sessionIds : ["s1"],
+				deletedSessionIds: target.scope === "sessions" ? target.sessionIds : ["s1"],
+				skippedSessionIds: [],
+				failures: [],
+			},
+		}),
+	};
+	const fakeContext = {
+		workspaces: { list: { getSnapshot: () => ({ items: [], archivedSessionIds: [] }), subscribe: () => () => {} } },
+		sessions: {
+			list: { getSnapshot: () => ({ byId: {}, state: "idle", error: null }), subscribe: () => () => {} },
+			refresh: () => {
+				refreshCalls += 1;
+				return new Promise((resolve, reject) => {
+					releaseRefresh = () => {
+						if (refreshMode === "reject") reject(new Error("background refresh failed"));
+						else resolve({ ok: true });
+					};
+				});
+			},
+		},
+		locale: { register: () => {}, bind: () => (k) => k },
+		slots: {
+			inject: (_, eff) => { eff?.(); return () => {}; },
+			register: (spec) => {
+				if (spec.name === "settings.section" && spec.id === "archive-manager") sectionInject = spec.inject;
+				return () => {};
+			},
+			entries: () => [],
+		},
+		effect: (fn) => fn(),
+		get: (name) => (name === "remote.workspaceRegistry" ? fakeRegistry : undefined),
+	};
+
+	await bundle.apply(fakeContext);
+	assert.equal(typeof sectionInject, "function", "必须注册 settings.section 并暴露 inject");
+	const props = sectionInject();
+
+	// 1. 单条删除：必须在后台 refresh 结束前就 resolve（正常刷新对照）
+	refreshMode = "resolve";
+	let singleResolved = false;
+	const singlePromise = props.deleteSession("s1").then(() => { singleResolved = true; });
+	await Promise.race([singlePromise, new Promise((r) => setTimeout(r, 30))]);
+	assert.equal(singleResolved, true, "deleteSession 必须不等 sessions.refresh() 完成就返回");
+	assert.equal(refreshCalls, 1, "单条删除仍需触发一次后台刷新");
+	releaseRefresh();
+	await new Promise((r) => setTimeout(r, 10));
+
+	// 2. 批量删除：必须在后台 refresh 结束前就 resolve，且刷新失败后异步通知回调
+	refreshMode = "reject";
+	let batchResolved = false;
+	let reportedRefreshError = null;
+	const batchPromise = props.deleteArchivedSessions(
+		{ scope: "sessions", sessionIds: ["s1", "s2"] },
+		{ onRefreshError: (detail) => { reportedRefreshError = detail; } },
+	).then((value) => {
+		batchResolved = true;
+		return value;
+	});
+	const batchOutcome = await Promise.race([batchPromise, new Promise((r) => setTimeout(() => r("timed-out"), 30))]);
+	assert.equal(batchResolved, true, "deleteArchivedSessions 必须不等 sessions.refresh() 完成就返回");
+	assert.notEqual(batchOutcome, "timed-out");
+	assert.deepEqual(batchOutcome.deletedSessionIds, ["s1", "s2"]);
+	assert.equal("refreshError" in batchOutcome, false, "deleteArchivedSessions 返回值不应再冗余携带 refreshError");
+	assert.equal(refreshCalls, 2, "批量删除仍需触发一次后台刷新");
+	assert.equal(reportedRefreshError, null, "后台刷新尚未失败前不应提前报错");
+
+	releaseRefresh();
+	await new Promise((r) => setTimeout(r, 10));
+	assert.equal(reportedRefreshError, "background refresh failed", "后台刷新失败后必须通过回调补报");
+});
+
+test("settings.section.icon 在 settings/describe 异步就绪晚于 settings.section 声明时仍能注册，且旧宿主不阻塞 settings.section", async () => {
+	const declared = new Set(["settings.section"]);
+	const injectCallbacks = new Map();
+	const registered = [];
+
+	const fakeContext = {
+		locale: { register: () => {}, bind: () => (k) => k },
+		workspaces: { list: { getSnapshot: () => ({ items: [], archivedSessionIds: [] }) }, on: () => () => {} },
+		sessions: { list: { getSnapshot: () => ({ ids: [], byId: {} }) } },
+		slots: {
+			inject: (slotName, cb) => {
+				injectCallbacks.set(slotName, cb);
+				if (declared.has(slotName)) {
+					return cb();
+				}
+				return () => {};
+			},
+			register: (opts, comp) => {
+				if (!declared.has(opts.name)) {
+					throw new Error(`slot "${opts.name}" is not declared`);
+				}
+				registered.push({ opts, comp });
+				return () => {};
+			},
+			entries: () => [],
+		},
+		effect: (fn) => fn(),
+		get: () => undefined,
+		on: () => () => {},
+	};
+
+	await bundle.apply(fakeContext);
+
+	// 此时仅 settings.section 已声明，settings.section.icon 尚未声明
+	assert.equal(
+		registered.some((item) => item.opts.name === "settings.section" && item.opts.id === "archive-manager"),
+		true,
+		"settings.section.icon 未声明时 settings.section 必须照常注册",
+	);
+
+	// 模拟 0.2.3-alpha.4 中 whenAccess('settings/describe') 异步完成并声明 settings.section.icon
+	declared.add("settings.section.icon");
+	const iconCb = injectCallbacks.get("settings.section.icon");
+	assert.equal(typeof iconCb, "function", "必须通过 ctx.slots.inject('settings.section.icon', ...) 订阅异步声明");
+	iconCb();
+
+	const iconEntry = registered.find((item) => item.opts.name === "settings.section.icon" && item.opts.id === "archive-manager");
+	assert.ok(iconEntry, "延迟声明 settings.section.icon 后必须注册 ArchiveNavIcon");
+	assert.equal(typeof iconEntry.comp, "function");
+});
+
+test("settings.section.icon 同批声明（旧宿主）与撤销再声明（重挂载）均能正常注册与复位", async () => {
+	const declared = new Set(["settings.section", "settings.section.icon"]);
+	const injectCallbacks = new Map();
+	const injectCleanups = new Map();
+	const registered = [];
+	let iconUnregisterCalls = 0;
+
+	const fakeContext = {
+		locale: { register: () => {}, bind: () => (k) => k },
+		workspaces: { list: { getSnapshot: () => ({ items: [], archivedSessionIds: [] }) }, on: () => () => {} },
+		sessions: { list: { getSnapshot: () => ({ ids: [], byId: {} }) } },
+		slots: {
+			inject: (slotName, cb) => {
+				injectCallbacks.set(slotName, cb);
+				if (declared.has(slotName)) {
+					const cleanup = cb();
+					injectCleanups.set(slotName, cleanup);
+					return cleanup;
+				}
+				return () => {};
+			},
+			register: (opts, comp) => {
+				if (!declared.has(opts.name)) {
+					throw new Error(`slot "${opts.name}" is not declared`);
+				}
+				registered.push({ opts, comp });
+				return () => {
+					if (opts.name === "settings.section.icon") {
+						iconUnregisterCalls += 1;
+					}
+				};
+			},
+			entries: () => [],
+		},
+		effect: (fn) => fn(),
+		get: () => undefined,
+		on: () => () => {},
+	};
+
+	await bundle.apply(fakeContext);
+
+	// 1. 同批声明时两者都应立即注册
+	assert.equal(
+		registered.filter((item) => item.opts.name === "settings.section" && item.opts.id === "archive-manager").length,
+		1,
+		"同批声明时 settings.section 必须立即注册",
+	);
+	assert.equal(
+		registered.filter((item) => item.opts.name === "settings.section.icon" && item.opts.id === "archive-manager").length,
+		1,
+		"同批声明时 settings.section.icon 必须立即注册",
+	);
+
+	// 2. 撤销 settings.section.icon 声明：必须卸载已注册图标并复位状态
+	const iconCleanup = injectCleanups.get("settings.section.icon");
+	assert.equal(typeof iconCleanup, "function");
+	iconCleanup();
+	assert.equal(iconUnregisterCalls, 1, "撤销 settings.section.icon 时必须调用对应的注销回调");
+
+	// 3. 重新声明 settings.section.icon：必须允许重新挂载
+	const iconCb = injectCallbacks.get("settings.section.icon");
+	assert.equal(typeof iconCb, "function");
+	iconCb();
+	assert.equal(
+		registered.filter((item) => item.opts.name === "settings.section.icon" && item.opts.id === "archive-manager").length,
+		2,
+		"撤销后重新声明 settings.section.icon 必须能够再次注册",
+	);
+});
+
+test("DSH 0.2.3-alpha.4+ 工作区原生提供 archiveAllSessions 时，隐藏插件右键工作区归档项并保留路径操作", async () => {
+	assert.equal(typeof t.hasNativeWorkspaceArchive, "function", "hasNativeWorkspaceArchive 必须暴露到 __test");
+	assert.equal(t.hasNativeWorkspaceArchive({ archiveAllSessions: async () => [] }), true);
+	assert.equal(t.hasNativeWorkspaceArchive({ archiveAllSessions: "not-a-function" }), false);
+	assert.equal(t.hasNativeWorkspaceArchive({}), false);
+	assert.equal(t.hasNativeWorkspaceArchive(null), false);
+	assert.equal(t.hasNativeWorkspaceArchive(undefined), false);
+
+	const registeredMenus = [];
+	const fakeContext = {
+		workspaces: {
+			list: {
+				getSnapshot: () => ({
+					items: [
+						{ workspaceId: "w1", path: "/test/w1", sessionIds: ["s1", "s2"] },
+						{ workspaceId: "w2", sessionIds: ["s3"] },
+					],
+					archivedSessionIds: [],
+				}),
+			},
+			archiveSession: async () => {},
+			archiveAllSessions: async () => [],
+			unarchiveSession: async () => {},
+		},
+		sessions: {
+			list: {
+				getSnapshot: () => ({
+					byId: {
+						s1: { id: "s1", title: "Task 1" },
+						s2: { id: "s2", title: "Task 2" },
+						s3: { id: "s3", title: "Task 3" },
+					},
+				}),
+			},
+		},
+		locale: {
+			register: () => () => {},
+			bind: () => (key) => key,
+		},
+		slots: {
+			inject: () => () => {},
+			register: () => () => {},
+			entries: (name) => (name === "contextMenu.content" ? [{ children: {} }] : []),
+		},
+		effect: (fn) => fn(),
+		get: (name) => {
+			if (name === "contextMenus") {
+				return {
+					register: (definition) => {
+						registeredMenus.push(definition);
+						return () => {};
+					},
+				};
+			}
+			return undefined;
+		},
+	};
+
+	await bundle.apply(fakeContext);
+
+	const wsContribution = registeredMenus.find((m) => m.id === "archive-manager.workspace-actions");
+	assert.ok(wsContribution, "工作区原生菜单贡献项必须注册");
+
+	const withPath = wsContribution.resolve({ workspaceId: "w1", path: "/test/w1", displayTitle: "Test WS" });
+	assert.deepEqual(
+		withPath.map((entry) => entry.id),
+		["copy-workspace-path", "open-in-explorer"],
+		"宿主原生提供 archiveAllSessions 时不得再输出插件 archive-workspace 菜单项",
+	);
+
+	const withoutPath = wsContribution.resolve({ workspaceId: "w2", displayTitle: "No Path WS" });
+	assert.deepEqual(withoutPath, [], "无工作区路径且原生接管批量归档时，插件工作区菜单应为空");
+});
+
+test("DOM 兜底工作区右键菜单注入：旧宿主保留 [copy, explorer, archive, delete] 顺序，原生提供 archiveAllSessions 时隐藏归档项", async () => {
+	const runDomFallbackCase = async ({ withNativeArchive }) => {
+		const previous = {
+			document: globalThis.document,
+			observer: globalThis.MutationObserver,
+			raf: globalThis.requestAnimationFrame,
+		};
+		const listeners = new Map();
+		const observers = [];
+		const effectCleanups = [];
+
+		const makeNode = (tagName) => {
+			const node = {
+				nodeType: 1,
+				tagName: tagName.toUpperCase(),
+				className: "",
+				textContent: "",
+				innerHTML: "",
+				role: "",
+				type: "",
+				disabled: false,
+				style: {},
+				dataset: {},
+				attributes: new Map(),
+				children: [],
+				parentElement: null,
+				parentNode: null,
+				isConnected: true,
+				setAttribute(k, v) {
+					this.attributes.set(k, String(v));
+					if (k === "role") this.role = String(v);
+				},
+				getAttribute(k) {
+					if (k === "role") return this.role || this.attributes.get(k) || null;
+					return this.attributes.get(k) ?? null;
+				},
+				append(...items) {
+					for (const child of items) {
+						child.parentElement = this;
+						child.parentNode = this;
+						this.children.push(child);
+					}
+				},
+				appendChild(child) {
+					this.append(child);
+					return child;
+				},
+				insertBefore(newNode, refNode) {
+					newNode.parentElement = this;
+					newNode.parentNode = this;
+					const idx = this.children.indexOf(refNode);
+					if (idx === -1) this.children.push(newNode);
+					else this.children.splice(idx, 0, newNode);
+					return newNode;
+				},
+				remove() {
+					const p = this.parentNode;
+					if (p && Array.isArray(p.children)) {
+						const idx = p.children.indexOf(this);
+						if (idx !== -1) p.children.splice(idx, 1);
+					}
+					this.isConnected = false;
+				},
+				addEventListener() {},
+				matches(sel) {
+					if (sel === '[role="menu"]') return this.getAttribute("role") === "menu";
+					if (sel === "[data-row-key]") return this.attributes.has("data-row-key");
+					return false;
+				},
+				closest(sel) {
+					let cur = this;
+					while (cur) {
+						if (cur.matches?.(sel)) return cur;
+						cur = cur.parentElement;
+					}
+					return null;
+				},
+				querySelector(sel) {
+					return this.querySelectorAll(sel)[0] ?? null;
+				},
+				querySelectorAll(sel) {
+					const out = [];
+					const walk = (root) => {
+						for (const child of root.children) {
+							if (sel === 'button[role="menuitem"]' && child.tagName === "BUTTON" && child.getAttribute("role") === "menuitem") out.push(child);
+							else if (sel === "span" && child.tagName === "SPAN") out.push(child);
+							else if (sel === ".title" && child.className.split(/\s+/).includes("title")) out.push(child);
+							else if (sel.includes("data-dsham-archive-workspace") && child.dataset?.dshamArchiveWorkspace === "true") out.push(child);
+							else if (sel.includes("data-dsham-copy-workspace-path") && child.dataset?.dshamCopyWorkspacePath === "true") out.push(child);
+							else if (sel.includes("data-dsham-open-explorer") && child.dataset?.dshamOpenExplorer === "true") out.push(child);
+							walk(child);
+						}
+					};
+					walk(this);
+					return out;
+				},
+			};
+			return node;
+		};
+
+		const body = makeNode("body");
+		const wsRow = makeNode("div");
+		wsRow.setAttribute("data-row-key", "workspace:w1");
+		const wsTitle = makeNode("span");
+		wsTitle.className = "title";
+		wsTitle.textContent = "WS One";
+		wsRow.append(wsTitle);
+		body.append(wsRow);
+
+		const menu = makeNode("div");
+		menu.setAttribute("role", "menu");
+		const makeMenuRow = (label, cls) => {
+			const wrap = makeNode("div");
+			wrap.className = "menu-wrap";
+			const btn = makeNode("button");
+			btn.setAttribute("role", "menuitem");
+			btn.className = cls;
+			btn.textContent = label;
+			const icon = makeNode("span");
+			icon.className = "menu-icon";
+			const text = makeNode("span");
+			text.className = "menu-label";
+			text.textContent = label;
+			btn.append(icon, text);
+			wrap.append(btn);
+			return wrap;
+		};
+		menu.append(makeMenuRow("重命名", "menu-item"), makeMenuRow("删除工作区", "menu-item danger"));
+
+		let menuMounted = false;
+		globalThis.document = {
+			body,
+			head: makeNode("head"),
+			baseURI: "http://127.0.0.1/",
+			getElementById: () => null,
+			createElement: (tag) => makeNode(tag),
+			addEventListener: (ev, fn) => {
+				const arr = listeners.get(ev) ?? [];
+				arr.push(fn);
+				listeners.set(ev, arr);
+			},
+			removeEventListener: (ev, fn) => {
+				const arr = listeners.get(ev) ?? [];
+				listeners.set(ev, arr.filter((f) => f !== fn));
+			},
+			querySelector: (sel) => {
+				if (sel === '[role="menu"]') return menuMounted ? menu : null;
+				return null;
+			},
+			querySelectorAll: (sel) => {
+				if (sel === '[role="menu"]') return menuMounted ? [menu] : [];
+				if (sel.includes("data-dsham-archive-workspace")) {
+					return menuMounted ? menu.querySelectorAll(sel) : [];
+				}
+				return [];
+			},
+		};
+		globalThis.MutationObserver = class {
+			constructor(cb) {
+				this.cb = cb;
+				this.disconnected = false;
+				observers.push(this);
+			}
+			observe() {}
+			disconnect() {
+				this.disconnected = true;
+			}
+		};
+		globalThis.requestAnimationFrame = (fn) => {
+			fn();
+			return 1;
+		};
+
+		try {
+			const fakeContext = {
+				workspaces: {
+					list: {
+						getSnapshot: () => ({
+							items: [{ workspaceId: "w1", path: "/test/w1", sessionIds: ["s1"] }],
+							archivedSessionIds: [],
+						}),
+					},
+					archiveSession: async () => {},
+					...(withNativeArchive ? { archiveAllSessions: async () => [] } : {}),
+				},
+				sessions: {
+					list: {
+						getSnapshot: () => ({
+							byId: { s1: { id: "s1", title: "Task 1" } },
+						}),
+					},
+				},
+				locale: { register: () => {}, bind: () => (k) => k },
+				slots: { inject: () => () => {}, register: () => () => {}, entries: () => [] },
+				effect: (fn) => {
+					const d = fn();
+					if (typeof d === "function") effectCleanups.push(d);
+				},
+				get: () => undefined,
+			};
+
+			await bundle.apply(fakeContext);
+
+			// 模拟用户在侧栏工作区行按下右键，随后宿主渲染出 [role="menu"]
+			for (const fn of listeners.get("pointerdown") ?? []) {
+				fn({ target: wsTitle });
+			}
+			menuMounted = true;
+			body.append(menu);
+			for (const obs of observers) {
+				obs.cb([{ type: "childList", addedNodes: [menu] }]);
+			}
+
+			const buttons = menu.querySelectorAll('button[role="menuitem"]');
+			const order = buttons.map((btn) => {
+				if (btn.dataset.dshamCopyWorkspacePath === "true") return "copy";
+				if (btn.dataset.dshamOpenExplorer === "true") return "explorer";
+				if (btn.dataset.dshamArchiveWorkspace === "true") return "archive";
+				return btn.textContent;
+			});
+
+			for (const cleanup of effectCleanups) cleanup();
+			const remainingInjected = menu.querySelectorAll('[data-dsham-archive-workspace="true"], [data-dsham-copy-workspace-path="true"], [data-dsham-open-explorer="true"]').length;
+			return { order, remainingInjected, allDisconnected: observers.every((o) => o.disconnected) };
+		} finally {
+			globalThis.document = previous.document;
+			if (previous.observer === undefined) delete globalThis.MutationObserver;
+			else globalThis.MutationObserver = previous.observer;
+			if (previous.raf === undefined) delete globalThis.requestAnimationFrame;
+			else globalThis.requestAnimationFrame = previous.raf;
+		}
+	};
+
+	const legacy = await runDomFallbackCase({ withNativeArchive: false });
+	assert.deepEqual(legacy.order, ["重命名", "copy", "explorer", "archive", "删除工作区"]);
+	assert.equal(legacy.remainingInjected, 0, "卸载后 DOM 注入的工作区菜单项必须全部清理");
+	assert.equal(legacy.allDisconnected, true);
+
+	const native = await runDomFallbackCase({ withNativeArchive: true });
+	assert.deepEqual(native.order, ["重命名", "copy", "explorer", "删除工作区"], "原生存在 archiveAllSessions 时 DOM 兜底路径不得注入 archive-workspace");
+	assert.equal(native.remainingInjected, 0);
+	assert.equal(native.allDisconnected, true);
+});
+
+test("workspace fork uses the inclusive end of a completed turn and skips later non-content nodes", () => {
+	const chat = (lastKind, branchUnavailable = false) => ({
+		nodes: new Map([
+			["reply", { kind: "assistant-step", anchorSeq: 10 }],
+			["later", { kind: lastKind, anchorSeq: 11 }],
+			["tail", { kind: "turn-tail", data: {
+				turn: 3, seq: 12, branchUnavailable, closing: { finalNode: { messageId: "reply-id", seq: 10 } },
+			} }],
+		]),
+		locations: { getTurn: () => ["reply", "later", "tail"] },
+	});
+	const snapshot = chat("turn-process");
+	assert.equal(t.tailForMessage(snapshot, "missing"), undefined);
+	assert.deepEqual(t.tailForMessage(snapshot, "reply-id"), { turn: 3, seq: 12, branchUnavailable: false });
+	assert.equal(t.tailForMessage(chat("tool"), "reply-id").branchUnavailable, true);
+	assert.equal(t.tailForMessage(chat("turn-process", true), "reply-id").branchUnavailable, true);
+});
+
+test("workspace fork respects host permissions and yields to the standalone menu until unload", () => {
+	const overlay = [];
+	let allowed = true;
+	let menu;
+	let origin;
+	let locales;
+	const services = {
+		remoteAccess: { source: () => ({ getSnapshot: () => allowed }) },
+		contextMenus: { register(provider) { menu = provider; return () => {}; } },
+	};
+	t.installWorkspaceFork({
+		get: name => services[name],
+		effect: install => install(),
+		locale: { register(_, labels) { locales = labels; }, bind: () => key => key },
+		sessions: { list: { getSnapshot: () => ({ byId: { s: { origin } } }) } },
+		slots: {
+			inject: (_, install) => install(),
+			register(options) { if (options.name === "shell.overlay") overlay.push({ options }); return () => {}; },
+			entries: () => overlay,
+		},
+	});
+	const resolve = () => menu.resolve({ sessionId: "s" });
+	assert.equal(resolve().length, 1);
+	allowed = false;
+	assert.deepEqual(resolve(), []);
+	allowed = true;
+	for (origin of ["subagent", "side"]) assert.deepEqual(resolve(), []);
+	origin = undefined;
+	overlay.push({ options: { id: "fork-to-workspace.modal" } });
+	assert.deepEqual(resolve(), []);
+	overlay.pop();
+	assert.equal(resolve().length, 1);
+	assert.equal(Object.keys(locales).length, 8);
+	for (const labels of Object.values(locales)) {
+		assert.deepEqual(Object.keys(labels).sort(), Object.keys(locales.en).sort());
+		for (const [key, english] of Object.entries(locales.en)) {
+			const placeholders = value => value.match(/\{\w+\}/g)?.sort() ?? [];
+			assert.deepEqual(placeholders(labels[key]), placeholders(english));
+		}
+	}
+});
