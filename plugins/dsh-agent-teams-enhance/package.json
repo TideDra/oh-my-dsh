@@ -36,7 +36,8 @@
     "README.md"
   ],
   "scripts": {
-    "test": "node --test test/agent-teams-enhance.test.mjs"
+    "test": "node --import ./test/runtime.mjs --test test/*.test.mjs",
+    "test:web": "node test/web-reentry.mjs"
   },
   "dsh": {
     "bundle": {

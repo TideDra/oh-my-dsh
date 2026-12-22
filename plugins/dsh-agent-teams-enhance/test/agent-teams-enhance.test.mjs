@@ -5,28 +5,37 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { apply } from '../index.js'
 
-function createMockToolsRegistry(initial = []) {
+function createMockToolsRegistry(initial = [], inherited, changed = () => {}) {
   const map = new Map(initial.map((d) => [d.name, d]))
   const restricted = []
   return {
     register(def) {
+      if (map.has(def.name)) throw new Error('duplicate tool registration')
       map.set(def.name, def)
-      return () => map.delete(def.name)
+      changed()
+      return () => { if (map.delete(def.name)) changed() }
     },
     get(name) {
-      return map.get(name)
+      // DSH 0.2.3-alpha.4 keeps local registrations visible under inherited masks.
+      if (map.has(name)) return map.get(name)
+      if (!restricted.some(rule => rule.deny?.includes(name))) return inherited?.get(name)
     },
     restrict(filter) {
       restricted.push(filter)
-      for (const d of filter.deny ?? []) map.delete(d)
-      return () => {}
+      changed()
+      return () => {
+        const i = restricted.indexOf(filter)
+        if (i < 0) return
+        restricted.splice(i, 1)
+        changed()
+      }
     },
     _map: map,
     _restricted: restricted,
   }
 }
 
-function createHarness(cwd) {
+function createHarness(cwd, start) {
   const listeners = new Map()
   const effects = []
   const agents = []
@@ -142,12 +151,15 @@ function createHarness(cwd) {
   const ctx = {
     agents: {
       list: () => agents,
+      get: id => agents.find(a => a.id === id),
       roots: () => agents.filter((a) => a.session.header.origin !== 'subagent'),
     },
     tools: globalTools,
     subagents: {
+      getProvider: provider => provider === 'spawn' ? { prepareContinuable() {} } : {},
       async startActivation(spec) {
         startActivationCalls.push(spec)
+        if (start) return start(spec)
         return { childId: `child-${startActivationCalls.length}`, result: Promise.resolve({}) }
       },
     },
@@ -225,6 +237,87 @@ function createHarness(cwd) {
 
   return { ctx, captain, captainTools, globalTools, agents, startActivationCalls }
 }
+
+function attachChild(h, id) {
+  const { cwd } = h.captain.session.header
+  const tools = createMockToolsRegistry([], h.globalTools, () => h.ctx.emit('tools/change'))
+  const agent = {
+    id,
+    session: { header: { cwd, origin: 'subagent', parentSession: h.captain.id } },
+    ctx: { tools, effect: () => () => {} },
+  }
+  h.agents.push(agent)
+  h.ctx.emit('agent/created', { agent })
+  return agent
+}
+
+test('concurrent member starts only restrict their own reserved children, even on synchronous tools/change', async t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'at-enhance-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  const first = Promise.withResolvers()
+  const second = Promise.withResolvers()
+  const h = createHarness(cwd, spec => spec.childId === 'reserved' ? second.promise : first.promise)
+  const sibling = attachChild(h, 'existing')
+  const create = 'agent_teams_create'
+  const shadow = sibling.ctx.tools.get(create)
+  const spec = { parent: h.captain, provider: 'spawn', label: 'agent-teams:team:alice' }
+  const a = h.ctx.subagents.startActivation(spec)
+  const b = h.ctx.subagents.startActivation({ ...spec, label: 'agent-teams:team:bob', childId: 'reserved' })
+  const [alice, bob] = h.startActivationCalls
+  assert.ok(alice.childId)
+  assert.equal(spec.childId, undefined)
+  assert.equal(bob.childId, 'reserved')
+  const lateSibling = attachChild(h, 'also-ordinary')
+  const memberB = attachChild(h, bob.childId)
+  assert.equal(memberB.ctx.tools.get(create), undefined, 'restricted before the host returns')
+  second.resolve({ childId: bob.childId })
+  await b
+  const memberA = attachChild(h, alice.childId)
+  assert.equal(memberA.ctx.tools.get(create), undefined)
+  first.resolve({ childId: alice.childId })
+  await a
+  // Same-scope tools from other plugins cannot be hidden with a second inherited mask.
+  const unmount = memberA.ctx.tools.register({ name: create })
+  h.ctx.emit('tools/change')
+  assert.ok(memberA.ctx.tools.get(create))
+  unmount()
+  for (const child of [memberA, memberB]) {
+    assert.equal(child.ctx.tools._restricted.length, 1)
+    assert.equal(child.ctx.tools.get(create), undefined)
+    assert.ok(child.ctx.tools.get('agent_teams_claim_task'))
+  }
+  assert.equal(sibling.ctx.tools.get(create), shadow)
+  assert.ok(lateSibling.ctx.tools.get(create))
+  for (const child of [sibling, lateSibling]) {
+    assert.equal(child.ctx.tools._restricted.length, 0)
+    const prompt = await h.ctx.systemPrompt.assemble({ agent: child })
+    assert.doesNotMatch(prompt.sections[0].text, /You are an AgentTeams member/)
+  }
+})
+
+test('failed reservations are released and provider-assigned ids replace only their own captain wrappers', async t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'at-enhance-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  const h = createHarness(cwd, async spec => {
+    if (spec.provider === 'spawn') throw new Error('startup failed')
+    assert.equal(spec.childId, undefined)
+    const member = attachChild(h, 'assigned')
+    assert.ok(member.ctx.tools._map.has('agent_teams_create'))
+    return { childId: member.id }
+  })
+  const request = { parent: h.captain, label: 'agent-teams:team:reviewer' }
+  await assert.rejects(h.ctx.subagents.startActivation({ ...request, provider: 'spawn' }), /startup failed/)
+  const ordinary = attachChild(h, h.startActivationCalls[0].childId)
+  await h.ctx.subagents.startActivation({ provider: 'legacy', request })
+  const member = h.ctx.agents.get('assigned')
+  assert.equal(member.ctx.tools.get('agent_teams_create'), undefined)
+  assert.equal(member.ctx.tools._restricted.length, 1)
+  assert.equal(ordinary.ctx.tools._restricted.length, 0)
+  h.agents.splice(h.agents.indexOf(member), 1)
+  h.ctx.emit('agent/disposed', { agent: member })
+  assert.equal(member.ctx.tools._restricted.length, 0)
+  assert.ok(attachChild(h, member.id).ctx.tools.get('agent_teams_create'))
+})
 
 test('default inherits parent preset and explicit agentPreset overrides + auto-mounts in isolated preset', async () => {
   const cwd = mkdtempSync(join(tmpdir(), 'at-enhance-'))

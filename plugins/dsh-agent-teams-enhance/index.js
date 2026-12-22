@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { importDshPackage } from './src/dsh-deps.js'
@@ -372,9 +373,8 @@ export function apply(ctx, rawConfig = {}) {
 
   // In-memory cache: `${cwd}\0${teamId}\0${memberName}` -> presetId
   const presetCache = new Map()
-  // Track member childIds and in-flight spawns so agent/created recognizes them immediately
-  const knownMemberIds = new Set()
-  const inflightSpawnsByParent = new Map() // parentId -> count
+  const knownMembers = new WeakSet()
+  const pendingMembers = new Map() // reserved child id -> parent id
 
   const setCachedMemberPreset = (cwd, teamId, memberName, presetId) => {
     const key = `${cwd}\0${teamId}\0${memberName}`
@@ -393,17 +393,14 @@ export function apply(ctx, rawConfig = {}) {
 
   const isMemberAgent = (agent) => {
     if (!agent) return false
-    if (knownMemberIds.has(agent.id)) return true
+    if (knownMembers.has(agent)) return true
     const header = agent.session?.header
     if (!header || header.origin !== 'subagent') return false
     const parentId = header.parentSession
-    if (parentId && (inflightSpawnsByParent.get(parentId) ?? 0) > 0) {
-      knownMemberIds.add(agent.id)
-      return true
-    }
+    if (parentId && pendingMembers.get(agent.id) === parentId) return true
     const cwd = workspaceOf(agent)
     if (isPersistedTeamMemberSync(cwd, stateDir, agent.id)) {
-      knownMemberIds.add(agent.id)
+      knownMembers.add(agent)
       return true
     }
     return false
@@ -444,21 +441,26 @@ export function apply(ctx, rawConfig = {}) {
         }
       }
 
-      if (parentId) {
-        inflightSpawnsByParent.set(parentId, (inflightSpawnsByParent.get(parentId) ?? 0) + 1)
+      // DSH 0.2.3-alpha.4 announces a local child before startActivation returns
+      // and before AgentTeams records its id. Reserve just that child. Other
+      // live children of the same parent may be ordinary Codex agents.
+      if (spec.parent && spec.childId === undefined && runtime.getProvider?.(spec.provider)?.prepareContinuable) {
+        nextSpec = { ...nextSpec, childId: randomUUID() }
       }
+      const childId = nextSpec.childId ?? nextSpec.request?.childId
+      const reserved = childId && parentId && !pendingMembers.has(childId) && !ctx.agents.get?.(childId)
+      if (reserved) pendingMembers.set(childId, parentId)
       try {
         const activation = await Reflect.apply(origStartActivation, runtime, [nextSpec])
-        if (activation?.childId) {
-          knownMemberIds.add(activation.childId)
+        const child = activation?.childId && ctx.agents.get?.(activation.childId)
+        if (child) {
+          knownMembers.add(child)
+          // Older nested requests and external providers allocate their own ids.
+          if (!reserved || child.id !== childId) syncAgent(child)
         }
         return activation
       } finally {
-        if (parentId) {
-          const prev = inflightSpawnsByParent.get(parentId) ?? 0
-          if (prev <= 1) inflightSpawnsByParent.delete(parentId)
-          else inflightSpawnsByParent.set(parentId, prev - 1)
-        }
+        if (reserved) pendingMembers.delete(childId)
       }
     }
 
@@ -478,14 +480,14 @@ export function apply(ctx, rawConfig = {}) {
   //    - For members: auto-mount missing MEMBER_TOOL_NAMES & restrict CAPTAIN_TOOL_NAMES
   //    - For non-members: shadow agent_teams_create / agent_teams_add_member / agent_teams_edit_plan
   //      with `agentPreset` parameter support.
-  const memberDisposers = new Map() // agentId -> disposer[]
+  const memberDisposers = new Map() // agentId -> { restriction, tools }
   const captainDisposers = new Map() // agentId -> Map<toolName, { origDef, dispose }>
 
   const cleanupAgent = (agentId) => {
-    const mList = memberDisposers.get(agentId)
-    if (mList) {
+    const member = memberDisposers.get(agentId)
+    if (member) {
       memberDisposers.delete(agentId)
-      for (const fn of mList) {
+      for (const fn of [member.restriction, ...member.tools.values()]) {
         try { fn?.() } catch {}
       }
     }
@@ -501,32 +503,22 @@ export function apply(ctx, rawConfig = {}) {
   const ensureMemberCapabilities = (agent) => {
     if (!agent?.ctx?.tools) return
     const id = String(agent.id)
-    let list = memberDisposers.get(id)
-    if (!list) {
-      list = []
-      memberDisposers.set(id, list)
+    let member = memberDisposers.get(id)
+    if (!member) {
+      // DSH 0.2.3 restricts only inherited tools. Remove any scoped captain
+      // wrappers first. One deny list also covers tools registered later.
+      if (captainDisposers.has(id)) cleanupAgent(id)
+      member = {
+        restriction: agent.ctx.tools.restrict({ deny: CAPTAIN_TOOL_NAMES }),
+        tools: new Map(),
+      }
+      memberDisposers.set(id, member)
     }
 
     for (const toolName of MEMBER_TOOL_NAMES) {
-      if (agent.ctx.tools.get(toolName, agent) === undefined) {
-        const globalDef = ctx.tools.get(toolName)
-        if (globalDef) {
-          try {
-            const dispose = agent.ctx.tools.register(globalDef)
-            const release = agent.ctx.effect(() => dispose, `agent-teams-enhance:member-tool:${toolName}`)
-            list.push(dispose, release)
-          } catch {}
-        }
-      }
-    }
-
-    const visibleCaptainTools = CAPTAIN_TOOL_NAMES.filter((t) => agent.ctx.tools.get(t, agent) !== undefined)
-    if (visibleCaptainTools.length > 0) {
-      try {
-        const dispose = agent.ctx.tools.restrict({ deny: visibleCaptainTools })
-        const release = agent.ctx.effect(() => dispose, 'agent-teams-enhance:member-restrict-captain')
-        list.push(dispose, release)
-      } catch {}
+      if (member.tools.has(toolName) || agent.ctx.tools.get(toolName, agent) !== undefined) continue
+      const globalDef = ctx.tools.get(toolName)
+      if (globalDef) member.tools.set(toolName, agent.ctx.tools.register(globalDef))
     }
   }
 
@@ -679,12 +671,21 @@ export function apply(ctx, rawConfig = {}) {
     }
   }
 
+  // ToolsService emits tools/change synchronously inside register, restrict
+  // and their disposers, before the caller can store the returned handle.
+  let synchronizing = false
   const syncAgent = (agent) => {
     if (!agent?.ctx) return
-    if (isMemberAgent(agent)) {
-      ensureMemberCapabilities(agent)
-    } else {
-      syncCaptainWrappers(agent)
+    const previous = synchronizing
+    synchronizing = true
+    try {
+      if (isMemberAgent(agent)) {
+        ensureMemberCapabilities(agent)
+      } else {
+        syncCaptainWrappers(agent)
+      }
+    } finally {
+      synchronizing = previous
     }
   }
 
@@ -704,6 +705,7 @@ export function apply(ctx, rawConfig = {}) {
   })
 
   const offToolsChange = ctx.on('tools/change', () => {
+    if (synchronizing) return
     try {
       for (const liveAgent of ctx.agents.list()) {
         syncAgent(liveAgent)
