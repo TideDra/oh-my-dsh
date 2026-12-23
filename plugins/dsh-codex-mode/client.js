@@ -112,11 +112,14 @@ window.__ModuleLoader__.load({
     }
 
     function CodexModeControls(props) {
-      const { useProjection, useSession, toggleMode, t } = props
+      const { useProjection, useSession, modelDirectory, toggleMode, t } = props
       const agentPreset = useProjection('agentPreset')
       const modeState = useProjection('codexUltra')
-      const selection = useProjection('modelSelection')
-      const model = selection?.next?.model ?? selection?.lastUsed?.model ?? ''
+      // Share the composer's effective selection, including the default before the first turn.
+      const model = React.useSyncExternalStore(
+        notify => modelDirectory.subscribe(notify),
+        () => modelDirectory.getSnapshot().current?.model,
+      ) ?? ''
       const showPersistent = /^gpt-6\.3-astra(?:-|$)/i.test(model)
       const subagent = useSession ? useSession((s) => s.subagent) : null
       const removed = useSession ? useSession((s) => s.removed) : false
@@ -258,8 +261,8 @@ window.__ModuleLoader__.load({
 
         const tBound = ctx.locale.bind(LOCALE_NS)
 
-        ctx.slots.inject('conversation.input.left', () =>
-          ctx.slots.register(
+        ctx.inject(['modelDirectories'], scope => scope.slots.inject('conversation.input.left', () =>
+          scope.slots.register(
             {
               name: 'conversation.input.left',
               id: 'codex-ultra-toggle',
@@ -267,6 +270,7 @@ window.__ModuleLoader__.load({
               label: () => tBound('ultra.label'),
               locale: LOCALE_NS,
               inject: (sessionId) => ({
+                modelDirectory: scope.modelDirectories.directoryFor(sessionId).store,
                 toggleMode: async (name, nextActive) => {
                   const cmdLine = '/' + name + (nextActive ? ' on' : ' off')
                   const res = await ctx.remote.commands.execute(sessionId, cmdLine, [])
@@ -285,7 +289,7 @@ window.__ModuleLoader__.load({
             },
             CodexModeControls,
           ),
-        )
+        ))
       },
     }
   },

@@ -23,7 +23,7 @@ for (const name of ['DSH_SESSION_ID', 'DSH_PROFILE_DIR', 'DSH_WEB_URL', 'DSH_REA
   delete process.env[name]
 }
 Object.assign(process.env, {
-  DSH_HOME: home, DSH_PROFILE: 'web', DSH_TELEMETRY_DISABLED: '1', OPENAI_API_KEY: 'test',
+  HOME: home, DSH_HOME: home, DSH_PROFILE: 'web', DSH_TELEMETRY_DISABLED: '1', OPENAI_API_KEY: 'test',
   XDG_RUNTIME_DIR: home, XDG_STATE_HOME: join(home, 'state'), XDG_CACHE_HOME: join(home, 'cache'),
   NPM_CONFIG_STORE_DIR: join(home, 'pnpm-store'),
 })
@@ -67,11 +67,13 @@ try {
   const patch = join(home, 'local.patch.yml')
   writeFileSync(patch, JSON.stringify([
     { id: 'session-title-llm', disabled: true },
+    { id: 'agent-default-model', config: { provider, model } },
     { id: 'llm-pi-ai', name: '@deepseek-ai/dsh-llm-pi-ai', config: { providers: {
       [provider]: {
         displayName: 'Local', apiKeyEnv: 'OPENAI_API_KEY', api: 'openai-responses', baseURL: server.baseUrl,
         models: [{ id: model, name: 'GPT-6.3 Astra', contextWindow: 272000, maxTokens: 128000,
-          input: ['text'], reasoningEfforts: { low: 'low' } }],
+          input: ['text'], reasoningEfforts: { low: 'low' } },
+          { id: 'gpt-6.1-sol', name: 'GPT-6.1 Sol', contextWindow: 272000, maxTokens: 128000, input: ['text'] }],
       },
     } } },
   ]))
@@ -98,11 +100,36 @@ try {
   page.on('pageerror', error => errors.push(error.message))
   await page.goto(url)
   await page.getByText('Continue', { exact: true }).click()
+  await page.getByText('Choose workspace', { exact: true }).click()
+  await page.getByText('workspace', { exact: true }).first().click()
+  await page.getByText('Open', { exact: true }).click()
+  const astra = page.getByText('GPT-6.3 Astra', { exact: true }).first()
+  await astra.waitFor()
+  await page.getByText('Standard mode', { exact: true }).first().click()
+  await page.getByText('Codex', { exact: true }).first().click()
+  const switches = page.locator('.codexUltra_wrap [role=switch]')
+  await switches.nth(1).waitFor()
+  assert.deepEqual(await switches.allTextContents(), ['Ultra', 'Persistent'])
+  await switches.nth(1).click()
+  await page.locator('.codexUltra_wrap [aria-checked=true]').waitFor()
+  assert.equal(await switches.nth(1).getAttribute('aria-checked'), 'true')
+  async function selectModel(from, to) {
+    const current = page.getByText(from, { exact: true })
+    await current.first().click()
+    await current.nth(1).click()
+    await page.getByText(to, { exact: true }).first().click()
+    await page.keyboard.press('Escape')
+  }
+  await selectModel('GPT-6.3 Astra', 'GPT-6.1 Sol')
+  await switches.nth(1).waitFor({ state: 'detached' })
+  await selectModel('GPT-6.1 Sol', 'GPT-6.3 Astra')
+  await switches.nth(1).waitFor()
+  assert.equal(await switches.nth(1).getAttribute('aria-checked'), 'false')
+  log('Default Astra, Persistent activation and model switching verified')
   await send('Native questions test')
   await agent.whenIdle()
   await page.getByText('Ungrouped', { exact: true }).click()
   await page.getByText('Native questions test', { exact: false }).first().click()
-  const switches = page.locator('.codexUltra_wrap [role=switch]')
   await switches.first().waitFor()
   assert.deepEqual(await switches.allTextContents(), ['Ultra', 'Persistent'])
   const card = page.locator('[data-question-key]')

@@ -64,7 +64,7 @@ dsh plugin --profile web add /path/to/dsh-codex-mode
 安装完成后：
 1. 在 DSH Web 界面新建会话，选择 **`Codex`** 预设模式；
 2. 输入框左下角工具栏会显示默认关闭的 **`⚡ Ultra`** 开关，点击即可随时开启或关闭主动多智能体协作（也可输入 `/ultra on`、`/ultra off`、`/ultra status`）。
-3. 在 GPT‑6.3 Astra 主会话中，点击 **Persistent** 或输入 `/persistent on`。用 `/persistent status` 查询状态，`/persistent off` 关闭。开关按会话保存，默认关闭，与 Ultra 互斥。切换到不支持的模型会关闭 Persistent。
+3. 在 GPT‑6.3 Astra 主会话中，点击 **Persistent** 或输入 `/persistent on`。如果默认模型是 Astra，新会话在发送第一条消息前就会显示按钮。用 `/persistent status` 查询状态，`/persistent off` 关闭。开关按会话保存，默认关闭，与 Ultra 互斥。切换到不支持的模型会关闭 Persistent。
 
 Codex 异步提问使用 DSH 原生询问卡片。可以直接提交预选项、改选或自行输入。模型会继续工作，答复在下一步送达。若任务已经结束，答复会开启新一轮。收起卡片可稍后继续，关闭会放弃整组问题。[查看实测截图与验证步骤](docs/native-questions.md)
 

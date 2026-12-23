@@ -66,7 +66,7 @@ dsh plugin --profile web add /path/to/dsh-codex-mode
 Once installed:
 1. Start a **New Session** in DSH Web UI and select the **`Codex`** preset.
 2. Notice the **`⚡ Ultra`** switch at the bottom-left of the composer bar (disabled by default). Click it—or run `/ultra on` / `/ultra off`—anytime to toggle proactive multi-agent delegation.
-3. With GPT-6.3 Astra in a root session, click **Persistent** or run `/persistent on`. Use `/persistent status` to inspect the mode and `/persistent off` to disable it. Persistent is off by default, applies to one session and cannot be active alongside Ultra. Switching to an unsupported model turns it off.
+3. With GPT-6.3 Astra in a root session, click **Persistent** or run `/persistent on`. If Astra is the default, the button appears before you send the first message. Use `/persistent status` to inspect the mode and `/persistent off` to disable it. Persistent is off by default, applies to one session and cannot be active alongside Ultra. Switching to an unsupported model turns it off.
 
 Async questions use the native DSH composer. Choose an option or type a custom answer while Codex keeps working. A reply reaches the next step or starts a new turn if the agent is idle. Collapse the card to answer later. Dismissing it drops the entire batch.
 
