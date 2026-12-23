@@ -732,7 +732,10 @@ export function apply(ctx, rawConfig = {}) {
       const agent = assembleCtx?.agent ?? assembleCtx?.scope
       if (!agent || !Array.isArray(res?.sections)) return res
 
+      // A preset may suppress Teams even for a previously assigned member.
+      // Never append a protocol for tools the model cannot call.
       if (isMemberAgent(agent)) {
+        if (!ctx.tools.get('agent_teams_claim_task', agent)) return res
         const hasMemberPrompt = res.sections.some((s) =>
           String(s?.text ?? '').includes('You are an AgentTeams member.'),
         )

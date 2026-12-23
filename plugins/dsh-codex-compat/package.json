@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Compatibility bridge for Codex (codex) preset in DSH Web/Desktop: mounts DSH built-in tools (Schedule tools) without modifying dsh-codex-mode.",
+  "description": "Adds DSH schedules to Codex and disables AgentTeams by default for native Ultra collaboration.",
   "license": "MIT",
   "author": "TideDra",
   "keywords": [
@@ -34,7 +34,7 @@
     "README.md"
   ],
   "scripts": {
-    "test": "node --test test/codex-compat.test.mjs"
+    "test": "node --import ./test/runtime.mjs --test test/*.test.mjs"
   },
   "dsh": {
     "bundle": {

@@ -10,13 +10,14 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { resolveDshPackageDir } from '../../dsh-agy-mode/test/resolve-dsh-root.mjs'
 import { startScriptedOpenAIServer } from '../../dsh-agy-mode/test/scripted-chat.mjs'
 
+const nativeOnly = process.env.NATIVE_ONLY === 'true'
 const provider = 'local-lifecycle'
 const model = 'gpt-6.3-astra'
 const report = message => writeSync(3, message + '\n')
 
 // A synchronous tools/change loop can starve every timer in the host process.
 // Keep the deadline outside it, and never forward Web startup URLs or model logs.
-async function supervise() {
+async function supervise(native) {
   const install = resolveDshPackageDir()
   const packages = join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'profiles/web/node_modules')
   const teams = realpathSync(join(packages, '@nanmicoder/dsh-agent-teams'))
@@ -25,7 +26,7 @@ async function supervise() {
     const child = spawn(process.execPath, [import.meta.filename, '--fixture', teams], {
       cwd: home, detached: true, stdio: ['ignore', 'ignore', 'ignore', 'pipe'],
       env: {
-        PATH: process.env.PATH, HOME: home, TMPDIR: home, DSH_HOME: join(home, '.dsh'),
+        NATIVE_ONLY: String(native), PATH: process.env.PATH, HOME: home, TMPDIR: home, DSH_HOME: join(home, '.dsh'),
         AGY_APP_DATA_DIR: join(home, 'agy'), DSH_RUNTIME_ROOT: install,
         DSH_TELEMETRY_DISABLED: '1', MOCK_KEY: 'loopback', LANG: 'C.UTF-8',
       },
@@ -72,6 +73,7 @@ function configure(profile, teams, baseURL) {
     name: 'dsh-profile-web', private: true, dependencies, dsh: { profile: { bundles } },
   }))
   writeFileSync(join(profile, 'cordis.patch.yml'), JSON.stringify([
+    ...(nativeOnly ? [] : [{ id: 'codex-compat', config: { disableAgentTeams: false } }]),
     { id: 'session-title-llm', disabled: true },
     { id: 'llm-pi-ai', config: { providers: { [provider]: {
       displayName: 'Loopback', api: 'openai-completions', baseURL, apiKeyEnv: 'MOCK_KEY',
@@ -148,12 +150,14 @@ async function fixture(teams) {
   const gate = Promise.withResolvers()
   const siblingsReady = Promise.withResolvers()
   const memberReady = Promise.withResolvers()
+  const requests = []
   let ordinaryRequests = 0
   const server = await startScriptedOpenAIServer(async body => {
+    requests.push(body)
     const messages = JSON.stringify(body.messages)
     if (messages.includes('hold-this-sibling') && ++ordinaryRequests === 3) siblingsReady.resolve()
     if (messages.includes('You are an AgentTeams member.')) memberReady.resolve()
-    await gate.promise
+    if (!messages.includes('verify-native-ultra') || messages.includes('hold-this-sibling')) await gate.promise
     return { content: 'OK' }
   })
   let ctx
@@ -183,12 +187,37 @@ async function fixture(teams) {
         memberPrompt: sections.some(section => section.text.includes('You are an AgentTeams member.')),
       }
     }
+    function checkNative(child, snapshot) {
+      assert.equal(ctx.tools.get('agent_teams_create', child), undefined)
+      assert.doesNotMatch(JSON.stringify(snapshot), /agent_teams_|AgentTeams|agent-teams:usage/)
+    }
+    if (nativeOnly) {
+      checkNative(agent, await surface(agent))
+      assert.ok(ctx.tools.get('schedule_create', agent))
+      assert.ok(ctx.tools.get('agent_teams_create'))
+      const { createUserMessage } = await import(join(pkg('dsh-llm'), 'index.js'))
+      const toggle = await ctx.commands.execute(agent, '/ultra on', [], signal)
+      assert.equal(toggle.result.kind, 'success')
+      agent.followup(createUserMessage({
+        content: [{ type: 'text', text: 'verify-native-ultra' }], source: { kind: 'user' },
+      }))
+      await agent.whenIdle()
+      assert.match(JSON.stringify(requests), /Proactive multi-agent delegation is active/)
+      assert.match(JSON.stringify(requests), /spawn_agent/)
+    }
     for (let i = 0; i < 3; i++) {
       await execute('spawn_agent', { task_name: 'sib' + i, message: 'hold-this-sibling' })
     }
     const siblings = ctx.agents.list().filter(a => a.session.header.parentSession === sessionId)
     assert.equal(siblings.length, 3)
     const baseline = await Promise.all(siblings.map(surface))
+    if (nativeOnly) {
+      baseline.forEach((snapshot, i) => checkNative(siblings[i], snapshot))
+      await siblingsReady.promise
+      for (const body of requests) assert.doesNotMatch(JSON.stringify(body), /agent_teams_|AgentTeams/)
+      report('native Codex root and three sibling requests clean')
+      return
+    }
     for (const ordinary of baseline) {
       assert.ok(ordinary.tools.includes('agent_teams_create'))
       assert.equal(ordinary.memberPrompt, false)
@@ -226,8 +255,8 @@ async function fixture(teams) {
   } finally {
     gate.resolve()
     try { await ctx?.fiber.dispose() } finally { await server.close() }
+    report('disposed')
   }
-  report('disposed')
 }
 
 if (process.argv[2] === '--fixture') {
@@ -236,5 +265,6 @@ if (process.argv[2] === '--fixture') {
     process.exitCode = 1
   }
 } else {
-  await supervise()
+  await supervise(true)
+  await supervise(false)
 }

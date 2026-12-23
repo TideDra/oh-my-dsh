@@ -24,6 +24,7 @@ export const inject = ['agents', 'tools', 'systemPrompt']
 
 export const Config = z.object({
   targetPreset: z.string().default('codex'),
+  disableAgentTeams: z.boolean().default(true),
   enableDshSchedule: z.boolean().default(true),
 })
 
@@ -157,7 +158,29 @@ export async function apply(ctx, rawConfig = {}) {
       typeof rawConfig.targetPreset === 'string' && rawConfig.targetPreset
         ? rawConfig.targetPreset
         : 'codex',
+    disableAgentTeams: rawConfig.disableAgentTeams !== false,
     enableDshSchedule: rawConfig.enableDshSchedule !== false,
+  }
+
+  // DSH 0.2.3-alpha.4 restrict() only masks inherited registrations. Teams
+  // Enhance also installs agent-local shadows. Filter both at the shared
+  // registry boundary used for declarations, nested lookups and dispatch.
+  const disableTeams = config.disableAgentTeams && config.targetPreset === 'codex'
+  if (disableTeams) {
+    const blockTeams = agent => isTargetPresetAgent(ctx, agent, 'codex')
+    const tools = ctx.tools
+    const { registered, visible } = tools
+    ctx.effect(() => overrideMethod(tools, 'registered', function (name, scope) {
+      if (name.startsWith('agent_teams_') && blockTeams(scope)) return undefined
+      return registered.call(this, name, scope)
+    }), 'codex-compat.registered()')
+    ctx.effect(() => overrideMethod(tools, 'visible', function (scope) {
+      const entries = visible.call(this, scope)
+      if (blockTeams(scope)) {
+        for (const name of entries.keys()) if (name.startsWith('agent_teams_')) entries.delete(name)
+      }
+      return entries
+    }), 'codex-compat.visible()')
   }
 
   const toolSchedulePlugin = config.enableDshSchedule
@@ -247,7 +270,12 @@ export async function apply(ctx, rawConfig = {}) {
         return res
       }
 
-      const first = res.sections[0]
+      const sections = disableTeams
+        ? res.sections.filter(section => !section.name?.startsWith('agent-teams:'))
+        : res.sections
+      const filtered = sections.length !== res.sections.length
+      if (!sections.length) return rebuildAssemblyWithSections(service, assembleCtx, res, sections)
+      const first = sections[0]
       const baseText = interpolateSectionText(first, res.variables ?? {})
       let nextText = baseText
 
@@ -260,11 +288,11 @@ export async function apply(ctx, rawConfig = {}) {
         nextText += `\n\n${DSH_SCHEDULE_GUIDANCE}`
       }
 
-      if (nextText === baseText) {
+      if (!filtered && nextText === baseText) {
         return res
       }
 
-      const nextSections = [{ ...first, text: nextText, interpolate: false }, ...res.sections.slice(1)]
+      const nextSections = [{ ...first, text: nextText, interpolate: false }, ...sections.slice(1)]
       return rebuildAssemblyWithSections(service, assembleCtx, res, nextSections)
     }
 

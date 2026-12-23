@@ -276,3 +276,46 @@ test('dsh-codex-compat 0.2.3-alpha.4: hot-install mounts schedule tools on pre-e
     await ctx.fiber.dispose()
   }
 })
+
+test('Codex hides inherited and local Teams tools and prompt across preset changes and unload', async () => {
+  const ctx = new Context()
+  const projections = new MockSessionProjections(ctx)
+  await ctx.plugin(SystemPrompt).await()
+  await ctx.plugin(ToolsService).await()
+  await ctx.plugin(nativeToolRegistryPlugin).await()
+  const session = createFakeSession(projections, { agentPreset: 'codex' })
+  const agent = { id: 'switching', session }
+  ctx.provide('agents', { list: () => [agent] })
+  try {
+    await ctx.plugin({ name: 'test-scope', inject: ['tools'], apply(inner) {
+      agent.ctx = createScope(inner, agent).ctx
+    } }).await()
+    ctx.tools.register(makeTool('agent_teams_status'))
+    agent.ctx.tools.register(makeTool('agent_teams_create'))
+    ctx.tools.register(makeTool('spawn_agent'))
+    ctx.systemPrompt.section({ name: 'base', order: 1, text: 'Keep this.' })
+    ctx.systemPrompt.section({ name: 'agent-teams:usage', order: 2, text: 'AgentTeams captain protocol:' })
+    const fork = ctx.plugin({ name: 'test-compat', inject: ['agents', 'tools', 'systemPrompt'],
+      apply: inner => apply(inner, { enableDshSchedule: false }) })
+    await fork.await()
+    async function check(enabled) {
+      const assembly = await ctx.systemPrompt.assemble({ agent, scope: agent, session })
+      for (const name of ['agent_teams_status', 'agent_teams_create']) {
+        assert.equal(Boolean(ctx.tools.get(name, agent)), enabled)
+        assert.equal(assembly.tools.some(tool => tool.name === name), enabled)
+      }
+      assert.ok(ctx.tools.get('spawn_agent', agent))
+      assert.equal(JSON.stringify(assembly.systemUpdates(false)).includes('AgentTeams'), enabled)
+      assert.equal(assembly.sections.some(section => section.name === 'agent-teams:usage'), enabled)
+    }
+    await check(false)
+    session.header.agentPreset = 'agy'
+    await check(true)
+    session.header.agentPreset = 'codex'
+    await check(false)
+    await fork.dispose()
+    await check(true)
+  } finally {
+    await ctx.fiber.dispose()
+  }
+})

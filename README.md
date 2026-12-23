@@ -17,7 +17,7 @@
 | [dsh-auto-mode](plugins/dsh-auto-mode) | 按模型选择预设。默认 Gemini → Antigravity、GPT → Codex，其余 → Standard。首轮开始后锁定。 |
 | [dsh-codex-mode](plugins/dsh-codex-mode) | 使用 Codex 的工具编排和子代理协作。Ultra 默认关闭。 |
 | [dsh-agy-mode](plugins/dsh-agy-mode) | 在 Antigravity 中切换 Auto 与 Plan，用 `/grill-me` 逐项澄清需求。 |
-| [dsh-codex-compat](plugins/dsh-codex-compat) | 让 Codex 主会话调用 DSH 定时任务。 |
+| [dsh-codex-compat](plugins/dsh-codex-compat) | 为 Codex 主会话接入定时任务，默认禁用 AgentTeams，使用原生 Ultra 协作。 |
 | [dsh-agy-compat](plugins/dsh-agy-compat) | 为 Antigravity 接入宿主搜索、MCP 提示、AgentTeams 和定时任务。 |
 
 ## 会话与工作区

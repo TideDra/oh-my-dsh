@@ -1,8 +1,19 @@
 # @local/dsh-codex-compat
 
-Compatibility bridge plugin for [`@local/dsh-codex-mode`](../../dsh-codex-mode) in DSH Web/Desktop.
+Compatibility bridge plugin for [`@local/dsh-codex-mode`](../dsh-codex-mode) in DSH Web/Desktop.
 
 Keeps `@local/dsh-codex-mode` as a clean 1:1 OpenAI Codex CLI replica while bridging DSH built-in tools into the isolated `codex` preset.
+
+## Native collaboration
+
+With the default `disableAgentTeams: true`, Codex roots and subagents cannot call
+`agent_teams_*` tools or receive AgentTeams protocol sections. Native Codex tools
+remain available. Use `/ultra on` for proactive delegation. Ultra stays off by
+default and the plugin respects the session's Ultra and Persistent settings.
+
+This policy applies only to the `codex` preset. Choose a different preset for
+AgentTeams members, or set `disableAgentTeams: false` to restore Teams in Codex.
+Existing conversation history is preserved.
 
 ## Currently Supported DSH Built-in Tools
 

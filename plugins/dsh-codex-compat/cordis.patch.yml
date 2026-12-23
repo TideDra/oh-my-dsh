@@ -7,3 +7,4 @@
       config:
         targetPreset: 'codex'
         enableDshSchedule: true
+        disableAgentTeams: true

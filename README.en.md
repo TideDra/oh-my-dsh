@@ -17,7 +17,7 @@
 | [dsh-auto-mode](plugins/dsh-auto-mode) | Route Gemini to Antigravity, GPT to Codex and other models to Standard. The preset locks on the first turn. |
 | [dsh-codex-mode](plugins/dsh-codex-mode) | Use Codex tool orchestration and subagents. Ultra is off by default. |
 | [dsh-agy-mode](plugins/dsh-agy-mode) | Switch between Antigravity Auto and Plan, or work through requirements with `/grill-me`. |
-| [dsh-codex-compat](plugins/dsh-codex-compat) | Give root Codex sessions access to DSH schedules. |
+| [dsh-codex-compat](plugins/dsh-codex-compat) | Enable schedules for root Codex sessions and disable AgentTeams by default to keep native Ultra collaboration. |
 | [dsh-agy-compat](plugins/dsh-agy-compat) | Connect Antigravity to host search, MCP prompts, AgentTeams and schedules. |
 
 ## Sessions and workspaces
