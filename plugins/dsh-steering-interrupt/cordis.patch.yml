@@ -1,0 +1,3 @@
+- insert:
+    - id: steering-interrupt
+      name: '@local/dsh-steering-interrupt'

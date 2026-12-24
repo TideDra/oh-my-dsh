@@ -24,6 +24,7 @@
 
 | Plugin | What it does |
 | --- | --- |
+| [dsh-steering-interrupt](plugins/dsh-steering-interrupt) | Interrupt a running tool from a pending steering bubble while keeping the turn and message intact. |
 | [dsh-archive-manager](plugins/dsh-archive-manager) | Search archived messages, move sessions or fork from a completed turn into another workspace. |
 | [dsh-git-worktrees](plugins/dsh-git-worktrees) | Manage Git worktrees in the Web UI to give parallel tasks separate working directories. |
 | [dsh-temp-session-workspace](plugins/dsh-temp-session-workspace) | Create isolated workspaces for quick sessions and clean them up on expiry. |

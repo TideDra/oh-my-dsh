@@ -1,0 +1,24 @@
+{
+  "name": "@local/dsh-steering-interrupt",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Interrupt a running tool from a pending steering bubble in DSH Web.",
+  "license": "MIT",
+  "exports": { ".": "./index.js", "./client": "./client.js", "./package.json": "./package.json" },
+  "files": ["index.js", "client.js", "cordis.patch.yml"],
+  "peerDependencies": { "zod": "*" },
+  "scripts": { "test": "node --test test/unit.mjs", "test:web": "node test/web.mjs" },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-commands"
+      ]
+    }
+  }
+}

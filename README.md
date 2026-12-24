@@ -24,6 +24,7 @@
 
 | 插件 | 用途 |
 | --- | --- |
+| [dsh-steering-interrupt](plugins/dsh-steering-interrupt) | 在待处理的插话气泡上手动中断当前工具调用，保留会话和已发送的消息。 |
 | [dsh-archive-manager](plugins/dsh-archive-manager) | 全文检索归档，移动会话，或从指定轮次分叉到其他工作区。 |
 | [dsh-git-worktrees](plugins/dsh-git-worktrees) | 在 Web 界面管理 Git 工作树，让并行任务各有独立的文件目录。 |
 | [dsh-temp-session-workspace](plugins/dsh-temp-session-workspace) | 为临时会话创建隔离目录，过期后自动清理。 |
