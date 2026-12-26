@@ -20,7 +20,7 @@ try {
   await ctx.plugin(SystemPrompt).await();
   await ctx.plugin(ToolsService).await();
   await ctx.plugin(native).await();
-  await ctx.plugin(plugin, { providers: { [provider]: {} } }).await();
+  await ctx.plugin(plugin, { autoProbeCapabilities: false, providers: { [provider]: {} } }).await();
   const signal = AbortSignal.timeout(90000);
   const tools = [ctx.tools.get('web_search')];
   const call = await ctx.llm.prepareCall({ provider, model }, signal);

@@ -95,8 +95,8 @@ window.__ModuleLoader__.load({
         ctx.effect(() => locale.register(NS, {
           zh: {
             add: '启用 Copilot 实时模型', adding: '正在启用…', added: '已启用，模型选择器现在可以使用 github-copilot-live。',
-            explanation: '复用已有 GitHub Copilot 登录，无需填写 API 地址或密钥。请点下方“启用 Copilot 实时模型”按钮；上方灰色“保存”不是本插件的操作入口。',
-            active: '此入口已手动启用；模型与参数自动同步。可使用本行的“移除”按钮删除，不影响 Copilot 登录。',
+            explanation: '复用已有 GitHub Copilot 登录，无需填写 API 地址或密钥。启用后默认会用合成请求验证未知能力，可能消耗 Copilot 额度。请点下方“启用 Copilot 实时模型”按钮；上方灰色“保存”不是本插件的操作入口。',
+            active: '模型与参数自动同步。默认会用合成请求验证未知能力，可能消耗 Copilot 额度。移除本入口不影响 Copilot 登录。',
             close: '可点上方“取消”关闭添加面板，这不会撤销此处已完成的保存。',
             failed: '未能完成启用请求，请检查连接后重试；若仍失败，请提供此处的错误提示。',
             timedOut: '启用请求超时，结果尚未确认。请先刷新模型设置检查是否已添加，再决定是否重试。',
@@ -114,11 +114,20 @@ window.__ModuleLoader__.load({
             priceServerWarning: 'GitHub 返回了客户端版本/计费提示；此处展示当前 API 原值换算，请结合官方价格页核对。',
             priceFootnote: '这是账号 API 当前标价，不是最终账单；套餐额度、促销、缓存、上下文档位及折扣仍会影响计费。API 与网页可能存在取整或促销差异，不按网页偷偷覆盖接口值。查看价格不会添加或切换提供商。',
             priceDocs: '官方模型价格表', priceCredits: 'AI credits 计费说明',
+            capTitle: '模型能力', capRefresh: '刷新进度', capRecheck: '重新验证此模型', capCost: '重验将发送合成请求，可能消耗 Copilot 额度。',
+            capAccepted: '已提交重验请求。稍后可刷新进度。', capFailed: '未能确认结果，请刷新进度后重试。',
+            capLoading: '正在请求…', capDisabled: '自动探测已关闭', capUnavailable: '能力缓存暂不可用', capStale: '目录已过期，请刷新进度。',
+            capRunning: '正在验证 {id}', capQueued: '排队 {n} 个', capPaused: '暂停至 {time}', capIdle: '空闲',
+            capModel: '选择模型', capYes: '支持', capNo: '不支持', capUnknown: '未知', capSource: '来源 / 验证时间', capStatus: '状态',
+            capUpstream: '在线目录', capPi: 'pi 目录', capProbe: '实测',
+            supportsMidConvoSystemMessages: '中途追加系统消息', supportsAdditionalTools: '增量追加工具',
+            supportsMidConvoToolAdditions: '增量追加工具', supportsMidConvoToolChanges: '增量更新工具',
+            supportsStrictMode: '严格工具参数', supportsStrictTools: '严格工具参数', supportsToolSearch: '工具搜索', prefixCacheReuse: '前缀缓存复用',
           },
           en: {
             add: 'Enable Copilot live models', adding: 'Enabling…', added: 'Enabled. github-copilot-live is now available in the model selector.',
-            explanation: 'Reuses the existing Copilot sign-in; no API URL or key is required. Use Enable Copilot live models below, not the disabled native Save button above.',
-            active: 'Manually enabled. Models and capabilities sync automatically. Remove this row to deactivate it without signing out of Copilot.',
+            explanation: 'Reuses your existing Copilot sign-in. Automatic checks of unknown capabilities may consume Copilot credits. Use Enable Copilot live models below. The native Save button is disabled.',
+            active: 'Manually enabled. Models and capabilities sync automatically. Automatic checks of unknown capabilities may consume Copilot credits. Remove this row to deactivate it without signing out of Copilot.',
             close: 'Use Cancel above to close the add panel; it will not undo this completed save.',
             failed: 'Could not complete the request. Check the connection and retry; report this message if it persists.',
             timedOut: 'The request timed out and its result is unconfirmed. Refresh Models settings to check whether the provider was added before retrying.',
@@ -136,6 +145,15 @@ window.__ModuleLoader__.load({
             priceServerWarning: 'GitHub returned a client-version/billing notice. These values reflect the current API; cross-check the official price page.',
             priceFootnote: 'Current account API list prices, not an invoice. Allowances, promotions, caching, context tiers and discounts still affect billing. API rounding or promotional prices may differ from the website; API values are not silently replaced. Viewing prices never adds or switches a provider.',
             priceDocs: 'Official model prices', priceCredits: 'AI credits billing',
+            capTitle: 'Model capabilities', capRefresh: 'Refresh progress', capRecheck: 'Recheck this model', capCost: 'Rechecking sends synthetic requests and may consume Copilot credits.',
+            capAccepted: 'Recheck accepted. Refresh progress later.', capFailed: 'Result unconfirmed. Refresh progress before retrying.',
+            capLoading: 'Requesting…', capDisabled: 'Automatic checks disabled', capUnavailable: 'Capability cache unavailable', capStale: 'Stale catalog. Refresh progress.',
+            capRunning: 'Checking {id}', capQueued: '{n} queued', capPaused: 'Paused until {time}', capIdle: 'Idle',
+            capModel: 'Choose model', capYes: 'Supported', capNo: 'Unsupported', capUnknown: 'Unknown', capSource: 'Source / verified at', capStatus: 'Status',
+            capUpstream: 'Live catalog', capPi: 'pi catalog', capProbe: 'Verified',
+            supportsMidConvoSystemMessages: 'Mid-conversation system messages', supportsAdditionalTools: 'Incremental tool additions',
+            supportsMidConvoToolAdditions: 'Incremental tool additions', supportsMidConvoToolChanges: 'Incremental tool changes',
+            supportsStrictMode: 'Strict tool arguments', supportsStrictTools: 'Strict tool arguments', supportsToolSearch: 'Tool search', prefixCacheReuse: 'Prefix cache reuse',
           },
         }));
         const t = locale.bind(NS);
@@ -146,6 +164,87 @@ window.__ModuleLoader__.load({
         const smallButton = { padding: '5px 10px', borderRadius: 6, font: 'inherit', cursor: 'pointer',
           border: '1px solid var(--dsw-alias-border-l1)', color: 'var(--dsw-alias-label-primary)',
           background: 'var(--dsw-alias-bg-layer-2)' };
+        function CapabilityPanel() {
+          const [open, setOpen] = React.useState(false);
+          const [data, setData] = React.useState(null);
+          const [selected, setSelected] = React.useState('');
+          const [busy, setBusy] = React.useState(false);
+          const [failed, setFailed] = React.useState(false);
+          const [accepted, setAccepted] = React.useState(null);
+          const pending = React.useRef(null);
+          React.useEffect(() => () => { pending.current?.abort(); pending.current = null; }, []);
+          const probes = data?.capabilityProbes;
+          const model = data?.models.find(item => item.id === selected) ?? data?.models[0];
+          const eligible = model && probes?.enabled && probes.cacheAvailable && !data.stale
+            && probes.recheckable?.includes(model.id);
+          // POST is reachable only through the explicit model-specific button.
+          async function request(recheck = false) {
+            if (pending.current || (recheck && (!eligible || probes.running === model.id || accepted === model.id))) return;
+            const controller = pending.current = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 25000);
+            setBusy(true); setFailed(false); setAccepted(null);
+            try {
+              const path = recheck ? 'recheck?model=' + encodeURIComponent(model.id) : 'status';
+              const response = await globalThis.fetch('/api/copilot-live/' + path, {
+                method: recheck ? 'POST' : 'GET', credentials: 'same-origin', cache: 'no-store', signal: controller.signal,
+                ...(recheck ? { headers: { 'X-Copilot-Live-Recheck': '1' } } : {}),
+              });
+              const { ok, value } = await response.json();
+              if (pending.current !== controller) return;
+              if (!response.ok || !ok || !value || (recheck ? response.status !== 202
+                : !value.configured || !Array.isArray(value.models))) throw new Error();
+              if (recheck) {
+                setData({ ...data, capabilityProbes: value });
+                setAccepted(model.id);
+              } else setData(value);
+            } catch {
+              if (pending.current === controller) { setFailed(true); setData(null); }
+            } finally {
+              clearTimeout(timer);
+              if (pending.current === controller) { pending.current = null; setBusy(false); }
+            }
+          }
+          const row = { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' };
+          const caption = { margin: 0, fontSize: 12, color: 'var(--dsw-alias-label-secondary)', overflowWrap: 'anywhere' };
+          const cell = { padding: '4px 6px', textAlign: 'left', borderBottom: '1px solid var(--dsw-alias-border-l1)' };
+          const time = ms => new Date(ms).toLocaleString(locale.getSnapshot().active);
+          const progress = !probes?.enabled ? t('capDisabled') : !probes.cacheAvailable ? t('capUnavailable') : [
+            probes.running ? t('capRunning').replace('{id}', probes.running) : !probes.pausedUntil && t('capIdle'),
+            t('capQueued').replace('{n}', probes.queued), probes.pausedUntil && t('capPaused').replace('{time}', time(probes.pausedUntil)),
+          ].filter(Boolean).join(' · ');
+          const sources = { probe: 'capProbe', pi: 'capPi', upstream: 'capUpstream' };
+          return h('section', { 'data-copilot-live-capabilities': true, style: { display: 'grid', gap: 8, minWidth: 0 } },
+            h('div', { style: row },
+              h('button', { type: 'button', style: smallButton, 'aria-expanded': open, onClick: () => {
+                setOpen(!open);
+                if (!open) void request();
+                else { pending.current?.abort(); pending.current = null; setBusy(false); setData(null); }
+              } }, (open ? '▾ ' : '▸ ') + t('capTitle')),
+              open ? h('button', { type: 'button', style: smallButton, disabled: busy, onClick: () => void request() }, t('capRefresh')) : null),
+            !open ? null : h(React.Fragment, null,
+              busy ? h('span', { role: 'status', style: caption }, t('capLoading')) : null,
+              failed ? h('span', { role: 'alert' }, t('capFailed')) : null,
+              data ? h('p', { role: 'status', style: caption }, data.stale ? t('capStale') : progress) : null,
+              data && !model ? h('p', { style: caption }, t('priceEmpty')) : null,
+              !model ? null : h(React.Fragment, null,
+                h('div', { style: row },
+                  h('select', { 'aria-label': t('capModel'), style: { ...smallButton, maxWidth: '100%' },
+                    disabled: busy, value: model.id, onChange: e => setSelected(e.target.value) },
+                  ...data.models.map(item => h('option', { key: item.id, value: item.id }, item.id))),
+                  h('span', { style: caption }, model.api)),
+                h('table', { style: { borderCollapse: 'collapse', fontSize: 12, overflowWrap: 'anywhere' } },
+                  h('thead', null, h('tr', null, ...['capTitle', 'capStatus', 'capSource'].map(key => h('th', { scope: 'col', style: cell, key }, t(key))))),
+                  h('tbody', null, ...Object.entries(model.capabilities ?? {}).map(([name, info]) => h('tr', { key: name },
+                    h('td', { style: cell }, t(name)),
+                    h('td', { style: cell }, t(info.value === true ? 'capYes' : info.value === false ? 'capNo' : 'capUnknown')),
+                    h('td', { style: cell }, sources[info.source] ? t(sources[info.source]) : '—',
+                      Number.isFinite(info.verifiedAt) ? ' · ' + time(info.verifiedAt) : null))))),
+                eligible ? h('div', { style: row },
+                  h('button', { type: 'button', style: smallButton, onClick: () => void request(true),
+                    disabled: busy || probes.running === model.id || accepted === model.id }, t('capRecheck')),
+                  h('span', { style: caption }, t('capCost'))) : null,
+                accepted === model.id ? h('span', { role: 'status', style: caption }, t('capAccepted')) : null)));
+        }
         function PricePanel({ configured }) {
           const [open, setOpen] = React.useState(() => configured);
           const [revision, setRevision] = React.useState(0);
@@ -248,6 +347,7 @@ window.__ModuleLoader__.load({
             } }, t(busy ? 'adding' : 'add')) : null,
           saved ? h('p', { role: 'status', style: { margin: 0, color: 'var(--dsw-alias-state-success-primary)' } }, `${t('added')} ${t('close')}`) : null,
           failure ? h('p', { role: 'alert', style: { margin: 0, color: 'var(--dsw-alias-state-error-primary)' } }, failure) : null,
+          props.configured ? h(CapabilityPanel) : null,
           h(PricePanel, { configured: props.configured }));
         }
         function badgeStyle(tone) {

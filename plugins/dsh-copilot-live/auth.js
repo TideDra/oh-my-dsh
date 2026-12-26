@@ -50,10 +50,10 @@ export function createCopilotAuth(credentials) {
       const credential = fromRecord(record);
       const identity = credential?.type === 'oauth'
         ? ['oauth', credential.refresh, credential.enterpriseUrl ?? '']
-        : credential?.type === 'api_key'
-          ? ['api_key', credential.key ?? '', credential.env ?? {}]
+        : credential?.type === 'api_key' && credential.key
+          ? ['api_key', credential.key, credential.env ?? {}]
           : ['ambient', (await credentials.resolve(credentialRef('COPILOT_GITHUB_TOKEN')))?.value ?? ''];
-      if (!credential && !identity[1]) return undefined;
+      if (!identity[1]) return undefined;
       return createHash('sha256').update(JSON.stringify(identity)).digest('hex');
     },
     async resolve(signal) {

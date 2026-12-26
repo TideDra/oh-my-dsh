@@ -32,6 +32,25 @@ dsh plugin --profile web add /path/to/dsh-copilot-live -w
 
 原有 `github-copilot`、默认模型、其他提供商与现有会话配置均不修改。
 
+## 新模型能力验证
+
+**启用实时提供商后，后台验证默认开启，会消耗 Copilot 额度。** 首次启动会检查已有模型的未知能力。之后每次成功刷新目录时处理新增、变更、到期或达到重试时间的项目，无需先选择模型。每个需要验证的模型通常发送 1 到 2 次合成请求，遇到明确的参数拒绝时最多 3 次。若只想同步目录，启用前将 `autoProbeCapabilities` 设为 `false`。未添加提供商时，价格预览和模型发现不会启动推理。
+
+打开 **设置 → 模型 → github-copilot-live → 模型能力**，选择模型即可查看状态、来源和验证时间。点“刷新进度”获取当前结果。点“重新验证此模型”可绕过能力缓存和普通重试等待，仍遵守限流和并发限制。重验只检查在线目录与 pi 没有明确声明的项目。
+
+插件逐项采用在线目录中明确的布尔值，其次采用已安装 pi 目录中模型 ID 和协议均匹配的声明，再读取本地有效的探测记录。缺失时保留未知。后台按模型串行验证，不阻塞正在进行的对话。新结果通过模型目录更新事件发布，后续请求可以直接使用，已经准备好的调用沿用原快照。
+
+| 能力 | 证据 |
+| --- | --- |
+| 对话中追加系统消息 | 只在历史末尾的系统指令中提供随机标记，检查序列化位置和模型回答 |
+| 增量工具 | 检查新增声明确实位于助手消息之后，并核对模型返回的随机工具名。工具仅用于验证，不执行 |
+| 严格工具参数 | 检查实际声明的严格标志和随机枚举值，在冲突指令下检查参数是否符合约束。一次通过只能说明观察到了符合约束的结果 |
+| 前缀缓存复用 | 比较连续两次请求的缓存用量。状态只反映本次观察，不能保证后续命中率或计费。零命中和缺少统计保留未知 |
+
+验证使用 pi 的协议适配器，覆盖 Responses、Chat Completions 和 Anthropic Messages。请求不含会话内容、工作区文件或实际工具。明确的兼容性拒绝才会记录为不支持。超时、网络失败、限流与无法判定的回答都不会记成不支持。未获授权、被过滤或需要先确认条款的模型跳过验证。
+
+结果存放在 `$DSH_HOME/cache/copilot-live/capabilities.sqlite`，默认位于 `~/.dsh/cache/copilot-live/`。按账号凭据指纹、认证端点、协议、API 版本、模型 ID、模型版本和验证逻辑版本隔离。缓存只记录散列键、能力、布尔值、验证时间、重试时间与短期租约，不保存原始凭据或模型收发内容。多个会话和进程共享结果，同一模型版本一次只由一个进程探测。缓存不可用时跳过付费验证，继续使用目录。退出登录、切换账号、模型下架或停用插件会取消相关任务。
+
 ## 联网搜索
 
 启用实时提供商后，插件会向 DSH 注册 `web_search`。在对话里直接要求「联网查找 GitHub Changelog 的最新公告并附原文链接」即可。DSH 按当前预设和会话权限决定是否公开工具。若同一作用域已有同名搜索工具，插件会保留它。预设中更近的同名定义仍由该预设处理。
@@ -74,6 +93,10 @@ dsh plugin --profile web add /path/to/dsh-copilot-live -w
 | `providers` | `{}` | 用户手动添加的配置；仅 `github-copilot-live` 子项存在时激活入口；此字段可通过原生 Settings 实时保存 |
 | `refreshIntervalSeconds` | 300 | 添加后的后台检查间隔 |
 | `cacheTtlSeconds` | 60 | 目录缓存 TTL |
+| `autoProbeCapabilities` | true | 自动探测未知能力并允许手动重验。关闭后仅使用在线目录和 pi 声明 |
+| `capabilityTtlSeconds` | 2592000 | 探测结果逐项缓存 30 天 |
+| `capabilityRetrySeconds` | 86400 | 结果不确定时默认等一天再尝试。网络故障至少等一个目录刷新周期，限流还遵守上游等待时间 |
+| `capabilityProbeTimeoutMs` | 90000 | 单个模型的整组探测时限，单位为毫秒 |
 | `requestTimeoutMs` | 20000 | 目录请求超时 |
 | `streamIdleTimeoutMs` | 300000 | 推理流空闲超时 |
 | `apiVersion` | `2026-06-01` | Copilot API 版本 |
@@ -88,7 +111,7 @@ dsh plugin --profile web add /path/to/dsh-copilot-live -w
 
 ## 诊断与测试
 
-通过 DSH 自带 Connection 认证保护的只读诊断：`GET /api/copilot-live/status`。可加 `?model=gemini-4-carbon` 检查 DSH 原生 registry 对该模型解析出的最终参数。`POST /api/copilot-live/refresh` 只重新读取目录，不变更模型政策。
+诊断接口由 DSH Connection 认证保护。`GET /api/copilot-live/status` 返回 `capabilityProbes` 队列状态和各模型的 `capabilities`，可加 `?model=<模型ID>` 查看 DSH 最终解析的参数。`POST /api/copilot-live/refresh` 刷新目录，仍然使用有效的能力缓存。`POST /api/copilot-live/recheck?model=<模型ID>` 需携带 `X-Copilot-Live-Recheck: 1` 请求头，HTTP 202 表示请求已受理。接口不会更改 GitHub 模型政策。
 
 本地开发测试使用当前 DSH 安装已有的库，不修改 profile 包管理文件：
 

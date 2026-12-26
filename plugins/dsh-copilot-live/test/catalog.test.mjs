@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { describe, it } from 'node:test';
 import {
   advertisedInfo,
+  ALL_CAPABILITY_KEYS,
+  capabilityKeys,
   COPILOT_HEADERS,
   LIVE_PROVIDER,
   parseCatalog,
@@ -262,6 +264,108 @@ describe('endpoint and protocol selection', () => {
     })] });
     assert.deepEqual(result.models, [], 'ws:/responses alone does not advertise HTTP /responses');
     assert.equal(result.excluded[0]?.reason, 'unsupported-endpoint');
+  });
+});
+
+describe('per-transport capability declarations', () => {
+  const unknown = { value: null, source: 'unknown' };
+  const routes = [
+    ['openai-responses', '/responses', 'additional_tools', 'supportsAdditionalTools', 'supportsStrictMode'],
+    ['openai-completions', '/chat/completions', 'mid_convo_tool_additions', 'supportsMidConvoToolAdditions', 'supportsStrictMode'],
+    ['anthropic-messages', '/v1/messages', 'mid_convo_tool_changes', 'supportsMidConvoToolChanges', 'supportsStrictTools'],
+  ];
+
+  it('exposes a stable probe vocabulary and skips unrecognized transports', () => {
+    const keys = routes.flatMap(([api]) => capabilityKeys(api));
+    assert.deepEqual(new Set(ALL_CAPABILITY_KEYS), new Set(keys));
+    assert.deepEqual(capabilityKeys('future-api'), []);
+    assert.ok(!keys.includes('supportsToolSearch'));
+  });
+
+  for (const [api, endpoint, wire, addition, strict] of routes) {
+    it(`maps explicit ${api} declarations to the correct pi fields`, () => {
+      const supports = { mid_conversation_system_messages: true, [wire]: true, strict_tool_calls: false, prefix_cache_reuse: true };
+      const { model, detail } = parseOne(entry('new-route', {
+        supported_endpoints: [endpoint], version: ' rev-1 ', capabilities: { supports },
+      }));
+      assert.equal(detail.version, 'rev-1');
+      assert.deepEqual(detail.capabilities, {
+        supportsMidConvoSystemMessages: { value: true, source: 'upstream' },
+        [addition]: { value: true, source: 'upstream' },
+        [strict]: { value: false, source: 'upstream' },
+        prefixCacheReuse: { value: true, source: 'upstream' },
+      });
+      assert.equal(model.compat.supportsMidConvoSystemMessages, true);
+      assert.equal(model.compat[addition], true);
+      assert.equal(model.compat[strict], false);
+      assert.equal('prefixCacheReuse' in model.compat, false);
+    });
+
+    it(`gives explicit ${api} booleans precedence and preserves independent installed flags`, () => {
+      const known = deepFreeze(knownModel('same', { api, compat: {
+        supportsMidConvoSystemMessages: true, [addition]: true, [strict]: false, unrelated: 'untouched',
+      } }));
+      const { model, detail } = parseOne(entry('same', {
+        supported_endpoints: [endpoint], capabilities: { supports: { [addition]: false, [strict]: true } },
+      }), { knownModels: new Map([[known.id, known]]) });
+      assert.deepEqual(detail.capabilities.supportsMidConvoSystemMessages, { value: true, source: 'pi' });
+      assert.deepEqual(detail.capabilities[addition], { value: false, source: 'upstream' });
+      assert.deepEqual(detail.capabilities[strict], { value: true, source: 'upstream' });
+      assert.equal(model.compat[addition], false);
+      assert.equal(model.compat[strict], true);
+      assert.equal(model.compat.unrelated, 'untouched');
+      assert.deepEqual(detail.capabilities.prefixCacheReuse, unknown);
+    });
+  }
+
+  it('keeps tool search independent from additional_tools and honors negative declarations', () => {
+    const known = knownModel('search', { api: 'openai-responses', compat: {
+      supportsToolSearch: true, supportsStrictMode: false,
+    } });
+    const parse = supports => parseOne(entry(known.id, {
+      supported_endpoints: ['/responses'], capabilities: { supports },
+    }), { knownModels: new Map([[known.id, known]]) });
+    const fromPi = parse({});
+    assert.deepEqual(fromPi.detail.capabilities.supportsToolSearch, { value: true, source: 'pi' });
+    assert.deepEqual(fromPi.detail.capabilities.supportsStrictMode, { value: false, source: 'pi' });
+    assert.deepEqual(fromPi.detail.capabilities.supportsAdditionalTools, unknown);
+    assert.equal(fromPi.model.compat.supportsToolSearch, true);
+    assert.equal('supportsAdditionalTools' in fromPi.model.compat, false);
+    const fromLive = parse({ tool_search: false, additional_tools: true });
+    assert.equal(fromLive.model.compat.supportsToolSearch, false);
+    assert.equal(fromLive.model.compat.supportsAdditionalTools, true);
+    const conflict = parse({ additional_tools: true, supportsAdditionalTools: false });
+    assert.deepEqual(conflict.detail.capabilities.supportsAdditionalTools, { value: false, source: 'upstream' });
+  });
+
+  it('leaves unrelated features and ambiguous or malformed values unknown', () => {
+    const { detail, model } = parseOne(entry('new-revision', {
+      supported_endpoints: ['/responses'], version: {},
+      capabilities: { family: 'known-model', supports: {
+        tool_calls: true, tool_choice: true, parallel_tool_calls: true, structured_outputs: true, response_format: true,
+        mid_convo_system_messages: 'true', additional_tools: 1, strict_tools: ['true'], prefix_cache_reuse: {},
+      } },
+    }), { knownModels: new Map([['known-model', knownModel('known-model', {
+      api: 'openai-responses', compat: { supportsAdditionalTools: true, supportsStrictMode: true },
+    })]]) });
+    assert.equal(detail.version, null);
+    for (const key of capabilityKeys(detail.api)) {
+      assert.deepEqual(detail.capabilities[key], unknown);
+      assert.equal(key in model.compat, false);
+    }
+  });
+
+  it('ignores stale pi capability values after a protocol change and normalizes numeric versions', () => {
+    const known = knownModel('moved', { api: 'openai-responses', compat: {
+      supportsAdditionalTools: true, supportsMidConvoSystemMessages: true, supportsStrictMode: false,
+    } });
+    const { model, detail } = parseOne(entry(known.id, {
+      supported_endpoints: ['/chat/completions'], model_version: 7,
+    }), { knownModels: new Map([[known.id, known]]) });
+    assert.equal(detail.version, '7');
+    assert.equal('supportsAdditionalTools' in model.compat, false);
+    assert.deepEqual(detail.capabilities.supportsStrictMode, unknown);
+    assert.deepEqual(detail.capabilities.supportsMidConvoSystemMessages, unknown);
   });
 });
 

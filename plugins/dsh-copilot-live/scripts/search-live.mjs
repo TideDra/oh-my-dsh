@@ -20,7 +20,7 @@ try {
   await ctx.plugin(SystemPrompt).await();
   await ctx.plugin(ToolsService).await();
   await ctx.plugin(native).await();
-  await ctx.plugin(plugin, { providers: { [provider]: {} } }).await();
+  await ctx.plugin(plugin, { autoProbeCapabilities: false, providers: { [provider]: {} } }).await();
   if (process.env.COPILOT_TEST_CODEX) {
     const { installCodexResponsesWireAdapter } = await import(process.env.COPILOT_TEST_CODEX);
     await installCodexResponsesWireAdapter(ctx);

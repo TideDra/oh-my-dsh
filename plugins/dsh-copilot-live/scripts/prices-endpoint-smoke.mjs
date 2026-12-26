@@ -16,7 +16,7 @@ try {
   await ctx.plugin(LocalCredentials, { watch: false });
   await ctx.plugin(LlmRuntime);
   await ctx.plugin(InProcessConnection);
-  await ctx.plugin(plugin, { providers: { 'github-copilot-live': {} } });
+  await ctx.plugin(plugin, { autoProbeCapabilities: false, providers: { 'github-copilot-live': {} } });
   const response = await routes.get('/api/copilot-live/prices').fetch(new Request('http://in-process.test/api/copilot-live/prices'));
   const body = await response.json();
   if (response.status !== 200 || !body.ok || !Array.isArray(body.value.models)) throw new Error('Price handler failed');

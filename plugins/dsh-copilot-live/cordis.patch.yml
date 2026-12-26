@@ -5,6 +5,10 @@
         providers: {}
         refreshIntervalSeconds: 300
         cacheTtlSeconds: 60
+        autoProbeCapabilities: true
+        capabilityTtlSeconds: 2592000
+        capabilityRetrySeconds: 86400
+        capabilityProbeTimeoutMs: 90000
         requestTimeoutMs: 20000
         streamIdleTimeoutMs: 300000
         apiVersion: '2026-06-01'

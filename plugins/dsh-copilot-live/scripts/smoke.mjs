@@ -13,7 +13,7 @@ try {
   await ctx.plugin(LlmRuntime);
   // Explicit Add is simulated only in this isolated test Context, never in the
   // running profile. Installation itself must remain dormant.
-  await ctx.plugin(plugin, { providers: { [report.provider]: {} } });
+  await ctx.plugin(plugin, { autoProbeCapabilities: false, providers: { [report.provider]: {} } });
   const models = await ctx.llm.listModels(report.provider);
   report.discoveredCount = models.length;
   report.metadata = await ctx.llm.resolveModelInfo(report.provider, model);

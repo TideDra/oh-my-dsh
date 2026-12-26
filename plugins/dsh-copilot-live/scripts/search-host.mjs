@@ -40,7 +40,7 @@ test('isolated gateway: owner-only live catalog and web_search lifetime', async 
   });
 
   // Add only in this context. Mount tools later to exercise optional injection.
-  const live = ctx.plugin(plugin, { providers: { [LIVE_PROVIDER]: {} } });
+  const live = ctx.plugin(plugin, { autoProbeCapabilities: false, providers: { [LIVE_PROVIDER]: {} } });
   await live.await();
   assert.ok(ctx.webServer.port);
   const status = headers => fetch(new URL('/api/copilot-live/status', ctx.webServer.getOrigin()), {
@@ -77,7 +77,7 @@ test('isolated gateway: owner-only live catalog and web_search lifetime', async 
   });
 
   await t.test('webSearch: false keeps the provider but disables the tool', async () => {
-    const disabled = ctx.plugin(plugin, { providers: { [LIVE_PROVIDER]: {} }, webSearch: false });
+    const disabled = ctx.plugin(plugin, { autoProbeCapabilities: false, providers: { [LIVE_PROVIDER]: {} }, webSearch: false });
     await disabled.await();
     assert.ok(ctx.llm.listProviders().some(provider => provider.id === LIVE_PROVIDER));
     assert.equal(ctx.tools.get('web_search'), undefined);

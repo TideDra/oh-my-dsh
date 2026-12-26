@@ -14,6 +14,58 @@ const record = value => value !== null && typeof value === 'object' && !Array.is
 const positive = (...values) => values.find(value => Number.isSafeInteger(value) && value > 0);
 const text = (...values) => values.find(value => typeof value === 'string' && value.trim().length > 0);
 
+// Only explicit tool and transcript capabilities count. In particular,
+// structured_outputs and response_format do not describe strict tool arguments.
+const capabilityFields = {
+  supportsMidConvoSystemMessages: ['mid_convo_system_messages', 'mid_conversation_system_messages'],
+  supportsAdditionalTools: ['additional_tools'],
+  supportsMidConvoToolAdditions: ['mid_convo_tool_additions', 'mid_conversation_tool_additions'],
+  supportsMidConvoToolChanges: ['mid_convo_tool_changes', 'mid_conversation_tool_changes'],
+  supportsStrictMode: ['strict_mode', 'strict_tools', 'strict_tool_calls'],
+  supportsStrictTools: ['strict_tools', 'strict_tool_calls'],
+  prefixCacheReuse: ['prefix_cache_reuse'],
+};
+export const ALL_CAPABILITY_KEYS = Object.freeze(Object.keys(capabilityFields));
+
+export function capabilityKeys(api) {
+  const common = 'supportsMidConvoSystemMessages';
+  switch (api) {
+    case 'openai-responses': return [common, 'supportsAdditionalTools', 'supportsStrictMode', 'prefixCacheReuse'];
+    case 'openai-completions': return [common, 'supportsMidConvoToolAdditions', 'supportsStrictMode', 'prefixCacheReuse'];
+    case 'anthropic-messages': return [common, 'supportsMidConvoToolChanges', 'supportsStrictTools', 'prefixCacheReuse'];
+    default: return [];
+  }
+}
+
+function resolveCapabilities(api, supports, compat) {
+  const resolved = {};
+  const keys = capabilityKeys(api);
+  // A tool-search transport can add tools without supporting additional_tools.
+  // Preserve it independently, without probing or claiming the other mechanism.
+  if (api === 'openai-responses') keys.push('supportsToolSearch');
+  for (const key of keys) {
+    const fields = key === 'supportsToolSearch' ? ['tool_search'] : capabilityFields[key];
+    const flags = [...fields, key].map(field => supports[field]).filter(value => typeof value === 'boolean');
+    // If an API migration returns conflicting aliases, keep the explicit denial.
+    const live = flags.length ? !flags.includes(false) : undefined;
+    const installed = key !== 'prefixCacheReuse' && typeof compat[key] === 'boolean' ? compat[key] : undefined;
+    const value = live ?? installed ?? null;
+    if (value === null || key === 'prefixCacheReuse') delete compat[key];
+    else compat[key] = value;
+    if (key === 'supportsToolSearch' && value === null) continue;
+    resolved[key] = { value, source: live !== undefined ? 'upstream' : installed !== undefined ? 'pi' : 'unknown' };
+  }
+  return resolved;
+}
+
+function modelVersion(item, capabilities) {
+  for (const version of [item.version, item.model_version, capabilities.version]) {
+    if (typeof version === 'string' && version.trim()) return version.trim();
+    if (Number.isSafeInteger(version)) return String(version);
+  }
+  return null;
+}
+
 export function trustedCopilotBaseURL(value) {
   const url = typeof value === 'string' ? URL.parse(value) : null;
   if (!url || url.protocol !== 'https:' || url.username || url.password || url.search || url.hash
@@ -148,6 +200,7 @@ export function parseCatalog(raw, options = {}) {
       || (supports.vision === undefined && known?.input?.includes('image'))) input.push('image');
     const { reasoning, thinkingLevelMap, efforts } = reasoningOf(item, known, api);
     const compat = api === known?.api ? { ...known.compat } : {};
+    const resolvedCapabilities = resolveCapabilities(api, supports, compat);
     if (api === 'openai-completions') Object.assign(compat, {
       supportsStore: false,
       supportsDeveloperRole: supports.developer_role === true,
@@ -168,6 +221,8 @@ export function parseCatalog(raw, options = {}) {
     const nativeWebSearch = api === 'openai-responses' && supports.web_search !== false;
     const detail = {
       id, name: model.name, api, contextWindow, maxTokens,
+      version: modelVersion(item, capabilities),
+      capabilities: resolvedCapabilities,
       maxPromptTokens: positive(limits.max_prompt_tokens) ?? null,
       inputModalities: input, toolCalls: supports.tool_calls !== false,
       nativeWebSearch,

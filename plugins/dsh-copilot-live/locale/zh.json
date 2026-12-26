@@ -15,6 +15,10 @@
     "webSearchFallbackModel": "备用搜索模型 ID（留空按目录价格选择）",
     "includeHiddenModels": "包含模型选择器隐藏的聊天模型",
     "fallbackContextWindow": "缺失上下文参数时的保守回退值",
-    "fallbackMaxTokens": "缺失输出参数时的保守回退值"
+    "fallbackMaxTokens": "缺失输出参数时的保守回退值",
+    "autoProbeCapabilities": "自动验证未知能力（会消耗 Copilot 额度）",
+    "capabilityTtlSeconds": "能力验证结果有效期（秒）",
+    "capabilityRetrySeconds": "未能确定能力时的重试间隔（秒）",
+    "capabilityProbeTimeoutMs": "单个模型的探测超时（毫秒）"
   }
 }

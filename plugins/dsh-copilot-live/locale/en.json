@@ -15,6 +15,10 @@
     "webSearchFallbackModel": "Fallback search model ID (blank selects by catalog price)",
     "includeHiddenModels": "Include chat models hidden from the model picker",
     "fallbackContextWindow": "Conservative fallback context capacity",
-    "fallbackMaxTokens": "Conservative fallback output capacity"
+    "fallbackMaxTokens": "Conservative fallback output capacity",
+    "autoProbeCapabilities": "Automatically check unknown capabilities (uses Copilot credits)",
+    "capabilityTtlSeconds": "Verified capability lifetime (seconds)",
+    "capabilityRetrySeconds": "Retry interval for inconclusive checks (seconds)",
+    "capabilityProbeTimeoutMs": "Probe deadline per model (milliseconds)"
   }
 }

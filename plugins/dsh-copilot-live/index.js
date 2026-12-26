@@ -3,6 +3,7 @@ import { githubCopilotProvider } from '@earendil-works/pi-ai/providers/github-co
 import { createCopilotAuth, COPILOT_RECORD } from './auth.js';
 import { LIVE_PROVIDER, LIVE_NAME } from './catalog.js';
 import { CatalogController, CatalogError } from './controller.js';
+import { probeCapabilities } from './capability-probe.js';
 import { registerWebSearch } from './search-tool.js';
 import { searchWithCopilot } from './search-fallback.js';
 import { CopilotLiveAdapter } from './adapter.js';
@@ -16,6 +17,10 @@ export const Config = z.object({
   providers: z.dict(z.object({}), z.union([z.const(LIVE_PROVIDER)])).default({}).volatile(),
   refreshIntervalSeconds: z.number().min(30).max(86400).default(300),
   cacheTtlSeconds: z.number().min(5).max(3600).default(60),
+  autoProbeCapabilities: z.boolean().default(true),
+  capabilityTtlSeconds: z.number().step(1).min(1).default(30 * 86400),
+  capabilityRetrySeconds: z.number().step(1).min(1).default(86400),
+  capabilityProbeTimeoutMs: z.number().step(1).min(1000).max(1800000).default(90000),
   requestTimeoutMs: z.number().min(1000).max(120000).default(20000),
   streamIdleTimeoutMs: z.number().min(1000).max(1800000).default(300000),
   apiVersion: z.string().default('2026-06-01'),
@@ -62,15 +67,16 @@ export function apply(ctx, config) {
   });
   let pricePreview;
   const retiring = new Set();
-  const createController = () => {
+  const createController = (probe) => {
     const auth = createCopilotAuth(ctx.credentials);
-    const controller = new CatalogController({ auth, config, knownModels,
+    const controller = new CatalogController({ auth, config, knownModels, probe,
       changed: () => { if (active?.controller === controller) ctx.emit('llm/models-updated', LIVE_PROVIDER); },
     });
     return { auth, controller };
   };
   const start = () => {
-    const { auth, controller } = createController();
+    // Discovery previews and price-only controllers never issue inference calls.
+    const { auth, controller } = createController(probeCapabilities);
     const adapter = new CopilotLiveAdapter({ controller, auth, config,
       prepareHeaders: (request, headers) => ctx.waterfall('llm-pi-ai/request-headers', request, headers, () => headers),
       onWebSearch: event => ctx.emit('copilot-live/web-search', event),
@@ -86,8 +92,8 @@ export function apply(ctx, config) {
     return { controller, stop() {
       if (stopped) return Promise.resolve();
       stopped = true;
-      release(); clearInterval(timer); controller.dispose();
-      return controller.inflight?.catch(() => {}) ?? Promise.resolve();
+      release(); clearInterval(timer);
+      return Promise.allSettled([controller.dispose(), controller.inflight]);
     } };
   };
   const stop = () => {
@@ -188,6 +194,23 @@ export function apply(ctx, config) {
         return json(200, { ok: true, value: { ...status(),
           provider: ctx.llm.listProviders().find(provider => provider.id === LIVE_PROVIDER) ?? null,
           registeredModels, resolvedModel } });
+      },
+    }));
+    connected.effect(() => connected.connection.fetch.register({
+      path: '/api/copilot-live/recheck', methods: ['POST'], requestBody: 'buffered',
+      fetch: async request => {
+        const controller = active?.controller;
+        if (!controller) return json(409, { ok: false, error: notAdded });
+        if (request.headers.get('X-Copilot-Live-Recheck') !== '1') return json(400, { ok: false, error: '缺少重验请求标记。' });
+        if (!controller.probes) return json(409, { ok: false, error: '模型能力探测已关闭。' });
+        const id = new URL(request.url).searchParams.get('model');
+        if (!id || id.length > 256) return json(400, { ok: false, error: '请指定一个模型 ID。' });
+        try {
+          await controller.refresh(false, request.signal);
+          if (controller.lastError || controller.closed) return json(409, { ok: false, error: '当前目录不可用，请先刷新。' });
+          if (!controller.probes.recheck(id)) return json(409, { ok: false, error: '该模型不可探测或能力均已明确。' });
+          return json(202, { ok: true, value: controller.probes.status() });
+        } catch (error) { return json(502, { ok: false, error: safeMessage(error) }); }
       },
     }));
     connected.effect(() => connected.connection.fetch.register({

@@ -1,4 +1,5 @@
 import { parseCatalog, trustedCopilotBaseURL, COPILOT_HEADERS } from './catalog.js';
+import { CapabilityDiscovery } from './capability-discovery.js';
 
 export class CatalogError extends Error {
   constructor(message, code = 'CATALOG_UNAVAILABLE', status) {
@@ -26,30 +27,38 @@ function publicFailure(error, signal) {
 }
 
 export class CatalogController {
-  constructor({ auth, knownModels = new Map(), config, changed = () => {}, fetchImpl = globalThis.fetch, now = Date.now }) {
+  constructor({ auth, knownModels = new Map(), config, changed = () => {}, fetchImpl = globalThis.fetch, now = Date.now,
+    probe, capabilityCache }) {
     this.auth = auth; this.knownModels = knownModels; this.config = config;
     this.changed = changed; this.fetchImpl = fetchImpl; this.now = now;
     this.lifetime = new AbortController(); this.account = new AbortController();
     this.identity = undefined; this.generation = 0; this.snapshot = undefined;
     this.inflight = undefined; this.lastSuccess = 0; this.lastAttempt = 0;
     this.nextAttempt = 0; this.lastError = undefined; this.closed = false;
+    if (probe && config.autoProbeCapabilities) {
+      this.probes = new CapabilityDiscovery(this, params => waitWithSignal(probe(params), params.signal), capabilityCache);
+    }
   }
-  async reconcileIdentity() {
+  async reconcileIdentity(signal) {
     let identity;
-    try { identity = await this.auth.fingerprint(); }
+    try { identity = await waitWithSignal(this.auth.fingerprint(), signal); }
     catch (error) {
+      aborted(signal);
       // Identity is unverified: fail closed instead of serving a possibly
       // different account's cached directory or leaking a storage exception.
       const hadState = !!this.identity || !!this.snapshot;
       this.identity = undefined; this.generation++;
+      this.probes?.reset();
       this.account.abort(); this.account = new AbortController();
       this.snapshot = undefined; this.inflight = undefined; this.lastSuccess = 0;
       this.lastError = publicFailure(error);
       if (hadState && !this.closed) this.changed();
       throw this.lastError;
     }
+    aborted(signal);
     if (this.closed || identity === this.identity) return false;
     this.identity = identity; this.generation++;
+    this.probes?.reset();
     this.account.abort(); this.account = new AbortController();
     this.snapshot = undefined; this.lastSuccess = 0; this.lastAttempt = 0;
     this.nextAttempt = 0; this.lastError = undefined;
@@ -127,11 +136,16 @@ export class CatalogController {
       throw new CatalogError('账号已变化，旧目录结果已丢弃。', 'ACCOUNT_CHANGED');
     }
     aborted(signal);
-    const signature = JSON.stringify([baseURL, parsed.details, parsed.excluded]);
-    const changed = signature !== this.snapshot?.signature;
-    const snapshot = { ...parsed, baseURL, signature, fetchedAt: this.now(), generation };
-    this.snapshot = snapshot; this.lastSuccess = snapshot.fetchedAt;
+    const snapshot = { ...parsed, baseURL, fetchedAt: this.now(), generation };
+    this.probes?.reconcile(snapshot);
+    this.lastSuccess = snapshot.fetchedAt;
     this.lastError = undefined; this.nextAttempt = 0;
+    return this.publish(snapshot);
+  }
+  publish(snapshot) {
+    snapshot.signature = JSON.stringify([snapshot.baseURL, snapshot.details, snapshot.excluded]);
+    const changed = snapshot.signature !== this.snapshot?.signature;
+    this.snapshot = snapshot;
     if (changed) this.changed();
     return snapshot;
   }
@@ -143,6 +157,7 @@ export class CatalogController {
       lastAttemptAt: this.lastAttempt ? new Date(this.lastAttempt).toISOString() : null,
       stale: !!this.snapshot && (!!this.lastError || this.now() - this.lastSuccess >= this.config.cacheTtlSeconds * 1000),
       refreshing: !!this.inflight,
+      capabilityProbes: this.probes?.status() ?? { enabled: false },
       refreshIntervalSeconds: this.config.refreshIntervalSeconds,
       cacheTtlSeconds: this.config.cacheTtlSeconds,
       error: this.lastError ? { code: this.lastError.code, message: this.lastError.message,
@@ -154,5 +169,6 @@ export class CatalogController {
   }
   dispose() {
     this.closed = true; this.lifetime.abort(); this.account.abort();
+    return this.probes?.dispose();
   }
 }
