@@ -1,7 +1,7 @@
 import { Worker } from 'node:worker_threads'
 import { basename, extname } from 'node:path'
 import { Buffer } from 'node:buffer'
-import { importDshPackage } from './dsh-deps.js'
+import { importDshPackage, overrideMethod } from './dsh-deps.js'
 import { DEFAULT_MAX_OUTPUT_TOKENS, truncateMiddleByTokens } from './truncation.js'
 import { VERBATIM_CODEX_ADDITIONAL_TOOLS } from './prompts.js'
 import { killUnifiedExecSession } from './unified-exec.js'
@@ -1509,24 +1509,26 @@ export async function registerCodeModeTools(ctx, options = {}) {
 
   // Refresh the description after resolving the model and mounted tools.
   if (ctx.systemPrompt && typeof ctx.systemPrompt.assemble === 'function') {
-    const origAssembleForCodeMode = ctx.systemPrompt.assemble.bind(ctx.systemPrompt)
-    const wrappedCodeModeAssemble = async function codexCodeModeExecDescriptionAssemble(assembleCtx = {}) {
-      const result = await origAssembleForCodeMode(assembleCtx)
-      if (!result || !Array.isArray(result.tools)) return result
-      const hasExec = result.tools.some((t) => t?.name === 'exec')
-      if (!hasExec) return result
-      const dynamicDescription = buildDynamicExecDescription(assembleCtx)
-      return {
-        ...result,
-        tools: result.tools.map((t) =>
-          t?.name === 'exec' ? { ...t, description: dynamicDescription } : t,
-        ),
-      }
-    }
-    ctx.systemPrompt.assemble = wrappedCodeModeAssemble
-    ctx.effect(() => () => {
-      if (ctx.systemPrompt.assemble === wrappedCodeModeAssemble) {
-        ctx.systemPrompt.assemble = origAssembleForCodeMode
+    const service = ctx.systemPrompt
+    let active = true
+    ctx.effect(() => {
+      const restore = overrideMethod(service, 'assemble', (original) => async function codexCodeModeExecDescriptionAssemble(assembleCtx = {}) {
+        const result = await original.call(this, assembleCtx)
+        if (!active || (options.isOwnedAssemble && !options.isOwnedAssemble(assembleCtx))) return result
+        if (!result || !Array.isArray(result.tools)) return result
+        const hasExec = result.tools.some((t) => t?.name === 'exec')
+        if (!hasExec) return result
+        const dynamicDescription = buildDynamicExecDescription(assembleCtx)
+        return {
+          ...result,
+          tools: result.tools.map((t) =>
+            t?.name === 'exec' ? { ...t, description: dynamicDescription } : t,
+          ),
+        }
+      })
+      return () => {
+        active = false
+        restore()
       }
     }, 'codex-mode.codeModeExecDescriptionAssemble()')
   }

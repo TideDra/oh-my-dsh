@@ -1,4 +1,4 @@
-import { importDshPackage } from './dsh-deps.js'
+import { importDshPackage, overrideMethod } from './dsh-deps.js'
 import { commandSessions } from './unified-exec.js'
 import { supportsPersistent } from './ultra-control.js'
 import { listActiveSubagentPaths } from './collab-tools.js'
@@ -659,42 +659,26 @@ export async function registerEnvironmentContext(ctx, pluginConfig = {}) {
       // Headless global scope (`headless.patch.yml`): strip `contexts` on assemble/refreshContext
       // so `RuntimeContextProjection.project([])` never injects `<system-reminder>`.
       if (typeof ctx.systemPrompt.assemble === 'function') {
-        const origAssemble = ctx.systemPrompt.assemble.bind(ctx.systemPrompt)
-        const wrappedAssemble = async function codexStripRuntimeContextsAssemble(assembleCtx = {}) {
-          const res = await origAssemble(assembleCtx)
-          if (res && Array.isArray(res.contexts) && res.contexts.length > 0) {
-            return { ...res, contexts: [] }
-          }
-          return res
-        }
-        ctx.systemPrompt.assemble = wrappedAssemble
-        ctx.effect(
-          () => () => {
-            if (ctx.systemPrompt.assemble === wrappedAssemble) {
-              ctx.systemPrompt.assemble = origAssemble
+        const service = ctx.systemPrompt
+        let active = true
+        ctx.effect(() => {
+          const restore = overrideMethod(service, 'assemble', (original) => async function codexStripRuntimeContextsAssemble(assembleCtx = {}) {
+            const res = await original.call(this, assembleCtx)
+            if (active && res && Array.isArray(res.contexts) && res.contexts.length > 0) {
+              return { ...res, contexts: [] }
             }
-          },
-          'codex-mode.stripRuntimeContextsAssemble()',
-        )
+            return res
+          })
+          return () => { active = false; restore() }
+        }, 'codex-mode.stripRuntimeContextsAssemble()')
       }
       if (typeof ctx.systemPrompt.refreshContext === 'function') {
-        const origRefresh = ctx.systemPrompt.refreshContext.bind(ctx.systemPrompt)
-        const wrappedRefresh = function codexStripRuntimeContextsRefresh(assembly, refreshCtx = {}) {
-          const res = origRefresh(assembly, refreshCtx)
-          if (res && Array.isArray(res.contexts) && res.contexts.length > 0) {
-            return { ...res, contexts: [] }
-          }
+        const service = ctx.systemPrompt
+        ctx.effect(() => overrideMethod(service, 'refreshContext', (original) => function codexStripRuntimeContextsRefresh(assembly, refreshCtx = {}) {
+          const res = original.call(this, assembly, refreshCtx)
+          if (res && Array.isArray(res.contexts) && res.contexts.length > 0) return { ...res, contexts: [] }
           return res
-        }
-        ctx.systemPrompt.refreshContext = wrappedRefresh
-        ctx.effect(
-          () => () => {
-            if (ctx.systemPrompt.refreshContext === wrappedRefresh) {
-              ctx.systemPrompt.refreshContext = origRefresh
-            }
-          },
-          'codex-mode.stripRuntimeContextsRefresh()',
-        )
+        }), 'codex-mode.stripRuntimeContextsRefresh()')
       }
     }
   }

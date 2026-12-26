@@ -41,3 +41,29 @@ export async function importDshPackage(specifier, ctx) {
     }
   }
 }
+
+// Shared with the other standalone bundles so retired layers can be skipped.
+const retired = Symbol.for('oh-my-dsh.retired-method.v1')
+
+function forward(slot) {
+  return function (...args) {
+    return Reflect.apply(slot.invoke, this, args)
+  }
+}
+
+export function overrideMethod(service, key, wrapper) {
+  const descriptor = Object.getOwnPropertyDescriptor(service, key)
+  const method = descriptor?.value ?? Object.getPrototypeOf(service)?.[key] ?? service[key]
+  const slot = { invoke: wrapper }
+  const installed = forward(slot)
+  service[key] = installed
+  return () => {
+    let previous = { method, descriptor }
+    while (previous.method[retired]) previous = previous.method[retired]
+    slot.invoke = previous.method
+    installed[retired] = previous
+    if (Object.getOwnPropertyDescriptor(service, key)?.value !== installed) return
+    if (previous.descriptor) Object.defineProperty(service, key, previous.descriptor)
+    else delete service[key]
+  }
+}

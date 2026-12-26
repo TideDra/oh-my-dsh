@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { importDshPackage } from './src/dsh-deps.js'
+import { importDshPackage, overrideMethod } from './src/dsh-deps.js'
 
 const [{ default: z }] = await Promise.all([
   importDshPackage('@deepseek-ai/schemastery'),
@@ -724,11 +724,14 @@ export function apply(ctx, rawConfig = {}) {
   // 3. Wrap `ctx.systemPrompt.assemble` so:
   //    - Member agents in `complete: true` presets (e.g. `codex`) still receive the AgentTeams member prompt.
   //    - Captain agents see the `agentPreset` parameter tip.
-  if (typeof ctx.systemPrompt.assemble === 'function') {
-    const origAssemble = ctx.systemPrompt.assemble.bind(ctx.systemPrompt)
+  const service = ctx.systemPrompt
+  if (typeof service.assemble === 'function') {
+    const origAssemble = service.assemble
+    let active = true
 
     const wrappedAssemble = async function agentTeamsEnhanceSystemPromptAssemble(assembleCtx = {}) {
-      const res = await origAssemble(assembleCtx)
+      const res = await origAssemble.call(this, assembleCtx)
+      if (!active) return res
       const agent = assembleCtx?.agent ?? assembleCtx?.scope
       if (!agent || !Array.isArray(res?.sections)) return res
 
@@ -746,7 +749,7 @@ export function apply(ctx, rawConfig = {}) {
           const nextSections = [
             { name: 'agent-teams:member-auto', order: 117, text: memberPrompt, interpolate: false },
           ]
-          return rebuildAssemblyWithSections(ctx.systemPrompt, assembleCtx, res, nextSections)
+          return rebuildAssemblyWithSections(service, assembleCtx, res, nextSections)
         }
         const first = res.sections[0]
         const baseText = interpolateSectionText(first, res.variables ?? {})
@@ -754,7 +757,7 @@ export function apply(ctx, rawConfig = {}) {
           { ...first, text: `${baseText}\n\n${memberPrompt}`, interpolate: false },
           ...res.sections.slice(1),
         ]
-        return rebuildAssemblyWithSections(ctx.systemPrompt, assembleCtx, res, nextSections)
+        return rebuildAssemblyWithSections(service, assembleCtx, res, nextSections)
       }
 
       // Captain prompt tip
@@ -771,16 +774,17 @@ export function apply(ctx, rawConfig = {}) {
             text: `${baseText}\n${CAPTAIN_PRESET_TIP}`,
             interpolate: false,
           }
-          return rebuildAssemblyWithSections(ctx.systemPrompt, assembleCtx, res, nextSections)
+          return rebuildAssemblyWithSections(service, assembleCtx, res, nextSections)
         }
       }
       return res
     }
 
-    ctx.systemPrompt.assemble = wrappedAssemble
-    ctx.effect(() => () => {
-      if (ctx.systemPrompt.assemble === wrappedAssemble) {
-        ctx.systemPrompt.assemble = origAssemble
+    ctx.effect(() => {
+      const restore = overrideMethod(service, 'assemble', wrappedAssemble)
+      return () => {
+        active = false
+        restore()
       }
     }, 'agent-teams-enhance.systemPromptAssemble()')
   }

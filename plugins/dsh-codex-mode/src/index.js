@@ -1,4 +1,4 @@
-import { importDshPackage } from './dsh-deps.js'
+import { importDshPackage, overrideMethod } from './dsh-deps.js'
 import { registerUnifiedExecTools } from './unified-exec.js'
 import { registerApplyPatchTool } from './patch-tool.js'
 import { registerUpdatePlanTool } from './plan-tool.js'
@@ -67,7 +67,7 @@ function resolveModelIdFromStepContext(ctx, stepCtx) {
  * @param {Record<string, any>} config
  */
 export async function apply(ctx, config = {}) {
-  const [{ scopeOf }, { PERSONA_PREFIX_SECTION }, toolsPipeline] = await Promise.all([
+  const [{ scopeOf, scopeChainOf, scopeParentOf }, { PERSONA_PREFIX_SECTION }, toolsPipeline] = await Promise.all([
     importDshPackage('@deepseek-ai/dsh-scope', ctx),
     importDshPackage('@deepseek-ai/dsh-system-prompt', ctx),
     importDshPackage('@deepseek-ai/dsh-tools/pipeline', ctx).catch(() => null),
@@ -117,6 +117,33 @@ export async function apply(ctx, config = {}) {
   const conditionalToolEntries = new Map()
   const localToolDefs = new Map()
   let registryIncluded = false
+  const myScope = scopeOf(ctx)
+  const ownedAgentIds = new Set()
+  const disposedAgents = new WeakSet()
+  const isOwnedCodexAssemble = (assembleCtx) => {
+    if (myScope === undefined) return true
+    const candidate = assembleCtx?.agent ?? assembleCtx?.scope
+    if (!candidate) return false
+    if (candidate === myScope) return true
+    try {
+      if (typeof candidate === 'object' && disposedAgents.has(candidate)) return false
+      const currentScope = (candidate.ctx && scopeOf(candidate.ctx)) ?? scopeOf(candidate)
+      if (currentScope !== undefined) {
+        if (currentScope === myScope) return true
+        if (typeof scopeChainOf === 'function') return scopeChainOf(currentScope).includes(myScope)
+        if (typeof scopeParentOf === 'function') {
+          for (let parent = scopeParentOf(currentScope); parent !== undefined; parent = scopeParentOf(parent)) {
+            if (parent === myScope) return true
+          }
+          return false
+        }
+      }
+      // Older hosts without scope ancestry must rely on their routed lifecycle events.
+      return typeof candidate === 'object' && candidate.id !== undefined && ownedAgentIds.has(String(candidate.id))
+    } catch {
+      return false
+    }
+  }
 
   const syncToolsForAgent = (agent, stepCtxOverride) => {
     if (!agentToolRegistry || !agent || typeof agent !== 'object') return
@@ -175,6 +202,7 @@ export async function apply(ctx, config = {}) {
     await registerCodeModeTools(ctx, {
       enableRequestUserInput,
       toolHost,
+      isOwnedAssemble: isOwnedCodexAssemble,
       when: configuredToolMode === 'code_mode_only' ? undefined : isCodeModeStep,
       catalogFormat: config.catalogFormat,
       codeModeAllToolsSchema: config.codeModeAllToolsSchema,
@@ -288,22 +316,26 @@ export async function apply(ctx, config = {}) {
     })
   }
 
+  // Scope admission is also needed by CodeMode when the host lacks the
+  // optional AgentToolRegistry or tools.include API.
+  ctx.on('agent/created', ({ agent }) => {
+    if (agent && typeof agent === 'object' && agent.id !== undefined) {
+      disposedAgents.delete(agent)
+      ownedAgentIds.add(String(agent.id))
+    }
+    syncToolsForAgent(agent)
+  })
+  ctx.on('agent/disposed', ({ agent }) => {
+    if (agent && typeof agent === 'object' && agent.id !== undefined) {
+      disposedAgents.add(agent)
+      ownedAgentIds.delete(String(agent.id))
+    }
+  })
+
   if (agentToolRegistry) {
     ctx.effect(() => ctx.tools.include(agentToolRegistry), 'codex-mode.agentToolRegistry()')
     registryIncluded = true
     syncAllAgents()
-    const ownedAgentIds = new Set()
-    ctx.on('agent/created', ({ agent }) => {
-      if (agent && typeof agent === 'object' && agent.id !== undefined) {
-        ownedAgentIds.add(String(agent.id))
-      }
-      syncToolsForAgent(agent)
-    })
-    ctx.on('agent/disposed', ({ agent }) => {
-      if (agent && typeof agent === 'object' && agent.id !== undefined) {
-        ownedAgentIds.delete(String(agent.id))
-      }
-    })
     ctx.on('session/event', (session, event) => {
       if (
         event?.type !== 'model/selection' &&
@@ -316,44 +348,31 @@ export async function apply(ctx, config = {}) {
       if (agent) syncToolsForAgent(agent)
     })
     if (ctx.systemPrompt && typeof ctx.systemPrompt.assemble === 'function') {
-      const myScope = scopeOf(ctx)
-      const isOwnedCodexAssemble = (assembleCtx) => {
-        if (myScope === undefined) return true
-        const candidate = assembleCtx?.agent ?? assembleCtx?.scope
-        if (!candidate) return false
-        if (candidate === myScope) return true
-        if (typeof candidate === 'object' && candidate.id !== undefined && ownedAgentIds.has(String(candidate.id))) {
-          return true
-        }
-        try {
-          if (scopeOf(candidate) === myScope) return true
-        } catch {}
-        return false
-      }
-      const origAssemble = ctx.systemPrompt.assemble.bind(ctx.systemPrompt)
-      const wrappedAssemble = async function codexSyncBeforeAssemble(assembleCtx = {}) {
-        if (!isOwnedCodexAssemble(assembleCtx)) {
-          return origAssemble(assembleCtx)
-        }
-        const agent = assembleCtx?.agent ?? assembleCtx?.scope
-        if (agent && typeof agent === 'object' && 'id' in agent) {
-          try {
-            syncToolsForAgent(agent, assembleCtx)
-          } catch {}
-        }
-        const res = await origAssemble(assembleCtx)
-        if (res && Array.isArray(res.tools)) {
-          return {
-            ...res,
-            tools: decorateCodexWireToolSchemas(res.tools),
+      const service = ctx.systemPrompt
+      let active = true
+      ctx.effect(() => {
+        const restore = overrideMethod(service, 'assemble', (origAssemble) => async function codexSyncBeforeAssemble(assembleCtx = {}) {
+          if (!isOwnedCodexAssemble(assembleCtx)) {
+            return origAssemble.call(this, assembleCtx)
           }
-        }
-        return res
-      }
-      ctx.systemPrompt.assemble = wrappedAssemble
-      ctx.effect(() => () => {
-        if (ctx.systemPrompt.assemble === wrappedAssemble) {
-          ctx.systemPrompt.assemble = origAssemble
+          const agent = assembleCtx?.agent ?? assembleCtx?.scope
+          if (agent && typeof agent === 'object' && 'id' in agent) {
+            try {
+              syncToolsForAgent(agent, assembleCtx)
+            } catch {}
+          }
+          const res = await origAssemble.call(this, assembleCtx)
+          if (active && isOwnedCodexAssemble(assembleCtx) && res && Array.isArray(res.tools)) {
+            return {
+              ...res,
+              tools: decorateCodexWireToolSchemas(res.tools),
+            }
+          }
+          return res
+        })
+        return () => {
+          active = false
+          restore()
         }
       }, 'codex-mode.syncBeforeAssemble()')
     }

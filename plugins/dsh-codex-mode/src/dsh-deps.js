@@ -2,6 +2,27 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+// Standalone bundles use the same marker to unlink wrappers unloaded out of order.
+const retiredMethod = Symbol.for('oh-my-dsh.retired-method.v1')
+
+export function overrideMethod(service, key, createWrapper) {
+  const target = service[Symbol.for('cordis.original')] ?? service
+  const descriptor = Object.getOwnPropertyDescriptor(target, key)
+  const method = descriptor?.value ?? Object.getPrototypeOf(target)?.[key] ?? target[key]
+  const slot = { invoke: createWrapper(method) }
+  const installed = function (...args) { return Reflect.apply(slot.invoke, this, args) }
+  target[key] = installed
+  return () => {
+    let previous = { method, descriptor }
+    while (previous.method[retiredMethod]) previous = previous.method[retiredMethod]
+    slot.invoke = previous.method
+    installed[retiredMethod] = previous
+    if (Object.getOwnPropertyDescriptor(target, key)?.value !== installed) return
+    if (previous.descriptor) Object.defineProperty(target, key, previous.descriptor)
+    else delete target[key]
+  }
+}
+
 /**
  * Resolve any DSH-shipped package from either:
  * 1) Normal Node / DSH runtime interception when installed as a profile bundle (`pnpm add`), OR

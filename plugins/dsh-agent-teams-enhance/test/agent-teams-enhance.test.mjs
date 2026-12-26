@@ -37,7 +37,6 @@ function createMockToolsRegistry(initial = [], inherited, changed = () => {}) {
 
 function createHarness(cwd, start) {
   const listeners = new Map()
-  const effects = []
   const agents = []
   const globalTools = createMockToolsRegistry([
     {
@@ -213,8 +212,7 @@ function createHarness(cwd, start) {
       for (const fn of listeners.get(event) ?? []) fn(payload)
     },
     effect(fn) {
-      effects.push(fn)
-      return () => {}
+      return fn()
     },
   }
 
